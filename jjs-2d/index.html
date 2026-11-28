@@ -7179,8 +7179,8 @@ if(f.skillCd[idx]>0)return;const gojoBlueMaxComboAim=gojoBlueMaxMobileComboOrb?{
      const dirX=Math.cos(impactAngle),dirY=Math.sin(impactAngle);
      const orbX=f.x+dirX*34-Math.sin(impactAngle)*12;
      const orbY=f.y-23+dirY*34+Math.cos(impactAngle)*12-8;
-     const redMaxProjectile={x:orbX,y:orbY,vx:dirX*33,vy:dirY*33,r:16,hitRadius:18,life:1.65,maxDistance:1000,travelled:0,owner:f,kind:'redmax',damage:30,blastRadius:360,color:'#ff405f',phase:'active',phaseElapsed:0,phaseDuration:1.65,phaseRemaining:1.65,trailPoints:[]};
-     f.gojoRedMaxImpactFrame={start:game.time,until:game.time+.1,angle:impactAngle,target:t,projectile:redMaxProjectile};
+     const redMaxProjectile={x:orbX,y:orbY,vx:dirX*33,vy:dirY*33,r:16,hitRadius:18,life:1.65,maxDistance:1000,travelled:0,owner:f,kind:'redmax',damage:30,blastRadius:360,color:'#ff405f',phase:'active',phaseElapsed:0,phaseDuration:1.65,phaseRemaining:1.65,trailPoints:[],impactFrameId:++gojoRedMaxImpactSerial};
+     f.gojoRedMaxImpactFrame={start:game.time,until:game.time+.1,angle:impactAngle,target:t,projectile:redMaxProjectile,projectileId:redMaxProjectile.impactFrameId};
      burst(orbX,orbY,'#ff405f',12,3.8);
      projectiles.push(redMaxProjectile);
      schedule(()=>{
@@ -12724,7 +12724,7 @@ function draw(){
  drawGojoRedMaxImpactFrameOverlay();
  drawPurpleMaxWhiteOverlay();
 }
-let gojoRedMaxImpactOverlayCanvas=null,gojoRedMaxImpactSurface=null;
+let gojoRedMaxImpactSerial=0,gojoRedMaxImpactOverlayCanvas=null,gojoRedMaxImpactSurface=null;
 function drawGojoRedMaxImpactFrameOverlay(){
  const fighters=[player,enemy];
  if(onlineMode&&onlineRemotePlayers)for(const remote of onlineRemotePlayers.values())fighters.push(remote);
@@ -12750,7 +12750,9 @@ function drawGojoRedMaxImpactFrameOverlay(){
   caster.face=previousFace;
   const target=impact.target;
   if(target&&target!==caster&&!target.dead){drawHeadHands(target,true,false,false);drawFighterHandsForeground(target)}
-  const redMaxOrb=impact.projectile;
+  // The projectiles.push wrapper clones shots, so the saved creation object is stale.
+  // Resolve the live in-flight projectile by its impact-frame id on every overlay render.
+  const redMaxOrb=projectiles.find(p=>p&&p.kind==='redmax'&&p.owner===caster&&p.impactFrameId===impact.projectileId);
   if(redMaxOrb)drawGojoBlueMaxProjectile(redMaxOrb,sx(redMaxOrb.x),sy(redMaxOrb.y),{scale:.5,tint:'red',drawTrail:false,rotation:redMaxOrb.rotation||0});
   ctx.globalCompositeOperation='source-in';ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over';
  }finally{ctx=previousCtx;caster.face=previousFace}
