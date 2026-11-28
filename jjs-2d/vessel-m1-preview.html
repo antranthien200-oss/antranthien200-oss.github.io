@@ -5670,43 +5670,40 @@ function annihilatePurpleMaxWorld(event){
 function updatePurpleMaxCollision(dt){
  const event=game.purpleMaxClash;if(!event)return;
  const age=Math.max(0,game.time-event.startTime),morph=event.morphDuration||.62,growth=event.growthDuration;
- const growthEnd=morph+growth,fadeEnd=growthEnd+event.fadeDuration;
+ const growthEnd=growth,fadeEnd=growthEnd+event.fadeDuration;
  const holdEnd=fadeEnd+event.holdDuration,fadeOutEnd=holdEnd+event.fadeOutDuration,totalEnd=fadeOutEnd+event.recoverDuration;
  event.rotation=(event.rotation||0)+dt*3.85;
  event.cameraBlend=clamp(age/.82,0,1);
- // Start growing from the exact live Blue MAX size on the collision frame.
- // Purple tint changes during the first .62s while the same orb keeps expanding continuously.
+ // Purple tint and size both progress from the Blue MAX state on the exact collision frame.
  event.purpleMix=clamp(age/morph,0,1);
  const growthProgress=clamp(age/(growth+event.fadeDuration),0,1),growthEase=growthProgress*growthProgress*(3-2*growthProgress);
  event.growthProgress=growthEase;
  event.orbScale=lerp(Number(event.startOrbScale)||1,event.maxOrbScale||9.5,growthEase);
  event.cameraZoom=lerp(1,event.maxCameraZoom||2.5,growthEase); // >1 pulls the camera OUT.
- if(age<growth){
+ if(age<growthEnd){
   event.phase='grow';event.whiteAlpha=0;
-   event.phase='grow';event.whiteAlpha=0;
-   event.particleTimer-=dt;const interval=isMobileDevice ? .075 : .045;
-   while(event.particleTimer<=0){
-    event.particleTimer+=interval;const count=isMobileDevice?3:5;
-    for(let i=0;i<count;i++){
-     const angle=rnd(0,Math.PI*2),radius=rnd(175,440),life=rnd(.42,.9);
-     particles.push({x:event.x+Math.cos(angle)*radius,y:event.y+Math.sin(angle)*radius,
-      vx:-Math.cos(angle)*rnd(1.5,3.8),vy:-Math.sin(angle)*rnd(1.5,3.8),life,max:life,size:rnd(4,9),
-      color:['#8b8d98','#aaa6b7','#8060aa','#a17acb','#c5b4e5'][Math.floor(rnd(0,5))],shape:'square',purpleSuck:true});
-    }
+  event.particleTimer-=dt;const interval=isMobileDevice ? .075 : .045;
+  while(event.particleTimer<=0){
+   event.particleTimer+=interval;const count=isMobileDevice?3:5;
+   for(let i=0;i<count;i++){
+    const angle=rnd(0,Math.PI*2),radius=rnd(175,440),life=rnd(.42,.9);
+    particles.push({x:event.x+Math.cos(angle)*radius,y:event.y+Math.sin(angle)*radius,
+     vx:-Math.cos(angle)*rnd(1.5,3.8),vy:-Math.sin(angle)*rnd(1.5,3.8),life,max:life,size:rnd(4,9),
+     color:['#8b8d98','#aaa6b7','#8060aa','#a17acb','#c5b4e5'][Math.floor(rnd(0,5))],shape:'square',purpleSuck:true});
    }
-   game.shake=Math.max(game.shake,16+growthEase*10+Math.sin(age*47)*2);
-  }else if(age<fadeEnd){
-   event.phase='fadeIn';
-   event.whiteAlpha=clamp((age-growthEnd)/event.fadeDuration,0,1);game.shake=Math.max(game.shake,20);
-  }else if(age<holdEnd){
-   event.phase='hold';event.whiteAlpha=1;event.orbHidden=true;game.shake=Math.max(game.shake,12);
-  }else if(age<fadeOutEnd){
-   event.phase='fadeOut';event.whiteAlpha=1-clamp((age-holdEnd)/event.fadeOutDuration,0,1);game.shake=Math.max(game.shake,6);
-  }else{
-   event.phase='recover';event.whiteAlpha=0;event.orbHidden=true;
-   const recover=clamp((age-fadeOutEnd)/event.recoverDuration,0,1),ease=recover*recover*(3-2*recover);
-   event.recoverProgress=ease;event.cameraZoom=lerp(event.maxCameraZoom||2.5,1,ease);
   }
+  game.shake=Math.max(game.shake,16+growthEase*10+Math.sin(age*47)*2);
+ }else if(age<fadeEnd){
+  event.phase='fadeIn';
+  event.whiteAlpha=clamp((age-growthEnd)/event.fadeDuration,0,1);game.shake=Math.max(game.shake,20);
+ }else if(age<holdEnd){
+  event.phase='hold';event.whiteAlpha=1;event.orbHidden=true;game.shake=Math.max(game.shake,12);
+ }else if(age<fadeOutEnd){
+  event.phase='fadeOut';event.whiteAlpha=1-clamp((age-holdEnd)/event.fadeOutDuration,0,1);game.shake=Math.max(game.shake,6);
+ }else{
+  event.phase='recover';event.whiteAlpha=0;event.orbHidden=true;
+  const recover=clamp((age-fadeOutEnd)/event.recoverDuration,0,1),ease=recover*recover*(3-2*recover);
+  event.recoverProgress=ease;event.cameraZoom=lerp(event.maxCameraZoom||2.5,1,ease);
  }
  if(!event.detonated&&age>=fadeEnd)annihilatePurpleMaxWorld(event);
  if(age>=totalEnd)game.purpleMaxClash=null;
