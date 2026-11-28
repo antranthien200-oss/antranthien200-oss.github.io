@@ -5836,7 +5836,7 @@ function updatePurpleMaxCollision(dt){
    event.phase='fadeIn';
    event.whiteAlpha=clamp((age-growthEnd)/event.fadeDuration,0,1);game.shake=Math.max(game.shake,20);
   }else if(age<holdEnd){
-   event.phase='hold';event.whiteAlpha=1;game.shake=Math.max(game.shake,12);
+   event.phase='hold';event.whiteAlpha=1;event.orbHidden=true;game.shake=Math.max(game.shake,12);
   }else if(age<fadeOutEnd){
    event.phase='fadeOut';event.whiteAlpha=1-clamp((age-holdEnd)/event.fadeOutDuration,0,1);game.shake=Math.max(game.shake,6);
   }else{
