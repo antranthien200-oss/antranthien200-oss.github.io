@@ -5599,27 +5599,38 @@ function detonateGojoRedMax(p,x=p.x,y=p.y,applyDamage=true){
  spawnGojoRedExplosionFx(x,y,true);
 }
 
+function getGojoBlueMaxCurrentFrameIndex(p){
+ if(!p)return 20;
+ if(p.phase==='forming'){
+  const duration=Math.max(.001,Number(p.phaseDuration)||.5);
+  const remaining=Number(p.phaseRemaining);
+  const elapsed=Number.isFinite(remaining)?clamp(duration-remaining,0,duration):Math.max(0,Number(p.phaseElapsed)||0);
+  return Math.min(19,Math.floor(clamp(elapsed/duration,0,.999999)*20));
+ }
+ return 20;
+}
 function findPurpleMaxCollision(red,startX,startY,endX,endY){
  if(!red||game.purpleMaxClash)return null;
  let best=null,bestGap=Infinity;
  for(const blue of projectiles){
-  if(!blue||blue===red||blue.kind!=='blueMax'||blue.finished||blue.purpleMaxConsumed||blue.life<=0||blue.phase!=='active')continue;
+  if(!blue||blue===red||blue.kind!=='blueMax'||blue.finished||blue.purpleMaxConsumed||blue.life<=0||(blue.phase!=='forming'&&blue.phase!=='active'))continue;
   const bx0=Number.isFinite(blue._purpleFrameStartX)?blue._purpleFrameStartX:blue.x,by0=Number.isFinite(blue._purpleFrameStartY)?blue._purpleFrameStartY:blue.y;
   const bx1=Number(blue.x)||0,by1=Number(blue.y)||0,rx0=startX-bx0,ry0=startY-by0;
   const rvx=(endX-startX)-(bx1-bx0),rvy=(endY-startY)-(by1-by0),denom=rvx*rvx+rvy*rvy;
   const t=denom>1e-8?clamp(-(rx0*rvx+ry0*rvy)/denom,0,1):0;
   const redX=lerp(startX,endX,t),redY=lerp(startY,endY,t),blueX=lerp(bx0,bx1,t),blueY=lerp(by0,by1,t);
   const gap=Math.hypot(redX-blueX,redY-blueY),hitRadius=Math.max(72,(Number(red.hitRadius)||Number(red.r)||16)+(Number(blue.r)||30)+26);
-  if(gap<=hitRadius&&gap<bestGap){bestGap=gap;best={projectile:blue,x:blueX,y:blueY}}
+  if(gap<=hitRadius&&gap<bestGap){bestGap=gap;best={projectile:blue,x:blueX,y:blueY,frameIndex:getGojoBlueMaxCurrentFrameIndex(blue)}}
  }
  return best;
 }
 function beginPurpleMaxCollision(red,blue,x,y){
  if(game.purpleMaxClash||!red||!blue)return false;
+ const blueStartFrame=getGojoBlueMaxCurrentFrameIndex(blue);
  const event={x:clamp(Number(x)||0,24,WORLD.w-24),y:clamp(Number(y)||0,24,WORLD.h-24),
   startTime:game.time,formationDuration:.62,morphDuration:.62,growthDuration:2.65,fadeDuration:.85,holdDuration:.28,fadeOutDuration:1.05,recoverDuration:1.1,
   cameraStartX:Number.isFinite(camera.x)?camera.x:(player?player.x:x),cameraStartY:Number.isFinite(camera.y)?camera.y:(player?player.y:y),
-  cameraBlend:0,cameraZoom:1,rotation:0,formationProgress:0,blueActiveFrameIndex:20,growthProgress:0,startOrbScale:1,orbScale:1,purpleMix:0,whiteAlpha:0,particleTimer:0,
+  cameraBlend:0,cameraZoom:1,rotation:0,formationProgress:0,formationStartFrame:blueStartFrame,blueActiveFrameIndex:20,growthProgress:0,startOrbScale:1,orbScale:1,purpleMix:0,whiteAlpha:0,particleTimer:0,
   phase:'form',orbHidden:false,detonated:false,redOwner:red.owner||null,blueOwner:blue.owner||null,maxOrbScale:9.5,maxCameraZoom:clamp((205*1.5*9.5)/(Math.max(260,W)*.78*(mobileControlsEnabled?MOBILE_CAMERA_ZOOM:1)),1.65,7.5)};
  game.purpleMaxClash=event;red.purpleMaxConsumed=true;red.finished=true;red.life=0;
  blue.purpleMaxConsumed=true;blue.finished=true;blue.life=0;blue.vx=0;blue.vy=0;releaseGojoBlueMaxVisual(blue);
@@ -5737,13 +5748,12 @@ function drawPurpleMaxClashWorldOrb(){
  const formationProgress=isForming?clamp(age/formationDuration,0,1):1;
  // Form from the Blue orb's actual active frame into frames 36-41.
  // Once the final formation frame is reached, switch to the exact Blue active frame.
- const formationFrame=35+Math.round(formationProgress*5);
- const blendAlpha=isForming?formationProgress:0;
+ const startFrame=clamp(Number.isFinite(Number(event.formationStartFrame))?Number(event.formationStartFrame):20,0,20);
+ const formationFrame=startFrame<20?Math.min(19,startFrame+Math.floor(formationProgress*(20-startFrame))):20;
  const orb={kind:'blueMax',phase:'active',phaseDuration:1,phaseRemaining:1};
  drawGojoBlueMaxProjectile(orb,sx(event.x),sy(event.y),{
   scale:event.orbScale||1,tint:'purple',purpleMix:clamp(event.purpleMix||0,0,1),
-  frameIndex:Number.isFinite(event.blueActiveFrameIndex)?event.blueActiveFrameIndex:20,
-  blendFrameIndex:formationFrame,blendAlpha,
+  frameIndex:isForming?formationFrame:(Number.isFinite(event.blueActiveFrameIndex)?event.blueActiveFrameIndex:20),
   rotation:event.rotation||0,drawTrail:false
  });
 }
