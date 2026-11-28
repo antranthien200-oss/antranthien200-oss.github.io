@@ -5845,12 +5845,17 @@ function updatePurpleMaxCollision(dt){
 }
 function drawPurpleMaxClashWorldOrb(){
  const event=game.purpleMaxClash;if(!event||event.orbHidden||event.phase==='recover')return;
- // Purple MAX always uses Gojo Blue MAX's exact active-phase source frame (frame index 20).
- // The orb's size and tint animate independently; never switch to the later collapse/regeneration frames.
+ const age=Math.max(0,game.time-event.startTime),growthDuration=Math.max(.001,event.growthDuration||2.65);
+ const isGrowing=event.phase==='grow';
+ // During the growth cutscene, blend from Blue's active look into the purple growth frames.
+ // As soon as growth ends, return to the exact Blue MAX active frame and hold it.
+ const growBlend=isGrowing?clamp(age/.32,0,1):0;
+ const growFrame=35+Math.round(clamp(age/growthDuration,0,1)*5);
  const orb={kind:'blueMax',phase:'active',phaseDuration:1,phaseRemaining:1};
  drawGojoBlueMaxProjectile(orb,sx(event.x),sy(event.y),{
   scale:event.orbScale||1,tint:'purple',purpleMix:clamp(event.purpleMix||0,0,1),
-  frameIndex:20,rotation:event.rotation||0,drawTrail:false
+  frameIndex:20,blendFrameIndex:growFrame,blendAlpha:growBlend,
+  rotation:event.rotation||0,drawTrail:false
  });
 }
 let purpleMaxWhiteOverlay=null;
