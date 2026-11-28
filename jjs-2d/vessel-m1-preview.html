@@ -5619,7 +5619,7 @@ function beginPurpleMaxCollision(red,blue,x,y){
  const event={x:clamp(Number(x)||0,24,WORLD.w-24),y:clamp(Number(y)||0,24,WORLD.h-24),
   startTime:game.time,morphDuration:.62,growthDuration:2.65,fadeDuration:.85,holdDuration:.28,fadeOutDuration:1.05,recoverDuration:1.1,
   cameraStartX:Number.isFinite(camera.x)?camera.x:(player?player.x:x),cameraStartY:Number.isFinite(camera.y)?camera.y:(player?player.y:y),
-  cameraBlend:0,cameraZoom:1,rotation:0,growthProgress:0,orbScale:1,purpleMix:0,whiteAlpha:0,particleTimer:0,
+  cameraBlend:0,cameraZoom:1,rotation:0,growthProgress:0,startOrbScale:1,orbScale:1,purpleMix:0,whiteAlpha:0,particleTimer:0,
   phase:'morph',orbHidden:false,detonated:false,redOwner:red.owner||null,blueOwner:blue.owner||null,maxOrbScale:9.5,maxCameraZoom:clamp((205*1.5*9.5)/(Math.max(260,W)*.78*(mobileControlsEnabled?MOBILE_CAMERA_ZOOM:1)),1.65,7.5)};
  game.purpleMaxClash=event;red.purpleMaxConsumed=true;red.finished=true;red.life=0;
  blue.purpleMaxConsumed=true;blue.finished=true;blue.life=0;blue.vx=0;blue.vy=0;releaseGojoBlueMaxVisual(blue);
@@ -5674,17 +5674,15 @@ function updatePurpleMaxCollision(dt){
  const holdEnd=fadeEnd+event.holdDuration,fadeOutEnd=holdEnd+event.fadeOutDuration,totalEnd=fadeOutEnd+event.recoverDuration;
  event.rotation=(event.rotation||0)+dt*3.85;
  event.cameraBlend=clamp(age/.82,0,1);
- if(age<morph){
-  event.phase='morph';event.whiteAlpha=0;event.purpleMix=clamp(age/morph,0,1);
-  event.growthProgress=0;event.orbScale=1;event.cameraZoom=1;
-  game.shake=Math.max(game.shake,8+event.purpleMix*4);
- }else{
-  // Continue growing all the way through the white flash, not just during the initial growth phase.
-  const growthProgress=clamp((age-morph)/(growth+event.fadeDuration),0,1),growthEase=growthProgress*growthProgress*(3-2*growthProgress);
-  event.growthProgress=growthEase;
-  event.orbScale=lerp(1,event.maxOrbScale||9.5,growthEase);
-  event.cameraZoom=lerp(1,event.maxCameraZoom||2.5,growthEase); // >1 pulls the camera OUT.
-  if(age<growthEnd){
+ // Start growing from the exact live Blue MAX size on the collision frame.
+ // Purple tint changes during the first .62s while the same orb keeps expanding continuously.
+ event.purpleMix=clamp(age/morph,0,1);
+ const growthProgress=clamp(age/(growth+event.fadeDuration),0,1),growthEase=growthProgress*growthProgress*(3-2*growthProgress);
+ event.growthProgress=growthEase;
+ event.orbScale=lerp(Number(event.startOrbScale)||1,event.maxOrbScale||9.5,growthEase);
+ event.cameraZoom=lerp(1,event.maxCameraZoom||2.5,growthEase); // >1 pulls the camera OUT.
+ if(age<growth){
+  event.phase='grow';event.whiteAlpha=0;
    event.phase='grow';event.whiteAlpha=0;
    event.particleTimer-=dt;const interval=isMobileDevice ? .075 : .045;
    while(event.particleTimer<=0){
@@ -5715,12 +5713,17 @@ function updatePurpleMaxCollision(dt){
 }
 function drawPurpleMaxClashWorldOrb(){
  const event=game.purpleMaxClash;if(!event||event.orbHidden||event.phase==='recover')return;
- const morphing=event.phase==='morph';
- const frameIndex=morphing?20:35+Math.round(clamp(event.growthProgress||0,0,1)*5);
+ // Keep Blue MAX's full active frame as the base so the first purple frame is exactly the same size.
+ // Fade in the sheet's purple growth frames only after the whole orb has visibly begun expanding.
+ const progress=clamp(event.growthProgress||0,0,1);
+ const growBlend=clamp((progress-.06)/.22,0,1);
+ const growFrameProgress=clamp((progress-.28)/.72,0,1);
+ const growFrame=35+Math.round(growFrameProgress*5);
  const orb={kind:'blueMax',phase:'active',phaseDuration:1,phaseRemaining:1};
  drawGojoBlueMaxProjectile(orb,sx(event.x),sy(event.y),{
-  scale:event.orbScale||1,tint:morphing?'': 'purple',purpleMix:morphing?clamp(event.purpleMix||0,0,1):undefined,
-  frameIndex,rotation:event.rotation||0,drawTrail:false
+  scale:event.orbScale||1,tint:'purple',purpleMix:clamp(event.purpleMix||0,0,1),
+  frameIndex:20,blendFrameIndex:growFrame,blendAlpha:growBlend,
+  rotation:event.rotation||0,drawTrail:false
  });
 }
 let purpleMaxWhiteOverlay=null;
@@ -9501,11 +9504,19 @@ function drawGojoBlueMaxProjectile(p,x,y,options={}){
  const drawOrb=()=>{
   ctx.filter=options.tint==='red'?'hue-rotate(160deg) saturate(1.8)':Number.isFinite(options.purpleMix)?'hue-rotate('+(clamp(options.purpleMix,0,1)*70)+'deg) saturate('+(1+clamp(options.purpleMix,0,1)*.95)+') contrast('+(1+clamp(options.purpleMix,0,1)*.08)+')':options.tint==='purple'?'hue-rotate(70deg) saturate(1.95) contrast(1.08)':'none';
   if(loader.spriteSheet){
-   const sourceX=(frameIndex%5)*205;
-   const sourceY=Math.floor(frameIndex/5)*205;
-   // Keep the original 205x205 source frame and render the full Blue MAX animation at 1.5x.
    const renderSize=205*1.5*scale,renderHalf=renderSize/2;
-   ctx.drawImage(loader.spriteSheet,sourceX,sourceY,205,205,x-renderHalf,y-renderHalf,renderSize,renderSize);
+   const drawSheetFrame=(sourceFrame,alpha)=>{
+    const sourceX=(sourceFrame%5)*205,sourceY=Math.floor(sourceFrame/5)*205;
+    ctx.globalAlpha=alpha;
+    ctx.drawImage(loader.spriteSheet,sourceX,sourceY,205,205,x-renderHalf,y-renderHalf,renderSize,renderSize);
+   };
+   const blendAlpha=Number(options.blendAlpha),blendFrame=Number(options.blendFrameIndex);
+   if(Number.isFinite(blendAlpha)&&Number.isFinite(blendFrame)){
+    const mix=clamp(blendAlpha,0,1);
+    drawSheetFrame(frameIndex,1-mix);
+    drawSheetFrame(clamp(Math.floor(blendFrame),0,40),mix);
+   }else drawSheetFrame(frameIndex,1);
+   ctx.globalAlpha=1;
   }else if(loader.fallbackImage&&loader.fallbackImage.complete){
    // Static fallback only while the browser-compatible frame sheet is unavailable.
    const fallbackWidth=loader.fallbackImage.naturalWidth*1.5*scale,fallbackHeight=loader.fallbackImage.naturalHeight*1.5*scale;
