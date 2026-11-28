@@ -5617,10 +5617,10 @@ function findPurpleMaxCollision(red,startX,startY,endX,endY){
 function beginPurpleMaxCollision(red,blue,x,y){
  if(game.purpleMaxClash||!red||!blue)return false;
  const event={x:clamp(Number(x)||0,24,WORLD.w-24),y:clamp(Number(y)||0,24,WORLD.h-24),
-  startTime:game.time,morphDuration:.62,growthDuration:2.65,fadeDuration:.85,holdDuration:.28,fadeOutDuration:1.05,recoverDuration:1.1,
+  startTime:game.time,formationDuration:.62,morphDuration:.62,growthDuration:2.65,fadeDuration:.85,holdDuration:.28,fadeOutDuration:1.05,recoverDuration:1.1,
   cameraStartX:Number.isFinite(camera.x)?camera.x:(player?player.x:x),cameraStartY:Number.isFinite(camera.y)?camera.y:(player?player.y:y),
-  cameraBlend:0,cameraZoom:1,rotation:0,growthProgress:0,startOrbScale:1,orbScale:1,purpleMix:0,whiteAlpha:0,particleTimer:0,
-  phase:'morph',orbHidden:false,detonated:false,redOwner:red.owner||null,blueOwner:blue.owner||null,maxOrbScale:9.5,maxCameraZoom:clamp((205*1.5*9.5)/(Math.max(260,W)*.78*(mobileControlsEnabled?MOBILE_CAMERA_ZOOM:1)),1.65,7.5)};
+  cameraBlend:0,cameraZoom:1,rotation:0,formationProgress:0,blueActiveFrameIndex:20,growthProgress:0,startOrbScale:1,orbScale:1,purpleMix:0,whiteAlpha:0,particleTimer:0,
+  phase:'form',orbHidden:false,detonated:false,redOwner:red.owner||null,blueOwner:blue.owner||null,maxOrbScale:9.5,maxCameraZoom:clamp((205*1.5*9.5)/(Math.max(260,W)*.78*(mobileControlsEnabled?MOBILE_CAMERA_ZOOM:1)),1.65,7.5)};
  game.purpleMaxClash=event;red.purpleMaxConsumed=true;red.finished=true;red.life=0;
  blue.purpleMaxConsumed=true;blue.finished=true;blue.life=0;blue.vx=0;blue.vy=0;releaseGojoBlueMaxVisual(blue);
  game.shake=Math.max(game.shake,22);burst(event.x,event.y,'#a77be8',24,8);burst(event.x,event.y,'#d3c0ff',12,5);
@@ -5669,19 +5669,51 @@ function annihilatePurpleMaxWorld(event){
 }
 function updatePurpleMaxCollision(dt){
  const event=game.purpleMaxClash;if(!event)return;
- const age=Math.max(0,game.time-event.startTime),morph=event.morphDuration||.62,growth=event.growthDuration;
- const growthEnd=growth,fadeEnd=growthEnd+event.fadeDuration;
+ const age=Math.max(0,game.time-event.startTime);
+ const formationDuration=Math.max(.01,event.formationDuration||event.morphDuration||.62),growth=event.growthDuration;
+ const growthEnd=formationDuration+growth,fadeEnd=growthEnd+event.fadeDuration;
  const holdEnd=fadeEnd+event.holdDuration,fadeOutEnd=holdEnd+event.fadeOutDuration,totalEnd=fadeOutEnd+event.recoverDuration;
  event.rotation=(event.rotation||0)+dt*3.85;
  event.cameraBlend=clamp(age/.82,0,1);
- // Purple tint and size both progress from the Blue MAX state on the exact collision frame.
- event.purpleMix=clamp(age/morph,0,1);
- const growthProgress=clamp(age/(growth+event.fadeDuration),0,1),growthEase=growthProgress*growthProgress*(3-2*growthProgress);
- event.growthProgress=growthEase;
- event.orbScale=lerp(Number(event.startOrbScale)||1,event.maxOrbScale||9.5,growthEase);
- event.cameraZoom=lerp(1,event.maxCameraZoom||2.5,growthEase); // >1 pulls the camera OUT.
+
+ if(age<formationDuration){
+  // Begin on the exact Blue MAX active frame and form the purple orb through
+  // the spritesheet's final growing frames. Keep the orb at Blue's original size.
+  event.phase='form';event.whiteAlpha=0;
+  event.formationProgress=clamp(age/formationDuration,0,1);
+  event.purpleMix=event.formationProgress;
+  event.growthProgress=0;
+  event.orbScale=Number(event.startOrbScale)||1;
+  event.cameraZoom=1;
+ }else{
+  // Only after formation reaches its final frame does the Blue active frame
+  // return and begin the existing continuous scale-up.
+  event.formationProgress=1;event.purpleMix=1;
+  const growthProgress=clamp((age-formationDuration)/(growth+event.fadeDuration),0,1);
+  const growthEase=growthProgress*growthProgress*(3-2*growthProgress);
+  event.growthProgress=growthEase;
+  event.orbScale=lerp(Number(event.startOrbScale)||1,event.maxOrbScale||9.5,growthEase);
+  event.cameraZoom=lerp(1,event.maxCameraZoom||2.5,growthEase); // >1 pulls the camera OUT.
+
+  if(age<growthEnd){
+   event.phase='grow';event.whiteAlpha=0;
+   game.shake=Math.max(game.shake,16+growthEase*10+Math.sin(age*47)*2);
+  }else if(age<fadeEnd){
+   event.phase='fadeIn';
+   event.whiteAlpha=clamp((age-growthEnd)/event.fadeDuration,0,1);game.shake=Math.max(game.shake,20);
+  }else if(age<holdEnd){
+   event.phase='hold';event.whiteAlpha=1;event.orbHidden=true;game.shake=Math.max(game.shake,12);
+  }else if(age<fadeOutEnd){
+   event.phase='fadeOut';event.whiteAlpha=1-clamp((age-holdEnd)/event.fadeOutDuration,0,1);game.shake=Math.max(game.shake,6);
+  }else{
+   event.phase='recover';event.whiteAlpha=0;event.orbHidden=true;
+   const recover=clamp((age-fadeOutEnd)/event.recoverDuration,0,1),ease=recover*recover*(3-2*recover);
+   event.recoverProgress=ease;event.cameraZoom=lerp(event.maxCameraZoom||2.5,1,ease);
+  }
+ }
+
+ // Keep suction particles active from the instant red contacts blue, including formation.
  if(age<growthEnd){
-  event.phase='grow';event.whiteAlpha=0;
   event.particleTimer-=dt;const interval=isMobileDevice ? .075 : .045;
   while(event.particleTimer<=0){
    event.particleTimer+=interval;const count=isMobileDevice?3:5;
@@ -5692,34 +5724,26 @@ function updatePurpleMaxCollision(dt){
      color:['#8b8d98','#aaa6b7','#8060aa','#a17acb','#c5b4e5'][Math.floor(rnd(0,5))],shape:'square',purpleSuck:true});
    }
   }
-  game.shake=Math.max(game.shake,16+growthEase*10+Math.sin(age*47)*2);
- }else if(age<fadeEnd){
-  event.phase='fadeIn';
-  event.whiteAlpha=clamp((age-growthEnd)/event.fadeDuration,0,1);game.shake=Math.max(game.shake,20);
- }else if(age<holdEnd){
-  event.phase='hold';event.whiteAlpha=1;event.orbHidden=true;game.shake=Math.max(game.shake,12);
- }else if(age<fadeOutEnd){
-  event.phase='fadeOut';event.whiteAlpha=1-clamp((age-holdEnd)/event.fadeOutDuration,0,1);game.shake=Math.max(game.shake,6);
- }else{
-  event.phase='recover';event.whiteAlpha=0;event.orbHidden=true;
-  const recover=clamp((age-fadeOutEnd)/event.recoverDuration,0,1),ease=recover*recover*(3-2*recover);
-  event.recoverProgress=ease;event.cameraZoom=lerp(event.maxCameraZoom||2.5,1,ease);
+  if(age<formationDuration)game.shake=Math.max(game.shake,8+event.formationProgress*4);
  }
  if(!event.detonated&&age>=fadeEnd)annihilatePurpleMaxWorld(event);
  if(age>=totalEnd)game.purpleMaxClash=null;
 }
 function drawPurpleMaxClashWorldOrb(){
  const event=game.purpleMaxClash;if(!event||event.orbHidden||event.phase==='recover')return;
- const age=Math.max(0,game.time-event.startTime),growthDuration=Math.max(.001,event.growthDuration||2.65);
- const isGrowing=event.phase==='grow';
- // During the growth cutscene, blend from Blue's active look into the purple growth frames.
- // As soon as growth ends, return to the exact Blue MAX active frame and hold it.
- const growBlend=isGrowing?clamp(age/.32,0,1):0;
- const growFrame=35+Math.round(clamp(age/growthDuration,0,1)*5);
+ const age=Math.max(0,game.time-event.startTime);
+ const formationDuration=Math.max(.01,event.formationDuration||event.morphDuration||.62);
+ const isForming=age<formationDuration;
+ const formationProgress=isForming?clamp(age/formationDuration,0,1):1;
+ // Form from the Blue orb's actual active frame into frames 36-41.
+ // Once the final formation frame is reached, switch to the exact Blue active frame.
+ const formationFrame=35+Math.round(formationProgress*5);
+ const blendAlpha=isForming?formationProgress:0;
  const orb={kind:'blueMax',phase:'active',phaseDuration:1,phaseRemaining:1};
  drawGojoBlueMaxProjectile(orb,sx(event.x),sy(event.y),{
   scale:event.orbScale||1,tint:'purple',purpleMix:clamp(event.purpleMix||0,0,1),
-  frameIndex:20,blendFrameIndex:growFrame,blendAlpha:growBlend,
+  frameIndex:Number.isFinite(event.blueActiveFrameIndex)?event.blueActiveFrameIndex:20,
+  blendFrameIndex:formationFrame,blendAlpha,
   rotation:event.rotation||0,drawTrail:false
  });
 }
