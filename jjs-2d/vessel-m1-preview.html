@@ -8944,7 +8944,10 @@ function drawMotionVfx(f,m,p,c,vfxFade=1){
 
   // Use the same smooth radial sphere treatment as Reversal Red, recolored for Lapse Blue.
   // The sphere keeps its existing center and shrink animation as the target is pulled in.
-  drawBlueGradientSphere(x,y,14*sphereScale,1);
+  const blueOrbRadius=14*sphereScale;drawBlueGradientSphere(x,y,blueOrbRadius,1);
+  // The white minus marks unawakened Lapse Blue's attractive energy.
+  ctx.strokeStyle='#ffffff';ctx.lineWidth=Math.max(1.1,blueOrbRadius*.13);ctx.lineCap='round';const blueSignHalf=Math.max(2,blueOrbRadius*.28);
+  ctx.beginPath();ctx.moveTo(x-blueSignHalf,y);ctx.lineTo(x+blueSignHalf,y);ctx.stroke();
   ctx.restore();return;
  }
  if(m==='gojoBlueSucked'){
@@ -9323,7 +9326,10 @@ if(m==='gojoBlueSpin'){
  }else if(m!=='gojoBlueMax'&&m.startsWith('gojoBlue')){
   const r=7+Math.sin(p*Math.PI)*8;ctx.save();ctx.globalAlpha=.8;ctx.shadowBlur=isMobileDevice?0:(20);ctx.shadowColor='#54d9ff';ctx.strokeStyle='#a9f0ff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(front+6,-18,r,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.ellipse(front+6,-18,r+9,r+4,game.time*3,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#3cc8ff';ctx.beginPath();ctx.arc(front+6,-18,Math.max(3,r*.5),0,Math.PI*2);ctx.fill();ctx.restore();
  }else if(m.startsWith('gojoRed')){
-  const r=5+10*pulse;ctx.save();ctx.globalAlpha=.9;ctx.shadowBlur=isMobileDevice?0:(22);ctx.shadowColor='#ff405e';ctx.fillStyle='#ff506b';ctx.beginPath();ctx.arc(front+8,-14,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#ffd6dc';ctx.lineWidth=2;ctx.beginPath();ctx.arc(front+8,-14,r+5,0,Math.PI*2);ctx.stroke();ctx.restore();
+  const r=5+10*pulse;ctx.save();ctx.globalAlpha=.9;ctx.shadowBlur=isMobileDevice?0:(22);ctx.shadowColor='#ff405e';ctx.fillStyle='#ff506b';ctx.beginPath();ctx.arc(front+8,-14,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#ffd6dc';ctx.lineWidth=2;ctx.beginPath();ctx.arc(front+8,-14,r+5,0,Math.PI*2);ctx.stroke();
+  // Restore the white plus on unawakened Reversal Red.
+  ctx.shadowBlur=0;ctx.strokeStyle='#ffffff';ctx.lineWidth=Math.max(1.15,r*.14);ctx.lineCap='round';const redOrbSignHalf=Math.max(2,r*.27);
+  ctx.beginPath();ctx.moveTo(front+8-redOrbSignHalf,-14);ctx.lineTo(front+8+redOrbSignHalf,-14);ctx.moveTo(front+8,-14-redOrbSignHalf);ctx.lineTo(front+8,-14+redOrbSignHalf);ctx.stroke();ctx.restore();
  }else if(m==='gojoRapid'||m==='gojo02Rush1'||m==='gojo02Rush2'||m==='gojo02Rush3'){
   ctx.save();ctx.globalAlpha=.28+.35*pulse;ctx.strokeStyle='#f3f7ff';ctx.lineWidth=3;for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(0,-5,29+i*6,game.time*9+i,game.time*9+i+1.4);ctx.stroke()}ctx.restore();
  }else if(m==='gojoCounterReady'||m==='gojoCounterJab'||m==='gojoCounterFinish'){
