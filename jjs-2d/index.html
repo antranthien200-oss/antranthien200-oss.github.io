@@ -12097,46 +12097,61 @@ function getGojoVoidOuterRingTexture(){
   const dx=(x-cx)/(size*.5),dy=(y-cy)/(size*.5);
   const radial=Math.hypot(dx,dy),angle=Math.atan2(dy,dx);
   const leftSide=(1-Math.cos(angle))*.5;
-  // A circular ring whose body gradually thickens as it travels from right to left.
-  const centerline=.805+
-   Math.sin(angle*2+.35)*.012+
-   Math.cos(angle*5-1.1)*.006+
-   Math.sin(angle*9+.8)*.003;
-  const bandWidth=.018+Math.pow(leftSide,1.18)*.074;
-  const offset=radial-centerline;
-  const mainBand=Math.exp(-Math.pow(offset/bandWidth,2)*1.30);
-  const innerHaze=Math.exp(-Math.pow((offset+bandWidth*.78)/(bandWidth*1.05),2)*1.16)*.27;
-  const outerHaze=Math.exp(-Math.pow((offset-bandWidth*.82)/(bandWidth*1.22),2)*1.12)*.23;
-  const softFilament=Math.exp(-Math.pow((offset+bandWidth*.20)/(bandWidth*.28),2)*1.25)*.18;
-  if(mainBand+innerHaze+outerHaze+softFilament<.004)continue;
+  const lowerArc=Math.exp(-Math.pow(wrap(angle-Math.PI*.5)/.88,2));
+  const upperArc=Math.exp(-Math.pow(wrap(angle+Math.PI*.5)/.82,2));
 
-  // Leave a real missing section on the right edge, with uneven smoky cut ends.
-  const gapCenter=-.055;
-  const gapHalf=.355+
-   .025*Math.sin(angle*9+1.3)+
-   .014*Math.sin(angle*17-.4);
-  const fromGap=Math.abs(wrap(angle-gapCenter))-gapHalf;
-  const gapMask=smooth(-.025,.105,fromGap);
+  // Keep one circular path, but make its band visibly swell as it travels left.
+  // The broad left crescent and fine right edge match the asymmetry in the reference.
+  const centerline=.805+
+   Math.sin(angle*2+.35)*.010+
+   Math.cos(angle*5-1.1)*.005+
+   Math.sin(angle*9+.8)*.0025;
+  const bandWidth=.012+Math.pow(leftSide,1.34)*.142;
+  const edgeNoise=
+   Math.sin(angle*15+radial*7.5)*.0032+
+   Math.cos(angle*23-radial*11)*.0018+
+   Math.sin(x*.071+y*.047)*.0016;
+  const offset=radial-centerline-edgeNoise;
+  const width=Math.max(.009,bandWidth*(.94+.06*Math.sin(angle*11+1.2)));
+
+  // A layered light body: crisp inner filament, broad luminous body, and smoky shoulders.
+  const body=Math.exp(-Math.pow(offset/(width*.92),2)*.78);
+  const brightCore=Math.exp(-Math.pow(offset/(width*.245),2)*1.52);
+  const innerShoulder=Math.exp(-Math.pow((offset+width*.57)/(width*.79),2)*1.08)*.34;
+  const outerShoulder=Math.exp(-Math.pow((offset-width*.61)/(width*.91),2)*1.02)*.38;
+  const innerFilament=Math.exp(-Math.pow((offset+width*.17)/(width*.135),2)*1.22)*.24;
+  const outerFilament=Math.exp(-Math.pow((offset-width*.32)/(width*.16),2)*1.18)*.15;
+  if(body+brightCore+innerShoulder+outerShoulder+innerFilament+outerFilament<.003)continue;
+
+  // The right-hand section is genuinely absent, with uneven smoky cut ends.
+  const gapCenter=-.045;
+  const gapHalf=.405+
+   .018*Math.sin(angle*8+1.1)+
+   .010*Math.sin(angle*17-.6);
+  const gapDistance=Math.abs(wrap(angle-gapCenter))-gapHalf;
+  const gapMask=smooth(-.018,.068,gapDistance);
   if(gapMask<=.002)continue;
 
-  // Keep a soft, organic edge rather than a mathematically perfect neon outline.
+  // Organic light variation, without turning the ring into a regular dashed outline.
   const turbulence=.91+
-   .055*Math.sin(x*.093+y*.057)+
-   .045*Math.cos(x*.047-y*.081)+
+   .045*Math.sin(x*.093+y*.057)+
+   .035*Math.cos(x*.047-y*.081)+
    .035*Math.sin(angle*13+radial*23)+
-   .025*Math.cos(angle*19-radial*17);
-  const breakUp=.79+.21*smooth(.35,.95,turbulence);
-  const body=(mainBand*.94+innerHaze+outerHaze+softFilament)*breakUp;
-  const alpha=Math.min(.92,body*gapMask*(.78+leftSide*.20));
-  if(alpha<.006)continue;
+   .022*Math.cos(angle*19-radial*17);
+  const density=Math.max(.66,Math.min(1.12,turbulence));
+  const sideStrength=.64+.36*leftSide;
+  const light=(body*.30+brightCore*.54+innerShoulder*.30+
+   outerShoulder*.25+innerFilament*.38+outerFilament*.26);
+  const alpha=Math.min(.94,light*density*gapMask*sideStrength);
+  if(alpha<.005)continue;
 
-  // Cool silver-white at the right, warming into pale ivory-yellow on the thick left arc.
-  const warmth=.18+.82*Math.pow(leftSide,.85);
-  const highlight=smooth(.24,.90,turbulence)*smooth(.18,.82,mainBand);
+  // Icy white through the thick left arc, with a soft ivory-gold edge above and below.
+  const warmth=Math.min(1,.16+.46*lowerArc+.30*upperArc+.08*leftSide);
+  const highlight=Math.min(1,brightCore*.78+innerFilament*.35);
   const i=(y*size+x)*4;
-  image.data[i]=Math.round(218+warmth*34+highlight*3);
-  image.data[i+1]=Math.round(228+warmth*20+highlight*7);
-  image.data[i+2]=Math.round(243-warmth*47+highlight*8);
+  image.data[i]=Math.round(220+warmth*29+highlight*6);
+  image.data[i+1]=Math.round(231+warmth*17+highlight*8);
+  image.data[i+2]=Math.round(246-warmth*42+highlight*4);
   image.data[i+3]=Math.round(255*alpha);
  }
  textureCtx.putImageData(image,0,0);
@@ -12174,23 +12189,20 @@ function drawVoidDomainInterior(cx,cy,r){
  ctx.drawImage(textures[1],-smokeSize*.525,-smokeSize*.525,smokeSize*1.05,smokeSize*1.05);
  ctx.restore();
 
- // Rebuilt from scratch as one circular, uneven halo: open on the right,
- // gradually thicker toward the left, matching the in-game reference.
+ // The outer halo is measured against the actual inner yellow texture's
+ // rendered centerline, not the black core or the texture canvas boundary.
  const outerRing=getGojoVoidOuterRingTexture();
- // Match the inner yellow smoke ring's centerline radius (1.185×circleR)
- // with an outer-ring centerline exactly 1.5× farther from the domain center.
- // The texture's own ring centerline is 0.805 of its drawn radius.
- const innerRingRadius=circleR*1.185;
- const outerRingSize=innerRingRadius*3/.805;
+ const innerYellowRingDiameter=circleR*2.5*1.185;
+ const outerRingSize=innerYellowRingDiameter*1.75/.805;
  ctx.save();
  ctx.translate(cx,cy);
  ctx.globalCompositeOperation='screen';
- // A restrained haze sits directly under the ring; it no longer forms a second ellipse.
- ctx.filter='blur(6px)';
- ctx.globalAlpha=.32;
+ // Soft volume behind a defined layered crescent.
+ ctx.filter='blur(5px)';
+ ctx.globalAlpha=.34;
  ctx.drawImage(outerRing,-outerRingSize*.5,-outerRingSize*.5,outerRingSize,outerRingSize);
  ctx.filter='none';
- ctx.globalAlpha=.96;
+ ctx.globalAlpha=.98;
  ctx.drawImage(outerRing,-outerRingSize*.5,-outerRingSize*.5,outerRingSize,outerRingSize);
  ctx.restore();
 
