@@ -503,7 +503,7 @@ modifyProjectile(client,payload={}){
    if(target.blueMaxSuckedBy===best.blue.ownerId)target.blueMaxSuckedBy="";
   }
   const eventId="purple-max-"+(++this.purpleMaxSequence);
-  this.purpleMaxClashUntil=now+6550;
+  this.purpleMaxClashUntil=now+7000;
   this.broadcast("combat:purple-max-clash",{
    eventId,x:best.x,y:best.y,
    redSessionId:best.red.ownerId,redProjectileId:best.red.clientId,
