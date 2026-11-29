@@ -4878,6 +4878,8 @@ function syncGojoBlueMaxNetworkPhase(projectile,phase,remaining,duration){
 }
 function receiveOnlineProjectile(data){
  if(!data||!data.sessionId||!data.id)return;
+ // Apply the launch shake before projectile prediction matching can return early.
+ if(String(data.kind||'')==='gojoPurple')game.shake=Math.max(game.shake,14);
  const index=findOnlineProjectileIndex(data.sessionId,data.id);
  if(index>=0){
   const existing=projectiles[index],phaseSync=existing.kind==='blueMax'?syncGojoBlueMaxNetworkPhase(existing,data.phase,data.phaseRemaining,data.phaseDuration):null;
@@ -4892,7 +4894,6 @@ function receiveOnlineProjectile(data){
  }
  const owner=onlineRemotePlayers.get(data.sessionId)||Object.assign(makeFighter('enemy','vessel',Number(data.x)||0,Number(data.y)||0),{onlineSessionId:data.sessionId});
  const x=Number(data.x)||0,y=Number(data.y)||0,kind=String(data.kind||'projectile');
- if(kind==='gojoPurple')game.shake=Math.max(game.shake,14);
  const targetId=String(data.targetId||''),targetRef=targetId===onlineSessionId?player:onlineRemotePlayers.get(targetId)||player;
  let predictedIndex=-1,predictedDistance=520;
  for(let i=0;i<projectiles.length;i++){
