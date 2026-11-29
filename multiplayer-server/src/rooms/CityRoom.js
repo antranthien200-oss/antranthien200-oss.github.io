@@ -23,7 +23,7 @@ export class CityRoom extends Room{
  onCreate(){
   this.maxClients=MAX_PLAYERS;
   const initial=new CityState();initial.world=new WorldState();this.setState(initial);
-  this.lastUpdateAt=new Map();this.lastActivityAt=new Map();this.lastCarControlAt=new Map();this.lastHitAt=new Map();this.lastPropHitAt=new Map();this.lastActionAt=new Map();this.blackFlashFollowUps=new Map();this.lastBuildingAt=new Map();this.projectiles=new Map();this.fireZones=new Map();this.domainClashes=new Map();this.projectileBatchAt=0;this.domainTickAt=0;this.shrineTickAt=0;this.sukunaFireArrowCasts=new Map();this.projectileSequence=0;this.kingSessionId="";
+  this.lastUpdateAt=new Map();this.lastActivityAt=new Map();this.lastCarControlAt=new Map();this.lastHitAt=new Map();this.lastPropHitAt=new Map();this.lastActionAt=new Map();this.blackFlashFollowUps=new Map();this.lastBuildingAt=new Map();this.projectiles=new Map();this.fireZones=new Map();this.domainClashes=new Map();this.projectileBatchAt=0;this.domainTickAt=0;this.shrineTickAt=0;this.sukunaFireArrowCasts=new Map();this.projectileSequence=0;this.purpleMaxSequence=0;this.purpleMaxClashUntil=0;this.kingSessionId="";
   BUILDING_LAYOUT.forEach((b,id)=>this.state.world.buildings.set(String(id),new BuildingState()));
   CAR_SPAWNS.forEach(spawn=>{const c=new CarState();c.x=spawn.x;c.y=spawn.y;this.state.world.cars.set(String(spawn.id),c)});
   PROP_SPAWNS.forEach(p=>this.state.world.props.set(String(p.id),new PropState()));
@@ -460,7 +460,61 @@ modifyProjectile(client,payload={}){
    this.broadcast("combat:projectile",{sessionId:ownerId,id:clientId,x,y,vx:projectile.vx,vy:projectile.vy,r:projectile.r,life:projectile.life,maxDistance:projectile.maxDistance,kind:projectile.kind,color:projectile.color,move:projectile.move,aimX:projectile.aimX,aimY:projectile.aimY,targetId:""});
   }
  }
+ resolvePurpleMaxProjectileClashes(dt,now=Date.now()){
+  if(now<(this.purpleMaxClashUntil||0))return false;
+  const blues=Array.from(this.projectiles.values()).filter(p=>p&&p.kind==="blueMax"&&(p.phase==="forming"||p.phase==="active")&&p.life>0);
+  const reds=Array.from(this.projectiles.values()).filter(p=>p&&p.kind==="redmax"&&p.life>0);
+  let best=null,bestGap=Infinity;
+  for(const red of reds){
+   const redOwner=this.state.players.get(red.ownerId);if(!redOwner||redOwner.dead)continue;
+   const redStartX=red.x,redStartY=red.y;
+   const redEndX=red.x+red.vx*60*dt,redEndY=red.y+red.vy*60*dt;
+   for(const blue of blues){
+    const blueOwner=this.state.players.get(blue.ownerId);if(!blueOwner||blueOwner.dead)continue;
+    let blueEndX=blue.x,blueEndY=blue.y;
+    if(blue.phase==="active"){
+     const aimBlend=1-Math.exp(-dt*3.4);
+     const followAimX=blue.followAimX+(blueOwner.aimX-blue.followAimX)*aimBlend;
+     const followAimY=blue.followAimY+(blueOwner.aimY-blue.followAimY)*aimBlend;
+     const dx=followAimX-blue.x,dy=followAimY-blue.y,len=Math.hypot(dx,dy)||1,step=Math.min(len,(blue.followSpeed||520)*dt);
+     blueEndX=clamp(blue.x+dx/len*step,35,WORLD_WIDTH-35);
+     blueEndY=clamp(blue.y+dy/len*step,35,WORLD_HEIGHT-35);
+    }
+    const relativeX=redStartX-blue.x,relativeY=redStartY-blue.y;
+    const relativeVx=(redEndX-redStartX)-(blueEndX-blue.x),relativeVy=(redEndY-redStartY)-(blueEndY-blue.y);
+    const denom=relativeVx*relativeVx+relativeVy*relativeVy;
+    const t=denom>1e-8?clamp(-(relativeX*relativeVx+relativeY*relativeVy)/denom,0,1):0;
+    const redX=redStartX+(redEndX-redStartX)*t,redY=redStartY+(redEndY-redStartY)*t;
+    const blueX=blue.x+(blueEndX-blue.x)*t,blueY=blue.y+(blueEndY-blue.y)*t;
+    const gap=Math.hypot(redX-blueX,redY-blueY);
+    const hitRadius=Math.max(72,(Number(red.hitRadius)||Number(red.r)||16)+(Number(blue.hitRadius)||Number(blue.r)||30)+26);
+    if(gap<=hitRadius&&gap<bestGap){
+     const phaseDuration=Math.max(.001,Number(blue.phaseDuration)||.5);
+     const phaseRemaining=Number.isFinite(Number(blue.phaseRemaining))?Number(blue.phaseRemaining):phaseDuration;
+     const elapsed=clamp(phaseDuration-phaseRemaining,0,phaseDuration);
+     const blueFrameIndex=blue.phase==="forming"?Math.min(19,Math.floor(clamp(elapsed/phaseDuration,0,.999999)*20)):20;
+     bestGap=gap;best={red,blue,x:blueX,y:blueY,blueFrameIndex};
+    }
+   }
+  }
+  if(!best)return false;
+  this.projectiles.delete(best.red.id);this.projectiles.delete(best.blue.id);
+  for(const target of this.state.players.values()){
+   if(target.blueMaxSuckedBy===best.blue.ownerId)target.blueMaxSuckedBy="";
+  }
+  const eventId="purple-max-"+(++this.purpleMaxSequence);
+  this.purpleMaxClashUntil=now+6550;
+  this.broadcast("combat:purple-max-clash",{
+   eventId,x:best.x,y:best.y,
+   redSessionId:best.red.ownerId,redProjectileId:best.red.clientId,
+   blueSessionId:best.blue.ownerId,blueProjectileId:best.blue.clientId,
+   bluePhase:best.blue.phase,bluePhaseDuration:best.blue.phaseDuration,
+   bluePhaseRemaining:best.blue.phaseRemaining,blueFrameIndex:best.blueFrameIndex,serverTime:now
+  });
+  return true;
+ }
  tickProjectiles(dt,now=Date.now()){
+  this.resolvePurpleMaxProjectileClashes(dt,now);
   const end=(p,event="combat:projectile-end",extra={})=>{
    this.projectiles.delete(p.id);
    this.broadcast(event,{sessionId:p.ownerId,id:p.clientId,x:p.x,y:p.y,...extra});
