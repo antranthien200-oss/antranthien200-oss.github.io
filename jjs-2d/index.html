@@ -5098,6 +5098,7 @@ function bindOnlineRoom(client,room){
   else playYujiManjiCounterResponse(defender,attacker,false);
  });
  room.onMessage('combat:projectile',receiveOnlineProjectile);
+  room.onMessage('combat:purple-max-clash',receiveOnlinePurpleMaxClash);
   room.onMessage('combat:door-trap',data=>{if(!data||!Number.isFinite(Number(data.x))||!Number.isFinite(Number(data.y)))return;const owner=data.sessionId===onlineSessionId?player:onlineRemotePlayers.get(data.sessionId)||null;doorTraps.push({x:Number(data.x),y:Number(data.y),life:clamp(Number(data.life)||1.25,.1,2),owner,hit:true})});
  room.onMessage('combat:projectile-state',data=>{for(const state of data&&data.projectiles||[]){const i=findOnlineProjectileIndex(state.sessionId,state.id);if(i>=0){const p=projectiles[i];p.networkX=Number(state.x)||p.x;p.networkY=Number(state.y)||p.y;p.networkLife=Number(state.life)||p.life;p.networkVx=Number(state.vx)||p.networkVx||p.vx;p.networkVy=Number(state.vy)||p.networkVy||p.vy;if(typeof state.phase==='string'){if(p.kind==='blueMax')syncGojoBlueMaxNetworkPhase(p,state.phase,state.phaseRemaining,state.phaseDuration);else{p.networkPhase=state.phase;p.networkPhaseRemaining=Number.isFinite(Number(state.phaseRemaining))?Number(state.phaseRemaining):p.networkPhaseRemaining;p.networkPhaseDuration=Number.isFinite(Number(state.phaseDuration))?Number(state.phaseDuration):p.networkPhaseDuration}}p.travelled=Number(state.travelled)||p.travelled||0;p.maxDistance=Number(state.maxDistance)||p.maxDistance||700;p.golden=!!state.golden;p.domainBound=!!state.domainBound;p.rideVariant=!!state.rideVariant;p.altitude=p.kind==='tenNue'?Math.sin(Math.PI*clamp(p.travelled/p.maxDistance,0,1))*175:p.altitude||0}}});
  room.onMessage('combat:projectile-hit',data=>removeOnlineProjectile(data,true));
@@ -5759,18 +5760,40 @@ function findPurpleMaxCollision(red,startX,startY,endX,endY){
  }
  return best;
 }
-function beginPurpleMaxCollision(red,blue,x,y){
+function beginPurpleMaxCollision(red,blue,x,y,serverEvent=null){
  if(game.purpleMaxClash||!red||!blue)return false;
- const blueStartFrame=getGojoBlueMaxCurrentFrameIndex(blue);
+ const blueStartFrame=serverEvent&&Number.isFinite(Number(serverEvent.blueFrameIndex))?clamp(Number(serverEvent.blueFrameIndex),0,20):getGojoBlueMaxCurrentFrameIndex(blue);
+ const serverElapsed=serverEvent&&Number.isFinite(Number(serverEvent.serverTime))?clamp((Date.now()-Number(serverEvent.serverTime))/1000,0,6.55):0;
  const event={x:clamp(Number(x)||0,24,WORLD.w-24),y:clamp(Number(y)||0,24,WORLD.h-24),
-  startTime:game.time,formationDuration:.62,morphDuration:.62,growthDuration:2.65,fadeDuration:.85,holdDuration:.28,fadeOutDuration:1.05,recoverDuration:1.1,
+  startTime:game.time-serverElapsed,formationDuration:.62,morphDuration:.62,growthDuration:2.65,fadeDuration:.85,holdDuration:.28,fadeOutDuration:1.05,recoverDuration:1.1,
   cameraStartX:Number.isFinite(camera.x)?camera.x:(player?player.x:x),cameraStartY:Number.isFinite(camera.y)?camera.y:(player?player.y:y),
-  cameraBlend:0,cameraZoom:1,rotation:0,formationProgress:0,formationStartFrame:blueStartFrame,blueActiveFrameIndex:20,growthProgress:0,startOrbScale:1,orbScale:1,purpleMix:0,whiteAlpha:0,particleTimer:0,
-  phase:'form',orbHidden:false,detonated:false,redOwner:red.owner||null,blueOwner:blue.owner||null,maxOrbScale:9.5,maxCameraZoom:clamp((205*1.5*9.5)/(Math.max(260,W)*.78*(mobileControlsEnabled?MOBILE_CAMERA_ZOOM:1)),1.65,7.5)};
+  cameraBlend:0,cameraZoom:1,rotation:serverElapsed*3.85,formationProgress:0,formationStartFrame:blueStartFrame,blueActiveFrameIndex:20,growthProgress:0,startOrbScale:1,orbScale:1,purpleMix:0,whiteAlpha:0,particleTimer:0,
+  phase:'form',orbHidden:false,detonated:false,redOwner:red.owner||null,blueOwner:blue.owner||null,serverEventId:serverEvent?String(serverEvent.eventId||''):'',maxOrbScale:9.5,maxCameraZoom:clamp((205*1.5*9.5)/(Math.max(260,W)*.78*(mobileControlsEnabled?MOBILE_CAMERA_ZOOM:1)),1.65,7.5)};
  game.purpleMaxClash=event;red.purpleMaxConsumed=true;red.finished=true;red.life=0;
  blue.purpleMaxConsumed=true;blue.finished=true;blue.life=0;blue.vx=0;blue.vy=0;releaseGojoBlueMaxVisual(blue);
  game.shake=Math.max(game.shake,22);burst(event.x,event.y,'#a77be8',24,8);burst(event.x,event.y,'#d3c0ff',12,5);
  return true;
+}
+function receiveOnlinePurpleMaxClash(data){
+ if(!onlineMode||!data||!Number.isFinite(Number(data.x))||!Number.isFinite(Number(data.y)))return;
+ const eventId=String(data.eventId||'');
+ if(game.purpleMaxClash&&(!eventId||game.purpleMaxClash.serverEventId===eventId))return;
+ const redSessionId=String(data.redSessionId||''),redProjectileId=String(data.redProjectileId||'');
+ const blueSessionId=String(data.blueSessionId||''),blueProjectileId=String(data.blueProjectileId||'');
+ const ownerFor=sessionId=>sessionId===onlineSessionId?player:(onlineRemotePlayers.get(sessionId)||null);
+ const red=projectiles.find(p=>p&&p.networkSessionId===redSessionId&&p.networkId===redProjectileId)||{kind:'redmax',owner:ownerFor(redSessionId),life:1,finished:false};
+ const blue=projectiles.find(p=>p&&p.networkSessionId===blueSessionId&&p.networkId===blueProjectileId)||{kind:'blueMax',owner:ownerFor(blueSessionId),phase:String(data.bluePhase||'active'),phaseDuration:Number(data.bluePhaseDuration)||3,phaseRemaining:Number(data.bluePhaseRemaining)||0,life:1,finished:false};
+ if(!red.owner)red.owner=ownerFor(redSessionId);if(!blue.owner)blue.owner=ownerFor(blueSessionId);
+ for(let i=projectiles.length-1;i>=0;i--){
+  const shot=projectiles[i];
+  const removeRed=shot&&shot.networkSessionId===redSessionId&&shot.networkId===redProjectileId;
+  const removeBlue=shot&&shot.networkSessionId===blueSessionId&&shot.networkId===blueProjectileId;
+  if(!removeRed&&!removeBlue)continue;
+  if(removeBlue&&shot.kind==='blueMax')releaseGojoBlueMaxVisual(shot);
+  shot.purpleMaxConsumed=true;shot.finished=true;shot.life=0;
+  projectiles.splice(i,1);
+ }
+ beginPurpleMaxCollision(red,blue,Number(data.x),Number(data.y),data);
 }
 function annihilatePurpleMaxWorld(event){
  if(!event||event.detonated)return;event.detonated=true;
@@ -8024,10 +8047,7 @@ function updateProjectiles(dt){
     }
     if(Number.isFinite(p.networkPhaseDuration))p.phaseDuration=p.networkPhaseDuration;
    }
-   if(p.kind==='redmax'&&!game.purpleMaxClash){
-    const clash=findPurpleMaxCollision(p,p._purpleFrameStartX??p.x,p._purpleFrameStartY??p.y,p.x,p.y);
-    if(clash){beginPurpleMaxCollision(p,clash.projectile,clash.x,clash.y);projectiles.splice(i,1);continue;}
-   }
+   // Online Red/Blue MAX clashes are triggered only by the authoritative server event.
    if(p.kind==='blueMax'){
      if(p.owner)holdGojoBlueMaxVisual(p,p.owner);
      if(p.phase==='active'){
@@ -8097,8 +8117,10 @@ function updateProjectiles(dt){
    p.life-=dt;
    p.phaseElapsed=(Number(p.phaseElapsed)||0)+dt;
    p.phaseRemaining=Math.max(0,(Number(p.phaseRemaining)||0)-dt);
-   const purpleCollision=findPurpleMaxCollision(p,oldX,oldY,p.x,p.y);
-   if(purpleCollision){beginPurpleMaxCollision(p,purpleCollision.projectile,purpleCollision.x,purpleCollision.y);projectiles.splice(i,1);continue;}
+   if(!onlineMode){
+    const purpleCollision=findPurpleMaxCollision(p,oldX,oldY,p.x,p.y);
+    if(purpleCollision){beginPurpleMaxCollision(p,purpleCollision.projectile,purpleCollision.x,purpleCollision.y);projectiles.splice(i,1);continue;}
+   }
    let hitTarget=null,best=Infinity;
    const stepX=p.x-oldX,stepY=p.y-oldY,stepLengthSq=stepX*stepX+stepY*stepY;
    for(const candidate of tenTargets(p.owner)){
