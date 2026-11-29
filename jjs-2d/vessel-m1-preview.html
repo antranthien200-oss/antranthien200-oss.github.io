@@ -4953,7 +4953,7 @@ function removeOnlineProjectile(data,hit=false){
    return;
   }
   projectiles.splice(index,1);
-  if(hit){if(p.kind==='red'||p.kind==='redmax')spawnGojoRedExplosionFx(x,y,p.kind==='redmax');else burst(x,y,p.color||'#b8e8ff',14,4);if(data.sessionId!==onlineSessionId)game.shake=Math.max(game.shake,1.5)}
+  if(hit){if(p.kind==='red'||p.kind==='redmax')spawnGojoRedExplosionFx(x,y,p.kind==='redmax');else if(p.kind!=='gojoPurple')burst(x,y,p.color||'#b8e8ff',14,4);if(data.sessionId!==onlineSessionId)game.shake=Math.max(game.shake,1.5)}
  }
 }
 function bindOnlineRoom(client,room){if(SUKUNA_PREVIEW_MODE)return;
@@ -5988,10 +5988,10 @@ function damage(target,amount,source,opts={}){
  if(!target.awakened)target.meter=clamp(target.meter+amount*.42,0,100);
  if(source&&!source.awakened)source.meter=clamp(source.meter+amount*.58,0,100);
  if(!suppressHitFeedback){
-  burst(target.x,target.y,opts.color||'#fff',opts.grabHit?2:opts.big?22:10,opts.grabHit?2.2:opts.big?6:3);
+  if(!opts.suppressHitParticles)burst(target.x,target.y,opts.color||'#fff',opts.grabHit?2:opts.big?22:10,opts.grabHit?2.2:opts.big?6:3);
   popText(target.x,target.y-38,jackpotProtected&&target.jackpot?'RCT':`-${Math.round(amount)}`,opts.color||'#fff',opts.big?22:15);
  }
- if(opts.big){game.shake=Math.max(game.shake,9);game.hitStop=Math.max(game.hitStop,.045);if(!opts.grabHit)addDebris(target.x,target.y,'#c9cbd0',8)}
+ if(opts.big){game.shake=Math.max(game.shake,9);game.hitStop=Math.max(game.hitStop,.045);if(!opts.grabHit&&!opts.suppressHitParticles)addDebris(target.x,target.y,'#c9cbd0',8)}
  if(target.hp<=0){cleanupFighterDeath(target);target.dead=true;target.respawn=target.isTrainingDummy?2.4:2.5;if(target.isTrainingDummy){popText(target.x,target.y-75,'DUMMY DOWN','#aaf4e8',22)}else{popText(target.x,target.y-65,'K.O','#ffcf75',28);if(source===player){game.kills++;showCombatAnnouncement('K.O','ko');showToast('K.O · '+game.kills,1000)}}}
  if(!opts.suppressHudUpdate)updateHud();
 }
@@ -7981,7 +7981,7 @@ function updateProjectiles(dt){
      const along=clamp(((target.x-sx0)*stepX+(target.y-sy0)*stepY)/stepLengthSq,0,1),nearX=sx0+stepX*along,nearY=sy0+stepY*along;
      if(Math.hypot(target.x-nearX,target.y-nearY)>p.hitRadius+23)continue;
      p.hitTargets.add(target);
-     damage(target,70,p.owner,{stun:.9,kx:Math.cos(Math.atan2(p.vy,p.vx))*15,ky:Math.sin(Math.atan2(p.vy,p.vx))*15,color:'#a65cff',big:true,unblockable:true,ignoreInvuln:true,damageType:'explosion'});
+     damage(target,70,p.owner,{stun:.9,kx:Math.cos(Math.atan2(p.vy,p.vx))*15,ky:Math.sin(Math.atan2(p.vy,p.vx))*15,color:'#a65cff',big:true,unblockable:true,ignoreInvuln:true,damageType:'explosion',suppressHitParticles:true});
     }
    }
    const outside=p.x<20||p.y<20||p.x>WORLD.w-20||p.y>WORLD.h-20;
