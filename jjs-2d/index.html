@@ -4084,7 +4084,7 @@ const nativeProjectilePush=projectiles.push.bind(projectiles);
 let onlineProjectileCounter=0;
 projectiles.push=(...items)=>nativeProjectilePush(...items.map(p=>{
  const shot={...p,targetRef:p.targetRef||(p.owner===player?targetOf(player):null)};
- const networkKinds=['trashCan','trashJunk','red','fire','blueMax','redmax','hollow','tenNue','bloodBomb','bloodBombProjectile','sukunaFireArrow','soul','bodyrepel','pebble','bloodBeam','ball'];
+ const networkKinds=['trashCan','trashJunk','red','fire','blueMax','redmax','hollow','gojoPurple','tenNue','bloodBomb','bloodBombProjectile','sukunaFireArrow','soul','bodyrepel','pebble','bloodBeam','ball'];
  if(onlineMode&&shot.owner&&shot.owner!==player&&networkKinds.includes(String(shot.kind||''))&&(shot.owner.onlineActionReplay===true||Number(shot.owner.onlineActionReplayUntil)>performance.now())){shot.networkReplayPlaceholder=true;return shot}
  if(onlineMode&&onlineRoom&&shot.owner===player&&networkKinds.includes(String(shot.kind||''))){
   const move=String(shot.owner.motion&&shot.owner.motion.name||shot.owner.onlineLastMove||'').slice(0,48);
@@ -4095,8 +4095,8 @@ projectiles.push=(...items)=>nativeProjectilePush(...items.map(p=>{
    shot.vx=vx;shot.vy=vy;
    const id=String(++onlineProjectileCounter);
    shot.networkId=id;shot.networkSessionId=onlineSessionId;shot.serverOwnedVisual=true;
-   const hitTuning=({trashCan:{hitStun:.78,knockbackScale:.78,unblockable:true,damageType:'projectile'},trashJunk:{hitStun:.38,knockbackScale:.7,damageType:'bullet'},red:{hitStun:.38,knockback:18,knockbackScale:1,damageType:'explosion',blockedDamage:6.25},fire:{hitStun:.8,knockbackScale:.65,unblockable:true,damageType:'explosion'},blueMax:{hitStun:.28,knockback:.8,knockbackScale:0,unblockable:true,ignoreInvuln:true,damageType:'melee',pullRadius:420,pullForce:.06,damageRadius:165,followSpeed:950,activeDuration:3,collapseDuration:2},redmax:{hitStun:.8,knockbackScale:.55,unblockable:true,damageType:'explosion'},hollow:{hitStun:.9,knockbackScale:.7,unblockable:true,damageType:'explosion'},tenNue:{hitStun:.95,knockbackScale:1,unblockable:true,damageType:'projectile'},bloodBomb:{hitStun:.6,knockback:10,unblockable:true,damageType:'explosion'},bloodBombProjectile:{hitStun:.55,knockback:9,damageType:'melee'},soul:{hitStun:.38,knockbackScale:.7*(Number(shot.knockback)||1),damageType:'bullet'},bodyrepel:{hitStun:.38,knockbackScale:.7*(Number(shot.knockback)||1),damageType:'bullet'},pebble:{hitStun:.38,knockbackScale:.7,damageType:'bullet'},bloodBeam:{hitStun:.38,knockbackScale:.7,damageType:'bullet'},ball:{hitStun:.38,knockbackScale:.7,damageType:'bullet'},sukunaFireArrow:{hitStun:.32,knockback:8,damageType:'explosion'}})[shot.kind]||{};
-   try{onlineRoom.send('combat:projectile',{id,move,x:shot.x,y:shot.y,vx,vy,r:shot.r,hitRadius:shot.hitRadius||shot.r,life:shot.life,maxDistance:shot.maxDistance||shot.flightLength||(shot.kind==='blueMax'?1500:shot.kind==='bloodBomb'?1200:shot.kind==='redmax'?900:shot.kind==='hollow'?920:shot.kind==='tenNue'?1000:shot.kind==='sukunaFireArrow'?980:shot.kind==='trashCan'&&shot.golden?4200:700),kind:shot.kind,color:shot.color,phase:shot.phase,phaseRemaining:shot.phaseRemaining,phaseDuration:shot.phaseDuration,activeDuration:shot.activeDuration,collapseDuration:shot.collapseDuration,followSpeed:shot.followSpeed,followAimX:shot.followAimX,followAimY:shot.followAimY,pullRadius:shot.pullRadius,pullForce:shot.pullForce,damageRadius:shot.damageRadius,aimX:aim.x,aimY:aim.y,targetId:shot.targetRef&&shot.targetRef.onlineSessionId||'',damage:shot.damage,knockback:shot.knockback||0,blastRadius:shot.blastRadius,phaseElapsed:shot.phaseElapsed,...hitTuning,golden:!!shot.golden,domainBound:!!shot.domainBound,rideVariant:!!shot.rideOwner})}
+   const hitTuning=({trashCan:{hitStun:.78,knockbackScale:.78,unblockable:true,damageType:'projectile'},trashJunk:{hitStun:.38,knockbackScale:.7,damageType:'bullet'},red:{hitStun:.38,knockback:18,knockbackScale:1,damageType:'explosion',blockedDamage:6.25},fire:{hitStun:.8,knockbackScale:.65,unblockable:true,damageType:'explosion'},blueMax:{hitStun:.28,knockback:.8,knockbackScale:0,unblockable:true,ignoreInvuln:true,damageType:'melee',pullRadius:420,pullForce:.06,damageRadius:165,followSpeed:950,activeDuration:3,collapseDuration:2},redmax:{hitStun:.8,knockbackScale:.55,unblockable:true,damageType:'explosion'},hollow:{hitStun:.9,knockbackScale:.7,unblockable:true,damageType:'explosion'},gojoPurple:{hitStun:.9,knockback:15,knockbackScale:1,unblockable:true,ignoreInvuln:true,damageType:'explosion'},tenNue:{hitStun:.95,knockbackScale:1,unblockable:true,damageType:'projectile'},bloodBomb:{hitStun:.6,knockback:10,unblockable:true,damageType:'explosion'},bloodBombProjectile:{hitStun:.55,knockback:9,damageType:'melee'},soul:{hitStun:.38,knockbackScale:.7*(Number(shot.knockback)||1),damageType:'bullet'},bodyrepel:{hitStun:.38,knockbackScale:.7*(Number(shot.knockback)||1),damageType:'bullet'},pebble:{hitStun:.38,knockbackScale:.7,damageType:'bullet'},bloodBeam:{hitStun:.38,knockbackScale:.7,damageType:'bullet'},ball:{hitStun:.38,knockbackScale:.7,damageType:'bullet'},sukunaFireArrow:{hitStun:.32,knockback:8,damageType:'explosion'}})[shot.kind]||{};
+   try{onlineRoom.send('combat:projectile',{id,move,x:shot.x,y:shot.y,vx,vy,r:shot.r,hitRadius:shot.hitRadius||shot.r,life:shot.life,maxDistance:shot.maxDistance||shot.flightLength||(shot.kind==='blueMax'?1500:shot.kind==='bloodBomb'?1200:shot.kind==='redmax'?900:shot.kind==='hollow'?920:shot.kind==='gojoPurple'?2200:shot.kind==='tenNue'?1000:shot.kind==='sukunaFireArrow'?980:shot.kind==='trashCan'&&shot.golden?4200:700),kind:shot.kind,color:shot.color,phase:shot.phase,phaseRemaining:shot.phaseRemaining,phaseDuration:shot.phaseDuration,activeDuration:shot.activeDuration,collapseDuration:shot.collapseDuration,followSpeed:shot.followSpeed,followAimX:shot.followAimX,followAimY:shot.followAimY,pullRadius:shot.pullRadius,pullForce:shot.pullForce,damageRadius:shot.damageRadius,aimX:aim.x,aimY:aim.y,targetId:shot.targetRef&&shot.targetRef.onlineSessionId||'',damage:shot.damage,knockback:shot.knockback||0,blastRadius:shot.blastRadius,phaseElapsed:shot.phaseElapsed,...hitTuning,golden:!!shot.golden,domainBound:!!shot.domainBound,rideVariant:!!shot.rideOwner})}
    catch(error){shot.serverOwnedVisual=false;console.warn('Online projectile registration failed',error)}
   }
  }
@@ -4982,7 +4982,7 @@ function receiveOnlineProjectile(data){
   const d=Math.hypot((Number(candidate.x)||0)-x,(Number(candidate.y)||0)-y);
   if(d<=predictedDistance){predictedDistance=d;predictedIndex=i}
  }
- const authoritative={x,y,networkX:x,networkY:y,vx:Number(data.vx)||0,vy:Number(data.vy)||0,r:Number(data.r)||18,life:Number(data.life)||1.2,maxDistance:Number(data.maxDistance)||700,owner,targetRef,kind,color:String(data.color||'#b8e8ff'),phase:String(data.phase||'active'),phaseRemaining:Number.isFinite(Number(data.phaseRemaining))?Number(data.phaseRemaining):0,phaseDuration:Number.isFinite(Number(data.phaseDuration))?Number(data.phaseDuration):0,networkPhase:String(data.phase||'active'),networkPhaseRemaining:Number.isFinite(Number(data.phaseRemaining))?Number(data.phaseRemaining):0,networkPhaseDuration:Number.isFinite(Number(data.phaseDuration))?Number(data.phaseDuration):0,golden:!!data.golden,domainBound:!!data.domainBound,rideVariant:!!data.rideVariant,networkId:String(data.id),networkSessionId:String(data.sessionId),serverOwnedVisual:true,networkReplayPlaceholder:false};
+ const authoritative={x,y,networkX:x,networkY:y,vx:Number(data.vx)||0,vy:Number(data.vy)||0,r:Number(data.r)||18,life:Number(data.life)||1.2,maxDistance:Number(data.maxDistance)||700,owner,targetRef,kind,color:String(data.color||'#b8e8ff'),phase:String(data.phase||'active'),phaseRemaining:Number.isFinite(Number(data.phaseRemaining))?Number(data.phaseRemaining):0,phaseDuration:Number.isFinite(Number(data.phaseDuration))?Number(data.phaseDuration):0,networkPhase:String(data.phase||'active'),networkPhaseRemaining:Number.isFinite(Number(data.phaseRemaining))?Number(data.phaseRemaining):0,networkPhaseDuration:Number.isFinite(Number(data.phaseDuration))?Number(data.phaseDuration):0,golden:!!data.golden,domainBound:!!data.domainBound,rideVariant:!!data.rideVariant,networkId:String(data.id),networkSessionId:String(data.sessionId),serverOwnedVisual:true,networkReplayPlaceholder:false,rotation:0,spin:15,trailWidth:307.5,trailPoints:[],trailTimer:0,phase:'active',hitTargets:new Set()};
  if(predictedIndex>=0){Object.assign(projectiles[predictedIndex],authoritative);return}
  nativeProjectilePush({...authoritative,travelled:0,rotation:0,spin:22});
 }
@@ -5020,6 +5020,10 @@ function removeOnlineProjectile(data,hit=false){
  const index=findOnlineProjectileIndex(data.sessionId,data.id);
  if(index>=0){
   const p=projectiles[index],x=Number.isFinite(Number(data.x))?Number(data.x):p.x,y=Number.isFinite(Number(data.y))?Number(data.y):p.y;
+  if(p.kind==='gojoPurple'&&!hit){
+   p.x=x;p.y=y;p.networkX=x;p.networkY=y;p.phase='collapse';p.phaseElapsed=0;p.phaseDuration=.5;p.phaseRemaining=.5;p.life=.5;p.vx=0;p.vy=0;
+   return;
+  }
   projectiles.splice(index,1);
   if(hit){if(p.kind==='red'||p.kind==='redmax')spawnGojoRedExplosionFx(x,y,p.kind==='redmax');else burst(x,y,p.color||'#b8e8ff',14,4);if(data.sessionId!==onlineSessionId)game.shake=Math.max(game.shake,1.5)}
  }
@@ -7253,7 +7257,15 @@ if(f.skillCd[idx]>0)return;const gojoBlueMaxComboAim=gojoBlueMaxMobileComboOrb?{
     },950);
     f.skillCd[idx]=10;
    }
-   if(idx===2){f.attackAnim=.75;f.invuln=.22;burst(f.x,f.y,'#bd9dff',26,6);schedule(()=>{if(!f.dead)projectiles.push({x:f.x+Math.cos(angle)*42,y:f.y+Math.sin(angle)*42,vx:Math.cos(angle)*16,vy:Math.sin(angle)*16,r:34,life:3.4,maxDistance:920,travelled:0,owner:f,kind:'hollow',damage:70,color:'#c7a7ff'})},620);f.skillCd[idx]=40;game.shake=7}
+   if(idx===2){
+     const windup=1.34,serial=(f.gojoPurpleSerial||0)+1;
+     f.gojoPurpleSerial=serial;f.gojoPurpleCast={serial,elapsed:0,launchAt:windup,launched:false,smashFx:false};
+     f.skillCd[idx]=40;f.skillInputLocked=true;f.attackType='skill';f.block=false;f.vx=0;f.vy=0;f.jump=0;f.jumpV=0;
+     f.attackAnim=windup;f.invuln=Math.max(f.invuln,.12);
+     setMotion(f,'gojoPurpleCast',windup,angle,t);
+     showToast('HOLLOW PURPLE · FORMING',800);
+     return;
+    }
    if(idx===3){if(startDomain(f,'void',14,1.25,.35,555,1))f.skillCd[idx]=120}
   }return;
  }
@@ -7426,7 +7438,7 @@ if(f.char==='choso'){
  }finally{activeSkillScheduleOwner=previousSkillScheduleOwner}
 }
 
-function handleInput(dt){if(!game.started||game.paused||game.over||game.cutsceneTimer>0)return;document.body.classList.toggle('mobile-driving',!!(mobileControlsEnabled&&player&&player.vehicle));syncMobileVehicleButton();if(player&&player.vehicleTransition){mouse.pending=false;mouse.buffer=0;return}if(player&&player.vehicle){if(mouse.pending){mouse.pending=false;mouse.buffer=0;useAttack(player,'m1');return}if(keys.has('q')){keys.delete('q');useAttack(player,'dash');return}mouse.pending=false;mouse.buffer=0;updateDrivenVehicle(player,dt);return}if(player&&player.vesselAwakenSequence){player.vx=0;player.vy=0;return}if(player.skillInputLocked&&!player.motion)player.skillInputLocked=false;const gojoBlueMaxMobileControl=getGojoBlueMaxMobileProjectile(player),skillInputLocked=!!(player.skillInputLocked&&player.motion),m1InputLocked=isM1Motion(player),grabInputLocked=!!player.grabbedBy,movementLocked=skillInputLocked||grabInputLocked||!!gojoBlueMaxMobileControl,actionLocked=skillInputLocked||grabInputLocked||m1InputLocked||!!gojoBlueMaxMobileControl;if(keys.has('q')){keys.delete('q');if(!player.dead&&!m1InputLocked&&!grabInputLocked)useAttack(player,'dash')}let x=0,y=0;if(!movementLocked){if(movementKeys.has('w')||movementKeys.has('arrowup'))y--;if(movementKeys.has('s')||movementKeys.has('arrowdown'))y++;if(movementKeys.has('a')||movementKeys.has('arrowleft'))x--;if(movementKeys.has('d')||movementKeys.has('arrowright'))x++;if(mobileControlsEnabled&&mobileJoyPointer!==null){x+=mobileMove.x;y+=mobileMove.y}}let l=Math.hypot(x,y)||1;x/=l;y/=l;
+function handleInput(dt){if(!game.started||game.paused||game.over||game.cutsceneTimer>0)return;document.body.classList.toggle('mobile-driving',!!(mobileControlsEnabled&&player&&player.vehicle));syncMobileVehicleButton();if(player&&player.vehicleTransition){mouse.pending=false;mouse.buffer=0;return}if(player&&player.vehicle){if(mouse.pending){mouse.pending=false;mouse.buffer=0;useAttack(player,'m1');return}if(keys.has('q')){keys.delete('q');useAttack(player,'dash');return}mouse.pending=false;mouse.buffer=0;updateDrivenVehicle(player,dt);return}if(player&&player.vesselAwakenSequence){player.vx=0;player.vy=0;return}if(player.skillInputLocked&&!player.motion)player.skillInputLocked=false;if(player.gojoPurpleCast&&!player.gojoPurpleCast.launched){const purpleAim=aimedAt(player);if(purpleAim&&Number.isFinite(purpleAim.x)&&Number.isFinite(purpleAim.y)){player.face=Math.atan2(purpleAim.y-player.y,purpleAim.x-player.x);if(player.motion&&player.motion.name==='gojoPurpleCast')player.motion.angle=player.face}player.vx=0;player.vy=0}const gojoBlueMaxMobileControl=getGojoBlueMaxMobileProjectile(player),skillInputLocked=!!(player.skillInputLocked&&player.motion),m1InputLocked=isM1Motion(player),grabInputLocked=!!player.grabbedBy,movementLocked=skillInputLocked||grabInputLocked||!!gojoBlueMaxMobileControl,actionLocked=skillInputLocked||grabInputLocked||m1InputLocked||!!gojoBlueMaxMobileControl;if(keys.has('q')){keys.delete('q');if(!player.dead&&!m1InputLocked&&!grabInputLocked)useAttack(player,'dash')}let x=0,y=0;if(!movementLocked){if(movementKeys.has('w')||movementKeys.has('arrowup'))y--;if(movementKeys.has('s')||movementKeys.has('arrowdown'))y++;if(movementKeys.has('a')||movementKeys.has('arrowleft'))x--;if(movementKeys.has('d')||movementKeys.has('arrowright'))x++;if(mobileControlsEnabled&&mobileJoyPointer!==null){x+=mobileMove.x;y+=mobileMove.y}}let l=Math.hypot(x,y)||1;x/=l;y/=l;
  if(player.stun<=0&&!player.grabbedBy&&!player.dead&&player.sukunaFireCast<=0){
   if(!movementLocked){const moveScale=mobileControlsEnabled?1.5:1;player.vx+=x*.8*dt*60*moveScale;player.vy+=y*.8*dt*60*moveScale;}
   const wantsBlock=keys.has('f');
@@ -7708,6 +7720,21 @@ function updateFighter(f,dt){if(f.dead)return;
  if(f.gojoBlueOrb){f.gojoBlueOrb.life=Math.max(0,f.gojoBlueOrb.life-dt);if(f.gojoBlueOrb.life<=0)f.gojoBlueOrb=null}
  if(!onlineMode){f.hpRegenWait=Math.max(0,(f.hpRegenWait||0)-dt);if(!f.jackpot&&f.hp<f.maxHp&&f.hpRegenWait<=0&&!(game.domainClash&&game.domainClash.members.includes(f)))f.hp=Math.min(f.maxHp,f.hp+f.maxHp*.012*dt)}if(f.char==='vessel'&&f.awakened)f.sukunaAwakeningVisualTime=(f.sukunaAwakeningVisualTime??game.time)+dt;if(f.sukunaFireCast>0){f.sukunaFireCast=Math.max(0,f.sukunaFireCast-dt);if(f.sukunaFireCast>0){f.stun=0;f.rooted=0;f.vx=0;f.vy=0;f.jump=0;f.jumpV=0;f.block=false}}if(f.cursedWhiteFlash>0)f.cursedWhiteFlash=Math.max(0,f.cursedWhiteFlash-dt);if(f.yujiCancelBurstFx){f.yujiCancelBurstFx.life-=dt;if(f.yujiCancelBurstFx.life<=0)f.yujiCancelBurstFx=null}for(const key of ['yujiEnergyStrike','yujiBlackFlashFx']){const fx=f[key];if(fx){fx.life-=dt;if(fx.life<=0)f[key]=null}}if(f.yujiCrushSlam){f.yujiCrushSlam.life-=dt;if(f.yujiCrushSlam.life<=0)f.yujiCrushSlam=null}if(f.capturedBy){const h=f.capturedBy;if(h&&!h.dead&&(h.grabTarget===f||(h.vesselAwakenSequence&&h.vesselAwakenSequence.target===f))){f.vx=0;f.vy=0;return}f.capturedBy=null}f.stun=Math.max(0,f.stun-dt);f.ragdollTimer=Math.max(0,(f.ragdollTimer||0)-dt);f.invuln=Math.max(0,f.invuln-dt);f.blockImpact=Math.max(0,(f.blockImpact||0)-dt);updateDomainState(f,dt);updateTenEffects(f,dt);updateTrashManEffects(f,dt);if(f.dead)return;f.attackCd=Math.max(0,f.attackCd-dt);f.pullTimer=Math.max(0,(f.pullTimer||0)-dt);if(f.pullTimer>0&&f.pullSource&&!f.pullSource.dead){const ps=f.pullSource,dx=ps.x-f.x,dy=ps.y-f.y,dd=Math.hypot(dx,dy)||1;if(dd>58){const strength=f.pullStrength||4.5;f.vx=lerp(f.vx,dx/dd*strength,clamp(dt*7,0,1));f.vy=lerp(f.vy,dy/dd*strength,clamp(dt*7,0,1))}}else if(f.pullTimer<=0){f.pullSource=null;f.pullStrength=0}f.comboTimer=Math.max(0,f.comboTimer-dt);f.attackAnim=Math.max(0,f.attackAnim-dt);if(f.motion){
   f.motion.t+=dt;
+  if(f.motion.name==='gojoPurpleCast'&&f.gojoPurpleCast){
+   const cast=f.gojoPurpleCast;cast.elapsed=f.motion.t;f.vx=0;f.vy=0;
+   if(!cast.smashFx&&cast.elapsed>=.84){
+    cast.smashFx=true;game.shake=Math.max(game.shake,5);
+    burst(f.x+Math.cos(f.face)*62,f.y-23+Math.sin(f.face)*62,'#b98cff',12,4);
+    burst(f.x+Math.cos(f.face)*62,f.y-23+Math.sin(f.face)*62,'#f1e8ff',7,2.7);
+   }
+   if(!cast.launched&&cast.elapsed>=cast.launchAt){
+    const launchAngle=Number.isFinite(f.face)?f.face:f.motion.angle,dirX=Math.cos(launchAngle),dirY=Math.sin(launchAngle);
+    const orbX=f.x+dirX*116,orbY=f.y-23+dirY*116;
+    cast.launched=true;f.gojoPurpleCast=null;f.skillInputLocked=false;f.attackType='';
+    projectiles.push({x:orbX,y:orbY,vx:dirX*24,vy:dirY*24,r:102,hitRadius:125,life:3,maxDistance:2200,travelled:0,owner:f,targetRef:null,kind:'gojoPurple',damage:70,color:'#a65cff',phase:'active',phaseElapsed:0,rotation:0,spin:15,trailWidth:307.5,trailPoints:[{x:orbX,y:orbY+23,time:game.time}],trailTimer:.02,hitTargets:new Set()});
+    setMotion(f,'gojoPurple',.42,launchAngle,null);f.attackAnim=.42;game.shake=Math.max(game.shake,7);
+   }
+  }
   if(f.motion.name==='gojoRapidSpin'&&!f.gojoRapidSpinHitTarget&&!(onlineMode&&f.onlineSessionId)){
    // The full 360-degree hand sweep uses a forgiving 150-unit melee contact radius.
    // Search nearby fighters rather than relying only on the cursor-selected target.
@@ -8018,6 +8045,16 @@ function updateGojoBlueMaxProjectile(p,dt){
  return false;
 }
 
+function recordGojoPurpleGroundTrail(p,dt){
+  if(!p.trailPoints)p.trailPoints=[];
+  p.rotation=(Number(p.rotation)||0)+(Number(p.spin)||15)*dt;
+  p.trailTimer=Math.max(0,(Number(p.trailTimer)||0)-dt);
+  const last=p.trailPoints[p.trailPoints.length-1];
+  if(p.trailTimer<=0&&(!last||Math.hypot(p.x-last.x,p.y+23-last.y)>5)){
+   p.trailPoints.push({x:p.x,y:p.y+23,time:game.time});p.trailTimer=.025;
+   if(p.trailPoints.length>180)p.trailPoints.splice(0,p.trailPoints.length-180);
+  }
+ }
 function updateProjectiles(dt){
  for(const shot of projectiles){shot._purpleFrameStartX=shot.x;shot._purpleFrameStartY=shot.y}
  const projectileDamping=Math.pow(.993,dt*60);
@@ -8035,6 +8072,10 @@ function updateProjectiles(dt){
   }
   if(p.serverOwnedVisual){
    if(Number.isFinite(p.networkX)){const blend=clamp(dt*13,0,1);p.x=lerp(p.x,p.networkX,blend);p.y=lerp(p.y,p.networkY,blend)}
+   if(p.kind==='gojoPurple'){
+    if(p.phase==='collapse'){p.phaseElapsed=(Number(p.phaseElapsed)||0)+dt;p.life=Math.max(0,.5-p.phaseElapsed);recordGojoPurpleGroundTrail(p,dt);if(p.life<=0)projectiles.splice(i,1);continue}
+    recordGojoPurpleGroundTrail(p,dt);continue;
+   }
    if(p.kind==='blueMax'&&p.networkPhase){
     p.phase=p.networkPhase;
     // Advance the synced timer locally; each new server snapshot resets it to the authoritative value.
@@ -8068,6 +8109,32 @@ function updateProjectiles(dt){
    if(p.kind==='trashCan')p.rotation=(Number(p.rotation)||0)+(Number(p.spin)||22)*dt;
    p.life=Math.min(Number.isFinite(p.networkLife)?p.networkLife:p.life,Math.max(0,p.life-dt));
    if(p.life<=0){if(p.kind==='blueMax')releaseGojoBlueMaxVisual(p);projectiles.splice(i,1);}
+   continue;
+  }
+  if(p.kind==='gojoPurple'){
+   if(p.phase==='collapse'){
+    p.phaseElapsed=(Number(p.phaseElapsed)||0)+dt;p.life=Math.max(0,(Number(p.phaseDuration)||.5)-p.phaseElapsed);
+    recordGojoPurpleGroundTrail(p,dt);
+    if(p.life<=0)projectiles.splice(i,1);
+    continue;
+   }
+   const oldX=p.x,oldY=p.y;p.x+=p.vx*60*dt;p.y+=p.vy*60*dt;
+   p.travelled=(p.travelled||0)+Math.hypot(p.x-oldX,p.y-oldY);p.life-=dt;recordGojoPurpleGroundTrail(p,dt);
+   if(!onlineMode){
+    const sx0=oldX,sy0=oldY,stepX=p.x-oldX,stepY=p.y-oldY,stepLengthSq=stepX*stepX+stepY*stepY||1;
+    if(!p.hitTargets)p.hitTargets=new Set();
+    for(const target of tenTargets(p.owner)){
+     if(!target||target===p.owner||target.dead||target.vehicle||p.hitTargets.has(target))continue;
+     const along=clamp(((target.x-sx0)*stepX+(target.y-sy0)*stepY)/stepLengthSq,0,1),nearX=sx0+stepX*along,nearY=sy0+stepY*along;
+     if(Math.hypot(target.x-nearX,target.y-nearY)>p.hitRadius+23)continue;
+     p.hitTargets.add(target);
+     damage(target,70,p.owner,{stun:.9,kx:Math.cos(Math.atan2(p.vy,p.vx))*15,ky:Math.sin(Math.atan2(p.vy,p.vx))*15,color:'#a65cff',big:true,unblockable:true,ignoreInvuln:true,damageType:'explosion'});
+    }
+   }
+   const outside=p.x<20||p.y<20||p.x>WORLD.w-20||p.y>WORLD.h-20;
+   if(p.travelled>=(p.maxDistance||2200)||p.life<=0||outside){
+    p.phase='collapse';p.phaseElapsed=0;p.phaseDuration=.5;p.phaseRemaining=.5;p.life=.5;p.vx=0;p.vy=0;
+   }
    continue;
   }
   if(p.kind==='red'){
@@ -10723,7 +10790,7 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
  const liveTarget=gojoBlueMaxOrb?{x:gojoBlueMaxOrb.x,y:gojoBlueMaxOrb.y}:name==='gojoRedMax'?{x:f.x+Math.cos(remoteFacing)*120,y:f.y-23+Math.sin(remoteFacing)*120}:f.char==='honored'&&f.gojoAwakeningAimLocked?{x:f.x+Math.cos(gojoLockedAngle)*120,y:f.y-23+Math.sin(gojoLockedAngle)*120}:isPlayer?aimWorld():(onlineMode&&f.onlineSessionId?{x:f.x+Math.cos(remoteFacing)*120,y:f.y-23+Math.sin(remoteFacing)*120}:(player?{x:player.x,y:player.y-23}:aimWorld()));
  const liveDx=liveTarget.x-f.x,liveDy=liveTarget.y-(f.y-23),liveDistance=Math.hypot(liveDx,liveDy)||1;
  const lockShrineM1=!!(m&&f.char==='vessel'&&f.awakened&&name.startsWith('m1_')&&Number.isFinite(m.angle));
- const useMotionAim=!!(m&&name&&name!=='gojoBlueMax'&&name!=='gojoRedMax'&&Number.isFinite(m.angle)&&((!name.startsWith('m1_')&&!name.startsWith('yutaM1_'))||lockShrineM1));
+ const useMotionAim=!!(m&&name&&name!=='gojoBlueMax'&&name!=='gojoRedMax'&&Number.isFinite(m.angle)&&((!name.startsWith('m1_')&&!name.startsWith('yutaM1_'))||lockShrineM1)&&name!=='gojoPurpleCast');
  const target=useMotionAim?{x:f.x+Math.cos(m.angle)*liveDistance,y:(f.y-23)+Math.sin(m.angle)*liveDistance}:liveTarget;
  const dx=target.x-f.x,dy=target.y-(f.y-23),distance=Math.hypot(dx,dy)||1;
  const nx=dx/distance,ny=dy/distance,px=-ny,py=nx,angle=Math.atan2(ny,nx);
@@ -10987,8 +11054,13 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
     handAScale=1.18;handBScale=.9;handAAngle=angle-.05;
    }else if(name==='gojoRed'){
     handA=P(18+34*pulse,16,-4);handB=P(8+10*(1-smooth),-18,7);handAScale=1.22;
+   }else if(name==='gojoPurpleCast'){
+    const join=smoothstep01(clamp(progress/.48,0,1)),clapHold=smoothstep01(clamp((progress-.62)/.18,0,1));
+    const spread=lerp(18,0,join)*(1-.12*clapHold),forward=lerp(10,30,join);
+    handA=P(forward,spread,-10-4*join);handB=P(forward,-spread,-10-4*join);
+    handAScale=1.22;handBScale=1.22;handAAngle=angle-.08;handBAngle=angle+.08;
    }else if(name==='gojoPurple'){
-    const together=1-Math.abs(progress-.55)*1.8;handA=P(32+24*smooth,12-9*clamp(together,0,1),-8);handB=P(32+24*smooth,-12+9*clamp(together,0,1),-8);handAScale=1.2;handBScale=1.2;
+    handA=P(54,15,-7);handB=P(7,-18,3);handAScale=1.22;handBScale=.92;handAAngle=angle-.05;handBAngle=angle+.12;
    }else if(name==='gojoVoid'){
     // Gojo: one hand rises beside the head for the crossed-finger seal; the other stays low.
     const raise=Math.sin(progress*Math.PI*.5);handA=P(7+8*raise,13,-29-5*raise);handB=P(-7,-28,5);handAScale=1.1;handBScale=.9;
@@ -11507,6 +11579,25 @@ function drawGojoFlashStepAfterimage(f,fx,age){
  drawHeadHands(ghost,true);
  ctx.restore();
 }
+function drawGojoPurpleCastOrbs(f,elapsed=0){
+ if(!f||!f.gojoPurpleCast||f.gojoPurpleCast.launched||f.dead)return;
+ const time=Math.max(0,Number(elapsed)||0),angle=Number.isFinite(f.face)?f.face:0;
+ const nx=Math.cos(angle),ny=Math.sin(angle),px=-ny,py=nx;
+ const centerX=f.x+nx*48,centerY=f.y-23+ny*48;
+ const formEnd=.5,mergeEnd=.84;
+ if(time<mergeEnd){
+  const forming=clamp(time/formEnd,0,1),merge=smoothstep01(clamp((time-formEnd)/(mergeEnd-formEnd),0,1));
+  const side=34*(1-merge),redX=centerX+px*side,redY=centerY+py*side,blueX=centerX-px*side,blueY=centerY-py*side;
+  const frame=Math.min(19,Math.floor(forming*20));
+  const formingOrb={phase:'forming',phaseDuration:.5,phaseRemaining:Math.max(0,.5-time),phaseElapsed:Math.min(.5,time)};
+  drawGojoBlueMaxProjectile(formingOrb,sx(redX),sy(redY),{scale:.62,tint:'red',frameIndex:frame,drawTrail:false});
+  drawGojoBlueMaxProjectile(formingOrb,sx(blueX),sy(blueY),{scale:.62,frameIndex:frame,drawTrail:false});
+ }else{
+  const pop=clamp((time-mergeEnd)/.5,0,1),scale=pop<.55?lerp(0,1.12,smoothstep01(pop/.55)):lerp(1.12,.96,smoothstep01((pop-.55)/.45));
+  const purpleOrb={phase:'active',phaseDuration:.5,phaseRemaining:0};
+  drawGojoBlueMaxProjectile(purpleOrb,sx(centerX),sy(centerY),{scale,tint:'purple',frameIndex:20,rotation:game.time*15,drawTrail:false});
+ }
+}
 function drawFighterMotionOverlays(f){
  if(gojoBlueMaxCharacterRenderFreezeActive)return;
  if(!f||f.dead||f.vehicleTransition||isGojoAwakeningCutscene(f))return;
@@ -11550,6 +11641,7 @@ function drawFighterMotionOverlays(f){
  ctx.save();ctx.translate(x,headY);if(combo)ctx.rotate(angle);
  drawMotionVfx(f,name,progress,getFighterLook(f),vfxFade);
  ctx.restore();
+ if(name==='gojoPurpleCast')drawGojoPurpleCastOrbs(f,m.t);
  if(name==='gojoBlue'||name==='gojoBlueSpin')emitGojoBlueSkillSparks(f,name);
  drawGojoBlueSparks(f);
  // The glass shatter is a foreground layer, drawn after Gojo's body and motion effects.
@@ -12346,7 +12438,16 @@ function drawEffects(){
  }
  drawYutaDomainKatanas();for(const p of projectiles){if(p.purpleMaxConsumed||p.finished)continue;if(activeDomainView&&!domainViewMatches(p.owner,activeDomainView))continue;let x=sx(p.x),y=sy(p.y)-(p.kind==='tenNue'?(p.altitude||0):0);if(!effectsViewportContains(x,y,Math.max(88,p.r||0)+28))continue;ctx.save();ctx.globalAlpha=.88;ctx.shadowBlur=isMobileDevice?0:(p.kind==='blueMax'?0:22);ctx.shadowColor=p.color;ctx.fillStyle=p.color;if(p.kind==='sukunaFireArrow'){ctx.translate(x,y);ctx.rotate(Math.atan2(p.vy,p.vx));ctx.shadowColor='#ff6524';ctx.shadowBlur=isMobileDevice?0:(10);drawSukunaFlameArrowGlyph(0,0,1,1);}else if(p.kind==='tenNue'){ctx.translate(x,y);ctx.rotate(Math.atan2(p.vy,p.vx));drawPixelSpriteGrid(['....BB....','...BMMB...','..BMMMMB..','BBBBMMBBBB','..BMMMMB..','.BBM..MBB.','..B....B..'],0,0,4,{B:'#26364d',M:'#9eb7e4'});ctx.fillStyle='#f5f8ff';ctx.fillRect(7,-5,4,4)}else if(p.kind==='trashCan'){ctx.translate(x,y);ctx.rotate(Number.isFinite(p.rotation)?p.rotation:Math.atan2(p.vy,p.vx));if(p.golden){ctx.fillStyle='#825b18';ctx.fillRect(-18,-14,36,28);ctx.fillStyle='#e9b839';ctx.fillRect(-15,-12,30,24);ctx.fillStyle='#fff0a0';ctx.fillRect(-10,-9,4,19);ctx.fillRect(6,-9,4,19);ctx.fillStyle='#8d6118';ctx.fillRect(-20,-18,40,5);ctx.fillStyle='#ffdc70';ctx.fillRect(-18,-20,36,4);ctx.strokeStyle='#fff1ad';ctx.lineWidth=2;ctx.strokeRect(-15,-12,30,24)}else{ctx.fillStyle='#65717e';ctx.fillRect(-17,-12,34,24);ctx.fillStyle='#c5d0d9';ctx.fillRect(-19,-16,38,5);ctx.fillStyle='#303b47';ctx.fillRect(-11,-7,4,15);ctx.fillRect(4,-7,4,15);ctx.strokeStyle='#edf3f7';ctx.lineWidth=2;ctx.strokeRect(-17,-12,34,24)}}else if(p.kind==='trashJunk'){ctx.translate(x,y);ctx.rotate(Math.atan2(p.vy,p.vx));ctx.fillStyle=p.color;ctx.fillRect(-8,-5,16,10);ctx.fillStyle='#596653';ctx.fillRect(-5,-8,7,5);ctx.fillStyle='#c5d0ab';ctx.fillRect(2,-3,4,3);ctx.strokeStyle='#293229';ctx.lineWidth=1;ctx.strokeRect(-8,-5,16,10)}else if(p.kind==='bloodBomb'||p.kind==='bloodBombProjectile'){drawPixelSpriteGrid(['...BBB...','..BMMMB..','.BMMMMMB.','BMMHHHMMB','BMMHHHMMB','.BMMMMMB.','..BMMMB..','...BBB...'],x,y,4,{B:'#641c35',M:'#d93459',H:'#ffb3c0'});ctx.fillStyle='#ff9eaf';ctx.fillRect(x-3,y-22,6,6)}else if(p.kind==='bloodBeam'){ctx.translate(x,y);ctx.rotate(Math.atan2(p.vy,p.vx));ctx.fillStyle='#e63d5b';ctx.globalAlpha=.9;ctx.fillRect(-28,-7,56,14);ctx.fillStyle='#ffc2cc';ctx.fillRect(-23,-2,46,4)}else if(p.kind==='red'){
    ctx.save();ctx.translate(x,y);drawRedGradientSphere(0,0,13,.96);ctx.restore();
-  }else if(p.kind==='redmax'){drawGojoBlueMaxProjectile(p,x,y,{scale:.5,tint:'red',rotation:p.rotation||0})}else if(p.kind==='blueMax'){drawGojoBlueMaxProjectile(p,x,y)}else if(p.kind==='hollow'){ctx.translate(x,y);ctx.rotate(Math.atan2(p.vy,p.vx));drawPixelSpriteGrid(['...BBBBBBBB...','..BMMMMMMMMB..','.BMMHHHHHHMMB.','BMMHHHHHHHHMMB','BMMMMMMMMMMMMB','.BMMMMMMMMMMB.','..BMMMMMMMMB..','...BBBBBBBB...'],0,0,5,{B:'#413c78',M:'#9488e8',H:'#f5f2ff'})}else if(p.kind==='slash'){ctx.translate(x,y);ctx.rotate(Math.atan2(p.vy,p.vx));ctx.fillStyle='#7e1f36';ctx.fillRect(-39,-6,78,12);ctx.fillStyle=p.color||'#f14b60';ctx.fillRect(-34,-3,68,6);ctx.fillStyle='#fff0f2';ctx.fillRect(-24,-6,38,3)}else{const size=Math.max(3,Math.round(p.r*.32));ctx.fillRect(Math.round((x-size*2)/3)*3,Math.round((y-size*2)/3)*3,size*4,size*4);ctx.fillStyle='#fff';ctx.fillRect(Math.round((x-size*.5)/3)*3,Math.round((y-size*.5)/3)*3,size,size)}ctx.restore()}
+  }else if(p.kind==='redmax'){drawGojoBlueMaxProjectile(p,x,y,{scale:.5,tint:'red',rotation:p.rotation||0})}else if(p.kind==='blueMax'){drawGojoBlueMaxProjectile(p,x,y)}else if(p.kind==='gojoPurple'){
+    if(p.trailPoints&&p.trailPoints.length>1){
+     ctx.save();ctx.globalAlpha=.96;ctx.shadowBlur=0;ctx.strokeStyle='#050407';ctx.lineWidth=Number(p.trailWidth)||307.5;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();
+     for(let j=0;j<p.trailPoints.length;j++){const point=p.trailPoints[j],tx=sx(point.x),ty=sy(point.y);if(j===0)ctx.moveTo(tx,ty);else ctx.lineTo(tx,ty)}
+     ctx.stroke();ctx.restore();
+    }
+    const reverseProgress=p.phase==='collapse'?clamp((Number(p.phaseElapsed)||0)/(Number(p.phaseDuration)||.5),0,1):0;
+    const purpleFrame=p.phase==='collapse'?Math.max(0,19-Math.min(19,Math.floor(reverseProgress*20))):20;
+    drawGojoBlueMaxProjectile({...p,phase:'active'},x,y,{scale:1,tint:'purple',rotation:p.rotation||0,frameIndex:purpleFrame,drawTrail:false});
+   }else if(p.kind==='hollow'){ctx.translate(x,y);ctx.rotate(Math.atan2(p.vy,p.vx));drawPixelSpriteGrid(['...BBBBBBBB...','..BMMMMMMMMB..','.BMMHHHHHHMMB.','BMMHHHHHHHHMMB','BMMMMMMMMMMMMB','.BMMMMMMMMMMB.','..BMMMMMMMMB..','...BBBBBBBB...'],0,0,5,{B:'#413c78',M:'#9488e8',H:'#f5f2ff'})}else if(p.kind==='slash'){ctx.translate(x,y);ctx.rotate(Math.atan2(p.vy,p.vx));ctx.fillStyle='#7e1f36';ctx.fillRect(-39,-6,78,12);ctx.fillStyle=p.color||'#f14b60';ctx.fillRect(-34,-3,68,6);ctx.fillStyle='#fff0f2';ctx.fillRect(-24,-6,38,3)}else{const size=Math.max(3,Math.round(p.r*.32));ctx.fillRect(Math.round((x-size*2)/3)*3,Math.round((y-size*2)/3)*3,size*4,size*4);ctx.fillStyle='#fff';ctx.fillRect(Math.round((x-size*.5)/3)*3,Math.round((y-size*.5)/3)*3,size,size)}ctx.restore()}
  ctx.save();
  for(const p of particles){
   const px=sx(p.x),py=sy(p.y),pad=(p.shape==='flame'?p.size*2:p.size)+6;
