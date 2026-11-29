@@ -3953,13 +3953,13 @@ updateMenuSummary();
 
 let game={started:false,paused:false,over:false,shake:0,shakeTime:0,hitStop:0,last:0,time:0,round:1,kills:0,playerHitStreak:0,playerHitTimer:0,toastTimer:0,combatNoticeTimer:0,playerDeathNotified:false,enemyRespawn:0,cutsceneTimer:0,domainClash:null,purpleMaxClash:null};
 function triggerGojoPurpleLaunchShake(){
- const until=performance.now()+1150;
+ const until=performance.now()+180;
  game.gojoPurpleLaunchShakeUntil=Math.max(Number(game.gojoPurpleLaunchShakeUntil)||0,until);
- game.shake=Math.max(game.shake,14);
+ game.shake=Math.max(game.shake,4.5);
 }
 function maintainGojoPurpleLaunchShake(){
  const remaining=(Number(game.gojoPurpleLaunchShakeUntil)||0)-performance.now();
- if(remaining>0)game.shake=Math.max(game.shake,14*clamp(remaining/220,.2,1));
+ if(remaining>0)game.shake=Math.max(game.shake,4.5*clamp(remaining/180,0,1));
  else game.gojoPurpleLaunchShakeUntil=0;
 }
 
@@ -6149,7 +6149,7 @@ function damage(target,amount,source,opts={}){
   if(!opts.suppressHitParticles)burst(target.x,target.y,opts.color||'#fff',opts.grabHit?2:opts.big?22:10,opts.grabHit?2.2:opts.big?6:3);
   popText(target.x,target.y-38,jackpotProtected&&target.jackpot?'RCT':`-${Math.round(amount)}`,opts.color||'#fff',opts.big?22:15);
  }
- if(opts.big){game.shake=Math.max(game.shake,9);game.hitStop=Math.max(game.hitStop,.045);if(!opts.grabHit&&!opts.suppressHitParticles)addDebris(target.x,target.y,'#c9cbd0',8)}
+ if(opts.big){if(!opts.suppressHitShake)game.shake=Math.max(game.shake,9);game.hitStop=Math.max(game.hitStop,.045);if(!opts.grabHit&&!opts.suppressHitParticles)addDebris(target.x,target.y,'#c9cbd0',8)}
  if(target.hp<=0){cleanupFighterDeath(target);target.dead=true;target.respawn=target.isTrainingDummy?2.4:2.5;if(target.isTrainingDummy){popText(target.x,target.y-75,'DUMMY DOWN','#aaf4e8',22)}else{popText(target.x,target.y-65,'K.O','#ffcf75',28);if(source===player){game.kills++;showCombatAnnouncement('K.O','ko');showToast('K.O · '+game.kills,1000)}}}
  if(!opts.suppressHudUpdate)updateHud();
 }
@@ -8133,7 +8133,7 @@ function updateProjectiles(dt){
      const along=clamp(((target.x-sx0)*stepX+(target.y-sy0)*stepY)/stepLengthSq,0,1),nearX=sx0+stepX*along,nearY=sy0+stepY*along;
      if(Math.hypot(target.x-nearX,target.y-nearY)>p.hitRadius+23)continue;
      p.hitTargets.add(target);
-     damage(target,70,p.owner,{stun:.9,kx:Math.cos(Math.atan2(p.vy,p.vx))*15,ky:Math.sin(Math.atan2(p.vy,p.vx))*15,color:'#a65cff',big:true,unblockable:true,ignoreInvuln:true,damageType:'explosion',suppressHitParticles:true,suppressHitFlash:true});
+     damage(target,70,p.owner,{stun:.9,kx:Math.cos(Math.atan2(p.vy,p.vx))*15,ky:Math.sin(Math.atan2(p.vy,p.vx))*15,color:'#a65cff',big:true,unblockable:true,ignoreInvuln:true,damageType:'explosion',suppressHitParticles:true,suppressHitFlash:true,suppressHitShake:true});
     }
    }
    const outside=p.x<20||p.y<20||p.x>WORLD.w-20||p.y>WORLD.h-20;
