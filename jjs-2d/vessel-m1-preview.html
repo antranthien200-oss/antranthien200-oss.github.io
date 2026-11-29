@@ -11941,7 +11941,7 @@ function getGojoVoidOuterRingTexture(){
   const lowerArc=Math.exp(-Math.pow(wrap(angle-Math.PI*.5)/.86,2));
   const upperArc=Math.exp(-Math.pow(wrap(angle+Math.PI*.5)/.88,2));
 
-  // Circular silhouette, with a broad energy mass building toward the left.
+  // Preserve the circular silhouette and controlled left-heavy crescent thickness.
   const centerline=.62+
    Math.sin(angle*2+.35)*.005+
    Math.cos(angle*5-1.1)*.003+
@@ -11955,18 +11955,27 @@ function getGojoVoidOuterRingTexture(){
   const width=Math.max(.018,bandWidth*(.97+.03*Math.sin(angle*11+1.2)));
   const t=offset/width;
 
-  // A full, soft-edged body rather than a hollow neon stroke.
+  // Main luminous body and small smoke shoulders stay within the existing band.
   const body=1-smooth(.82,1.08,Math.abs(t));
   const innerShoulder=Math.exp(-Math.pow((t+.80)/.25,2))*.22;
   const outerShoulder=Math.exp(-Math.pow((t-.80)/.28,2))*.24;
-  const innerWisp=Math.exp(-Math.pow((t+1.12+.09*Math.sin(angle*8+1.2))/.15,2))*.19;
-  const outerWisp=Math.exp(-Math.pow((t-1.10-.13*Math.sin(angle*7-.7))/.17,2))*.20;
+  const innerWisp=Math.exp(-Math.pow((t+1.02+.07*Math.sin(angle*8+1.2))/.12,2))*.13;
+  const outerWisp=Math.exp(-Math.pow((t-1.01-.08*Math.sin(angle*7-.7))/.13,2))*.14;
   const brightRidge=Math.exp(-Math.pow((t-.20)/.25,2))*.30;
   const fineRidge=Math.exp(-Math.pow((t-.49)/.085,2))*.21;
-  if(body+innerShoulder+outerShoulder+innerWisp+outerWisp+brightRidge+fineRidge<.003)continue;
 
-  // Right edge is an actual open section. Both ends taper into wispy points,
-  // with small irregularities instead of a straight, mechanically sliced cutoff.
+  // Four narrow nested edge layers: inner groove, inner pearl line,
+  // warm outer lip, and a fine silver-white edge highlight.
+  const innerGroove=Math.exp(-Math.pow((t+.77+.012*Math.sin(angle*6))/.078,2))*.48;
+  const innerPearl=Math.exp(-Math.pow((t+.53+.010*Math.cos(angle*7))/.070,2))*.42;
+  const outerGoldLip=Math.exp(-Math.pow((t-.64-.014*Math.sin(angle*5+1))/.085,2))*(.22+.16*leftSide);
+  const outerPearlLip=Math.exp(-Math.pow((t-.86-.010*Math.cos(angle*8))/.060,2))*.46;
+  const outerHairline=Math.exp(-Math.pow((t-.985)/.034,2))*.28;
+  if(body+innerShoulder+outerShoulder+innerWisp+outerWisp+
+     brightRidge+fineRidge+innerGroove+innerPearl+outerGoldLip+
+     outerPearlLip+outerHairline<.003)continue;
+
+  // The right-hand opening remains a real gap, with tapered, irregular ends.
   const gapCenter=-.045;
   const gapHalf=.405+
    .018*Math.sin(angle*8+1.1)+
@@ -11975,7 +11984,7 @@ function getGojoVoidOuterRingTexture(){
   const gapMask=smooth(-.025,.145,gapDistance);
   if(gapMask<=.002)continue;
 
-  // Fine cloudy erosion on the band edges; keep it subtle and attached to the body.
+  // Keep the fine edge contours attached to the smoky body, not detached blobs.
   const turbulence=.94+
    .030*Math.sin(x*.093+y*.057)+
    .024*Math.cos(x*.047-y*.081)+
@@ -11984,31 +11993,41 @@ function getGojoVoidOuterRingTexture(){
   const density=Math.max(.80,Math.min(1.10,turbulence));
   const leftBuild=.72+.28*leftSide;
   const wisps=(innerWisp+outerWisp)*(.30+.70*leftSide);
+  const layeredLight=innerPearl*.26+outerGoldLip*.24+
+   outerPearlLip*.30+outerHairline*.18;
   const light=(body*.88+innerShoulder*.42+outerShoulder*.38+
-   brightRidge*.62+fineRidge*.48+wisps*.34);
+   brightRidge*.62+fineRidge*.48+wisps*.34+layeredLight);
   const alpha=Math.min(.98,light*density*gapMask*leftBuild*1.08);
   if(alpha<.004)continue;
 
-  // Layered color: cool silver outer smoke, warm ivory body, white crest.
+  // Base color moves from cool silver-white into pale ivory-gold toward the left.
   const warmth=Math.min(1,.12+.52*leftSide+.22*lowerArc+.12*upperArc);
   const crest=Math.min(1,brightRidge*.9+fineRidge*.72);
   let red=225+warmth*27+crest*3;
   let green=234+warmth*18+crest*5;
   let blue=249-warmth*34+crest*5;
 
-  // A narrow charcoal-blue inner lip gives the ring a recessed, dimensional edge.
-  const innerShadow=Math.exp(-Math.pow((t+.79)/.13,2))*.47;
-  red=red*(1-innerShadow)+72*innerShadow;
-  green=green*(1-innerShadow)+83*innerShadow;
-  blue=blue*(1-innerShadow)+103*innerShadow;
+  // Recessed blue-grey groove on the inside edge separates the ring layers.
+  const innerShade=innerGroove*.74;
+  red=red*(1-innerShade)+61*innerShade;
+  green=green*(1-innerShade)+75*innerShade;
+  blue=blue*(1-innerShade)+96*innerShade;
 
-  // The outer lip catches colder light; the bright crest remains irregular.
-  const outerSilver=Math.exp(-Math.pow((t-.78)/.17,2))*.22;
-  red=red*(1-outerSilver)+226*outerSilver;
-  green=green*(1-outerSilver)+239*outerSilver;
-  blue=blue*(1-outerSilver)+250*outerSilver;
+  // A narrow pearl line sits beside the groove, not outside the ring silhouette.
+  const innerHighlight=innerPearl*.70;
+  red=red*(1-innerHighlight)+242*innerHighlight;
+  green=green*(1-innerHighlight)+247*innerHighlight;
+  blue=blue*(1-innerHighlight)+255*innerHighlight;
 
-  // A faint ivory-gold underlayer gathers along the lower-left curve.
+  // Warm lip and two fine cool-white contours create the layered outer edge.
+  const goldLip=outerGoldLip*.48;
+  red+=goldLip*20;green+=goldLip*12;blue-=goldLip*19;
+  const silverLip=outerPearlLip*.64+outerHairline*.58;
+  red=red*(1-silverLip)+246*silverLip;
+  green=green*(1-silverLip)+250*silverLip;
+  blue=blue*(1-silverLip)+255*silverLip;
+
+  // A faint ivory-gold undertone gathers along the lower-left curve.
   const gold=(lowerArc*.16+leftSide*.10)*body;
   red+=gold*18;green+=gold*8;blue-=gold*13;
 
