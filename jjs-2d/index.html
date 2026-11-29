@@ -11976,7 +11976,8 @@ function domainGlow(cx,cy,r,color,alpha=.4){
  ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=g;ctx.fillRect(cx-r,cy-r,r*2,r*2);ctx.restore();
 }
 function drawVoidDomainInterior(cx,cy,r){
- // Keep only the plain black Infinite Void background for the next guided step.
+ const circleR=Math.min(W,H)*.155;
+ const time=game.time||0;
  ctx.save();
  ctx.globalCompositeOperation='source-over';
  ctx.globalAlpha=1;
@@ -11984,6 +11985,43 @@ function drawVoidDomainInterior(cx,cy,r){
  ctx.filter='none';
  ctx.fillStyle='#000000';
  ctx.fillRect(0,0,W,H);
+
+ // A very narrow, pale-yellow smoke halo around the small black center.
+ const smoke=ctx.createRadialGradient(cx,cy,circleR*.92,cx,cy,circleR*1.2);
+ smoke.addColorStop(0,'rgba(255,243,190,0)');
+ smoke.addColorStop(.22,'rgba(255,243,190,.025)');
+ smoke.addColorStop(.48,'rgba(255,239,177,.105)');
+ smoke.addColorStop(.72,'rgba(255,237,170,.045)');
+ smoke.addColorStop(1,'rgba(255,237,170,0)');
+ ctx.fillStyle=smoke;
+ ctx.beginPath();ctx.arc(cx,cy,circleR*1.2,0,Math.PI*2);ctx.fill();
+
+ // Fine broken wisps make the halo read as smoke instead of a solid outline.
+ ctx.save();
+ ctx.lineCap='round';ctx.lineJoin='round';
+ for(let i=0;i<18;i++){
+  const angle=i*Math.PI*2/18+Math.sin(time*.34+i*1.7)*.025;
+  const spread=.10+(i%4)*.035;
+  const radius=circleR*(1.035+Math.sin(i*2.1)*.018);
+  const start=angle-spread*.5,end=angle+spread*.5;
+  const sx0=cx+Math.cos(start)*radius,sy0=cy+Math.sin(start)*radius;
+  const ex=cx+Math.cos(end)*radius,ey=cy+Math.sin(end)*radius;
+  const middle=angle+Math.sin(time*.28+i)*.012;
+  const controlR=radius+Math.sin(time*.42+i*2.3)*1.7;
+  const mx=cx+Math.cos(middle)*controlR,my=cy+Math.sin(middle)*controlR;
+  ctx.globalAlpha=.12+(i%3)*.025;
+  ctx.strokeStyle=i%4===0?'#fff3c5':'#f2e7b5';
+  ctx.lineWidth=.75+(i%3)*.16;
+  ctx.shadowColor='#f1e4ad';
+  ctx.shadowBlur=isMobileDevice?1:4;
+  ctx.beginPath();ctx.moveTo(sx0,sy0);ctx.quadraticCurveTo(mx,my,ex,ey);ctx.stroke();
+ }
+ ctx.restore();
+
+ // The center itself remains completely black with no texture or highlights.
+ ctx.shadowBlur=0;
+ ctx.fillStyle='#000000';
+ ctx.beginPath();ctx.arc(cx,cy,circleR,0,Math.PI*2);ctx.fill();
  ctx.restore();
 }
 let yujiSmokeCloudSprites=null;
