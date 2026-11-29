@@ -5889,7 +5889,7 @@ function drawPurpleMaxClashWorldOrb(){
  drawGojoBlueMaxProjectile(orb,sx(event.x),sy(event.y),{
   scale:event.orbScale||1,tint:'purple',purpleMix:clamp(event.purpleMix||0,0,1),
   frameIndex:isForming?formationFrame:(Number.isFinite(event.blueActiveFrameIndex)?event.blueActiveFrameIndex:20),
-  rotation:event.rotation||0,drawTrail:false
+  rotation:event.rotation||0,drawTrail:false,smooth:true
  });
 }
 let purpleMaxWhiteOverlay=null;
@@ -9673,6 +9673,7 @@ function drawGojoBlueMaxProjectile(p,x,y,options={}){
  ctx.shadowBlur=0;
  ctx.shadowColor='transparent';
  ctx.filter='none';
+ if(options.smooth===true){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high'}
  if(Number.isFinite(Number(options.frameIndex)))frameIndex=clamp(Math.floor(Number(options.frameIndex)),0,40);
  const scale=clamp(Number(options.scale)||1,.05,12);
  if(options.drawTrail!==false)drawGojoBlueMaxTrail(p,options.tint==='red'?'#ff0000':'#ffffff');
