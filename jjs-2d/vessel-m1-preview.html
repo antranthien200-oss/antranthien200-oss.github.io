@@ -12148,6 +12148,13 @@ function renderDomainArenaFrame(f,clashBackgroundOnly=false){
  if(f.domainTimer<=0||!['void','shrine','soul','hakari','yuta','trash'].includes(type))return;
  const cx=focusX,cy=focusY;
  ctx.save();
+ if(type==='void'){
+  // Step 1 of the Infinite Void rework: clear the old environment completely.
+  // Keep the domain layer pure black; fighters and the normal HUD render above it.
+  ctx.fillStyle='#000000';ctx.fillRect(0,0,W,H);
+  ctx.restore();
+  return;
+ }
  // The active domain opens outward from the collapsed cut-in seal.
  if(f.domainFlashTimer>0){const reveal=clamp(1-f.domainFlashTimer/.92,0,1),ease=reveal*reveal*(3-2*reveal),radius=Math.max(2,Math.hypot(W,H)*1.15*ease);ctx.beginPath();ctx.arc(cx,cy,radius,0,Math.PI*2);ctx.clip();}
  // Each domain keeps its own full environment inside its side of a clash.
