@@ -12029,6 +12029,63 @@ function getGojoVoidSmokeTextures(){
  ];
  return gojoVoidSmokeTextures;
 }
+let gojoVoidYellowSmokeTexture=null;
+function getGojoVoidYellowSmokeTexture(){
+ if(gojoVoidYellowSmokeTexture)return gojoVoidYellowSmokeTexture;
+ const size=512,coreRadius=size*.5/1.25;
+ const smooth=t=>t*t*(3-2*t);
+ const smoothRange=(a,b,v)=>{
+  const t=Math.max(0,Math.min(1,(v-a)/(b-a)));
+  return smooth(t);
+ };
+ const makeGrid=(cells,seed)=>{
+  const side=cells+1,data=new Float32Array(side*side);
+  for(let y=0;y<side;y++)for(let x=0;x<side;x++){
+   let n=(x*374761393+y*668265263+seed*1442695041)|0;
+   n=Math.imul(n^(n>>>13),1274126177);n^=n>>>16;
+   data[y*side+x]=(n>>>0)/4294967295;
+  }
+  return {side,cells,data};
+ };
+ const sample=(grid,x,y)=>{
+  const px=x/size*grid.cells,py=y/size*grid.cells;
+  const ix=Math.min(grid.cells-1,Math.floor(px)),iy=Math.min(grid.cells-1,Math.floor(py));
+  const tx=smooth(px-ix),ty=smooth(py-iy),s=grid.side,d=grid.data;
+  const a=d[iy*s+ix],b=d[iy*s+ix+1],c=d[(iy+1)*s+ix],e=d[(iy+1)*s+ix+1];
+  const top=a+(b-a)*tx,bottom=c+(e-c)*tx;
+  return top+(bottom-top)*ty;
+ };
+ const texture=document.createElement('canvas');texture.width=size;texture.height=size;
+ const textureCtx=texture.getContext('2d'),image=textureCtx.createImageData(size,size);
+ const grids=[makeGrid(4,83),makeGrid(9,97),makeGrid(19,113),makeGrid(38,127)];
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  const dx=x-size*.5,dy=y-size*.5,radial=Math.hypot(dx,dy)/coreRadius,angle=Math.atan2(dy,dx);
+  const broad=sample(grids[0],x,y),medium=sample(grids[1],x,y);
+  const detail=sample(grids[2],x,y),fine=sample(grids[3],x,y);
+  const field=broad*.48+medium*.29+detail*.16+fine*.07;
+  const edgeWarp=(sample(grids[1],x,y)-.5)*.095+
+   Math.sin(angle*5+.8)*.018+Math.cos(angle*9-1.1)*.012;
+  const inner=1.005+edgeWarp*.38,outer=1.25+edgeWarp;
+  const innerMask=smoothRange(inner-.035,inner+.07,radial);
+  const outerMask=1-smoothRange(outer-.045,outer+.005,radial);
+  const band=innerMask*outerMask;
+  if(band<=.002)continue;
+  const cloud=smoothRange(.39,.68,field);
+  const clustered=Math.pow(cloud,1.2)*(.58+.42*smoothRange(.30,.82,medium*.65+detail*.35));
+  const alpha=band*clustered*.76;
+  if(alpha<.008)continue;
+  const highlight=smoothRange(.67,.91,field);
+  const index=(y*size+x)*4;
+  // Pale ivory-yellow smoke, never saturated gold.
+  image.data[index]=Math.round(232+highlight*23);
+  image.data[index+1]=Math.round(224+highlight*25);
+  image.data[index+2]=Math.round(190+highlight*28);
+  image.data[index+3]=Math.round(255*Math.min(.76,alpha));
+ }
+ textureCtx.putImageData(image,0,0);
+ gojoVoidYellowSmokeTexture=texture;
+ return texture;
+}
 function drawVoidDomainInterior(cx,cy,r){
  const circleR=Math.min(W,H)*.155;
  const time=game.time||0;
@@ -12041,7 +12098,7 @@ function drawVoidDomainInterior(cx,cy,r){
  ctx.fillStyle='#000000';
  ctx.fillRect(0,0,W,H);
 
- // Smoke is a full-domain cloud field, not an annular halo around the center.
+ // Keep the existing broad silver-blue smoke layers unchanged.
  const textures=getGojoVoidSmokeTextures();
  const smokeSize=Math.max(W,H)*1.72;
  ctx.imageSmoothingEnabled=true;
@@ -12052,7 +12109,6 @@ function drawVoidDomainInterior(cx,cy,r){
  ctx.drawImage(textures[0],-smokeSize*.5,-smokeSize*.5,smokeSize,smokeSize);
  ctx.restore();
 
- // A slower offset layer builds overlapping clouds and irregular light/dark pockets.
  ctx.save();
  ctx.translate(cx+Math.sin(time*.07)*circleR*.22,cy+Math.cos(time*.06)*circleR*.18);
  ctx.rotate(-time*.003+.27);
@@ -12060,7 +12116,18 @@ function drawVoidDomainInterior(cx,cy,r){
  ctx.drawImage(textures[1],-smokeSize*.525,-smokeSize*.525,smokeSize*1.05,smokeSize*1.05);
  ctx.restore();
 
- // The small central void is redrawn last, perfectly black and sharply circular.
+ // Add a separate irregular pale-yellow smoke cloud around the core.
+ // The cloud's outside diameter is exactly 1.25x the black circle's diameter.
+ const yellowSmoke=getGojoVoidYellowSmokeTexture();
+ const yellowSize=circleR*2.5;
+ ctx.save();
+ ctx.translate(cx,cy);
+ ctx.rotate(time*.012);
+ ctx.globalAlpha=.94;
+ ctx.drawImage(yellowSmoke,-yellowSize*.5,-yellowSize*.5,yellowSize,yellowSize);
+ ctx.restore();
+
+ // Draw the original black center last so the smoke never covers it.
  ctx.filter='none';
  ctx.shadowBlur=0;
  ctx.globalAlpha=1;
