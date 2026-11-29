@@ -6910,6 +6910,7 @@ function useAttack(f,kind,networkReplay=false){
   yujiBlackFlashFollowUp||
   (kind==='2'&&f.char==='restless'&&!f.jackpot&&f.feverWindow>0)||
   (kind==='2'&&f.char==='ten'&&(!f.awakened||f.tenBase)&&f.tenToadWindow>0&&f.tenToadTarget&&!f.tenToadTarget.dead);
+ if(!networkReplay&&kind==='dash'&&f.char==='honored'&&f.awakened&&f.gojoPurpleCast&&!f.gojoPurpleCast.launched){f.gojoPurpleDashBuffered=true;return;}
  if(f.skillInputLocked&&f.motion&&kind!=='special'&&!timedComboFollowUp&&!(gojoBlueMaxAbilityLock&&kind==='2')&&!(kind==='dash'&&f.char==='honored'&&f.awakened&&f.motion.name==='gojoPurple'))return;
  // Buffer an early second press so players do not have to hit the exact midpoint frame.
  if(yujiBlackFlashFollowUp&&!(f.blackFlashWindow>0)){f.yujiDivergentAttack.buffered=true;return}
@@ -7269,7 +7270,7 @@ if(f.skillCd[idx]>0)return;const gojoBlueMaxComboAim=gojoBlueMaxMobileComboOrb?{
    }
    if(idx===2){
      const windup=1.5,serial=(f.gojoPurpleSerial||0)+1;
-     f.gojoPurpleSerial=serial;f.gojoPurpleCast={serial,elapsed:0,launchAt:windup,launched:false,smashFx:false};
+     f.gojoPurpleSerial=serial;f.gojoPurpleDashBuffered=false;f.gojoPurpleCast={serial,elapsed:0,launchAt:windup,launched:false,smashFx:false};
      f.skillCd[idx]=40;f.skillInputLocked=true;f.attackType='skill';f.block=false;f.vx=0;f.vy=0;f.jump=0;f.jumpV=0;
      f.attackAnim=windup;f.invuln=Math.max(f.invuln,.12);
      setMotion(f,'gojoPurpleCast',windup,angle,t);
@@ -7734,15 +7735,16 @@ function updateFighter(f,dt){if(f.dead)return;
    const cast=f.gojoPurpleCast;cast.elapsed=f.motion.t;f.vx=0;f.vy=0;
    if(!cast.smashFx&&cast.elapsed>=.84){
     cast.smashFx=true;game.shake=Math.max(game.shake,5);
-    burst(f.x+Math.cos(f.face)*62,f.y-23+Math.sin(f.face)*62,'#b98cff',12,4);
-    burst(f.x+Math.cos(f.face)*62,f.y-23+Math.sin(f.face)*62,'#f1e8ff',7,2.7);
+    burst(f.x+Math.cos(f.face)*48,f.y-23+Math.sin(f.face)*48,'#b98cff',14,4.8);
+    burst(f.x+Math.cos(f.face)*48,f.y-23+Math.sin(f.face)*48,'#f1e8ff',8,3);
    }
    if(!cast.launched&&cast.elapsed>=cast.launchAt){
     const launchAngle=Number.isFinite(f.face)?f.face:f.motion.angle,dirX=Math.cos(launchAngle),dirY=Math.sin(launchAngle);
     const orbX=f.x+dirX*116,orbY=f.y-23+dirY*116;
+    const bufferedDash=!!f.gojoPurpleDashBuffered;f.gojoPurpleDashBuffered=false;
     cast.launched=true;f.gojoPurpleCast=null;f.skillInputLocked=false;f.attackType='';
     projectiles.push({x:orbX,y:orbY,vx:dirX*24,vy:dirY*24,r:102,hitRadius:125,life:3,maxDistance:2200,travelled:0,owner:f,targetRef:null,kind:'gojoPurple',damage:70,color:'#a65cff',phase:'active',phaseElapsed:0,rotation:0,spin:15,hitTargets:new Set()});
-    setMotion(f,'gojoPurple',.42,launchAngle,null);f.attackAnim=.42;triggerGojoPurpleLaunchShake();
+    setMotion(f,'gojoPurple',.42,launchAngle,null);f.attackAnim=.42;triggerGojoPurpleLaunchShake();if(bufferedDash)useAttack(f,'dash');
    }
   }
   if(f.motion.name==='gojoRapidSpin'&&!f.gojoRapidSpinHitTarget&&!(onlineMode&&f.onlineSessionId)){
@@ -11594,12 +11596,27 @@ function drawGojoPurpleCastOrbs(f,elapsed=0){
   const side=62*(1-merge),redX=centerX+px*side,redY=centerY+py*side,blueX=centerX-px*side,blueY=centerY-py*side;
   const frame=Math.min(19,Math.floor(forming*20));
   const formingOrb={phase:'forming',phaseDuration:.5,phaseRemaining:Math.max(0,.5-time),phaseElapsed:Math.min(.5,time)};
-  drawGojoBlueMaxProjectile(formingOrb,sx(redX),sy(redY),{scale:.62,tint:'scarlet',frameIndex:frame,drawTrail:false});
-  drawGojoBlueMaxProjectile(formingOrb,sx(blueX),sy(blueY),{scale:.62,frameIndex:frame,drawTrail:false});
+  if(worldRectVisible(redX-130,redY-130,260,260,12))drawGojoBlueMaxProjectile(formingOrb,sx(redX),sy(redY),{scale:.62,tint:'scarlet',frameIndex:frame,drawTrail:false});
+  if(worldRectVisible(blueX-130,blueY-130,260,260,12))drawGojoBlueMaxProjectile(formingOrb,sx(blueX),sy(blueY),{scale:.62,frameIndex:frame,drawTrail:false});
  }else{
   const pop=clamp((time-mergeEnd)/.5,0,1),scale=pop<.55?lerp(0,1.12,smoothstep01(pop/.55)):lerp(1.12,.96,smoothstep01((pop-.55)/.45));
+  if(!worldRectVisible(centerX-190,centerY-190,380,380,18))return;
   const purpleOrb={phase:'active',phaseDuration:.5,phaseRemaining:0};
   drawGojoBlueMaxProjectile(purpleOrb,sx(centerX),sy(centerY),{scale,tint:'purple',frameIndex:20,rotation:game.time*15,drawTrail:false});
+  const impactDuration=.14;
+  if(time<mergeEnd+impactDuration){
+   const impact=clamp((time-mergeEnd)/impactDuration,0,1),fade=1-impact;
+   const cx=sx(centerX),cy=sy(centerY),zoom=clamp(Math.hypot(sx(centerX+1)-cx,sy(centerY+1)-cy),.25,3);
+   const ringRadius=(14+38*impact)*zoom,coreRadius=(12+7*fade)*zoom;
+   ctx.save();
+   ctx.globalAlpha=.82*fade;
+   ctx.shadowColor='#cba6ff';ctx.shadowBlur=12*zoom;
+   ctx.fillStyle='rgba(250,244,255,.9)';
+   ctx.beginPath();ctx.arc(cx,cy,coreRadius,0,Math.PI*2);ctx.fill();
+   ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,255,255,.92)';ctx.lineWidth=Math.max(1,2.4*zoom);
+   ctx.beginPath();ctx.arc(cx,cy,ringRadius,0,Math.PI*2);ctx.stroke();
+   ctx.restore();
+  }
  }
 }
 function drawFighterMotionOverlays(f){
@@ -12445,7 +12462,7 @@ function drawEffects(){
   }else if(p.kind==='redmax'){drawGojoBlueMaxProjectile(p,x,y,{scale:.5,tint:'red',rotation:p.rotation||0})}else if(p.kind==='blueMax'){drawGojoBlueMaxProjectile(p,x,y)}else if(p.kind==='gojoPurple'){
     const reverseProgress=p.phase==='collapse'?clamp((Number(p.phaseElapsed)||0)/(Number(p.phaseDuration)||.5),0,1):0;
     const purpleFrame=p.phase==='collapse'?Math.max(0,19-Math.min(19,Math.floor(reverseProgress*20))):20;
-    drawGojoBlueMaxProjectile({...p,phase:'active'},x,y,{scale:1,tint:'purple',rotation:p.rotation||0,frameIndex:purpleFrame,drawTrail:false});
+    if(worldRectVisible(p.x-180,p.y-180,360,360,28))drawGojoBlueMaxProjectile({...p,phase:'active'},x,y,{scale:1,tint:'purple',rotation:p.rotation||0,frameIndex:purpleFrame,drawTrail:false});
    }else if(p.kind==='hollow'){ctx.translate(x,y);ctx.rotate(Math.atan2(p.vy,p.vx));drawPixelSpriteGrid(['...BBBBBBBB...','..BMMMMMMMMB..','.BMMHHHHHHMMB.','BMMHHHHHHHHMMB','BMMMMMMMMMMMMB','.BMMMMMMMMMMB.','..BMMMMMMMMB..','...BBBBBBBB...'],0,0,5,{B:'#413c78',M:'#9488e8',H:'#f5f2ff'})}else if(p.kind==='slash'){ctx.translate(x,y);ctx.rotate(Math.atan2(p.vy,p.vx));ctx.fillStyle='#7e1f36';ctx.fillRect(-39,-6,78,12);ctx.fillStyle=p.color||'#f14b60';ctx.fillRect(-34,-3,68,6);ctx.fillStyle='#fff0f2';ctx.fillRect(-24,-6,38,3)}else{const size=Math.max(3,Math.round(p.r*.32));ctx.fillRect(Math.round((x-size*2)/3)*3,Math.round((y-size*2)/3)*3,size*4,size*4);ctx.fillStyle='#fff';ctx.fillRect(Math.round((x-size*.5)/3)*3,Math.round((y-size*.5)/3)*3,size,size)}ctx.restore()}
  ctx.save();
  for(const p of particles){
