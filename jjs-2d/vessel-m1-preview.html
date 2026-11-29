@@ -12056,11 +12056,11 @@ function drawVoidDomainInterior(cx,cy,r){
  // The outer ring is exactly 1.75x the rendered inner yellow ring diameter.
  // Draw one solid halo only: no separate blur pass that can leave a clipped-looking glow.
  const outerRing=getGojoVoidOuterRingTexture();
- const innerYellowRingDiameter=circleR*2.5*1.185;
+ const innerYellowRingDiameter=circleR*2*1.185;
  const outerRingSize=innerYellowRingDiameter*1.75/.62;
  ctx.save();
  ctx.translate(cx,cy);
- ctx.globalCompositeOperation='screen';
+ ctx.globalCompositeOperation='source-over';
  ctx.globalAlpha=.96;
  ctx.drawImage(outerRing,-outerRingSize*.5,-outerRingSize*.5,outerRingSize,outerRingSize);
  ctx.restore();
