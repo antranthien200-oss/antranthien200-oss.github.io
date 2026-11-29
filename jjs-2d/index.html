@@ -12100,58 +12100,50 @@ function getGojoVoidOuterRingTexture(){
   const lowerArc=Math.exp(-Math.pow(wrap(angle-Math.PI*.5)/.88,2));
   const upperArc=Math.exp(-Math.pow(wrap(angle+Math.PI*.5)/.82,2));
 
-  // Keep one circular path, but make its band visibly swell as it travels left.
-  // The broad left crescent and fine right edge match the asymmetry in the reference.
-  const centerline=.805+
-   Math.sin(angle*2+.35)*.010+
-   Math.cos(angle*5-1.1)*.005+
-   Math.sin(angle*9+.8)*.0025;
-  const bandWidth=.012+Math.pow(leftSide,1.34)*.142;
+  // A clean circular centerline with very slight organic edge variation.
+  // The ribbon grows substantially wider toward the left, rather than adding a detached glow.
+  const centerline=.62;
+  const bandWidth=.026+Math.pow(leftSide,1.30)*.209;
   const edgeNoise=
-   Math.sin(angle*15+radial*7.5)*.0032+
-   Math.cos(angle*23-radial*11)*.0018+
-   Math.sin(x*.071+y*.047)*.0016;
+   Math.sin(angle*15+radial*7.5)*.0024+
+   Math.cos(angle*23-radial*11)*.0014+
+   Math.sin(x*.071+y*.047)*.0011;
   const offset=radial-centerline-edgeNoise;
-  const width=Math.max(.009,bandWidth*(.94+.06*Math.sin(angle*11+1.2)));
+  const width=Math.max(.020,bandWidth*(.97+.03*Math.sin(angle*11+1.2)));
 
-  // A layered light body: crisp inner filament, broad luminous body, and smoky shoulders.
-  const body=Math.exp(-Math.pow(offset/(width*.92),2)*.78);
-  const brightCore=Math.exp(-Math.pow(offset/(width*.245),2)*1.52);
-  const innerShoulder=Math.exp(-Math.pow((offset+width*.57)/(width*.79),2)*1.08)*.34;
-  const outerShoulder=Math.exp(-Math.pow((offset-width*.61)/(width*.91),2)*1.02)*.38;
-  const innerFilament=Math.exp(-Math.pow((offset+width*.17)/(width*.135),2)*1.22)*.24;
-  const outerFilament=Math.exp(-Math.pow((offset-width*.32)/(width*.16),2)*1.18)*.15;
-  if(body+brightCore+innerShoulder+outerShoulder+innerFilament+outerFilament<.003)continue;
+  // One broad, solid light band with a restrained inner highlight.
+  // Compact falloff keeps all of the thick crescent inside the texture canvas.
+  const body=Math.exp(-Math.pow(offset/width,4)*1.12);
+  const innerHighlight=Math.exp(-Math.pow((offset+width*.16)/(width*.48),4)*1.05)*.27;
+  const outerSoftEdge=Math.exp(-Math.pow(offset/(width*1.20),4)*1.20)*.16;
+  if(body+innerHighlight+outerSoftEdge<.002)continue;
 
-  // The right-hand section is genuinely absent, with uneven smoky cut ends.
+  // The right-hand edge has a deliberate missing section with soft, tapered ends.
   const gapCenter=-.045;
   const gapHalf=.405+
    .018*Math.sin(angle*8+1.1)+
    .010*Math.sin(angle*17-.6);
   const gapDistance=Math.abs(wrap(angle-gapCenter))-gapHalf;
-  const gapMask=smooth(-.018,.068,gapDistance);
+  const gapMask=smooth(-.012,.050,gapDistance);
   if(gapMask<=.002)continue;
 
-  // Organic light variation, without turning the ring into a regular dashed outline.
-  const turbulence=.91+
-   .045*Math.sin(x*.093+y*.057)+
-   .035*Math.cos(x*.047-y*.081)+
-   .035*Math.sin(angle*13+radial*23)+
-   .022*Math.cos(angle*19-radial*17);
-  const density=Math.max(.66,Math.min(1.12,turbulence));
-  const sideStrength=.64+.36*leftSide;
-  const light=(body*.30+brightCore*.54+innerShoulder*.30+
-   outerShoulder*.25+innerFilament*.38+outerFilament*.26);
-  const alpha=Math.min(.94,light*density*gapMask*sideStrength);
-  if(alpha<.005)continue;
+  // Small density changes keep the contour smoky without making separate blobs.
+  const turbulence=.95+
+   .025*Math.sin(x*.093+y*.057)+
+   .020*Math.cos(x*.047-y*.081)+
+   .018*Math.sin(angle*13+radial*23);
+  const density=Math.max(.84,Math.min(1.06,turbulence));
+  const light=body*.78+innerHighlight*.40+outerSoftEdge*.28;
+  const alpha=Math.min(.92,light*density*gapMask);
+  if(alpha<.004)continue;
 
-  // Icy white through the thick left arc, with a soft ivory-gold edge above and below.
-  const warmth=Math.min(1,.16+.46*lowerArc+.30*upperArc+.08*leftSide);
-  const highlight=Math.min(1,brightCore*.78+innerFilament*.35);
+  // Cool white on the right, gradually warming into ivory-yellow toward the left.
+  const warmth=Math.min(1,.12+.48*leftSide+.25*lowerArc+.13*upperArc);
+  const highlight=Math.min(1,innerHighlight*.85+body*.35);
   const i=(y*size+x)*4;
-  image.data[i]=Math.round(220+warmth*29+highlight*6);
-  image.data[i+1]=Math.round(231+warmth*17+highlight*8);
-  image.data[i+2]=Math.round(246-warmth*42+highlight*4);
+  image.data[i]=Math.round(222+warmth*30+highlight*3);
+  image.data[i+1]=Math.round(231+warmth*17+highlight*7);
+  image.data[i+2]=Math.round(246-warmth*43+highlight*5);
   image.data[i+3]=Math.round(255*alpha);
  }
  textureCtx.putImageData(image,0,0);
@@ -12189,20 +12181,15 @@ function drawVoidDomainInterior(cx,cy,r){
  ctx.drawImage(textures[1],-smokeSize*.525,-smokeSize*.525,smokeSize*1.05,smokeSize*1.05);
  ctx.restore();
 
- // The outer halo is measured against the actual inner yellow texture's
- // rendered centerline, not the black core or the texture canvas boundary.
+ // The outer ring is exactly 1.75x the rendered inner yellow ring diameter.
+ // Draw one solid halo only: no separate blur pass that can leave a clipped-looking glow.
  const outerRing=getGojoVoidOuterRingTexture();
  const innerYellowRingDiameter=circleR*2.5*1.185;
- const outerRingSize=innerYellowRingDiameter*1.75/.805;
+ const outerRingSize=innerYellowRingDiameter*1.75/.62;
  ctx.save();
  ctx.translate(cx,cy);
  ctx.globalCompositeOperation='screen';
- // Soft volume behind a defined layered crescent.
- ctx.filter='blur(5px)';
- ctx.globalAlpha=.34;
- ctx.drawImage(outerRing,-outerRingSize*.5,-outerRingSize*.5,outerRingSize,outerRingSize);
- ctx.filter='none';
- ctx.globalAlpha=.98;
+ ctx.globalAlpha=.96;
  ctx.drawImage(outerRing,-outerRingSize*.5,-outerRingSize*.5,outerRingSize,outerRingSize);
  ctx.restore();
 
