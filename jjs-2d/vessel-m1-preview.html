@@ -11873,55 +11873,53 @@ function getGojoVoidSmokeTextures(){
 let gojoVoidYellowSmokeTexture=null;
 function getGojoVoidYellowSmokeTexture(){
  if(gojoVoidYellowSmokeTexture)return gojoVoidYellowSmokeTexture;
- const size=512,coreRadius=size*.5/1.25;
- const smooth=t=>t*t*(3-2*t);
- const smoothRange=(a,b,v)=>{
-  const t=Math.max(0,Math.min(1,(v-a)/(b-a)));
-  return smooth(t);
- };
- const makeGrid=(cells,seed)=>{
-  const side=cells+1,data=new Float32Array(side*side);
-  for(let y=0;y<side;y++)for(let x=0;x<side;x++){
-   let n=(x*374761393+y*668265263+seed*1442695041)|0;
-   n=Math.imul(n^(n>>>13),1274126177);n^=n>>>16;
-   data[y*side+x]=(n>>>0)/4294967295;
-  }
-  return {side,cells,data};
- };
- const sample=(grid,x,y)=>{
-  const px=x/size*grid.cells,py=y/size*grid.cells;
-  const ix=Math.min(grid.cells-1,Math.floor(px)),iy=Math.min(grid.cells-1,Math.floor(py));
-  const tx=smooth(px-ix),ty=smooth(py-iy),s=grid.side,d=grid.data;
-  const a=d[iy*s+ix],b=d[iy*s+ix+1],c=d[(iy+1)*s+ix],e=d[(iy+1)*s+ix+1];
-  const top=a+(b-a)*tx,bottom=c+(e-c)*tx;
-  return top+(bottom-top)*ty;
- };
+ const size=512,coreRadius=size*.5/1.25,TAU=Math.PI*2;
+ const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
+ const wrapAngle=a=>Math.atan2(Math.sin(a),Math.cos(a));
  const texture=document.createElement('canvas');texture.width=size;texture.height=size;
  const textureCtx=texture.getContext('2d'),image=textureCtx.createImageData(size,size);
- const grids=[makeGrid(4,83),makeGrid(9,97),makeGrid(19,113),makeGrid(38,127)];
+ const arc=(angle,center,width)=>{
+  const d=wrapAngle(angle-center)/width;
+  return Math.exp(-d*d*1.65);
+ };
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-  const dx=x-size*.5,dy=y-size*.5,radial=Math.hypot(dx,dy)/coreRadius,angle=Math.atan2(dy,dx);
-  const broad=sample(grids[0],x,y),medium=sample(grids[1],x,y);
-  const detail=sample(grids[2],x,y),fine=sample(grids[3],x,y);
-  const field=broad*.48+medium*.29+detail*.16+fine*.07;
-  const edgeWarp=(sample(grids[1],x,y)-.5)*.095+
-   Math.sin(angle*5+.8)*.018+Math.cos(angle*9-1.1)*.012;
-  const inner=1.005+edgeWarp*.38,outer=1.25+edgeWarp;
-  const innerMask=smoothRange(inner-.035,inner+.07,radial);
-  const outerMask=1-smoothRange(outer-.045,outer+.005,radial);
-  const band=innerMask*outerMask;
-  if(band<=.002)continue;
-  const cloud=smoothRange(.39,.68,field);
-  const clustered=Math.pow(cloud,1.2)*(.58+.42*smoothRange(.30,.82,medium*.65+detail*.35));
-  const alpha=band*clustered*.76;
+  const dx=x-size*.5,dy=y-size*.5;
+  const radial=Math.hypot(dx,dy)/coreRadius,angle=Math.atan2(dy,dx);
+  // The smoky rim wanders unevenly, but never extends beyond the 1.25x outer size.
+  const broadWarp=Math.sin(angle*2+.55)*.026+
+   Math.cos(angle*3-1.05)*.017+
+   Math.sin(angle*6+1.4)*.008+
+   Math.cos(angle*9-.7)*.004;
+  const centerline=1.185+broadWarp;
+  const width=.024+.009*(.5+.5*Math.sin(angle*4+1.2));
+  const offset=(radial-centerline)/width;
+  const softRim=Math.exp(-offset*offset*1.45);
+  const innerMist=Math.exp(-Math.pow((radial-(centerline-.035))/.055,2)*1.25)*.24;
+  const outerMist=Math.exp(-Math.pow((radial-(centerline+.035))/.052,2)*1.4)*.19;
+  if(softRim+innerMist+outerMist<.006)continue;
+
+  // Bright lower crescent, a weaker upper arc, and broken dimmer sides.
+  const arcStrength=.16+
+   .70*arc(angle,Math.PI*.5,.82)+
+   .39*arc(angle,-Math.PI*.5,.73)+
+   .20*arc(angle,Math.PI,.58)+
+   .14*arc(angle,0,.55);
+  const turbulence=.78+
+   .13*Math.sin(angle*7+radial*17)+
+   .09*Math.cos(angle*11-radial*13)+
+   .06*Math.sin(dx*.075+dy*.052);
+  const density=Math.max(0,Math.min(1,arcStrength*turbulence));
+  const glow=softRim*.62+innerMist+outerMist;
+  const alpha=glow*density;
   if(alpha<.008)continue;
-  const highlight=smoothRange(.67,.91,field);
+
+  const bright=smooth(.36,.94,density)*smooth(.34,1,softRim);
   const index=(y*size+x)*4;
-  // Pale ivory-yellow smoke, never saturated gold.
-  image.data[index]=Math.round(232+highlight*23);
-  image.data[index+1]=Math.round(224+highlight*25);
-  image.data[index+2]=Math.round(190+highlight*28);
-  image.data[index+3]=Math.round(255*Math.min(.76,alpha));
+  // Pale champagne-yellow light, kept neutral and desaturated.
+  image.data[index]=Math.round(231+bright*24);
+  image.data[index+1]=Math.round(226+bright*27);
+  image.data[index+2]=Math.round(197+bright*32);
+  image.data[index+3]=Math.round(255*Math.min(.72,alpha*.72));
  }
  textureCtx.putImageData(image,0,0);
  gojoVoidYellowSmokeTexture=texture;
