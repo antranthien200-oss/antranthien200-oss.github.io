@@ -11978,6 +11978,10 @@ function domainGlow(cx,cy,r,color,alpha=.4){
 function drawVoidDomainInterior(cx,cy,r){
  const circleR=Math.min(W,H)*.155;
  const time=game.time||0;
+ const TAU=Math.PI*2;
+ const polar=(angle,radius)=>({x:cx+Math.cos(angle)*radius,y:cy+Math.sin(angle)*radius});
+ const wobble=(angle,phase=0)=>Math.sin(angle*3+phase)*.075+
+  Math.sin(angle*7-phase*1.35)*.045+Math.cos(angle*11+phase*.7)*.022;
  ctx.save();
  ctx.globalCompositeOperation='source-over';
  ctx.globalAlpha=1;
@@ -11986,42 +11990,100 @@ function drawVoidDomainInterior(cx,cy,r){
  ctx.fillStyle='#000000';
  ctx.fillRect(0,0,W,H);
 
- // A very narrow, pale-yellow smoke halo around the small black center.
- const smoke=ctx.createRadialGradient(cx,cy,circleR*.92,cx,cy,circleR*1.2);
- smoke.addColorStop(0,'rgba(255,243,190,0)');
- smoke.addColorStop(.22,'rgba(255,243,190,.025)');
- smoke.addColorStop(.48,'rgba(255,239,177,.105)');
- smoke.addColorStop(.72,'rgba(255,237,170,.045)');
- smoke.addColorStop(1,'rgba(255,237,170,0)');
- ctx.fillStyle=smoke;
- ctx.beginPath();ctx.arc(cx,cy,circleR*1.2,0,Math.PI*2);ctx.fill();
-
- // Fine broken wisps make the halo read as smoke instead of a solid outline.
+ // Build a wide smoke belt with a wavering outer edge and a broken inner edge.
+ // The two contours deliberately do not share the same rhythm, avoiding a perfect ring.
+ const outer=[],inner=[],segments=96;
+ for(let i=0;i<segments;i++){
+  const a=i/segments*TAU;
+  const drift=time*.16;
+  const outR=circleR*(1.48+wobble(a,drift)+Math.sin(a*5+1.3)*.035);
+  const inR=circleR*(1.035+Math.sin(a*4-drift)*.028+Math.cos(a*9+1.1)*.018);
+  outer.push(polar(a,outR));
+  inner.push(polar(a,inR));
+ }
  ctx.save();
- ctx.lineCap='round';ctx.lineJoin='round';
- for(let i=0;i<18;i++){
-  const angle=i*Math.PI*2/18+Math.sin(time*.34+i*1.7)*.025;
-  const spread=.10+(i%4)*.035;
-  const radius=circleR*(1.035+Math.sin(i*2.1)*.018);
-  const start=angle-spread*.5,end=angle+spread*.5;
-  const sx0=cx+Math.cos(start)*radius,sy0=cy+Math.sin(start)*radius;
-  const ex=cx+Math.cos(end)*radius,ey=cy+Math.sin(end)*radius;
-  const middle=angle+Math.sin(time*.28+i)*.012;
-  const controlR=radius+Math.sin(time*.42+i*2.3)*1.7;
-  const mx=cx+Math.cos(middle)*controlR,my=cy+Math.sin(middle)*controlR;
-  ctx.globalAlpha=.12+(i%3)*.025;
-  ctx.strokeStyle=i%4===0?'#fff3c5':'#f2e7b5';
-  ctx.lineWidth=.75+(i%3)*.16;
-  ctx.shadowColor='#f1e4ad';
-  ctx.shadowBlur=isMobileDevice?1:4;
-  ctx.beginPath();ctx.moveTo(sx0,sy0);ctx.quadraticCurveTo(mx,my,ex,ey);ctx.stroke();
+ ctx.filter='blur('+Math.max(4,circleR*.11)+'px)';
+ const belt=ctx.createRadialGradient(cx,cy,circleR*.96,cx,cy,circleR*1.72);
+ belt.addColorStop(0,'rgba(255,244,211,0)');
+ belt.addColorStop(.13,'rgba(238,234,218,.13)');
+ belt.addColorStop(.38,'rgba(190,202,220,.24)');
+ belt.addColorStop(.68,'rgba(145,160,184,.16)');
+ belt.addColorStop(1,'rgba(140,154,178,0)');
+ ctx.fillStyle=belt;
+ ctx.beginPath();
+ outer.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+ for(let i=inner.length-1;i>=0;i--)ctx.lineTo(inner[i].x,inner[i].y);
+ ctx.closePath();
+ ctx.fill('evenodd');
+ ctx.restore();
+
+ // Overlapping soft clouds create thick and thin patches rather than an even outline.
+ for(let i=0;i<38;i++){
+  const a=i/38*TAU+Math.sin(i*2.31+time*.18)*.075;
+  const radius=circleR*(1.22+Math.sin(i*1.73)*.13+Math.cos(i*2.47)*.075+Math.sin(time*.23+i*1.2)*.025);
+  const tangent=circleR*(.16+(Math.sin(i*2.07)+1)*.105);
+  const radial=circleR*(.075+(Math.cos(i*1.51)+1)*.075);
+  const p=polar(a,radius);
+  ctx.save();
+  ctx.translate(p.x,p.y);
+  ctx.rotate(a+Math.PI/2+Math.sin(i*1.8)*.18);
+  ctx.scale(tangent,radial);
+  const cloud=ctx.createRadialGradient(0,0,0,0,0,1);
+  const warm=i%6===0;
+  cloud.addColorStop(0,warm?'rgba(255,244,210,.28)':'rgba(224,232,244,.25)');
+  cloud.addColorStop(.38,warm?'rgba(228,222,202,.20)':'rgba(179,194,216,.19)');
+  cloud.addColorStop(1,'rgba(151,166,191,0)');
+  ctx.globalAlpha=.62+(i%5)*.07;
+  ctx.fillStyle=cloud;
+  ctx.beginPath();ctx.arc(0,0,1,0,TAU);ctx.fill();
+  ctx.restore();
+ }
+
+ // Wispy curved strands drift around the belt; spacing, width and brightness vary.
+ ctx.save();
+ ctx.lineCap='round';
+ ctx.lineJoin='round';
+ for(let i=0;i<29;i++){
+  const a=i/29*TAU+Math.sin(i*1.91+time*.21)*.10;
+  const span=.075+(i%5)*.035;
+  const baseR=circleR*(1.16+Math.sin(i*2.4)*.17+Math.cos(i*1.37)*.055);
+  const p0=polar(a-span,baseR+Math.sin(i*1.3)*circleR*.035);
+  const p1=polar(a-span*.34,baseR+Math.cos(i*2.1+time*.3)*circleR*.12);
+  const p2=polar(a+span*.38,baseR+Math.sin(i*1.7-time*.28)*circleR*.10);
+  const p3=polar(a+span,baseR+Math.cos(i*2.7)*circleR*.045);
+  ctx.globalAlpha=.13+(i%5)*.045;
+  ctx.strokeStyle=i%6===0?'rgba(255,244,210,.82)':'rgba(218,228,241,.78)';
+  ctx.lineWidth=Math.max(1.1,circleR*(.018+(i%4)*.009));
+  ctx.shadowColor=i%6===0?'#fff0c8':'#c7d4e8';
+  ctx.shadowBlur=isMobileDevice?1:circleR*.12;
+  ctx.beginPath();ctx.moveTo(p0.x,p0.y);
+  ctx.bezierCurveTo(p1.x,p1.y,p2.x,p2.y,p3.x,p3.y);
+  ctx.stroke();
  }
  ctx.restore();
 
- // The center itself remains completely black with no texture or highlights.
+ // A few brighter, broken inner wisps keep the smoke attached to the black core.
+ ctx.save();
+ ctx.lineCap='round';
+ for(let i=0;i<17;i++){
+  const a=i/17*TAU+Math.sin(i*2.4+time*.26)*.06;
+  const span=.055+(i%4)*.022;
+  const r0=circleR*(1.055+Math.sin(i*1.8)*.025);
+  const p0=polar(a-span,r0),p1=polar(a,r0+circleR*(.035+Math.sin(i*2.3)*.025)),p2=polar(a+span,r0+circleR*(.01+Math.cos(i*1.4)*.035));
+  ctx.globalAlpha=.12+(i%3)*.035;
+  ctx.strokeStyle=i%4===0?'rgba(255,241,197,.86)':'rgba(211,221,237,.72)';
+  ctx.lineWidth=1.1+(i%3)*.65;
+  ctx.shadowColor='#f4e8c7';
+  ctx.shadowBlur=isMobileDevice?1:5;
+  ctx.beginPath();ctx.moveTo(p0.x,p0.y);ctx.quadraticCurveTo(p1.x,p1.y,p2.x,p2.y);ctx.stroke();
+ }
+ ctx.restore();
+
+ // The central void stays perfectly black and clean above every smoke layer.
+ ctx.filter='none';
  ctx.shadowBlur=0;
  ctx.fillStyle='#000000';
- ctx.beginPath();ctx.arc(cx,cy,circleR,0,Math.PI*2);ctx.fill();
+ ctx.beginPath();ctx.arc(cx,cy,circleR,0,TAU);ctx.fill();
  ctx.restore();
 }
 let yujiSmokeCloudSprites=null;
