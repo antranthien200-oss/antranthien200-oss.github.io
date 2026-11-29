@@ -12101,34 +12101,27 @@ function getGojoVoidOuterRingTexture(){
   const upperArc=Math.exp(-Math.pow(wrap(angle+Math.PI*.5)/.88,2));
 
   // Preserve the circular silhouette and controlled left-heavy crescent thickness.
-  const centerline=.62+
-   Math.sin(angle*2+.35)*.005+
-   Math.cos(angle*5-1.1)*.003+
-   Math.sin(angle*9+.8)*.0015;
+  // Keep the outer silhouette truly circular; only the crescent thickness
+  // changes smoothly around the ring. No sine-wave edge offsets.
+  const centerline=.62;
   const bandWidth=.018+Math.pow(leftSide,1.24)*.095;
-  const edgeNoise=
-   Math.sin(angle*15+radial*7.5)*.0025+
-   Math.cos(angle*23-radial*11)*.0016+
-   Math.sin(x*.071+y*.047)*.0012;
-  const offset=radial-centerline-edgeNoise;
-  const width=Math.max(.018,bandWidth*(.97+.03*Math.sin(angle*11+1.2)));
-  const t=offset/width;
+  const t=(radial-centerline)/bandWidth;
 
   // Main luminous body and small smoke shoulders stay within the existing band.
   const body=1-smooth(.82,1.08,Math.abs(t));
   const innerShoulder=Math.exp(-Math.pow((t+.80)/.25,2))*.22;
   const outerShoulder=Math.exp(-Math.pow((t-.80)/.28,2))*.24;
-  const innerWisp=Math.exp(-Math.pow((t+1.02+.07*Math.sin(angle*8+1.2))/.12,2))*.13;
-  const outerWisp=Math.exp(-Math.pow((t-1.01-.08*Math.sin(angle*7-.7))/.13,2))*.14;
+  const innerWisp=Math.exp(-Math.pow((t+1.02)/.12,2))*.13;
+  const outerWisp=Math.exp(-Math.pow((t-1.01)/.13,2))*.14;
   const brightRidge=Math.exp(-Math.pow((t-.20)/.25,2))*.30;
   const fineRidge=Math.exp(-Math.pow((t-.49)/.085,2))*.21;
 
   // Four narrow nested edge layers: inner groove, inner pearl line,
   // warm outer lip, and a fine silver-white edge highlight.
-  const innerGroove=Math.exp(-Math.pow((t+.77+.012*Math.sin(angle*6))/.078,2))*.48;
-  const innerPearl=Math.exp(-Math.pow((t+.53+.010*Math.cos(angle*7))/.070,2))*.42;
-  const outerGoldLip=Math.exp(-Math.pow((t-.64-.014*Math.sin(angle*5+1))/.085,2))*(.22+.16*leftSide);
-  const outerPearlLip=Math.exp(-Math.pow((t-.86-.010*Math.cos(angle*8))/.060,2))*.46;
+  const innerGroove=Math.exp(-Math.pow((t+.77)/.078,2))*.48;
+  const innerPearl=Math.exp(-Math.pow((t+.53)/.070,2))*.42;
+  const outerGoldLip=Math.exp(-Math.pow((t-.64)/.085,2))*(.22+.16*leftSide);
+  const outerPearlLip=Math.exp(-Math.pow((t-.86)/.060,2))*.46;
   const outerHairline=Math.exp(-Math.pow((t-.985)/.034,2))*.28;
   if(body+innerShoulder+outerShoulder+innerWisp+outerWisp+
      brightRidge+fineRidge+innerGroove+innerPearl+outerGoldLip+
@@ -12136,20 +12129,15 @@ function getGojoVoidOuterRingTexture(){
 
   // The right-hand opening remains a real gap, with tapered, irregular ends.
   const gapCenter=-.045;
-  const gapHalf=.405+
-   .018*Math.sin(angle*8+1.1)+
-   .010*Math.sin(angle*17-.6);
+  const gapHalf=.405;
   const gapDistance=Math.abs(wrap(angle-gapCenter))-gapHalf;
   const gapMask=smooth(-.025,.145,gapDistance);
   if(gapMask<=.002)continue;
 
   // Keep the fine edge contours attached to the smoky body, not detached blobs.
-  const turbulence=.94+
-   .030*Math.sin(x*.093+y*.057)+
-   .024*Math.cos(x*.047-y*.081)+
-   .020*Math.sin(angle*13+radial*23)+
-   .012*Math.cos(angle*21-radial*17);
-  const density=Math.max(.80,Math.min(1.10,turbulence));
+  // Keep the ring's visible contour clean instead of breaking it up with
+  // pixel-space turbulence; the smoke textures around it remain unchanged.
+  const density=.98;
   const leftBuild=.72+.28*leftSide;
   const wisps=(innerWisp+outerWisp)*(.30+.70*leftSide);
   const layeredLight=innerPearl*.26+outerGoldLip*.24+
