@@ -4062,6 +4062,7 @@ function interruptSkillCast(f){
  if(!f||!(f.skillInputLocked&&f.motion||f.attackType==='skill'))return;
  f.skillCastSerial=(f.skillCastSerial||0)+1;
  f.gojoRedMaxImpactFrame=null;f.gojoBlueMaxRedAimLock=null;
+ if(f.gojoPurpleCast&&!f.gojoPurpleCast.launched){f.gojoPurpleCast=null;f.gojoPurpleDashBuffered=false;}
  f.skillInputLocked=false;f.motion=null;f.attackAnim=0;f.attackType='';
 }
 function runScheduledTasks(){for(let i=scheduledTasks.length-1;i>=0;i--){if(scheduledTasks[i].at<=game.time){const task=scheduledTasks.splice(i,1)[0];try{task.fn()}catch(err){console.error('Delayed game action failed:',err)}}}}
