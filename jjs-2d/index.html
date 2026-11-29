@@ -5763,7 +5763,7 @@ function findPurpleMaxCollision(red,startX,startY,endX,endY){
 function beginPurpleMaxCollision(red,blue,x,y,serverEvent=null){
  if(game.purpleMaxClash||!red||!blue)return false;
  const blueStartFrame=serverEvent&&Number.isFinite(Number(serverEvent.blueFrameIndex))?clamp(Number(serverEvent.blueFrameIndex),0,20):getGojoBlueMaxCurrentFrameIndex(blue);
- const serverElapsed=serverEvent&&Number.isFinite(Number(serverEvent.serverTime))?clamp((Date.now()-Number(serverEvent.serverTime))/1000,0,6.55):0;
+ const serverElapsed=0;
  const event={x:clamp(Number(x)||0,24,WORLD.w-24),y:clamp(Number(y)||0,24,WORLD.h-24),
   startTime:game.time-serverElapsed,formationDuration:.62,morphDuration:.62,growthDuration:2.65,fadeDuration:.85,holdDuration:.28,fadeOutDuration:1.05,recoverDuration:1.1,
   cameraStartX:Number.isFinite(camera.x)?camera.x:(player?player.x:x),cameraStartY:Number.isFinite(camera.y)?camera.y:(player?player.y:y),
@@ -5777,7 +5777,7 @@ function beginPurpleMaxCollision(red,blue,x,y,serverEvent=null){
 function receiveOnlinePurpleMaxClash(data){
  if(!onlineMode||!data||!Number.isFinite(Number(data.x))||!Number.isFinite(Number(data.y)))return;
  const eventId=String(data.eventId||'');
- if(game.purpleMaxClash&&(!eventId||game.purpleMaxClash.serverEventId===eventId))return;
+ if(game.purpleMaxClash)return;
  const redSessionId=String(data.redSessionId||''),redProjectileId=String(data.redProjectileId||'');
  const blueSessionId=String(data.blueSessionId||''),blueProjectileId=String(data.blueProjectileId||'');
  const ownerFor=sessionId=>sessionId===onlineSessionId?player:(onlineRemotePlayers.get(sessionId)||null);
