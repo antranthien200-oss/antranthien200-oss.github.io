@@ -11992,16 +11992,6 @@ function drawVoidDomainInterior(cx,cy,r){
  ctx.fillStyle='#000000';
  ctx.fillRect(0,0,W,H);
 
- // Add only the large outer yellow-white vortex ring behind the existing inner smoke.
- const outerRing=getGojoVoidOuterRingTexture();
- const outerRingW=circleR*5.85,outerRingH=circleR*4.39;
- ctx.save();
- ctx.translate(cx,cy);
- ctx.rotate(-.105+Math.sin(time*.055)*.004);
- ctx.globalAlpha=.98;
- ctx.globalCompositeOperation='screen';
- ctx.drawImage(outerRing,-outerRingW*.5,-outerRingH*.5,outerRingW,outerRingH);
- ctx.restore();
 
  // Keep the existing broad silver-blue smoke layers unchanged.
  const textures=getGojoVoidSmokeTextures();
@@ -12020,6 +12010,18 @@ function drawVoidDomainInterior(cx,cy,r){
  ctx.globalAlpha=.48;
  ctx.drawImage(textures[1],-smokeSize*.525,-smokeSize*.525,smokeSize*1.05,smokeSize*1.05);
  ctx.restore();
+
+ // Add only the large outer yellow-white vortex ring behind the existing inner smoke.
+ const outerRing=getGojoVoidOuterRingTexture();
+ const outerRingW=circleR*5.85,outerRingH=circleR*4.39;
+ ctx.save();
+ ctx.translate(cx,cy);
+ ctx.rotate(-.105+Math.sin(time*.055)*.004);
+ ctx.globalAlpha=.98;
+ ctx.globalCompositeOperation='screen';
+ ctx.drawImage(outerRing,-outerRingW*.5,-outerRingH*.5,outerRingW,outerRingH);
+ ctx.restore();
+
 
  // Add a separate irregular pale-yellow smoke cloud around the core.
  // The cloud's outside diameter is exactly 1.25x the black circle's diameter.
