@@ -3948,6 +3948,16 @@ $('menuSubDone').addEventListener('click',closeMenuSub);
 updateMenuSummary();
 
 let game={started:false,paused:false,over:false,shake:0,shakeTime:0,hitStop:0,last:0,time:0,round:1,kills:0,playerHitStreak:0,playerHitTimer:0,toastTimer:0,combatNoticeTimer:0,playerDeathNotified:false,enemyRespawn:0,cutsceneTimer:0,domainClash:null,purpleMaxClash:null};
+function triggerGojoPurpleLaunchShake(){
+ const until=performance.now()+1150;
+ game.gojoPurpleLaunchShakeUntil=Math.max(Number(game.gojoPurpleLaunchShakeUntil)||0,until);
+ game.shake=Math.max(game.shake,14);
+}
+function maintainGojoPurpleLaunchShake(){
+ const remaining=(Number(game.gojoPurpleLaunchShakeUntil)||0)-performance.now();
+ if(remaining>0)game.shake=Math.max(game.shake,14*clamp(remaining/220,.2,1));
+ else game.gojoPurpleLaunchShakeUntil=0;
+}
 
 let gojoBlueMaxCharacterRenderFreezeActive=false;
 function isGojoBlueMaxCasterMotion(f){
@@ -4878,8 +4888,6 @@ function syncGojoBlueMaxNetworkPhase(projectile,phase,remaining,duration){
 }
 function receiveOnlineProjectile(data){
  if(!data||!data.sessionId||!data.id)return;
- // Apply the launch shake before projectile prediction matching can return early.
- if(String(data.kind||'')==='gojoPurple')game.shake=Math.max(game.shake,14);
  const index=findOnlineProjectileIndex(data.sessionId,data.id);
  if(index>=0){
   const existing=projectiles[index],phaseSync=existing.kind==='blueMax'?syncGojoBlueMaxNetworkPhase(existing,data.phase,data.phaseRemaining,data.phaseDuration):null;
@@ -5010,6 +5018,7 @@ function bindOnlineRoom(client,room){if(SUKUNA_PREVIEW_MODE)return;
   else playYujiManjiCounterResponse(defender,attacker,false);
  });
  room.onMessage('combat:projectile',receiveOnlineProjectile);
+ room.onMessage('combat:purple-launch-shake',data=>{if(data&&data.kind==='gojoPurple')triggerGojoPurpleLaunchShake()});
   room.onMessage('combat:door-trap',data=>{if(!data||!Number.isFinite(Number(data.x))||!Number.isFinite(Number(data.y)))return;const owner=data.sessionId===onlineSessionId?player:onlineRemotePlayers.get(data.sessionId)||null;doorTraps.push({x:Number(data.x),y:Number(data.y),life:clamp(Number(data.life)||1.25,.1,2),owner,hit:true})});
  room.onMessage('combat:projectile-state',data=>{for(const state of data&&data.projectiles||[]){const i=findOnlineProjectileIndex(state.sessionId,state.id);if(i>=0){const p=projectiles[i];p.networkX=Number(state.x)||p.x;p.networkY=Number(state.y)||p.y;p.networkLife=Number(state.life)||p.life;p.networkVx=Number(state.vx)||p.networkVx||p.vx;p.networkVy=Number(state.vy)||p.networkVy||p.vy;if(typeof state.phase==='string'){if(p.kind==='blueMax')syncGojoBlueMaxNetworkPhase(p,state.phase,state.phaseRemaining,state.phaseDuration);else{p.networkPhase=state.phase;p.networkPhaseRemaining=Number.isFinite(Number(state.phaseRemaining))?Number(state.phaseRemaining):p.networkPhaseRemaining;p.networkPhaseDuration=Number.isFinite(Number(state.phaseDuration))?Number(state.phaseDuration):p.networkPhaseDuration}}p.travelled=Number(state.travelled)||p.travelled||0;p.maxDistance=Number(state.maxDistance)||p.maxDistance||700;p.golden=!!state.golden;p.domainBound=!!state.domainBound;p.rideVariant=!!state.rideVariant;p.altitude=p.kind==='tenNue'?Math.sin(Math.PI*clamp(p.travelled/p.maxDistance,0,1))*175:p.altitude||0}}});
  room.onMessage('combat:projectile-hit',data=>removeOnlineProjectile(data,true));
@@ -7579,7 +7588,7 @@ function updateFighter(f,dt){if(f.dead)return;
     const orbX=f.x+dirX*116,orbY=f.y-23+dirY*116;
     cast.launched=true;f.gojoPurpleCast=null;f.skillInputLocked=false;f.attackType='';
     projectiles.push({x:orbX,y:orbY,vx:dirX*24,vy:dirY*24,r:102,hitRadius:125,life:3,maxDistance:2200,travelled:0,owner:f,targetRef:null,kind:'gojoPurple',damage:70,color:'#a65cff',phase:'active',phaseElapsed:0,rotation:0,spin:15,trailWidth:307.5,trailPoints:[{x:orbX,y:orbY+23,time:game.time}],trailTimer:.02,hitTargets:new Set()});
-    setMotion(f,'gojoPurple',.42,launchAngle,null);f.attackAnim=.42;game.shake=Math.max(game.shake,14);
+    setMotion(f,'gojoPurple',.42,launchAngle,null);f.attackAnim=.42;triggerGojoPurpleLaunchShake();
    }
   }
   if(f.motion.name==='gojoRapidSpin'&&!f.gojoRapidSpinHitTarget&&!(onlineMode&&f.onlineSessionId)){
@@ -8286,7 +8295,7 @@ function update(dt){game.shakeTime=(game.shakeTime||0)+dt;if(game.cutsceneTimer>
  if(particles.length>particleLimit)particles.splice(0,particles.length-particleLimit);
  if(debris.length>debrisLimit)debris.splice(0,debris.length-debrisLimit);
  if(trailStrokes.length>trailLimit)trailStrokes.splice(0,trailStrokes.length-trailLimit);
- if(game.toastTimer>0){game.toastTimer-=dt*1000;if(game.toastTimer<=0)$('toast').classList.remove('show')}if(game.combatNoticeTimer>0){game.combatNoticeTimer-=dt;if(game.combatNoticeTimer<=0)$('combatNotice').classList.remove('active','ko','death')}game.shake=Math.max(0,game.shake-dt*22);
+ if(game.toastTimer>0){game.toastTimer-=dt*1000;if(game.toastTimer<=0)$('toast').classList.remove('show')}if(game.combatNoticeTimer>0){game.combatNoticeTimer-=dt;if(game.combatNoticeTimer<=0)$('combatNotice').classList.remove('active','ko','death')}game.shake=Math.max(0,game.shake-dt*22);maintainGojoPurpleLaunchShake();
  updatePurpleMaxCollision(dt);
  const purpleCamera=game.purpleMaxClash;
  const blueMaxCamera=mobileControlsEnabled&&!onlineMode?projectiles.find(p=>p&&p.kind==='blueMax'&&p.owner===player&&p.mobilePiloting&&!p.finished&&p.cameraBlend>.001):null;
