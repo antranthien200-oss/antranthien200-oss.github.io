@@ -10898,7 +10898,7 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
    }else if(name==='gojoPurpleCast'){
     // Bring both hands together, then hold this exact clap pose until the launch pose replaces this motion.
     const joinEnd=.48,joined=progress>=joinEnd,join=joined?1:smoothstep01(clamp(progress/joinEnd,0,1));
-    const forward=joined?30:lerp(10,30,join),spread=joined?0:lerp(18,0,join),lift=joined?-14:lerp(-10,-14,join);
+    const forward=joined?30:lerp(10,30,join),spread=joined?2.2:lerp(18,2.2,join),lift=joined?-14:lerp(-10,-14,join);
     handA=P(forward,spread,lift);handB=P(forward,-spread,lift);
     handAScale=1.22;handBScale=1.22;handAAngle=angle-.08;handBAngle=angle+.08;
    }else if(name==='gojoPurple'){
