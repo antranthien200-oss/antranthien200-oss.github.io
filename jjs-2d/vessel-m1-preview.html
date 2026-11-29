@@ -4892,6 +4892,7 @@ function receiveOnlineProjectile(data){
  }
  const owner=onlineRemotePlayers.get(data.sessionId)||Object.assign(makeFighter('enemy','vessel',Number(data.x)||0,Number(data.y)||0),{onlineSessionId:data.sessionId});
  const x=Number(data.x)||0,y=Number(data.y)||0,kind=String(data.kind||'projectile');
+ if(kind==='gojoPurple')game.shake=Math.max(game.shake,14);
  const targetId=String(data.targetId||''),targetRef=targetId===onlineSessionId?player:onlineRemotePlayers.get(targetId)||player;
  let predictedIndex=-1,predictedDistance=520;
  for(let i=0;i<projectiles.length;i++){
@@ -7577,7 +7578,7 @@ function updateFighter(f,dt){if(f.dead)return;
     const orbX=f.x+dirX*116,orbY=f.y-23+dirY*116;
     cast.launched=true;f.gojoPurpleCast=null;f.skillInputLocked=false;f.attackType='';
     projectiles.push({x:orbX,y:orbY,vx:dirX*24,vy:dirY*24,r:102,hitRadius:125,life:3,maxDistance:2200,travelled:0,owner:f,targetRef:null,kind:'gojoPurple',damage:70,color:'#a65cff',phase:'active',phaseElapsed:0,rotation:0,spin:15,trailWidth:307.5,trailPoints:[{x:orbX,y:orbY+23,time:game.time}],trailTimer:.02,hitTargets:new Set()});
-    setMotion(f,'gojoPurple',.42,launchAngle,null);f.attackAnim=.42;game.shake=Math.max(game.shake,7);
+    setMotion(f,'gojoPurple',.42,launchAngle,null);f.attackAnim=.42;game.shake=Math.max(game.shake,14);
    }
   }
   if(f.motion.name==='gojoRapidSpin'&&!f.gojoRapidSpinHitTarget&&!(onlineMode&&f.onlineSessionId)){
