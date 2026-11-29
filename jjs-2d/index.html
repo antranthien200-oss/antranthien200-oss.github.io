@@ -12211,6 +12211,85 @@ function getGojoVoidOuterRingGlowTexture(){
  gojoVoidOuterRingGlowTexture=glow;
  return gojoVoidOuterRingGlowTexture;
 }
+let gojoVoidBlueSmokeTexture=null;
+function getGojoVoidBlueSmokeTexture(){
+ if(gojoVoidBlueSmokeTexture)return gojoVoidBlueSmokeTexture;
+ // A single baked smoke layer keeps the animated domain lightweight.
+ const width=640,height=384,cx=width*.5,cy=height*.5;
+ const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+ const smokeCtx=canvas.getContext('2d');
+ if(!smokeCtx)return canvas;
+ const haze=smokeCtx.createRadialGradient(0,0,5,0,0,1);
+ const plume=(x,y,rx,ry,alpha)=>{
+  const g=smokeCtx.createRadialGradient(x,y,2,x,y,rx);
+  g.addColorStop(0,`rgba(66,145,255,${alpha})`);
+  g.addColorStop(.38,`rgba(35,104,220,${alpha*.62})`);
+  g.addColorStop(1,'rgba(8,36,105,0)');
+  smokeCtx.save();
+  smokeCtx.translate(x,y);smokeCtx.scale(1,ry/rx);
+  smokeCtx.fillStyle=g;smokeCtx.beginPath();smokeCtx.arc(0,0,rx,0,Math.PI*2);smokeCtx.fill();
+  smokeCtx.restore();
+ };
+ smokeCtx.save();
+ smokeCtx.globalCompositeOperation='screen';
+ smokeCtx.filter='blur(18px)';
+ plume(92,cy+2,132,88,.31);
+ plume(width-92,cy-5,132,88,.31);
+ plume(190,cy-58,104,64,.18);
+ plume(width-190,cy+54,104,64,.18);
+ smokeCtx.filter='none';
+ const flow=smokeCtx.createLinearGradient(0,0,width,0);
+ flow.addColorStop(0,'rgba(22,72,170,0)');
+ flow.addColorStop(.13,'rgba(36,105,225,.24)');
+ flow.addColorStop(.34,'rgba(74,151,255,.34)');
+ flow.addColorStop(.5,'rgba(132,194,255,.39)');
+ flow.addColorStop(.66,'rgba(74,151,255,.34)');
+ flow.addColorStop(.87,'rgba(36,105,225,.24)');
+ flow.addColorStop(1,'rgba(22,72,170,0)');
+ // Soft, overlapping ribbons form the broad smoky sweep around the void.
+ smokeCtx.strokeStyle=flow;
+ smokeCtx.lineCap='round';
+ for(let i=0;i<13;i++){
+  const offset=(i-6)*9;
+  smokeCtx.beginPath();
+  smokeCtx.moveTo(-24,cy+offset*.72);
+  smokeCtx.bezierCurveTo(92,cy-94+offset*1.12,174,cy+112+offset*.62,275,cy+offset*.28);
+  smokeCtx.bezierCurveTo(378,cy-105+offset*.52,492,cy+100+offset*.9,width+24,cy-offset*.65);
+  smokeCtx.lineWidth=24+(i%4)*8;
+  smokeCtx.filter='blur(10px)';
+  smokeCtx.stroke();
+ }
+ // Fine curling tendrils give the smoke a drifting, turbulent edge.
+ smokeCtx.filter='none';
+ for(const side of [-1,1]){
+  for(let i=0;i<11;i++){
+   const spread=72+i*10,offset=(i-5)*8;
+   smokeCtx.beginPath();
+   smokeCtx.moveTo(cx+side*18,cy+offset*.35);
+   smokeCtx.bezierCurveTo(cx+side*(spread*.62),cy-72+offset,cx+side*(spread*1.45),cy-58-offset*.35,cx+side*(spread*1.72),cy+8+offset*.25);
+   smokeCtx.bezierCurveTo(cx+side*(spread*1.95),cy+82-offset*.5,cx+side*(spread*1.18),cy+104+offset*.42,cx+side*(spread*.72),cy+47+offset*.2);
+   smokeCtx.strokeStyle=i%3===0?'rgba(113,183,255,.25)':'rgba(55,125,235,.19)';
+   smokeCtx.lineWidth=i%3===0?3.2:5.5;
+   smokeCtx.filter='blur(2.2px)';
+   smokeCtx.stroke();
+  }
+ }
+ // A few narrow icy highlights sit inside the smoke, not on the domain rings.
+ smokeCtx.filter='blur(1.1px)';
+ for(let i=0;i<7;i++){
+  const offset=(i-3)*19;
+  smokeCtx.beginPath();
+  smokeCtx.moveTo(18,cy+offset);
+  smokeCtx.bezierCurveTo(112,cy-56+offset*.65,196,cy+65+offset*.42,270,cy+offset*.3);
+  smokeCtx.bezierCurveTo(370,cy-66+offset*.35,500,cy+58+offset*.72,622,cy-offset*.6);
+  smokeCtx.strokeStyle='rgba(157,207,255,.17)';
+  smokeCtx.lineWidth=1.8;
+  smokeCtx.stroke();
+ }
+ smokeCtx.restore();
+ gojoVoidBlueSmokeTexture=canvas;
+ return gojoVoidBlueSmokeTexture;
+}
 function drawVoidDomainInterior(cx,cy,r){
  const circleR=Math.min(W,H)*.155;
  const time=game.time||0;
@@ -12240,6 +12319,17 @@ function drawVoidDomainInterior(cx,cy,r){
  ctx.rotate(-time*.003+.27);
  ctx.globalAlpha=.48;
  ctx.drawImage(textures[1],-smokeSize*.525,-smokeSize*.525,smokeSize*1.05,smokeSize*1.05);
+ ctx.restore();
+
+ // Blue smoke curls around the center like a soft horizontal vortex.
+ const blueSmoke=getGojoVoidBlueSmokeTexture();
+ const blueSmokeW=circleR*6.15,blueSmokeH=circleR*3.7;
+ ctx.save();
+ ctx.translate(cx+Math.sin(time*.022)*circleR*.025,cy+Math.cos(time*.019)*circleR*.018);
+ ctx.rotate(Math.sin(time*.016)*.012+time*.0012);
+ ctx.globalCompositeOperation='screen';
+ ctx.globalAlpha=.84;
+ ctx.drawImage(blueSmoke,-blueSmokeW*.5,-blueSmokeH*.5,blueSmokeW,blueSmokeH);
  ctx.restore();
 
  // The outer ring is exactly 1.75x the rendered inner yellow ring diameter.
