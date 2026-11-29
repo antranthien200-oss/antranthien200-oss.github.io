@@ -12060,16 +12060,13 @@ function getGojoVoidBlueSmokeTexture(){
  const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
  const smokeCtx=canvas.getContext('2d');
  if(!smokeCtx)return canvas;
- const haze=smokeCtx.createRadialGradient(0,0,5,0,0,1);
  const plume=(x,y,rx,ry,alpha)=>{
   const g=smokeCtx.createRadialGradient(x,y,2,x,y,rx);
   g.addColorStop(0,`rgba(66,145,255,${alpha})`);
   g.addColorStop(.38,`rgba(35,104,220,${alpha*.62})`);
   g.addColorStop(1,'rgba(8,36,105,0)');
-  smokeCtx.save();
-  smokeCtx.translate(x,y);smokeCtx.scale(1,ry/rx);
-  smokeCtx.fillStyle=g;smokeCtx.beginPath();smokeCtx.arc(0,0,rx,0,Math.PI*2);smokeCtx.fill();
-  smokeCtx.restore();
+  smokeCtx.fillStyle=g;
+  smokeCtx.beginPath();smokeCtx.ellipse(x,y,rx,ry,0,0,Math.PI*2);smokeCtx.fill();
  };
  smokeCtx.save();
  smokeCtx.globalCompositeOperation='screen';
