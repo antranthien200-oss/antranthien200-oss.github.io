@@ -7740,7 +7740,7 @@ function updateFighter(f,dt){if(f.dead)return;
    }
    if(!cast.launched&&cast.elapsed>=cast.launchAt){
     const launchAngle=Number.isFinite(f.face)?f.face:f.motion.angle,dirX=Math.cos(launchAngle),dirY=Math.sin(launchAngle);
-    const orbX=f.x+dirX*116,orbY=f.y-23+dirY*116;
+    const orbX=f.x+dirX*48,orbY=f.y-23+dirY*48;
     const bufferedDash=!!f.gojoPurpleDashBuffered;f.gojoPurpleDashBuffered=false;
     cast.launched=true;f.gojoPurpleCast=null;f.skillInputLocked=false;f.attackType='';
     projectiles.push({x:orbX,y:orbY,vx:dirX*24,vy:dirY*24,r:102,hitRadius:125,life:3,maxDistance:2200,travelled:0,owner:f,targetRef:null,kind:'gojoPurple',damage:70,color:'#a65cff',phase:'active',phaseElapsed:0,rotation:0,spin:15,hitTargets:new Set()});
