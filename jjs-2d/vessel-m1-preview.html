@@ -11819,50 +11819,54 @@ function domainGlow(cx,cy,r,color,alpha=.4){
 let gojoVoidSmokeTextures=null;
 function getGojoVoidSmokeTextures(){
  if(gojoVoidSmokeTextures)return gojoVoidSmokeTextures;
- const size=512,center=size*.5,pixelsPerRadius=68.7;
- const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
- const makeTexture=(phase,tone)=>{
+ const size=512;
+ const smooth=t=>t*t*(3-2*t);
+ const buildNoiseGrid=(cells,seed)=>{
+  const side=cells+1,data=new Float32Array(side*side);
+  for(let y=0;y<side;y++)for(let x=0;x<side;x++){
+   let n=(x*374761393+y*668265263+seed*1442695041)|0;
+   n=Math.imul(n^(n>>>13),1274126177);
+   n^=n>>>16;
+   data[y*side+x]=(n>>>0)/4294967295;
+  }
+  return {side,cells,data};
+ };
+ const sampleNoise=(grid,x,y)=>{
+  const px=x/size*grid.cells,py=y/size*grid.cells;
+  const ix=Math.min(grid.cells-1,Math.floor(px)),iy=Math.min(grid.cells-1,Math.floor(py));
+  const tx=smooth(px-ix),ty=smooth(py-iy),s=grid.side,d=grid.data;
+  const a=d[iy*s+ix],b=d[iy*s+ix+1],c=d[(iy+1)*s+ix],e=d[(iy+1)*s+ix+1];
+  const top=a+(b-a)*tx,bottom=c+(e-c)*tx;
+  return top+(bottom-top)*ty;
+ };
+ const makeTexture=(seed,palette)=>{
   const texture=document.createElement('canvas');texture.width=size;texture.height=size;
   const textureCtx=texture.getContext('2d'),image=textureCtx.createImageData(size,size);
+  const grids=[buildNoiseGrid(4,seed),buildNoiseGrid(9,seed+7),buildNoiseGrid(19,seed+17),buildNoiseGrid(39,seed+29)];
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-   const dx=x-center,dy=y-center,radial=Math.hypot(dx,dy)/pixelsPerRadius,angle=Math.atan2(dy,dx);
-   const drift=phase;
-   const largeWarp=Math.sin(angle*2.7+drift)*.23+
-    Math.cos(angle*5.1-drift*1.2)*.14+
-    Math.sin(angle*8.3+drift*.8)*.075+
-    Math.cos(angle*13.7-drift*1.6)*.035;
-   const inner=1.01+largeWarp*.24;
-   const outer=3.18+largeWarp*1.55+Math.sin(angle*3.8+drift*.7)*.12;
-   const radialBand=smooth(inner-.20,inner+.43,radial)*(1-smooth(outer-.42,outer+.24,radial));
-   if(radialBand<=.002)continue;
-   // Large rolling clouds define the billows; smaller noise breaks up their edges.
-   const broad=(Math.sin(x*.018+Math.sin(y*.013+drift)*2.4)+
-    Math.cos(y*.021+Math.sin(x*.016-drift)*2.2))*.29;
-   const middle=(Math.sin((x+y)*.043+drift*1.7)+
-    Math.cos((x-y)*.037-drift*1.35))*.18;
-   const fine=(Math.sin(x*.109+y*.083+drift*2.1)+
-    Math.cos(y*.127-x*.097-drift*1.8))*.085;
-   const tiny=Math.sin(x*.23-y*.19+drift*2.8)*.035;
-   const cloudNoise=broad+middle+fine+tiny;
-   const cloud=smooth(-.24,.38,cloudNoise);
-   const pocket=Math.pow(cloud,1.08);
-   const alpha=radialBand*(.075+.83*pocket)*(.88+.12*Math.sin(x*.012-y*.016+drift));
-   if(alpha<.006)continue;
-   const highlight=smooth(.22,.72,cloudNoise);
-   const cool=.5+.5*Math.sin(x*.014+y*.018+drift);
+   // Fractal value noise makes large soft cloud masses with smaller broken edges.
+   const broad=sampleNoise(grids[0],x,y),medium=sampleNoise(grids[1],x,y);
+   const detail=sampleNoise(grids[2],x,y),fine=sampleNoise(grids[3],x,y);
+   const field=broad*.51+medium*.27+detail*.15+fine*.07;
+   const cloud=smooth(Math.max(0,Math.min(1,(field-.385)/.245)));
+   const pockets=smooth(Math.max(0,Math.min(1,(medium*.65+detail*.35-.25)/.57)));
+   const density=Math.pow(cloud,1.13)*(.66+pockets*.34);
+   const alpha=Math.min(.91,density*.91);
+   if(alpha<.009)continue;
+   const highlight=smooth(Math.max(0,Math.min(1,(field-.65)/.28)));
    const index=(y*size+x)*4;
-   // Strictly cold silver-blue values; there is no yellow or beige smoke tint.
-   image.data[index]=Math.round(tone[0]+cool*8+highlight*28);
-   image.data[index+1]=Math.round(tone[1]+cool*11+highlight*31);
-   image.data[index+2]=Math.round(tone[2]+cool*15+highlight*34);
-   image.data[index+3]=Math.round(255*Math.min(.88,alpha));
+   // Cold silver and icy blue-white only. Blue is always the strongest channel.
+   image.data[index]=Math.round(palette[0]+highlight*24);
+   image.data[index+1]=Math.round(palette[1]+highlight*27);
+   image.data[index+2]=Math.round(palette[2]+highlight*31);
+   image.data[index+3]=Math.round(255*alpha);
   }
   textureCtx.putImageData(image,0,0);
   return texture;
  };
  gojoVoidSmokeTextures=[
-  makeTexture(.35,[151,177,215]),
-  makeTexture(2.15,[184,204,234])
+  makeTexture(13,[181,199,223]),
+  makeTexture(41,[201,215,235])
  ];
  return gojoVoidSmokeTextures;
 }
@@ -11878,26 +11882,26 @@ function drawVoidDomainInterior(cx,cy,r){
  ctx.fillStyle='#000000';
  ctx.fillRect(0,0,W,H);
 
- // A broad field of rolling silver-blue smoke, extending several core radii outward.
+ // Smoke is a full-domain cloud field, not an annular halo around the center.
  const textures=getGojoVoidSmokeTextures();
- const smokeSize=circleR*7.45;
+ const smokeSize=Math.max(W,H)*1.72;
  ctx.imageSmoothingEnabled=true;
  ctx.save();
  ctx.translate(cx,cy);
- ctx.rotate(time*.009);
- ctx.globalAlpha=1;
+ ctx.rotate(time*.004);
+ ctx.globalAlpha=.98;
  ctx.drawImage(textures[0],-smokeSize*.5,-smokeSize*.5,smokeSize,smokeSize);
  ctx.restore();
 
- // Offset cloud masses overlap to create deep, uneven billows instead of a narrow halo.
+ // A slower offset layer builds overlapping clouds and irregular light/dark pockets.
  ctx.save();
- ctx.translate(cx+Math.sin(time*.11)*circleR*.12,cy+Math.cos(time*.09)*circleR*.10);
- ctx.rotate(-time*.007+.31);
- ctx.globalAlpha=.52;
- ctx.drawImage(textures[1],-smokeSize*.515,-smokeSize*.515,smokeSize*1.03,smokeSize*1.03);
+ ctx.translate(cx+Math.sin(time*.07)*circleR*.22,cy+Math.cos(time*.06)*circleR*.18);
+ ctx.rotate(-time*.003+.27);
+ ctx.globalAlpha=.48;
+ ctx.drawImage(textures[1],-smokeSize*.525,-smokeSize*.525,smokeSize*1.05,smokeSize*1.05);
  ctx.restore();
 
- // Preserve the smaller central void as a clean, perfectly black circle.
+ // The small central void is redrawn last, perfectly black and sharply circular.
  ctx.filter='none';
  ctx.shadowBlur=0;
  ctx.globalAlpha=1;
