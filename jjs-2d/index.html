@@ -12074,11 +12074,12 @@ function getGojoVoidYellowSmokeTexture(){
 
   const bright=smooth(.36,.94,density)*smooth(.34,1,softRim);
   const index=(y*size+x)*4;
-  // Pale champagne-yellow light, kept neutral and desaturated.
-  image.data[index]=Math.round(231+bright*24);
-  image.data[index+1]=Math.round(226+bright*27);
-  image.data[index+2]=Math.round(197+bright*32);
-  image.data[index+3]=Math.round(255*Math.min(.72,alpha*.72));
+  // Warm ivory-yellow fill like the reference: bright cream, not grey.
+  image.data[index]=Math.round(250+bright*5);
+  image.data[index+1]=Math.round(244+bright*9);
+  image.data[index+2]=Math.round(216+bright*18);
+  // Increase smoke opacity so the warm fill remains visible over the cool background clouds.
+  image.data[index+3]=Math.round(255*Math.min(.9,Math.pow(alpha,.72)*1.12));
  }
  textureCtx.putImageData(image,0,0);
  gojoVoidYellowSmokeTexture=texture;
