@@ -12145,15 +12145,15 @@ function getGojoVoidOuterRingTexture(){
   const wisps=(innerWisp+outerWisp)*(.30+.70*leftSide);
   const light=(body*.88+innerShoulder*.42+outerShoulder*.38+
    brightRidge*.62+fineRidge*.48+wisps*.34);
-  const alpha=Math.min(.94,light*density*gapMask*leftBuild);
+  const alpha=Math.min(.98,light*density*gapMask*leftBuild*1.08);
   if(alpha<.004)continue;
 
   // Layered color: cool silver outer smoke, warm ivory body, white crest.
   const warmth=Math.min(1,.12+.52*leftSide+.22*lowerArc+.12*upperArc);
   const crest=Math.min(1,brightRidge*.9+fineRidge*.72);
-  let red=207+warmth*43+crest*7;
-  let green=218+warmth*26+crest*10;
-  let blue=235-warmth*39+crest*12;
+  let red=225+warmth*27+crest*3;
+  let green=234+warmth*18+crest*5;
+  let blue=249-warmth*34+crest*5;
 
   // A narrow charcoal-blue inner lip gives the ring a recessed, dimensional edge.
   const innerShadow=Math.exp(-Math.pow((t+.79)/.13,2))*.47;
@@ -12219,8 +12219,16 @@ function drawVoidDomainInterior(cx,cy,r){
  const outerRingSize=innerYellowRingDiameter*1.75/.62;
  ctx.save();
  ctx.translate(cx,cy);
+ // Tight bloom generated from the exact same ring mask, so it cannot drift
+ // into a separate or clipped-looking shape.
+ ctx.globalCompositeOperation='screen';
+ ctx.filter='blur(5px)';
+ ctx.globalAlpha=.42;
+ ctx.drawImage(outerRing,-outerRingSize*.5,-outerRingSize*.5,outerRingSize,outerRingSize);
+ ctx.filter='none';
+ // Brighter crisp surface remains on top of its own glow.
  ctx.globalCompositeOperation='source-over';
- ctx.globalAlpha=.96;
+ ctx.globalAlpha=1;
  ctx.drawImage(outerRing,-outerRingSize*.5,-outerRingSize*.5,outerRingSize,outerRingSize);
  ctx.restore();
 
