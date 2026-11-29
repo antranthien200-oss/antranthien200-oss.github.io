@@ -12088,9 +12088,10 @@ function getGojoVoidBlueSmokeTexture(){
   const spiral=.5+.5*Math.sin(angle*3.1-radius*13.5+.8);
   const armWeight=smooth(.12,.95,radius)*.085;
   const field=broad*.48+medium*.28+detail*.17+fine*.07+(spiral-.5)*armWeight;
-  const cloud=smooth((field-.405)/.255);
-  const wisps=smooth((medium*.58+detail*.42-.39)/.3);
-  const density=Math.min(.78,Math.pow(cloud,1.08)*(.58+wisps*.42));
+  // Lower the cloud threshold so nebula haze remains visible across the full frame.
+  const cloud=smooth((field-.335)/.31);
+  const wisps=smooth((medium*.58+detail*.42-.31)/.32);
+  const density=Math.min(.76,Math.pow(cloud,.94)*(.64+wisps*.36));
   if(density<.006)continue;
   const highlight=smooth((field-.64)/.25);
   const i=(y*size+x)*4;
@@ -12100,6 +12101,38 @@ function getGojoVoidBlueSmokeTexture(){
   image.data[i+3]=Math.round(255*density);
  }
  smokeCtx.putImageData(image,0,0);
+
+ // A faint wide-area blue veil fills the gaps between brighter nebula clouds.
+ smokeCtx.save();
+ smokeCtx.globalCompositeOperation='screen';
+ const wideVeil=smokeCtx.createRadialGradient(size*.5,size*.5,size*.08,size*.5,size*.5,size*.82);
+ wideVeil.addColorStop(0,'rgba(36,91,174,.025)');
+ wideVeil.addColorStop(.36,'rgba(28,79,164,.07)');
+ wideVeil.addColorStop(.72,'rgba(18,55,130,.105)');
+ wideVeil.addColorStop(1,'rgba(9,32,88,.13)');
+ smokeCtx.fillStyle=wideVeil;smokeCtx.fillRect(0,0,size,size);
+
+ // Broad overlapping fog banks reach the edges and corners, not just the center band.
+ const broadClouds=[
+  [.02,.12,.34,.27,.17],[.30,.04,.32,.22,.13],[.68,.08,.36,.27,.17],[.98,.26,.31,.32,.16],
+  [.07,.53,.33,.33,.16],[.39,.48,.36,.31,.12],[.83,.58,.35,.32,.17],
+  [.16,.94,.37,.26,.17],[.56,.92,.35,.28,.15],[.98,.91,.29,.25,.15]
+ ];
+ smokeCtx.filter='blur(38px)';
+ for(const p of broadClouds){
+  smokeCtx.save();
+  smokeCtx.translate(p[0]*size,p[1]*size);
+  smokeCtx.scale(p[2]*size,p[3]*size);
+  const g=smokeCtx.createRadialGradient(0,0,0,0,0,1);
+  g.addColorStop(0,'rgba(151,198,255,'+p[4]+')');
+  g.addColorStop(.28,'rgba(77,143,239,'+(p[4]*.72)+')');
+  g.addColorStop(.68,'rgba(27,75,164,'+(p[4]*.28)+')');
+  g.addColorStop(1,'rgba(12,42,108,0)');
+  smokeCtx.fillStyle=g;smokeCtx.beginPath();smokeCtx.arc(0,0,1,0,Math.PI*2);smokeCtx.fill();
+  smokeCtx.restore();
+ }
+ smokeCtx.filter='none';
+ smokeCtx.restore();
 
  let seed=0x51f15e;
  const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
