@@ -12096,44 +12096,51 @@ function getGojoVoidOuterRingTexture(){
  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
   const dx=(x-cx)/(width*.5),dy=(y-cy)/(height*.5);
   const radial=Math.hypot(dx,dy),angle=Math.atan2(dy,dx);
-  // Keep the complete ellipse inside the texture with transparent margins on every side.
-  const warp=Math.sin(angle*2+.45)*.024+
-   Math.cos(angle*3-1.15)*.016+
-   Math.sin(angle*6+1.7)*.008+
-   Math.cos(angle*11-.65)*.004;
-  const centerline=.78+warp;
-  const localWidth=.048+.012*(.5+.5*Math.sin(angle*4+1.1));
+  // A compact, perspective-stretched rim that clings to the black core.
+  // Low-frequency warp prevents the edge from reading as a perfect vector ellipse.
+  const warp=Math.sin(angle*2+.45)*.017+
+   Math.cos(angle*3-1.15)*.012+
+   Math.sin(angle*6+1.7)*.006+
+   Math.cos(angle*10-.65)*.003;
+  const centerline=.815+warp;
+  const localWidth=.031+.010*(.5+.5*Math.sin(angle*4+1.1));
   const offset=radial-centerline;
-  const mainBand=Math.exp(-Math.pow(offset/localWidth,2)*1.1);
-  const innerHaze=Math.exp(-Math.pow((offset+.075)/.085,2)*1.12)*.24;
-  const outerHaze=Math.exp(-Math.pow((offset-.09)/.10,2)*1.05)*.30;
-  if(mainBand+innerHaze+outerHaze<.005)continue;
+  const mainBand=Math.exp(-Math.pow(offset/localWidth,2)*1.42);
+  const innerHaze=Math.exp(-Math.pow((offset+.052)/.075,2)*1.10)*.25;
+  const outerHaze=Math.exp(-Math.pow((offset-.060)/.085,2)*1.08)*.22;
+  const fineFilament=Math.exp(-Math.pow((offset+.018)/.014,2)*1.25)*.10;
+  if(mainBand+innerHaze+outerHaze+fineFilament<.004)continue;
 
-  // Lower crescent glows strongest; the top remains softer and slightly broken.
-  const lower=Math.exp(-Math.pow(wrap(angle-Math.PI*.5)/.92,2));
-  const upper=Math.exp(-Math.pow(wrap(angle+Math.PI*.5)/.78,2));
-  const left=Math.exp(-Math.pow(wrap(angle-Math.PI)/.56,2));
-  const right=Math.exp(-Math.pow(wrap(angle)/.58,2));
-  const arcStrength=.14+1.08*lower+.47*upper+.30*left+.31*right;
+  // The lower edge carries the recognizable pale-gold crescent.
+  // The upper and side arcs stay quieter and cooler, fading into the white vortex.
+  const lower=Math.exp(-Math.pow(wrap(angle-Math.PI*.5)/.78,2));
+  const upper=Math.exp(-Math.pow(wrap(angle+Math.PI*.5)/.84,2));
+  const left=Math.exp(-Math.pow(wrap(angle-Math.PI)/.61,2));
+  const right=Math.exp(-Math.pow(wrap(angle)/.63,2));
+  const arcStrength=.035+1.30*lower+.19*upper+.17*left+.16*right;
 
-  // Small turbulence changes opacity and edge thickness without drawing pen-like strokes.
-  const turbulence=.90+
-   .08*Math.sin(angle*8+radial*21)+
-   .06*Math.cos(angle*13-radial*17)+
-   .035*Math.sin(x*.095+y*.061)+
-   .03*Math.cos(x*.047-y*.083);
-  const gapNoise=Math.sin(angle*5+1.4)*.5+Math.cos(angle*9-.3)*.25+
+  // Fine turbulence and uneven gaps break up the band like light caught in moving smoke.
+  const turbulence=.91+
+   .075*Math.sin(angle*8+radial*19)+
+   .055*Math.cos(angle*13-radial*15)+
+   .035*Math.sin(x*.091+y*.057)+
+   .025*Math.cos(x*.049-y*.079);
+  const gapNoise=Math.sin(angle*5+1.4)*.5+
+   Math.cos(angle*9-.3)*.25+
    Math.sin(angle*15+radial*11)*.25;
-  const broken=.80+.20*smooth(0,.65,turbulence+gapNoise*.15);
+  const broken=.70+.30*smooth(-.05,.72,turbulence+gapNoise*.24);
   const density=Math.max(0,Math.min(1.35,arcStrength*turbulence*broken));
-  const alpha=Math.min(.91,(mainBand*.90+innerHaze+outerHaze)*density*.84);
+  const glow=(mainBand*.94+innerHaze+outerHaze+fineFilament)*density*.88;
+  const alpha=Math.min(.90,glow);
   if(alpha<.006)continue;
-  const highlight=smooth(.20,.90,density)*smooth(.12,.80,mainBand);
+
+  const highlight=smooth(.25,.95,density)*smooth(.10,.82,mainBand);
+  const warmth=Math.max(0,Math.min(1,lower*.92+.12));
   const index=(y*width+x)*4;
-  // Warm ivory-yellow body with white highlights, matching the reference image.
-  image.data[index]=Math.round(239+highlight*16);
-  image.data[index+1]=Math.round(230+highlight*20);
-  image.data[index+2]=Math.round(193+highlight*40);
+  // Cool silver-white along the sides, shifting to ivory gold along the lower crescent.
+  image.data[index]=Math.round(222+warmth*23+highlight*10);
+  image.data[index+1]=Math.round(230+warmth*12+highlight*17);
+  image.data[index+2]=Math.round(239-warmth*29+highlight*14);
   image.data[index+3]=Math.round(255*alpha);
  }
  textureCtx.putImageData(image,0,0);
@@ -12171,19 +12178,20 @@ function drawVoidDomainInterior(cx,cy,r){
  ctx.drawImage(textures[1],-smokeSize*.525,-smokeSize*.525,smokeSize*1.05,smokeSize*1.05);
  ctx.restore();
 
- // Large outer elliptical smoke-light ring, layered above the existing blue smoke.
+ // Compact, uneven halo around the black core. The pale-gold lower crescent
+ // carries the reference shape; the upper rim fades into the surrounding vortex.
  const outerRing=getGojoVoidOuterRingTexture();
- const outerRingW=circleR*7.4,outerRingH=circleR*6.1;
+ const outerRingW=circleR*3.8,outerRingH=circleR*3.3;
  ctx.save();
  ctx.translate(cx,cy);
- ctx.rotate(-.105+Math.sin(time*.055)*.004);
+ ctx.rotate(-.105+Math.sin(time*.035)*.003);
  ctx.globalCompositeOperation='screen';
- // Soft bloom first, then the clearer luminous band.
- ctx.filter='blur(12px)';
- ctx.globalAlpha=.68;
+ // Keep the bloom close to the edge instead of washing a giant ellipse over the scene.
+ ctx.filter='blur(7px)';
+ ctx.globalAlpha=.42;
  ctx.drawImage(outerRing,-outerRingW*.5,-outerRingH*.5,outerRingW,outerRingH);
  ctx.filter='none';
- ctx.globalAlpha=1;
+ ctx.globalAlpha=.86;
  ctx.drawImage(outerRing,-outerRingW*.5,-outerRingH*.5,outerRingW,outerRingH);
  ctx.restore();
 
