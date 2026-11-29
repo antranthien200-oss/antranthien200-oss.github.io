@@ -170,7 +170,7 @@ combatAction(client,payload={}){
   if(kind==="domain02"&&(p.character!=="honored"||(p.awakened===false&&p.meter<100)))return;
   const counter=counterSettings(p.character,kind,p.awakened);
   const modeToggle=kind==="awaken"&&p.awakened&&(p.character==="yuta"||p.character==="ten"),wasAwakened=p.awakened;
-  const cooldown=kind==="domain02"?24:modeToggle?.08:(gojoFlashStepAction?15:(counter?.cooldown??(kind==="m1"?.06:kind==="dash"?1.05:kind==="awaken"?1:kind==="special"?.4:.42)));
+  const gojoPurpleAction=kind==="3"&&p.character==="honored"&&p.awakened;const cooldown=gojoPurpleAction?40:kind==="domain02"?24:modeToggle?.08:(gojoFlashStepAction?15:(counter?.cooldown??(kind==="m1"?.06:kind==="dash"?1.05:kind==="awaken"?1:kind==="special"?.4:.42)));
   const now=Date.now(),times=this.lastActionAt.get(id)||new Map(),blackFlashState=this.blackFlashFollowUps.get(id);
   const blackFlashFollowUp=kind==="3"&&p.character==="vessel"&&!p.awakened&&payload.blackFlashFollowUp===true&&blackFlashState&&!blackFlashState.used&&now-blackFlashState.startedAt>=160&&now-blackFlashState.startedAt<=2000;
   if(p.skillLockUntil>now&&(['1','2','3','4'].includes(kind)||kind==='special'||kind==='m1'))return;
@@ -598,6 +598,15 @@ modifyProjectile(client,payload={}){
      if(p.phaseRemaining<=0||p.life<=0){end(p);continue}
     }
     continue;
+   }else if(p.kind==="gojoPurple"){
+    const stepX=p.vx*60*dt,stepY=p.vy*60*dt;p.x+=stepX;p.y+=stepY;p.travelled+=Math.hypot(stepX,stepY);p.life-=dt;
+    for(const [targetId,candidate] of this.state.players){
+     if(targetId===p.ownerId||candidate.dead||candidate.vehicleId||p.hitAtByTarget[targetId])continue;
+     if(pointSegmentDistance(candidate,from,p)>(p.hitRadius||p.r)+23)continue;
+     p.hitAtByTarget[targetId]=true;
+     const angle=Math.atan2(stepY,stepX);
+     hurt(owner,candidate,70,.9,15,angle,true,true,"explosion",0);
+    }
    }else if(p.kind==="hollow"||p.kind==="tenNue"){
     if(target){
      const dx=target.x-p.x,dy=target.y-p.y,len=Math.hypot(dx,dy)||1,speed=p.speed||Math.hypot(p.vx,p.vy)||17,turn=clamp(dt*(p.kind==="hollow"?1.35:p.kind==="tenNue"?2.8:2.1),0,1);
@@ -624,7 +633,7 @@ modifyProjectile(client,payload={}){
     const sx=p.vx*60*dt,sy=p.vy*60*dt;p.x+=sx;p.y+=sy;p.travelled+=Math.hypot(sx,sy);p.life-=dt;
    }
    if(p.kind==="redmax")p.phaseRemaining=Math.max(0,(Number(p.phaseRemaining)||0)-dt);
-   else{p.vx*=Math.pow(.993,dt*60);p.vy*=Math.pow(.993,dt*60);}
+   else if(p.kind!=="gojoPurple"){p.vx*=Math.pow(.993,dt*60);p.vy*=Math.pow(.993,dt*60);}
    if(p.kind==="ball"){
     if(p.x<12||p.x>WORLD_WIDTH-12){p.vx*=-1;p.x=clamp(p.x,12,WORLD_WIDTH-12);p.life-=.25}
     if(p.y<12||p.y>WORLD_HEIGHT-12){p.vy*=-1;p.y=clamp(p.y,12,WORLD_HEIGHT-12);p.life-=.25}
@@ -638,7 +647,7 @@ modifyProjectile(client,payload={}){
     }
    }
    const activeBuildings=BUILDING_LAYOUT.filter((building,index)=>!this.state.world.buildings.get(String(index))?.collapsed);
-   if(p.kind!=="sukunaFireArrow"&&isBlockedByBuilding(p,activeBuildings,Math.max(7,p.r*.65))){
+   if(p.kind!=="sukunaFireArrow"&&p.kind!=="gojoPurple"&&isBlockedByBuilding(p,activeBuildings,Math.max(7,p.r*.65))){
     if(p.kind==="red"){explodeRed(p);end(p,"combat:projectile-explode")}
     else if(p.kind==="redmax"){explodeRedMax(p);end(p,"combat:projectile-explode")}
     else end(p);
@@ -656,7 +665,7 @@ modifyProjectile(client,payload={}){
      end(p,"combat:projectile-impact",{targetId:hitTargetId});
      continue;
     }
-   }else if(p.kind!=="blueMax"&&p.kind!=="bloodBomb"){
+   }else if(p.kind!=="blueMax"&&p.kind!=="bloodBomb"&&p.kind!=="gojoPurple"){
     let hitTarget=null,hitId="";
     for(const [targetId,candidate] of this.state.players){
      if(targetId===p.ownerId||candidate.dead||candidate.vehicleId||(candidate.invuln>0&&p.kind!=="red"))continue;
