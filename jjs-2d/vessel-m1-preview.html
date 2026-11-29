@@ -11991,9 +11991,10 @@ function getGojoVoidOuterRingTexture(){
   // Base color moves from cool silver-white into pale ivory-gold toward the left.
   const warmth=Math.min(1,.12+.52*leftSide+.22*lowerArc+.12*upperArc);
   const crest=Math.min(1,brightRidge*.9+fineRidge*.72);
-  let red=225+warmth*27+crest*3;
-  let green=234+warmth*18+crest*5;
-  let blue=249-warmth*34+crest*5;
+  // Slightly brighter, cleaner sunny-yellow tone while keeping the pale highlights.
+  let red=229+warmth*26+crest*3;
+  let green=238+warmth*17+crest*5;
+  let blue=241-warmth*39+crest*5;
 
   // Recessed blue-grey groove on the inside edge separates the ring layers.
   const innerShade=innerGroove*.74;
