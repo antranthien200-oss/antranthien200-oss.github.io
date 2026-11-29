@@ -12018,7 +12018,11 @@ function drawVoidDomainInterior(cx,cy,r){
  // Rebuilt from scratch as one circular, uneven halo: open on the right,
  // gradually thicker toward the left, matching the in-game reference.
  const outerRing=getGojoVoidOuterRingTexture();
- const outerRingSize=circleR*3.7;
+ // Match the inner yellow smoke ring's centerline radius (1.185×circleR)
+ // with an outer-ring centerline exactly 1.5× farther from the domain center.
+ // The texture's own ring centerline is 0.805 of its drawn radius.
+ const innerRingRadius=circleR*1.185;
+ const outerRingSize=innerRingRadius*3/.805;
  ctx.save();
  ctx.translate(cx,cy);
  ctx.globalCompositeOperation='screen';
