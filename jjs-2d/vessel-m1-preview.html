@@ -12203,6 +12203,62 @@ function getGojoVoidBlueSmokeTexture(){
  gojoVoidBlueSmokeTexture=canvas;
  return gojoVoidBlueSmokeTexture;
 }
+let gojoVoidBlueSmokeCoverageCanvas=null;
+let gojoVoidBlueSmokeCoverageSize='';
+function getGojoVoidBlueSmokeCoverageTexture(){
+ const w=Math.max(1,Math.ceil(W)),h=Math.max(1,Math.ceil(H));
+ const key=w+'x'+h;
+ if(gojoVoidBlueSmokeCoverageCanvas&&gojoVoidBlueSmokeCoverageSize===key)return gojoVoidBlueSmokeCoverageCanvas;
+ const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+ const smokeCtx=canvas.getContext('2d');
+ if(!smokeCtx)return canvas;
+ smokeCtx.globalCompositeOperation='screen';
+ const clouds=[
+  // Upper edge and upper corners.
+  [.04,.08,.31,.23,.25,-.32],[.34,.015,.31,.19,.19,.18],[.72,.07,.34,.24,.26,-.22],[.98,.23,.27,.31,.23,.48],
+  // Left and right side masses.
+  [.015,.43,.24,.34,.24,-.22],[.985,.58,.25,.34,.25,.27],[.23,.38,.23,.28,.12,.34],[.77,.39,.24,.28,.13,-.31],
+  // Lower third and bottom corners.
+  [.08,.91,.32,.23,.26,.25],[.42,.985,.32,.19,.18,-.12],[.79,.91,.33,.24,.25,-.3],[.99,.82,.25,.28,.20,.38],
+  // Uneven secondary banks to break up the large shapes.
+  [.28,.69,.23,.23,.15,-.42],[.59,.72,.25,.25,.16,.28],[.54,.2,.20,.18,.12,-.2]
+ ];
+ for(const p of clouds){
+  smokeCtx.save();
+  smokeCtx.translate(p[0]*w,p[1]*h);
+  smokeCtx.rotate(p[5]);
+  smokeCtx.scale(p[2]*w,p[3]*h);
+  const g=smokeCtx.createRadialGradient(0,0,0,0,0,1);
+  g.addColorStop(0,'rgba(130,190,255,'+p[4]+')');
+  g.addColorStop(.24,'rgba(78,143,241,'+(p[4]*.76)+')');
+  g.addColorStop(.58,'rgba(38,91,181,'+(p[4]*.43)+')');
+  g.addColorStop(.84,'rgba(15,49,118,'+(p[4]*.16)+')');
+  g.addColorStop(1,'rgba(8,29,80,0)');
+  smokeCtx.fillStyle=g;
+  smokeCtx.beginPath();smokeCtx.arc(0,0,1,0,Math.PI*2);smokeCtx.fill();
+  smokeCtx.restore();
+ }
+ // Loose, curved smoke tendrils cross the edges and connect the separate cloud banks.
+ smokeCtx.save();
+ smokeCtx.lineCap='round';
+ for(let i=0;i<18;i++){
+  const side=i%2===0?1:-1;
+  const row=Math.floor(i/2),y=(.05+row*.105)*h;
+  const x0=side===1?-w*.08:w*1.08,x1=side===1?w*.22:w*.78;
+  smokeCtx.beginPath();
+  smokeCtx.moveTo(x0,y);
+  smokeCtx.bezierCurveTo(side===1?w*.12:w*.88,y-h*.12,side===1?w*.08:w*.92,y+h*.15,x1,y+h*.035);
+  smokeCtx.strokeStyle=i%3===0?'rgba(117,177,255,.12)':'rgba(66,131,233,.085)';
+  smokeCtx.lineWidth=Math.max(7,h*(.012+(i%4)*.004));
+  smokeCtx.filter='blur(11px)';
+  smokeCtx.stroke();
+ }
+ smokeCtx.filter='none';
+ smokeCtx.restore();
+ gojoVoidBlueSmokeCoverageCanvas=canvas;
+ gojoVoidBlueSmokeCoverageSize=key;
+ return canvas;
+}
 function drawVoidDomainInterior(cx,cy,r){
  const circleR=Math.min(W,H)*.155;
  const time=game.time||0;
@@ -12234,12 +12290,15 @@ function drawVoidDomainInterior(cx,cy,r){
  ctx.drawImage(textures[1],-smokeSize*.525,-smokeSize*.525,smokeSize*1.05,smokeSize*1.05);
  ctx.restore();
 
- // Full-screen cosmic blue nebula: no narrow canvas or hard-edged strip.
+ // Full-screen cosmic blue nebula with extra smoke masses in the upper, lower and side areas.
  const blueSmoke=getGojoVoidBlueSmokeTexture();
+ const blueSmokeCoverage=getGojoVoidBlueSmokeCoverageTexture();
  ctx.save();
  ctx.globalCompositeOperation='screen';
- ctx.globalAlpha=.92;
+ ctx.globalAlpha=.78;
  ctx.drawImage(blueSmoke,0,0,W,H);
+ ctx.globalAlpha=.92;
+ ctx.drawImage(blueSmokeCoverage,0,0,W,H);
  ctx.restore();
 
  // The outer ring is exactly 1.75x the rendered inner yellow ring diameter.
