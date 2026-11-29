@@ -8133,7 +8133,7 @@ function updateProjectiles(dt){
      const along=clamp(((target.x-sx0)*stepX+(target.y-sy0)*stepY)/stepLengthSq,0,1),nearX=sx0+stepX*along,nearY=sy0+stepY*along;
      if(Math.hypot(target.x-nearX,target.y-nearY)>p.hitRadius+23)continue;
      p.hitTargets.add(target);
-     damage(target,70,p.owner,{stun:.9,kx:Math.cos(Math.atan2(p.vy,p.vx))*15,ky:Math.sin(Math.atan2(p.vy,p.vx))*15,color:'#a65cff',big:true,unblockable:true,ignoreInvuln:true,damageType:'explosion',suppressHitParticles:true});
+     damage(target,70,p.owner,{stun:.9,kx:Math.cos(Math.atan2(p.vy,p.vx))*15,ky:Math.sin(Math.atan2(p.vy,p.vx))*15,color:'#a65cff',big:true,unblockable:true,ignoreInvuln:true,damageType:'explosion',suppressHitParticles:true,suppressHitFlash:true});
     }
    }
    const outside=p.x<20||p.y<20||p.x>WORLD.w-20||p.y>WORLD.h-20;
