@@ -4916,17 +4916,22 @@ function removeOnlineFireZone(data){
  for(let i=fireZones.length-1;i>=0;i--)if(fireZones[i].onlineId===String(data.id))fireZones.splice(i,1);
 }
 function spawnGojoRedExplosionFx(x,y,isMax=false){
- // Blue MAX collapse frames render at 205*1.5 = 307.5px.
- // Red MAX's outer shockwave is exactly 1.25x that diameter.
- // redShockwave drawing adds an 8px starting radius, so subtract it
- // when calculating the particle size to keep the final diameter exact.
- const maxOuterRadius=(205*1.5*1.25)/2;
- const maxWaveScale=isMax?(maxOuterRadius-8)/460:1;
- particles.push({x,y,vx:0,vy:0,life:.48,max:.48,size:460*maxWaveScale,color:'#ff405f',shape:'redShockwave'});
- particles.push({x,y,vx:0,vy:0,life:.34,max:.34,size:285*maxWaveScale,color:'#ffe9ed',shape:'redShockwave'});
- particles.push({x,y,vx:0,vy:0,life:.24,max:.24,size:170*maxWaveScale,color:'#ff8296',shape:'redShockwave'});
- burst(x,y,'#ff405f',40,11);burst(x,y,'#ff9eae',24,8);burst(x,y,'#fff0f3',12,5);
- game.shake=Math.max(game.shake,15);game.hitStop=Math.max(game.hitStop,.035);
+ if(isMax){
+  // Red MAX's outer shockwave is exactly 1.25x the 307.5px Blue MAX frame.
+  // The renderer adds an 8px starting radius, so compensate for that offset.
+  const maxOuterRadius=(205*1.5*1.25)/2,maxWaveScale=(maxOuterRadius-8)/460;
+  particles.push({x,y,vx:0,vy:0,life:.48,max:.48,size:460*maxWaveScale,color:'#ff405f',shape:'redShockwave'});
+  particles.push({x,y,vx:0,vy:0,life:.34,max:.34,size:285*maxWaveScale,color:'#ffe9ed',shape:'redShockwave'});
+  particles.push({x,y,vx:0,vy:0,life:.24,max:.24,size:170*maxWaveScale,color:'#ff8296',shape:'redShockwave'});
+  burst(x,y,'#ff405f',40,11);burst(x,y,'#ff9eae',24,8);burst(x,y,'#fff0f3',12,5);
+  game.shake=Math.max(game.shake,15);game.hitStop=Math.max(game.hitStop,.035);
+  return;
+ }
+ // Keep the original, smaller unawakened Reversal Red explosion.
+ particles.push({x,y,vx:0,vy:0,life:.32,max:.32,size:168,color:'#ff405f',shape:'redShockwave'});
+ particles.push({x,y,vx:0,vy:0,life:.22,max:.22,size:104,color:'#ffe9ed',shape:'redShockwave'});
+ burst(x,y,'#ff405f',34,9);burst(x,y,'#ff9eae',18,6);burst(x,y,'#fff0f3',8,4);
+ game.shake=Math.max(game.shake,10);game.hitStop=Math.max(game.hitStop,.025);
 }
 function removeOnlineProjectile(data,hit=false){
  if(!data||!data.sessionId||!data.id)return;
@@ -8926,6 +8931,10 @@ function drawMotionVfx(f,m,p,c,vfxFade=1){
 
   // Smooth dark-to-light radial sphere with a hollow white inner circle.
   drawRedGradientSphere(orbX,orbY,radius,vfxFade);
+  // The white plus marks unawakened Reversal Red's repulsive energy.
+  ctx.globalAlpha=vfxFade;ctx.strokeStyle='#ffffff';ctx.lineWidth=Math.max(1.15,radius*.14);ctx.lineCap='round';
+  const redSignHalf=Math.max(2,radius*.27);
+  ctx.beginPath();ctx.moveTo(orbX-redSignHalf,orbY);ctx.lineTo(orbX+redSignHalf,orbY);ctx.moveTo(orbX,orbY-redSignHalf);ctx.lineTo(orbX,orbY+redSignHalf);ctx.stroke();
 
   // Two fine highlights pass in front, so the trails visibly wrap around the orb.
   drawRedTrail(0,true);drawRedTrail(1,true);
@@ -9327,9 +9336,7 @@ if(m==='gojoBlueSpin'){
   const r=7+Math.sin(p*Math.PI)*8;ctx.save();ctx.globalAlpha=.8;ctx.shadowBlur=isMobileDevice?0:(20);ctx.shadowColor='#54d9ff';ctx.strokeStyle='#a9f0ff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(front+6,-18,r,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.ellipse(front+6,-18,r+9,r+4,game.time*3,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#3cc8ff';ctx.beginPath();ctx.arc(front+6,-18,Math.max(3,r*.5),0,Math.PI*2);ctx.fill();ctx.restore();
  }else if(m.startsWith('gojoRed')){
   const r=5+10*pulse;ctx.save();ctx.globalAlpha=.9;ctx.shadowBlur=isMobileDevice?0:(22);ctx.shadowColor='#ff405e';ctx.fillStyle='#ff506b';ctx.beginPath();ctx.arc(front+8,-14,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#ffd6dc';ctx.lineWidth=2;ctx.beginPath();ctx.arc(front+8,-14,r+5,0,Math.PI*2);ctx.stroke();
-  // Restore the white plus on unawakened Reversal Red.
-  ctx.shadowBlur=0;ctx.strokeStyle='#ffffff';ctx.lineWidth=Math.max(1.15,r*.14);ctx.lineCap='round';const redOrbSignHalf=Math.max(2,r*.27);
-  ctx.beginPath();ctx.moveTo(front+8-redOrbSignHalf,-14);ctx.lineTo(front+8+redOrbSignHalf,-14);ctx.moveTo(front+8,-14-redOrbSignHalf);ctx.lineTo(front+8,-14+redOrbSignHalf);ctx.stroke();ctx.restore();
+  ctx.restore();
  }else if(m==='gojoRapid'||m==='gojo02Rush1'||m==='gojo02Rush2'||m==='gojo02Rush3'){
   ctx.save();ctx.globalAlpha=.28+.35*pulse;ctx.strokeStyle='#f3f7ff';ctx.lineWidth=3;for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(0,-5,29+i*6,game.time*9+i,game.time*9+i+1.4);ctx.stroke()}ctx.restore();
  }else if(m==='gojoCounterReady'||m==='gojoCounterJab'||m==='gojoCounterFinish'){
