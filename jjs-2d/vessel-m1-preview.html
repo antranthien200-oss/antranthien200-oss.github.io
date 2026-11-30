@@ -12043,45 +12043,107 @@ function getGojoVoidYellowSmokeTexture(){
 let gojoVoidOuterRingTexture=null;
 function getGojoVoidOuterRingTexture(){
  if(gojoVoidOuterRingTexture)return gojoVoidOuterRingTexture;
- const size=768,cx=size*.5,cy=size*.5;
+ // The domain cache scales this ring to the viewport, so 512px is enough
+ // for clean edges without the cost of generating a 768px pixel field.
+ const size=512,cx=size*.5,cy=size*.5;
  const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
+ const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
  const texture=document.createElement('canvas');texture.width=size;texture.height=size;
  const textureCtx=texture.getContext('2d'),image=textureCtx.createImageData(size,size);
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
   const dx=(x-cx)/(size*.5),dy=(y-cy)/(size*.5);
-  const radial=Math.hypot(dx,dy);
-  const angle=Math.atan2(dy,dx);
-  // Full, perfectly circular lemon-yellow halo. The band is consistently thick,
-  // with just a little natural surface variation rather than a broken ring.
+  const radial=Math.hypot(dx,dy),angle=Math.atan2(dy,dx);
+  const leftSide=(1-Math.cos(angle))*.5;
+  const lowerArc=Math.exp(-Math.pow(wrap(angle-Math.PI*.5)/.86,2));
+  const upperArc=Math.exp(-Math.pow(wrap(angle+Math.PI*.5)/.88,2));
+
+  // Preserve the circular silhouette and controlled left-heavy crescent thickness.
+  // Keep the outer silhouette truly circular; only the crescent thickness
+  // changes smoothly around the ring. No sine-wave edge offsets.
   const centerline=.62;
-  const bandWidth=.0325;
-  const micro=.006*Math.sin(angle*7.0)+.003*Math.sin(angle*13.0+1.1);
-  const t=(radial-centerline-micro)/bandWidth;
-  const body=1-smooth(.83,1.13,Math.abs(t));
-  if(body<.004)continue;
-  const centerGlow=Math.exp(-Math.pow(t/.34,2));
-  const innerRidge=Math.exp(-Math.pow((t+.72)/.14,2))*.62;
-  const outerRidge=Math.exp(-Math.pow((t-.70)/.16,2))*.55;
-  const outerGold=Math.exp(-Math.pow((t-1.02)/.11,2))*.22;
-  const alpha=Math.min(.99,body*(.93+.055*centerGlow));
+  const bandWidth=.018+Math.pow(leftSide,1.24)*.095;
+  const t=(radial-centerline)/bandWidth;
+
+  // Main luminous body and small smoke shoulders stay within the existing band.
+  const body=1-smooth(.82,1.08,Math.abs(t));
+  const innerShoulder=Math.exp(-Math.pow((t+.80)/.25,2))*.22;
+  const outerShoulder=Math.exp(-Math.pow((t-.80)/.28,2))*.24;
+  const innerWisp=Math.exp(-Math.pow((t+1.02)/.12,2))*.13;
+  const outerWisp=Math.exp(-Math.pow((t-1.01)/.13,2))*.14;
+  const brightRidge=Math.exp(-Math.pow((t-.20)/.25,2))*.30;
+  const fineRidge=Math.exp(-Math.pow((t-.49)/.085,2))*.21;
+
+  // Four narrow nested edge layers: inner groove, inner pearl line,
+  // warm outer lip, and a fine silver-white edge highlight.
+  const innerGroove=Math.exp(-Math.pow((t+.77)/.078,2))*.48;
+  const innerPearl=Math.exp(-Math.pow((t+.53)/.070,2))*.42;
+  const outerGoldLip=Math.exp(-Math.pow((t-.64)/.085,2))*(.22+.16*leftSide);
+  const outerPearlLip=Math.exp(-Math.pow((t-.86)/.060,2))*.46;
+  const outerHairline=Math.exp(-Math.pow((t-.985)/.034,2))*.28;
+  if(body+innerShoulder+outerShoulder+innerWisp+outerWisp+
+     brightRidge+fineRidge+innerGroove+innerPearl+outerGoldLip+
+     outerPearlLip+outerHairline<.003)continue;
+
+  // The right-hand opening remains a real gap, with tapered, irregular ends.
+  const gapCenter=-.045;
+  const gapHalf=.405;
+  const gapDistance=Math.abs(wrap(angle-gapCenter))-gapHalf;
+  const gapMask=smooth(-.025,.145,gapDistance);
+  if(gapMask<=.002)continue;
+
+  // Keep the fine edge contours attached to the smoky body, not detached blobs.
+  // Keep the ring's visible contour clean instead of breaking it up with
+  // pixel-space turbulence; the smoke textures around it remain unchanged.
+  const density=.98;
+  const leftBuild=.72+.28*leftSide;
+  const wisps=(innerWisp+outerWisp)*(.30+.70*leftSide);
+  const layeredLight=innerPearl*.26+outerGoldLip*.24+
+   outerPearlLip*.30+outerHairline*.18;
+  const light=(body*.88+innerShoulder*.42+outerShoulder*.38+
+   brightRidge*.62+fineRidge*.48+wisps*.34+layeredLight);
+  const alpha=Math.min(.98,light*density*gapMask*leftBuild*1.08);
   if(alpha<.004)continue;
-  // Saturated lemon body with a pale hot core and warm golden edges.
+
+  // Keep the old crescent-shaped geometry, but recolor its body to the
+  // vivid lemon-yellow halo from the new reference.
+  const warmth=Math.min(1,.16+.52*leftSide+.20*lowerArc+.12*upperArc);
+  const crest=Math.min(1,brightRidge*.9+fineRidge*.72);
   let red=255;
-  let green=218+centerGlow*31+innerRidge*6-outerGold*23;
-  let blue=4+centerGlow*88+innerRidge*48+outerRidge*22;
-  const innerWhite=Math.min(.8,innerRidge*.78);
-  red=red*(1-innerWhite)+255*innerWhite;
-  green=green*(1-innerWhite)+250*innerWhite;
-  blue=blue*(1-innerWhite)+142*innerWhite;
-  const outerWhite=Math.min(.42,outerRidge*.32);
-  red=red*(1-outerWhite)+255*outerWhite;
-  green=green*(1-outerWhite)+246*outerWhite;
-  blue=blue*(1-outerWhite)+86*outerWhite;
-  const shimmer=.985+.015*Math.sin(angle*19+Math.sin(angle*5)*2);
+  let green=196+warmth*18+crest*39;
+  let blue=2+warmth*3+crest*25;
+
+  // Retain the recessed inner groove, now a deep amber rather than blue-grey.
+  const innerShade=innerGroove*.74;
+  red=red*(1-innerShade)+95*innerShade;
+  green=green*(1-innerShade)+55*innerShade;
+  blue=blue*(1-innerShade)+4*innerShade;
+
+  // The inner pearl line becomes a hot pale-yellow highlight.
+  const innerHighlight=innerPearl*.70;
+  red=red*(1-innerHighlight)+255*innerHighlight;
+  green=green*(1-innerHighlight)+250*innerHighlight;
+  blue=blue*(1-innerHighlight)+145*innerHighlight;
+
+  // Bright golden lip on the outside, with a warm pale edge.
+  const goldLip=outerGoldLip*.48;
+  red=Math.min(255,red+goldLip*4);
+  green=Math.min(255,green+goldLip*30);
+  blue=Math.min(255,blue+goldLip*10);
+  const paleLip=outerPearlLip*.64+outerHairline*.58;
+  red=red*(1-paleLip)+255*paleLip;
+  green=green*(1-paleLip)+246*paleLip;
+  blue=blue*(1-paleLip)+105*paleLip;
+
+  // A subtle warm lift gathers around the lower and left crescent.
+  const warm=(lowerArc*.16+leftSide*.10)*body;
+  red=Math.min(255,red+warm*1.5);
+  green=Math.min(255,green+warm*5);
+  blue=Math.min(255,blue+warm*2);
+
   const i=(y*size+x)*4;
-  image.data[i]=Math.round(red*shimmer);
-  image.data[i+1]=Math.max(0,Math.min(255,Math.round(green*shimmer)));
-  image.data[i+2]=Math.max(0,Math.min(255,Math.round(blue*shimmer)));
+  image.data[i]=Math.max(0,Math.min(255,Math.round(red)));
+  image.data[i+1]=Math.max(0,Math.min(255,Math.round(green)));
+  image.data[i+2]=Math.max(0,Math.min(255,Math.round(blue)));
   image.data[i+3]=Math.round(255*alpha);
  }
  textureCtx.putImageData(image,0,0);
@@ -12358,7 +12420,7 @@ function drawVoidDomainInterior(cx,cy,r){
  const outerRing=getGojoVoidOuterRingTexture();
  const outerRingGlow=getGojoVoidOuterRingGlowTexture();
  const innerYellowRingDiameter=circleR*2*1.185;
- const outerRingSize=innerYellowRingDiameter*1.95/.62;
+ const outerRingSize=innerYellowRingDiameter*1.75/.62;
  ctx.save();
  ctx.translate(cx,cy);
  // Reuse the pre-blurred halo texture; no full-size blur pass on every frame.
