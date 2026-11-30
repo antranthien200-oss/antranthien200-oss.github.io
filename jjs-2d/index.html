@@ -12257,37 +12257,37 @@ function getGojoVoidOuterRingTexture(){
   const alpha=Math.min(.98,light*density*gapMask*leftBuild*1.08);
   if(alpha<.004)continue;
 
-  // Base color moves from cool silver-white into pale ivory-gold toward the left.
-  const warmth=Math.min(1,.12+.52*leftSide+.22*lowerArc+.12*upperArc);
+  // Cool silver-blue base with a pale cyan-white crest, matching the
+  // icy luminous halo in the Infinite Void reference instead of ivory-gold.
+  const coolness=Math.min(1,.12+.52*leftSide+.22*lowerArc+.12*upperArc);
   const crest=Math.min(1,brightRidge*.9+fineRidge*.72);
-  // Slightly brighter, cleaner sunny-yellow tone while keeping the pale highlights.
-  let red=229+warmth*26+crest*3;
-  let green=238+warmth*17+crest*5;
-  let blue=241-warmth*39+crest*5;
+  let red=216-coolness*8+crest*20;
+  let green=232+coolness*3+crest*17;
+  let blue=247+coolness*5+crest*8;
 
-  // Recessed blue-grey groove on the inside edge separates the ring layers.
+  // Keep the recessed inner groove deep blue-grey to separate the ring layers.
   const innerShade=innerGroove*.74;
   red=red*(1-innerShade)+61*innerShade;
   green=green*(1-innerShade)+75*innerShade;
   blue=blue*(1-innerShade)+96*innerShade;
 
-  // A narrow pearl line sits beside the groove, not outside the ring silhouette.
+  // The inner pearl line stays nearly white with a slight cool-blue bias.
   const innerHighlight=innerPearl*.70;
-  red=red*(1-innerHighlight)+242*innerHighlight;
-  green=green*(1-innerHighlight)+247*innerHighlight;
+  red=red*(1-innerHighlight)+239*innerHighlight;
+  green=green*(1-innerHighlight)+248*innerHighlight;
   blue=blue*(1-innerHighlight)+255*innerHighlight;
 
-  // Warm lip and two fine cool-white contours create the layered outer edge.
-  const goldLip=outerGoldLip*.48;
-  red+=goldLip*20;green+=goldLip*12;blue-=goldLip*19;
+  // Replace the old gold lip with a restrained icy-cyan edge highlight.
+  const coolLip=outerGoldLip*.48;
+  red-=coolLip*9;green+=coolLip*2;blue+=coolLip*15;
   const silverLip=outerPearlLip*.64+outerHairline*.58;
-  red=red*(1-silverLip)+246*silverLip;
+  red=red*(1-silverLip)+242*silverLip;
   green=green*(1-silverLip)+250*silverLip;
   blue=blue*(1-silverLip)+255*silverLip;
 
-  // A faint ivory-gold undertone gathers along the lower-left curve.
-  const gold=(lowerArc*.16+leftSide*.10)*body;
-  red+=gold*18;green+=gold*8;blue-=gold*13;
+  // Only a faint cool-blue lift gathers along the lower-left curve.
+  const cool=(lowerArc*.16+leftSide*.10)*body;
+  red-=cool*6;green+=cool*2;blue+=cool*8;
 
   const i=(y*size+x)*4;
   image.data[i]=Math.max(0,Math.min(255,Math.round(red)));
