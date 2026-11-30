@@ -1,5 +1,6 @@
 import { Room } from "colyseus";
 import { schema,t } from "@colyseus/schema";
+import { performance } from "node:perf_hooks";
 import { BUILDING_LAYOUT,CAR_SPAWNS,CHARACTER_HP,CHARACTER_IDS,DOMAIN_BY_CHARACTER,MAX_PLAYERS,PLAYER_RESPAWN_POINT,PROP_SPAWNS,canAddDomainClashParticipant,isValidDomainClashParticipants,TRAIN_TRACK_Y,WORLD_HEIGHT,WORLD_WIDTH,combatProfile,counterSettings,domainPulseSettings,domainSettings,findAvailableSpawn,grabSettings,isBlockedByBuilding,isGuaranteedRapidGrabAllowed,normalizePlayerUpdate,rayHitsRect,sanitizePlayerName } from "../rules.js";
 const PlayerCombatState=schema({lastActionKind:t.string().default(""),lastActionAt:t.number().default(0),gojoRapidAt:t.number().default(0),counterKind:t.string().default(""),counterWindow:t.number().default(0),grabbedBy:t.string().default(""),activeGrabTarget:t.string().default(""),grabKind:t.string().default(""),grabRemaining:t.number().default(0),grabDuration:t.number().default(0),grabTick:t.number().default(0),grabTickInterval:t.number().default(0),grabTickDamage:t.number().default(0),grabFinishDamage:t.number().default(0),grabKnockback:t.number().default(0)},"PlayerCombatState");
 const PlayerAbilityState=schema({sukunaFireCast:t.number().default(0),tenDogActive:t.boolean().default(false),tenDogCharges:t.number().default(0),tenDogTimer:t.number().default(0),tenGardenTimer:t.number().default(0),soulMode:t.number().default(0),convergenceOrbs:t.number().default(0),tenBase:t.boolean().default(false),shadowTimer:t.number().default(0),rikaSummoned:t.boolean().default(false),rikaMode:t.boolean().default(false),reserveBallWindow:t.number().default(0),yutaCopyIndex:t.number().default(0)},"PlayerAbilityState");
@@ -19,17 +20,32 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),distance=(a,b)=>Math.hypot(a.x-b.
 const pointSegmentDistance=(point,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,length=dx*dx+dy*dy||1,t=clamp(((point.x-a.x)*dx+(point.y-a.y)*dy)/length,0,1);return Math.hypot(point.x-(a.x+dx*t),point.y-(a.y+dy*t))};
 const CLASHABLE_DOMAINS=new Set(["void","shrine","hakari","soul","yuta","trash"]);
 export class CityRoom extends Room{
+ static performanceMetrics={tickMsAverage:0,tickMsMax:0,tickOverruns:0,tickSamples:0,windowStartedAt:Date.now()};
  maxClients=MAX_PLAYERS;autoDispose=false;patchRate=1000/20;maxMessagesPerSecond=180;
  onCreate(){
   this.maxClients=MAX_PLAYERS;
   const initial=new CityState();initial.world=new WorldState();this.setState(initial);
-  this.lastUpdateAt=new Map();this.lastActivityAt=new Map();this.lastCarControlAt=new Map();this.lastHitAt=new Map();this.lastPropHitAt=new Map();this.lastActionAt=new Map();this.blackFlashFollowUps=new Map();this.lastBuildingAt=new Map();this.projectiles=new Map();this.fireZones=new Map();this.domainClashes=new Map();this.projectileBatchAt=0;this.domainTickAt=0;this.shrineTickAt=0;this.sukunaFireArrowCasts=new Map();this.projectileSequence=0;this.purpleMaxSequence=0;this.purpleMaxClashUntil=0;this.kingSessionId="";
+  this.lastUpdateAt=new Map();this.lastActivityAt=new Map();this.lastCarControlAt=new Map();this.lastHitAt=new Map();this.lastPropHitAt=new Map();this.lastActionAt=new Map();this.blackFlashFollowUps=new Map();this.lastBuildingAt=new Map();this.projectiles=new Map();this.fireZones=new Map();this.domainClashes=new Map();this.activeBuildings=BUILDING_LAYOUT.slice();this.blueMaxProjectilesByOwner=new Map();this.projectileBatchAt=0;this.domainTickAt=0;this.shrineTickAt=0;this.sukunaFireArrowCasts=new Map();this.projectileSequence=0;this.purpleMaxSequence=0;this.purpleMaxClashUntil=0;this.kingSessionId="";
   BUILDING_LAYOUT.forEach((b,id)=>this.state.world.buildings.set(String(id),new BuildingState()));
   CAR_SPAWNS.forEach(spawn=>{const c=new CarState();c.x=spawn.x;c.y=spawn.y;this.state.world.cars.set(String(spawn.id),c)});
   PROP_SPAWNS.forEach(p=>this.state.world.props.set(String(p.id),new PropState()));
   this.onMessage("player:update",(c,p)=>this.updatePlayer(c,p));this.onMessage("player:activity",c=>{if(this.state.players.has(c.sessionId))this.lastActivityAt.set(c.sessionId,Date.now())});this.onMessage("player:reset",c=>this.resetCharacter(c));this.onMessage("combat:hit",(c,p)=>this.combatHit(c,p));this.onMessage("combat:grab-start",(c,p)=>this.startSukunaHeadCarry(c,p));this.onMessage("combat:action",(c,p)=>this.combatAction(c,p));this.onMessage("combat:projectile",(c,p)=>this.spawnProjectile(c,p));this.onMessage("combat:projectile-modify",(c,p)=>this.modifyProjectile(c,p));this.onMessage("combat:projectile-detonate",(c,p)=>this.detonateProjectile(c,p));this.onMessage("domain:clash-hit",(c,p)=>this.domainClashHit(c,p));this.onMessage("domain:request",(c,p)=>this.requestDomain(c,p));this.onMessage("combat:awaken",c=>this.awakenPlayer(c));this.onMessage("world:building-hit",(c,p)=>this.hitBuilding(c,p));this.onMessage("world:prop-hit",(c,p)=>this.hitProp(c,p));this.onMessage("car:enter",(c,p)=>this.enterCar(c,p));this.onMessage("car:exit",c=>this.exitCar(c));this.onMessage("car:control",(c,p)=>this.driveCar(c,p));
   this.onMessage("network:ping",(client,payload={})=>{const sentAt=Number(payload.sentAt);if(Number.isFinite(sentAt))client.send("network:pong",{sentAt})});
-  this.setSimulationInterval(ms=>this.tick(ms/1000),1000/20);
+  CityRoom.performanceMetrics={tickMsAverage:0,tickMsMax:0,tickOverruns:0,tickSamples:0,windowStartedAt:Date.now()};
+  this.setSimulationInterval(ms=>{
+   const started=performance.now();
+   try{this.tick(ms/1000)}
+   finally{
+    const elapsed=performance.now()-started,now=Date.now(),metrics=CityRoom.performanceMetrics;
+    if(now-metrics.windowStartedAt>=10000){
+     metrics.tickMsMax=0;metrics.tickOverruns=0;metrics.tickSamples=0;metrics.windowStartedAt=now;
+    }
+    metrics.tickMsAverage=metrics.tickSamples?metrics.tickMsAverage*.9+elapsed*.1:elapsed;
+    metrics.tickMsMax=Math.max(metrics.tickMsMax,elapsed);
+    if(elapsed>35)metrics.tickOverruns++;
+    metrics.tickSamples++;
+   }
+  },1000/20);
  }
  onJoin(client,options={}){
   if(this.state.players.size>=MAX_PLAYERS){client.leave(4003,"SERVER_FULL");return}
@@ -70,6 +86,9 @@ export class CityRoom extends Room{
   this.kingSessionId=nextKingId;
   if(!king)return;
   this.broadcast("server:king-announcement",{sessionId:king.id,name:king.player.name,kills:king.kills});
+ }
+ refreshActiveBuildings(){
+  this.activeBuildings=BUILDING_LAYOUT.filter((building,index)=>!this.state.world.buildings.get(String(index))?.collapsed);
  }
  resetCharacter(client){
   const id=client.sessionId,p=this.state.players.get(id);if(!p)return;
@@ -646,8 +665,7 @@ modifyProjectile(client,payload={}){
      p.vx-=2*dot*nx;p.vy-=2*dot*ny;p.x=owner.domainX+nx*(limit-3);p.y=owner.domainY+ny*(limit-3);p.bounceCount++;
     }
    }
-   const activeBuildings=BUILDING_LAYOUT.filter((building,index)=>!this.state.world.buildings.get(String(index))?.collapsed);
-   if(p.kind!=="sukunaFireArrow"&&p.kind!=="gojoPurple"&&isBlockedByBuilding(p,activeBuildings,Math.max(7,p.r*.65))){
+   if(p.kind!=="sukunaFireArrow"&&p.kind!=="gojoPurple"&&isBlockedByBuilding(p,this.activeBuildings,Math.max(7,p.r*.65))){
     if(p.kind==="red"){explodeRed(p);end(p,"combat:projectile-explode")}
     else if(p.kind==="redmax"){explodeRedMax(p);end(p,"combat:projectile-explode")}
     else end(p);
@@ -949,7 +967,7 @@ killPlayer(p,killer=null){
   if(now-(this.lastBuildingAt.get(key)||0)<350)return;
   this.lastBuildingAt.set(key,now);
   state.stage=Math.min(3,state.stage+1);
-  if(state.stage>=3){state.collapsed=true;state.respawnTimer=60}
+  if(state.stage>=3){state.collapsed=true;state.respawnTimer=60;this.refreshActiveBuildings()}
  }
  hitProp(client,payload={}){
   const p=this.state.players.get(client.sessionId),id=Number(payload.propId),state=this.state.world.props.get(String(id)),source=PROP_SPAWNS.find(x=>x.id===id);
@@ -995,7 +1013,7 @@ killPlayer(p,killer=null){
      this.lastBuildingAt.set(key,now);
      const stages=impactSpeed>=370?3:impactSpeed>=245?2:1;
      state.stage=Math.min(3,state.stage+stages);
-     if(state.stage>=3){state.collapsed=true;state.respawnTimer=60;}
+     if(state.stage>=3){state.collapsed=true;state.respawnTimer=60;this.refreshActiveBuildings();}
     }
    }
    if(!state.collapsed){hitBuilding=true;break}
@@ -1032,7 +1050,7 @@ killPlayer(p,killer=null){
   }
  }
 
- tick(dt){const w=this.state.world;w.worldSeconds+=dt;const since=w.worldSeconds-18;if(since<0){w.trainWarning=false;w.trainX=-9999}else{const cycle=since%62,elapsed=cycle-2.2;w.trainWarning=cycle<9.5;w.trainX=elapsed>=0&&elapsed<6.3?-80+elapsed*620:-9999}const now=Date.now();for(const [playerId,lastActive] of this.lastActivityAt){const inactivePlayer=this.state.players.get(playerId);if(!inactivePlayer){this.lastActivityAt.delete(playerId);continue}if(!inactivePlayer.connected||now-lastActive<300000)continue;const inactiveClient=this.clients.find(c=>c.sessionId===playerId);if(inactiveClient){this.lastActivityAt.set(playerId,now);inactiveClient.leave(4008,"AFK_TIMEOUT")}}for(const [id,building] of this.state.world.buildings){if(building.collapsed){building.respawnTimer=Math.max(0,building.respawnTimer-dt);if(building.respawnTimer===0){building.stage=0;building.collapsed=false}}}for(const prop of this.state.world.props.values()){if(!prop.alive){prop.respawnTimer=Math.max(0,prop.respawnTimer-dt);if(prop.respawnTimer===0){prop.alive=true;prop.hp=3}}}for(const [id,car] of this.state.world.cars){if(car.destroyed){car.respawnTimer=Math.max(0,car.respawnTimer-dt);if(car.respawnTimer===0){const spawn=CAR_SPAWNS.find(x=>String(x.id)===id);if(spawn){car.x=spawn.x;car.y=spawn.y;car.angle=0;car.vx=0;car.vy=0;car.speed=0;car.destroyed=false;car.occupiedBy=""}}}}for(const [id,p] of this.state.players){p.stun=Math.max(0,p.stun-dt);p.invuln=Math.max(0,p.invuln-dt);const gojoCounterExpired=p.counterKind==="gojoTwofoldCounter"&&p.counterWindow>0&&p.counterWindow<=dt;p.counterWindow=Math.max(0,p.counterWindow-dt);if(p.counterWindow===0){if(gojoCounterExpired)this.broadcast("combat:counter-miss",{kind:"gojoCounterMiss",sessionId:id});p.counterKind=""}p.attackAnim=Math.max(0,p.attackAnim-dt);p.hpRegenWait=Math.max(0,p.hpRegenWait-dt);if(!p.dead&&!p.jackpot&&!p.domainClashId&&p.hp<p.maxHp&&p.hpRegenWait<=0)p.hp=Math.min(p.maxHp,p.hp+p.maxHp*.012*dt);if(p.jackpot&&!p.dead&&!p.domainClashId)p.hp=Math.min(p.maxHp,p.hp+4*dt);if(p.domainWindup>0){if(p.stun>0){p.domainType="";p.domainRequestType="";p.domainWindup=0;p.domainTimer=0;p.domainDuration=0;p.domainRadius=0;p.domainStunGuaranteed=false}else{p.domainWindup=Math.max(0,p.domainWindup-dt);if(p.domainWindup===0){p.domainTimer=p.domainDuration||0;if(p.character==="restless"&&p.domainType==="hakari"&&p.domainStunGuaranteed){let nearest=null,best=Infinity;for(const [otherId,other] of this.state.players){if(otherId===id||other.dead)continue;const d=distance(p,other);if(d<best){best=d;nearest=other}}if(nearest&&best<600){nearest.stun=Math.max(nearest.stun,.7);nearest.invuln=0}p.domainStunGuaranteed=false}}}}if(p.domainTimer>0){p.domainTimer=Math.max(0,p.domainTimer-dt);if(p.domainTimer===0){p.domainType="";p.domainRequestType="";p.domainWindupStart=0;p.domainRadius=0;p.domainCastAt=0;p.domainStunGuaranteed=false}}if(p.dead){p.respawnTimer=Math.max(0,p.respawnTimer-dt);if(p.respawnTimer===0){p.x=PLAYER_RESPAWN_POINT.x;p.y=PLAYER_RESPAWN_POINT.y;p.vx=0;p.vy=0;p.moveX=0;p.moveY=0;p.moveScale=1;p.aimX=p.x;p.aimY=p.y;p.walk=0;p.jump=0;p.attackAnim=0;p.attackType="";p.motionName="";p.motionProgress=0;p.motionDuration=1;p.hp=p.maxHp;p.hpRegenWait=0;p.dead=false;p.invuln=1.25;p.stun=0;p.awakened=false;p.awakeMode="";p.awakeFuel=0;p.awakeFuelDrainRate=0;p.jackpot=false;p.domainStunGuaranteed=false;p.block=false;p.domainType="";p.domainTimer=0;p.domainRadius=0}}if(!p.dead&&p.attackAnim>0){for(const src of PROP_SPAWNS){const prop=w.props.get(String(src.id));if(!prop||!prop.alive)continue;const center={x:src.x+src.w/2,y:src.y+src.h/2},dx=center.x-p.x,dy=center.y-p.y,a=Math.atan2(dy,dx),faceDelta=Math.atan2(Math.sin(a-p.face),Math.cos(a-p.face));if(Math.hypot(dx,dy)>58||Math.abs(faceDelta)>1.2)continue;const key=id+":"+src.id;if(now-(this.lastPropHitAt.get(key)||0)<300)continue;this.lastPropHitAt.set(key,now);prop.hp=Math.max(0,prop.hp-1);if(prop.hp<=0){prop.alive=false;prop.respawnTimer=15}}}}for(const [targetId,target] of this.state.players){
+ tick(dt){const w=this.state.world;w.worldSeconds+=dt;const since=w.worldSeconds-18;if(since<0){w.trainWarning=false;w.trainX=-9999}else{const cycle=since%62,elapsed=cycle-2.2;w.trainWarning=cycle<9.5;w.trainX=elapsed>=0&&elapsed<6.3?-80+elapsed*620:-9999}const now=Date.now();this.blueMaxProjectilesByOwner.clear();for(const projectile of this.projectiles.values())if(projectile&&projectile.kind==="blueMax")this.blueMaxProjectilesByOwner.set(projectile.ownerId,projectile);for(const [playerId,lastActive] of this.lastActivityAt){const inactivePlayer=this.state.players.get(playerId);if(!inactivePlayer){this.lastActivityAt.delete(playerId);continue}if(!inactivePlayer.connected||now-lastActive<300000)continue;const inactiveClient=this.clients.find(c=>c.sessionId===playerId);if(inactiveClient){this.lastActivityAt.set(playerId,now);inactiveClient.leave(4008,"AFK_TIMEOUT")}}let activeBuildingsChanged=false;for(const [id,building] of this.state.world.buildings){if(building.collapsed){building.respawnTimer=Math.max(0,building.respawnTimer-dt);if(building.respawnTimer===0){building.stage=0;building.collapsed=false;activeBuildingsChanged=true}}}if(activeBuildingsChanged)this.refreshActiveBuildings();for(const prop of this.state.world.props.values()){if(!prop.alive){prop.respawnTimer=Math.max(0,prop.respawnTimer-dt);if(prop.respawnTimer===0){prop.alive=true;prop.hp=3}}}for(const [id,car] of this.state.world.cars){if(car.destroyed){car.respawnTimer=Math.max(0,car.respawnTimer-dt);if(car.respawnTimer===0){const spawn=CAR_SPAWNS.find(x=>String(x.id)===id);if(spawn){car.x=spawn.x;car.y=spawn.y;car.angle=0;car.vx=0;car.vy=0;car.speed=0;car.destroyed=false;car.occupiedBy=""}}}}for(const [id,p] of this.state.players){p.stun=Math.max(0,p.stun-dt);p.invuln=Math.max(0,p.invuln-dt);const gojoCounterExpired=p.counterKind==="gojoTwofoldCounter"&&p.counterWindow>0&&p.counterWindow<=dt;p.counterWindow=Math.max(0,p.counterWindow-dt);if(p.counterWindow===0){if(gojoCounterExpired)this.broadcast("combat:counter-miss",{kind:"gojoCounterMiss",sessionId:id});p.counterKind=""}p.attackAnim=Math.max(0,p.attackAnim-dt);p.hpRegenWait=Math.max(0,p.hpRegenWait-dt);if(!p.dead&&!p.jackpot&&!p.domainClashId&&p.hp<p.maxHp&&p.hpRegenWait<=0)p.hp=Math.min(p.maxHp,p.hp+p.maxHp*.012*dt);if(p.jackpot&&!p.dead&&!p.domainClashId)p.hp=Math.min(p.maxHp,p.hp+4*dt);if(p.domainWindup>0){if(p.stun>0){p.domainType="";p.domainRequestType="";p.domainWindup=0;p.domainTimer=0;p.domainDuration=0;p.domainRadius=0;p.domainStunGuaranteed=false}else{p.domainWindup=Math.max(0,p.domainWindup-dt);if(p.domainWindup===0){p.domainTimer=p.domainDuration||0;if(p.character==="restless"&&p.domainType==="hakari"&&p.domainStunGuaranteed){let nearest=null,best=Infinity;for(const [otherId,other] of this.state.players){if(otherId===id||other.dead)continue;const d=distance(p,other);if(d<best){best=d;nearest=other}}if(nearest&&best<600){nearest.stun=Math.max(nearest.stun,.7);nearest.invuln=0}p.domainStunGuaranteed=false}}}}if(p.domainTimer>0){p.domainTimer=Math.max(0,p.domainTimer-dt);if(p.domainTimer===0){p.domainType="";p.domainRequestType="";p.domainWindupStart=0;p.domainRadius=0;p.domainCastAt=0;p.domainStunGuaranteed=false}}if(p.dead){p.respawnTimer=Math.max(0,p.respawnTimer-dt);if(p.respawnTimer===0){p.x=PLAYER_RESPAWN_POINT.x;p.y=PLAYER_RESPAWN_POINT.y;p.vx=0;p.vy=0;p.moveX=0;p.moveY=0;p.moveScale=1;p.aimX=p.x;p.aimY=p.y;p.walk=0;p.jump=0;p.attackAnim=0;p.attackType="";p.motionName="";p.motionProgress=0;p.motionDuration=1;p.hp=p.maxHp;p.hpRegenWait=0;p.dead=false;p.invuln=1.25;p.stun=0;p.awakened=false;p.awakeMode="";p.awakeFuel=0;p.awakeFuelDrainRate=0;p.jackpot=false;p.domainStunGuaranteed=false;p.block=false;p.domainType="";p.domainTimer=0;p.domainRadius=0}}if(!p.dead&&p.attackAnim>0){for(const src of PROP_SPAWNS){const prop=w.props.get(String(src.id));if(!prop||!prop.alive)continue;const center={x:src.x+src.w/2,y:src.y+src.h/2},dx=center.x-p.x,dy=center.y-p.y,a=Math.atan2(dy,dx),faceDelta=Math.atan2(Math.sin(a-p.face),Math.cos(a-p.face));if(Math.hypot(dx,dy)>58||Math.abs(faceDelta)>1.2)continue;const key=id+":"+src.id;if(now-(this.lastPropHitAt.get(key)||0)<300)continue;this.lastPropHitAt.set(key,now);prop.hp=Math.max(0,prop.hp-1);if(prop.hp<=0){prop.alive=false;prop.respawnTimer=15}}}}for(const [targetId,target] of this.state.players){
   if(!target.blueSuckedBy)continue;
   const owner=this.state.players.get(target.blueSuckedBy);
   if(!owner||owner.dead||target.dead){
@@ -1041,7 +1059,7 @@ killPlayer(p,killer=null){
   const dx=target.blueSuctionX-target.x,dy=target.blueSuctionY-target.y,d=Math.hypot(dx,dy)||1,step=Math.min(d,680*dt);
   if(d>7){
    const nx=clamp(target.x+dx/d*step,45,WORLD_WIDTH-45),ny=clamp(target.y+dy/d*step,45,WORLD_HEIGHT-45);
-   if(!isBlockedByBuilding({x:nx,y:ny},BUILDING_LAYOUT.filter((b,index)=>!this.state.world.buildings.get(String(index))?.collapsed),29)){target.x=nx;target.y=ny}
+   if(!isBlockedByBuilding({x:nx,y:ny},this.activeBuildings,29)){target.x=nx;target.y=ny}
   }
   target.vx=0;target.vy=0;target.moveX=0;target.moveY=0;target.block=false;target.stun=Math.max(target.stun,.12);
   target.blueSuctionRemaining=Math.max(0,target.blueSuctionRemaining-dt);
@@ -1060,8 +1078,8 @@ killPlayer(p,killer=null){
  // Blue MAX keeps captured players under server control and eases them toward the moving orb.
  for(const [targetId,target] of this.state.players){
   if(!target.blueMaxSuckedBy)continue;
-  const orb=Array.from(this.projectiles.values()).find(q=>q.kind==="blueMax"&&q.ownerId===target.blueMaxSuckedBy&&q.phase==="active");
-  if(!orb||target.dead){
+  const orb=this.blueMaxProjectilesByOwner.get(target.blueMaxSuckedBy);
+  if(!orb||orb.phase!=="active"||target.dead){
    target.blueMaxSuckedBy="";target.vx=0;target.vy=0;target.stun=Math.max(target.stun,.12);
    continue;
   }
@@ -1088,7 +1106,7 @@ killPlayer(p,killer=null){
    const speed=target.grabKind==="gojoFaceGrater"?760:target.grabKind==="sukunaCleave"?440:35;
    const step=Number.isFinite(gap)?Math.min(gap,speed*dt):speed*dt;
    const nx=clamp(owner.x+fx*step,45,WORLD_WIDTH-45),ny=clamp(owner.y+fy*step,45,WORLD_HEIGHT-45);
-   if(!isBlockedByBuilding({x:nx,y:ny},BUILDING_LAYOUT.filter((b,index)=>!this.state.world.buildings.get(String(index))?.collapsed),29)){owner.x=nx;owner.y=ny}
+   if(!isBlockedByBuilding({x:nx,y:ny},this.activeBuildings,29)){owner.x=nx;owner.y=ny}
   }
   const progress=target.grabDuration>0?1-target.grabRemaining/target.grabDuration:1;
   if(target.grabKind==="todoThrow"){const spin=progress*Math.PI*3.2;target.x=clamp(owner.x+Math.cos(angle+spin)*48,45,WORLD_WIDTH-45);target.y=clamp(owner.y+Math.sin(angle+spin)*34,45,WORLD_HEIGHT-45)}
