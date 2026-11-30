@@ -6268,33 +6268,63 @@ function releaseGrab(f,launch=true){
 function updateGrab(f,dt){
  if(!f||!f.grabTarget)return;
  const t=f.grabTarget,kind=f.grabKind;
- const replicatedOnlineGrab=onlineMode&&(kind==='yujiDrag'||kind==='gojoBlueRapid')&&
-  ((f===player&&!!t.onlineSessionId)||(!!f.onlineSessionId&&(t===player||!!t.onlineSessionId)));
- const serverControlled=replicatedOnlineGrab||onlineMode&&((f===player&&t.onlineSessionId)||(f.onlineSessionId&&t===player));
+ const onlineGrabPair=onlineMode&&((f===player&&!!t.onlineSessionId)||(!!f.onlineSessionId&&(t===player||!!t.onlineSessionId)));
+ const replicatedOnlineGrab=onlineGrabPair&&(kind==='yujiDrag'||kind==='gojoBlueRapid');
+ const serverControlled=onlineGrabPair;
  if(f.dead||f.stun>.08||t.dead||t.capturedBy!==f){releaseGrab(f,false);return}
  // Other clients must render the server's replicated grab rather than simulate it again.
  // Only the actual attacking player predicts this drag locally; remote-to-local and
  // remote-to-remote replays used to move both fighters and spawn trails on every client.
- if(replicatedOnlineGrab&&f!==player){
+ if(onlineGrabPair&&f!==player){
+  // The server owns every online capture. Render the victim from the same
+  // interpolated owner transform instead of independently interpolating both
+  // fighters or replaying the grab movement on each spectator client.
   const duration=Math.max(.08,Number(t.grabDuration)||f.grabDuration||.8);
   const remaining=Number(t.grabRemaining);
   f.grabDuration=duration;
   if(Number.isFinite(remaining))f.grabElapsed=clamp(duration-remaining,0,duration);
-  const a=Number.isFinite(f.face)?f.face:f.grabAngle;
+  const a=Number.isFinite(f.face)?f.face:f.grabAngle,progress=clamp(f.grabElapsed/duration,0,1);
+  const fx=Math.cos(a),fy=Math.sin(a),sideX=-fy,sideY=fx;
+  let targetX=f.x,targetY=f.y;
+  if(kind==='sukunaHeadCarry'){
+   const elapsed=progress*duration;
+   if(elapsed<.84){
+    targetX=f.x-fx*72+sideX*9;targetY=f.y-fy*72+sideY*9;t.jump=0;
+   }else if(elapsed<1.02){
+    const q=clamp((elapsed-.84)/.18,0,1),ease=q*q*(3-2*q),behind=72-124*ease;
+    targetX=f.x-fx*behind;targetY=f.y-fy*behind;t.jump=.2+Math.sin(q*Math.PI)*4.6;
+   }else if(elapsed<1.34){
+    const q=clamp((elapsed-1.02)/.32,0,1);
+    targetX=f.x+fx*38;targetY=f.y+fy*38;t.jump=2.2+Math.sin(q*Math.PI)*2.7;
+   }else{
+    const q=clamp((elapsed-1.34)/.32,0,1);
+    targetX=f.x+fx*36;targetY=f.y+fy*36;t.jump=4.5*(1-q);
+   }
+  }else if(kind==='todoThrow'){
+   const spin=progress*Math.PI*3.2;targetX=f.x+Math.cos(a+spin)*48;targetY=f.y+Math.sin(a+spin)*34;
+  }else if(kind==='rikaThrow'||kind==='yutaSecondWind'){
+   const orbit=a+progress*Math.PI*2;targetX=f.x+Math.cos(orbit)*43;targetY=f.y+Math.sin(orbit)*28;
+  }else{
+   const offset=kind==='yujiDrag'||kind==='gojoBlueRapid'?46:
+    kind==='gojoFaceGrater'?48:kind==='sukunaCleave'?47:
+    kind==='mahitoTransfigure'?43:kind==='bloodEdge'?42:
+    kind==='toadPull'?50:52;
+   targetX=f.x+fx*offset;targetY=f.y+fy*offset;
+  }
   f.grabAngle=a;f.vx=0;f.vy=0;
-  if(kind==='gojoBlueRapid'&&f.motion&&f.motion.name==='gojoRapidFlurry'){f.motion.angle=a;f.motion.target=t}
-  if(t.motion){t.motion.t=f.grabElapsed;t.motion.angle=a;t.motion.target=f}
-  // Rebuild the same attached movement trails from interpolated server positions.
-  // Sampling at ~18 Hz keeps all spectators' drag trails smooth without a 60 Hz
-  // particle/trail loop for every remote-to-remote grab.
+  t.x=clamp(targetX,45,WORLD.w-45);t.y=clamp(targetY,45,WORLD.h-45);
+  t.face=a+Math.PI;t.vx=0;t.vy=0;
+  if(kind!=='sukunaHeadCarry')t.jump=0;
+  if(f.motion&&(kind==='gojoBlueRapid'||kind==='yujiDrag')){f.motion.angle=a;f.motion.target=t}
+  if(t.motion){if(kind!=='sukunaHeadCarry')t.motion.t=f.grabElapsed;t.motion.angle=a;t.motion.target=f}
+  // Trails follow the synchronized owner snapshots; only the attacker leaves one.
   f.onlineGrabTrailTimer=(Number(f.onlineGrabTrailTimer)||0)-dt;
   if(f.onlineGrabTrailTimer<=0){
    f.onlineGrabTrailTimer=.055;
-   const last=f.onlineGrabTrailPos,color=f.grabColor||(kind==='yujiDrag'?'#e3344e':'#39bfff');
-   if(last){
-    // The movement trail belongs to the attacker only. The captured opponent
-    // should move cleanly without leaving a second body trail.
-    if(Math.hypot(f.x-last.fx,f.y-last.fy)>.45)trailStrokes.push({x1:last.fx,y1:last.fy-23,x2:f.x,y2:f.y-23,life:.32,max:.32,color,width:10});
+   const last=f.onlineGrabTrailPos,isLongDrag=kind==='yujiDrag'||kind==='gojoBlueRapid';
+   const color=f.grabColor||(kind==='yujiDrag'?'#e3344e':kind==='gojoBlueRapid'?'#39bfff':'#a9d8ff');
+   if(last&&Math.hypot(f.x-last.fx,f.y-last.fy)>.45){
+    trailStrokes.push({x1:last.fx,y1:last.fy-23,x2:f.x,y2:f.y-23,life:isLongDrag?.32:.2,max:isLongDrag?.32:.2,color,width:isLongDrag?10:7});
     if(trailStrokes.length>260)trailStrokes.splice(0,trailStrokes.length-260);
    }
    f.onlineGrabTrailPos={fx:f.x,fy:f.y};
