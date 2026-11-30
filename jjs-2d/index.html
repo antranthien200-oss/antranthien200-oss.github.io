@@ -12533,6 +12533,106 @@ function getGojoVoidBlueSmokeTexture(targetWidth=W,targetHeight=H){
  }
  return canvas;
 }
+const gojoVoidOuterRingSideSmokeCache=new Map();
+function getGojoVoidOuterRingSideSmokeTexture(targetWidth=W,targetHeight=H){
+ const renderScale=isMobileDevice?.44:.5;
+ const width=Math.max(1,Math.ceil(targetWidth*renderScale)),height=Math.max(1,Math.ceil(targetHeight*renderScale));
+ const key=width+'x'+height+'@'+renderScale;
+ const cached=gojoVoidOuterRingSideSmokeCache.get(key);
+ if(cached)return cached;
+ const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+ const smokeCtx=canvas.getContext('2d');
+ if(!smokeCtx)return canvas;
+ const cx=width*.5,cy=height*.5,unit=Math.min(width,height);
+ // This radius is derived from the exact .62 ring centerline used by the
+ // rendered outer ring, so both smoke banks sit on its real left/right arcs.
+ const outerRingRadius=unit*.155*1.185*1.75;
+ let seed=0x7c92b31d;
+ const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+ const puff=(x,y,rx,ry,alpha,rotation)=>{
+  smokeCtx.save();
+  smokeCtx.translate(x,y);smokeCtx.rotate(rotation);smokeCtx.scale(rx,ry);
+  const g=smokeCtx.createRadialGradient(0,0,.015,0,0,1);
+  g.addColorStop(0,'rgba(204,231,255,'+alpha+')');
+  g.addColorStop(.24,'rgba(125,187,255,'+(alpha*.86)+')');
+  g.addColorStop(.56,'rgba(65,126,220,'+(alpha*.54)+')');
+  g.addColorStop(.82,'rgba(26,65,143,'+(alpha*.20)+')');
+  g.addColorStop(1,'rgba(9,24,65,0)');
+  smokeCtx.fillStyle=g;smokeCtx.beginPath();smokeCtx.arc(0,0,1,0,Math.PI*2);smokeCtx.fill();
+  smokeCtx.restore();
+ };
+ smokeCtx.save();
+ smokeCtx.globalCompositeOperation='screen';
+ // Two connected, cloud-like crescents hug the outer ring's left and right sides.
+ smokeCtx.save();smokeCtx.filter='blur('+(9*renderScale)+'px)';
+ for(const side of [-1,1]){
+  const centerAngle=side<0?Math.PI:0;
+  for(let i=0;i<=34;i++){
+   const along=i/34;
+   const angle=centerAngle+(along-.5)*1.92;
+   const edgeFade=.54+.46*Math.sin(along*Math.PI);
+   const radius=outerRingRadius+unit*(.008+rand()*.026);
+   const x=cx+Math.cos(angle)*radius,y=cy+Math.sin(angle)*radius;
+   const alpha=(.19+rand()*.13)*edgeFade;
+   // Wide tangential puffs form a continuous curved smoke bank on each flank.
+   puff(x,y,unit*(.055+rand()*.032),unit*(.031+rand()*.019),alpha,angle+Math.PI*.5);
+   if(i%2===0){
+    const outerRadius=radius+unit*(.038+rand()*.035);
+    puff(cx+Math.cos(angle)*outerRadius,cy+Math.sin(angle)*outerRadius,
+     unit*(.042+rand()*.026),unit*(.025+rand()*.016),alpha*.62,angle+Math.PI*.5);
+   }
+   if(i%3===0){
+    const innerRadius=radius-unit*(.025+rand()*.022);
+    puff(cx+Math.cos(angle)*innerRadius,cy+Math.sin(angle)*innerRadius,
+     unit*(.038+rand()*.022),unit*(.020+rand()*.014),alpha*.42,angle+Math.PI*.5);
+   }
+  }
+ }
+ smokeCtx.restore();
+ // Curled blue-white filaments peel away from each crescent without spreading
+ // into a full-screen fog layer.
+ smokeCtx.save();smokeCtx.filter='blur('+Math.max(.5,.7*renderScale)+'px)';smokeCtx.lineCap='round';
+ for(const side of [-1,1]){
+  const centerAngle=side<0?Math.PI:0;
+  for(let i=0;i<24;i++){
+   const startAngle=centerAngle+(rand()-.5)*1.64;
+   const startRadius=outerRingRadius+unit*(.004+rand()*.035);
+   const turn=side*(.22+rand()*.34);
+   const endAngle=startAngle+turn;
+   const endRadius=startRadius+unit*(.075+rand()*.10);
+   const sx=cx+Math.cos(startAngle)*startRadius,sy=cy+Math.sin(startAngle)*startRadius;
+   const ex=cx+Math.cos(endAngle)*endRadius,ey=cy+Math.sin(endAngle)*endRadius;
+   const c1x=cx+Math.cos(startAngle+turn*.18)*(startRadius+unit*.035);
+   const c1y=cy+Math.sin(startAngle+turn*.18)*(startRadius+unit*.035);
+   const c2x=cx+Math.cos(startAngle+turn*.72)*(endRadius-unit*.035);
+   const c2y=cy+Math.sin(startAngle+turn*.72)*(endRadius-unit*.035);
+   smokeCtx.beginPath();smokeCtx.moveTo(sx,sy);smokeCtx.bezierCurveTo(c1x,c1y,c2x,c2y,ex,ey);
+   smokeCtx.strokeStyle=rand()>.48?'rgba(205,232,255,'+(.12+rand()*.13)+')':'rgba(91,158,244,'+(.11+rand()*.14)+')';
+   smokeCtx.lineWidth=(.9+rand()*1.8)*renderScale;
+   smokeCtx.stroke();
+  }
+ }
+ smokeCtx.restore();
+ // A few soft outer curls add depth while keeping the smoke centered on the ring.
+ smokeCtx.save();smokeCtx.filter='blur('+(6*renderScale)+'px)';
+ for(const side of [-1,1]){
+  const centerAngle=side<0?Math.PI:0;
+  for(let i=0;i<8;i++){
+   const angle=centerAngle+(rand()-.5)*1.5;
+   const radius=outerRingRadius+unit*(.085+rand()*.055);
+   const x=cx+Math.cos(angle)*radius,y=cy+Math.sin(angle)*radius;
+   puff(x,y,unit*(.052+rand()*.035),unit*(.022+rand()*.018),.105+rand()*.08,angle+Math.PI*.5);
+  }
+ }
+ smokeCtx.restore();
+ smokeCtx.restore();
+ gojoVoidOuterRingSideSmokeCache.set(key,canvas);
+ while(gojoVoidOuterRingSideSmokeCache.size>4){
+  const oldest=gojoVoidOuterRingSideSmokeCache.keys().next().value;
+  gojoVoidOuterRingSideSmokeCache.delete(oldest);
+ }
+ return canvas;
+}
 function drawVoidDomainInterior(cx,cy,r){
  const circleR=Math.min(W,H)*.155;
  const time=game.time||0;
@@ -12572,6 +12672,17 @@ function drawVoidDomainInterior(cx,cy,r){
  ctx.globalCompositeOperation='source-over';
  ctx.globalAlpha=1;
  ctx.drawImage(outerRing,-outerRingSize*.5,-outerRingSize*.5,outerRingSize,outerRingSize);
+ ctx.restore();
+
+ // Overlay two blue smoke crescents so they visibly curl around the outer ring's
+ // left and right flanks. This texture is cached and stays clear of the center.
+ const outerRingSideSmoke=getGojoVoidOuterRingSideSmokeTexture();
+ ctx.save();
+ ctx.translate(cx+Math.sin(time*.038)*circleR*.012,cy+Math.cos(time*.031)*circleR*.010);
+ ctx.rotate(Math.sin(time*.024)*.003);
+ ctx.globalCompositeOperation='screen';
+ ctx.globalAlpha=.86;
+ ctx.drawImage(outerRingSideSmoke,-W*.5,-H*.5,W,H);
  ctx.restore();
 
  // Add a separate irregular pale-yellow smoke cloud around the core.
