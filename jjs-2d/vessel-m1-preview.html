@@ -12381,94 +12381,99 @@ function getGojoVoidOuterRingSideSmokeTexture(targetWidth=W,targetHeight=H){
  const key=width+'x'+height+'@'+renderScale,cached=gojoVoidOuterRingSideSmokeCache.get(key);
  if(cached)return cached;
  const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
- const smokeCtx=canvas.getContext('2d');if(!smokeCtx)return canvas;
- const cx=width*.5,cy=height*.5,unit=Math.min(width,height),ringR=unit*.155*1.185*1.75;
- let seed=0x7c92b31d;
+ const smokeCtx=canvas.getContext('2d');
+ if(!smokeCtx)return canvas;
+ const cx=width*.5,cy=height*.5,unit=Math.min(width,height),ringR=.155*1.185*1.75;
+ let seed=0x51a7d39b;
  const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
- const wave=(t,p)=>Math.sin(t*9.2+p)*.52+Math.sin(t*18.7-p*1.4)*.29+Math.sin(t*31.5+p*2.2)*.13;
- const polar=(side,t,offset=0)=>{
-  const angle=(side<0?Math.PI:0)+(t-.5)*1.92;
-  const radius=ringR+unit*(.026+offset+wave(t,side<0?1.2:2.7)*.012);
-  return {x:cx+Math.cos(angle)*radius,y:cy+Math.sin(angle)*radius,angle,radius};
+ const makeNoiseGrid=size=>{
+  const values=new Float32Array(size*size);
+  for(let i=0;i<values.length;i++)values[i]=rand();
+  return {size,values};
  };
- const drawCloudBank=side=>{
-  const center=side<0?Math.PI:0,outer=[],inner=[],steps=68;
-  for(let i=0;i<=steps;i++){
-   const t=i/steps,edge=Math.sin(Math.PI*t),w=wave(t,side<0?1.2:2.7);
-   const jag=Math.sin(t*24+(side<0?.8:2.1))*.012+Math.sin(t*43+(side<0?1.9:.4))*.006;
-   const base=ringR+unit*(.028+w*.010),thick=unit*(.082+edge*.060+w*.015+jag*1.6),a=center+(t-.5)*1.92;
-   const ro=base+thick*.72,ri=base-thick*.28;
-   outer.push({x:cx+Math.cos(a)*ro,y:cy+Math.sin(a)*ro});
-   inner.push({x:cx+Math.cos(a)*ri,y:cy+Math.sin(a)*ri});
-  }
-  const shape=new Path2D();
-  outer.forEach((p,i)=>i?shape.lineTo(p.x,p.y):shape.moveTo(p.x,p.y));
-  for(let i=inner.length-1;i>=0;i--)shape.lineTo(inner[i].x,inner[i].y);
-  shape.closePath();
-
-  // One connected, irregular smoke bank follows the ring instead of reading as round blobs.
-  smokeCtx.save();smokeCtx.globalCompositeOperation='screen';smokeCtx.filter='blur('+(11*renderScale)+'px)';
-  smokeCtx.globalAlpha=.9;smokeCtx.fillStyle='rgba(78,145,238,.24)';
-  smokeCtx.shadowColor='#579fff';smokeCtx.shadowBlur=unit*.035;smokeCtx.fill(shape);smokeCtx.restore();
-
-  smokeCtx.save();smokeCtx.globalCompositeOperation='screen';smokeCtx.globalAlpha=.8;
-  const glow=smokeCtx.createRadialGradient(cx+side*(ringR+unit*.05),cy,unit*.018,cx+side*(ringR+unit*.05),cy,unit*.34);
-  glow.addColorStop(0,'rgba(204,231,255,.24)');glow.addColorStop(.25,'rgba(134,191,255,.19)');
-  glow.addColorStop(.62,'rgba(69,132,226,.13)');glow.addColorStop(1,'rgba(28,63,138,0)');
-  smokeCtx.fillStyle=glow;smokeCtx.fill(shape);smokeCtx.restore();
-
-  // Uneven vapor ribbons skim along the arc, breaking into soft tapered ends.
-  smokeCtx.save();smokeCtx.globalCompositeOperation='screen';smokeCtx.lineCap='round';smokeCtx.lineJoin='round';
-  for(let i=0;i<38;i++){
-   const t=.025+rand()*.95,p=polar(side,t,(rand()-.22)*.09),a=p.angle;
-   const nx=Math.cos(a),ny=Math.sin(a),tx=-ny,ty=nx,sign=rand()>.5?1:-1;
-   const len=unit*(.04+rand()*.16),out=unit*(.012+rand()*.075);
-   const sx=p.x,sy=p.y,ex=sx+nx*out+tx*sign*len*.25,ey=sy+ny*out+ty*sign*len*.25;
-   const grad=smokeCtx.createLinearGradient(sx,sy,ex+nx*out*.45,ey+ny*out*.45),bright=rand()>.62;
-   grad.addColorStop(0,bright?'rgba(224,242,255,.26)':'rgba(137,196,255,.18)');
-   grad.addColorStop(.48,bright?'rgba(160,211,255,.17)':'rgba(82,151,239,.13)');
-   grad.addColorStop(1,'rgba(76,139,228,0)');
-   smokeCtx.strokeStyle=grad;smokeCtx.lineWidth=unit*(bright?.004:.006)*(0.35+rand());
-   smokeCtx.beginPath();smokeCtx.moveTo(sx,sy);
-   smokeCtx.bezierCurveTo(sx+nx*out*.2+tx*sign*len*.38,sy+ny*out*.2+ty*sign*len*.38,
-    ex+nx*out*.45-tx*sign*len*.16,ey+ny*out*.45-ty*sign*len*.16,ex+nx*out*.45,ey+ny*out*.45);
-   smokeCtx.stroke();
-  }
-  smokeCtx.restore();
-
-  // Fine curls peel outward from the banks in loose, branching strokes.
-  smokeCtx.save();smokeCtx.globalCompositeOperation='screen';smokeCtx.lineCap='round';
-  for(let i=0;i<34;i++){
-   const t=.015+rand()*.97,p=polar(side,t,(rand()-.45)*.065),a=p.angle;
-   const nx=Math.cos(a),ny=Math.sin(a),tx=-ny,ty=nx,reach=unit*(.07+rand()*.17),turn=(rand()-.5)*.58,sign=rand()>.5?1:-1;
-   const sx=p.x,sy=p.y,mx=sx+nx*reach*.48+tx*turn*unit*.16,my=sy+ny*reach*.48+ty*turn*unit*.16;
-   const ex=sx+nx*reach+tx*turn*unit*.35,ey=sy+ny*reach+ty*turn*unit*.35;
-   const grad=smokeCtx.createLinearGradient(sx,sy,ex,ey);
-   grad.addColorStop(0,'rgba(205,232,255,.24)');grad.addColorStop(.62,'rgba(106,174,255,.13)');grad.addColorStop(1,'rgba(106,174,255,0)');
-   smokeCtx.strokeStyle=grad;smokeCtx.lineWidth=unit*(.0012+rand()*.0022);
-   smokeCtx.beginPath();smokeCtx.moveTo(sx,sy);
-   smokeCtx.bezierCurveTo(sx+nx*reach*.18+tx*sign*unit*.03,sy+ny*reach*.18+ty*sign*unit*.03,
-    mx+tx*sign*reach*.22,my+ty*sign*reach*.22,ex,ey);
-   smokeCtx.stroke();
-  }
-  smokeCtx.restore();
-
-  // Scattered bright brush-like accents give the cloud its white-blue, anime-style edge.
-  smokeCtx.save();smokeCtx.globalCompositeOperation='screen';smokeCtx.filter='blur('+(2.2*renderScale)+'px)';
-  for(let i=0;i<11;i++){
-   const t=.08+rand()*.84,p=polar(side,t,(rand()-.35)*.06),a=p.angle;
-   const nx=Math.cos(a),ny=Math.sin(a),tx=-ny,ty=nx,len=unit*(.025+rand()*.08);
-   const sx=p.x+nx*unit*(.005+rand()*.016),sy=p.y+ny*unit*(.005+rand()*.016);
-   smokeCtx.strokeStyle=rand()>.42?'rgba(224,241,255,.20)':'rgba(132,194,255,.17)';
-   smokeCtx.lineWidth=unit*(.009+rand()*.012);
-   smokeCtx.beginPath();smokeCtx.moveTo(sx,sy);
-   smokeCtx.bezierCurveTo(sx+tx*len*.3+nx*unit*.01,sy+ty*len*.3+ny*unit*.01,
-    sx+tx*len*.72-nx*unit*.008,sy+ty*len*.72-ny*unit*.008,sx+tx*len,sy+ty*len);
-   smokeCtx.stroke();
-  }
-  smokeCtx.restore();
+ const noiseGrids=[makeNoiseGrid(8),makeNoiseGrid(19),makeNoiseGrid(43),makeNoiseGrid(79)];
+ const noise=(grid,u,v)=>{
+  const n=grid.size,x=clamp(u,0,1)*(n-1),y=clamp(v,0,1)*(n-1);
+  const x0=Math.floor(x),y0=Math.floor(y),x1=Math.min(n-1,x0+1),y1=Math.min(n-1,y0+1);
+  const fx=(x-x0)*(x-x0)*(3-2*(x-x0)),fy=(y-y0)*(y-y0)*(3-2*(y-y0));
+  const a=grid.values[y0*n+x0],b=grid.values[y0*n+x1],c=grid.values[y1*n+x0],d=grid.values[y1*n+x1];
+  return (a+(b-a)*fx)*(1-fy)+(c+(d-c)*fx)*fy;
  };
- smokeCtx.save();drawCloudBank(-1);drawCloudBank(1);smokeCtx.restore();
+ const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
+ const image=smokeCtx.createImageData(width,height),pixels=image.data;
+ for(let py=0;py<height;py++){
+  for(let px=0;px<width;px++){
+   const dx=(px+.5-cx)/unit,dy=(py+.5-cy)/unit,radial=Math.hypot(dx,dy);
+   if(radial<ringR-.20||radial>ringR+.25)continue;
+   const angle=Math.atan2(dy,dx);
+   let alpha=0,red=0,green=0,blue=0;
+   for(const side of [-1,1]){
+    const center=side<0?Math.PI:0;
+    const delta=Math.atan2(Math.sin(angle-center),Math.cos(angle-center));
+    const absDelta=Math.abs(delta);
+    if(absDelta>1.38)continue;
+    const u=clamp((delta+1.38)/2.76,0,1),v=clamp((radial-ringR+.22)/.52,0,1);
+    const n1=noise(noiseGrids[0],u,v),n2=noise(noiseGrids[1],u,v),n3=noise(noiseGrids[2],u,v),n4=noise(noiseGrids[3],u,v);
+    const cloud=n1*.43+n2*.29+n3*.19+n4*.09;
+    const angular=1-smooth(.91,1.38,absDelta);
+    const drift=(n1-.5)*.092+(n2-.5)*.048+(n3-.5)*.018;
+    const bandWidth=.045+n1*.035;
+    const offset=radial-ringR-drift;
+    const core=Math.exp(-(offset*offset)/(2*bandWidth*bandWidth));
+    const outerOffset=.105+(n2-.5)*.12+(n3-.5)*.025;
+    const outer=Math.exp(-Math.pow(radial-ringR-outerOffset,2)/(2*.033*.033))*Math.pow(n3,1.65)*.42;
+    const innerOffset=-.072+(n1-.5)*.075;
+    const inner=Math.exp(-Math.pow(radial-ringR-innerOffset,2)/(2*.027*.027))*Math.pow(n2,1.9)*.24;
+    const brokenCloud=Math.pow(clamp((cloud-.20)/.78,0,1),1.48);
+    const fineTurbulence=.40+.60*n4;
+    const density=angular*(core*(.018+.285*brokenCloud* fineTurbulence)+outer*.12+inner*.075);
+    if(density>alpha){
+     alpha=density;
+     const pale=clamp((n4-.58)*2.15,0,.56)*(.35+.65*n2);
+     red=28+cloud*25+pale*150;
+     green=64+cloud*47+pale*156;
+     blue=132+cloud*77+pale*119;
+    }
+   }
+   if(alpha<.006)continue;
+   const index=(py*width+px)*4;
+   pixels[index]=Math.round(red);
+   pixels[index+1]=Math.round(green);
+   pixels[index+2]=Math.round(blue);
+   pixels[index+3]=Math.round(255*Math.min(.36,alpha));
+  }
+ }
+ smokeCtx.putImageData(image,0,0);
+
+ // Sparse filaments drift off the turbulent vapor. Their endpoints dissolve
+ // rather than outlining the two banks or making a hard-edged smoke silhouette.
+ smokeCtx.save();
+ smokeCtx.globalCompositeOperation='screen';
+ smokeCtx.lineCap='round';
+ smokeCtx.filter='blur('+(1.1*renderScale)+'px)';
+ for(const side of [-1,1]){
+  const center=side<0?Math.PI:0;
+  for(let i=0;i<42;i++){
+   const angle=center+(rand()-.5)*2.18;
+   const radial=ringR+(rand()-.38)*.16;
+   const sx=cx+Math.cos(angle)*radial*unit,sy=cy+Math.sin(angle)*radial*unit;
+   const reach=unit*(.025+rand()*.13),turn=(rand()-.5)*.36;
+   const tangentX=-Math.sin(angle),tangentY=Math.cos(angle);
+   const normalX=Math.cos(angle),normalY=Math.sin(angle);
+   const ex=sx+normalX*reach+tangentX*turn*unit;
+   const ey=sy+normalY*reach+tangentY*turn*unit;
+   const c1x=sx+normalX*reach*.35+tangentX*turn*unit*.25;
+   const c1y=sy+normalY*reach*.35+tangentY*turn*unit*.25;
+   const c2x=ex-normalX*reach*.18-tangentX*turn*unit*.18;
+   const c2y=ey-normalY*reach*.18-tangentY*turn*unit*.18;
+   const pale=rand()>.72;
+   smokeCtx.strokeStyle=pale?'rgba(211,235,255,'+(.025+rand()*.07)+')':'rgba(94,160,246,'+(.025+rand()*.065)+')';
+   smokeCtx.lineWidth=unit*(.001+rand()*.0028);
+   smokeCtx.beginPath();smokeCtx.moveTo(sx,sy);
+   smokeCtx.bezierCurveTo(c1x,c1y,c2x,c2y,ex,ey);smokeCtx.stroke();
+  }
+ }
+ smokeCtx.restore();
  gojoVoidOuterRingSideSmokeCache.set(key,canvas);
  while(gojoVoidOuterRingSideSmokeCache.size>4)gojoVoidOuterRingSideSmokeCache.delete(gojoVoidOuterRingSideSmokeCache.keys().next().value);
  return canvas;
