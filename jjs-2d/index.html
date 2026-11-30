@@ -13091,6 +13091,27 @@ function drawTrashDomainInterior(cx,cy,r){
  for(let i=0;i<22;i++){const x=cx-r+((i*73+game.time*(12+i%5))%(r*2)),y=cy-r*.3+((i*41+Math.sin(game.time*4+i)*15)%(r*1.2));ctx.globalAlpha=.42;ctx.fillStyle='#d0d4a4';ctx.fillRect(x,y,2,2);ctx.fillRect(x+4,y-2,2,2)}
  ctx.restore();
 }
+
+function drawDomainTimerHud(f,type){
+ const remaining=Math.max(0,Number(f.domainTimer)||0);
+ const duration=Math.max(.01,Number(f.domainDuration)||remaining||1);
+ const progress=clamp(remaining/duration,0,1);
+ const accent=type==='void'?'#dce7ff':type==='shrine'?'#f14b62':type==='hakari'?'#ead6ff':type==='yuta'?'#f0c9ee':type==='trash'?'#c5e99c':'#87d9c9';
+ const width=Math.min(320,W-28),height=38,x=(W-width)*.5,y=14;
+ const seconds=remaining>=60?Math.floor(remaining/60)+':'+String(Math.ceil(remaining%60)).padStart(2,'0'):remaining.toFixed(1)+'s';
+ ctx.save();
+ ctx.globalAlpha=.94;
+ ctx.fillStyle='#05070de8';ctx.fillRect(x,y,width,height);
+ ctx.strokeStyle=accent;ctx.lineWidth=1.25;ctx.strokeRect(x,y,width,height);
+ ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle=accent;
+ ctx.font='1000 10px system-ui';ctx.fillText(domainName(type),x+11,y+12);
+ ctx.textAlign='right';ctx.fillStyle='#f5f7ff';
+ ctx.font='900 10px ui-monospace,monospace';ctx.fillText(seconds,x+width-11,y+12);
+ ctx.fillStyle='#05070dcc';ctx.fillRect(x+11,y+25,width-22,4);
+ ctx.fillStyle=accent;ctx.fillRect(x+11,y+25,(width-22)*progress,4);
+ ctx.restore();
+}
+
 function renderDomainArenaFrame(f,clashBackgroundOnly=false){
  const type=f.domainType;
  const focusX=W*.5,focusY=H*.5;
@@ -13108,6 +13129,7 @@ function renderDomainArenaFrame(f,clashBackgroundOnly=false){
  const domainR=f.domainVisualRadius||860;
  if(type==='shrine'){
   drawShrineDomainInterior(cx,cy,domainR);
+  if(!clashBackgroundOnly)drawDomainTimerHud(f,type);
   ctx.restore();
   return;
  }
@@ -13116,14 +13138,7 @@ function renderDomainArenaFrame(f,clashBackgroundOnly=false){
  else if(type==='hakari')drawHakariDomainInterior(cx,cy,domainR,f);
  else if(type==='yuta')drawYutaDomainInterior(cx,cy,domainR,f);
  else if(type==='soul')drawSoulDomainInterior(cx,cy,domainR);
- if(!clashBackgroundOnly&&type!=='void'){
-  const accent=type==='void'?'#dce7ff':type==='shrine'?'#f14b62':type==='hakari'?'#ead6ff':type==='yuta'?'#f0c9ee':'#87d9c9';
-  ctx.save();const hudW=Math.min(320,W-28),hudX=(W-hudW)/2;
-  ctx.globalAlpha=.88;ctx.fillStyle='#05070ddd';ctx.fillRect(hudX,18,hudW,30);ctx.strokeStyle=accent;ctx.lineWidth=1.5;ctx.strokeRect(hudX,18,hudW,30);
-  ctx.textAlign='center';ctx.fillStyle=accent;ctx.font='1000 10px system-ui';ctx.fillText(domainName(type),W/2,31);
-  const left=Math.max(0,Math.min(1,f.domainTimer/(f.domainDuration||1)));ctx.fillStyle='#05070dcc';ctx.fillRect(hudX+12,39,hudW-24,4);ctx.fillStyle=accent;ctx.fillRect(hudX+12,39,(hudW-24)*left,4);
-  ctx.restore();
- }
+ if(!clashBackgroundOnly)drawDomainTimerHud(f,type);
  ctx.restore();
  if(!clashBackgroundOnly){
   if(type==='hakari')drawIdleDeathGamble(f);
