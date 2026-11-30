@@ -12155,156 +12155,92 @@ function getGojoVoidSmokeTextures(){
 let gojoVoidYellowSmokeTexture=null;
 function getGojoVoidYellowSmokeTexture(){
  if(gojoVoidYellowSmokeTexture)return gojoVoidYellowSmokeTexture;
- const size=384,coreRadius=size*.5/1.25,TAU=Math.PI*2;
- const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
- const wrapAngle=a=>Math.atan2(Math.sin(a),Math.cos(a));
+ const size=512,coreRadius=size*.5/1.25;
  const texture=document.createElement('canvas');texture.width=size;texture.height=size;
  const textureCtx=texture.getContext('2d'),image=textureCtx.createImageData(size,size);
- const arc=(angle,center,width)=>{
-  const d=wrapAngle(angle-center)/width;
-  return Math.exp(-d*d*1.65);
- };
+ const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
   const dx=x-size*.5,dy=y-size*.5;
   const radial=Math.hypot(dx,dy)/coreRadius,angle=Math.atan2(dy,dx);
-  // Keep the inner smoky rim perfectly circular: a fixed radial centerline
-  // and even thickness, with softness and brightness variation only.
-  const centerline=1.185;
-  const width=.028;
-  const offset=(radial-centerline)/width;
-  const softRim=Math.exp(-offset*offset*1.45);
-  const innerMist=Math.exp(-Math.pow((radial-(centerline-.035))/.055,2)*1.25)*.24;
-  const outerMist=Math.exp(-Math.pow((radial-(centerline+.035))/.052,2)*1.4)*.19;
-  if(softRim+innerMist+outerMist<.006)continue;
-
-  // Bright lower crescent, a weaker upper arc, and broken dimmer sides.
-  const arcStrength=.16+
-   .70*arc(angle,Math.PI*.5,.82)+
-   .39*arc(angle,-Math.PI*.5,.73)+
-   .20*arc(angle,Math.PI,.58)+
-   .14*arc(angle,0,.55);
-  const turbulence=.78+
-   .13*Math.sin(angle*7+radial*17)+
-   .09*Math.cos(angle*11-radial*13)+
-   .06*Math.sin(dx*.075+dy*.052);
-  const density=Math.max(0,Math.min(1,arcStrength*turbulence));
-  const glow=softRim*.62+innerMist+outerMist;
-  const alpha=glow*density;
-  if(alpha<.008)continue;
-
-  const bright=smooth(.36,.94,density)*smooth(.34,1,softRim);
-  const index=(y*size+x)*4;
-  // Warm ivory-yellow fill like the reference: bright cream, not grey.
-  image.data[index]=Math.round(250+bright*5);
-  image.data[index+1]=Math.round(244+bright*9);
-  image.data[index+2]=Math.round(216+bright*18);
-  // Increase smoke opacity so the warm fill remains visible over the cool background clouds.
-  image.data[index+3]=Math.round(255*Math.min(.9,Math.pow(alpha,.72)*1.12));
+  // Wide, cloudy silver ring with soft radial edges and gently rolling smoke.
+  const warp=Math.sin(angle*3.1+radial*2.2)*.026+
+   Math.sin(angle*6.7-radial*5.1)*.014+
+   Math.cos(angle*11.4+radial*7.2)*.008;
+  const centerline=1.205+warp;
+  const width=.112+.012*Math.sin(angle*4.2+.5);
+  const offset=radial-centerline;
+  const body=Math.exp(-Math.pow(offset/width,2)*.82);
+  const innerCloud=Math.exp(-Math.pow((offset+.105)/.088,2)*1.12)*.42;
+  const outerCloud=Math.exp(-Math.pow((offset-.125)/.105,2)*1.18)*.38;
+  const fineFold=Math.exp(-Math.pow((offset-.015+Math.sin(angle*8+radial*4)*.018)/.034,2))*.12;
+  const angular=.84+.09*Math.sin(angle*2.7+1.1)+.045*Math.cos(angle*7.5-radial*4);
+  const cloudNoise=.88+.08*Math.sin(dx*.033+Math.cos(dy*.027)*2.2)+.055*Math.cos(dy*.051+dx*.014);
+  const density=Math.max(.42,Math.min(1.08,angular*cloudNoise));
+  const alpha=(body*.78+innerCloud+outerCloud+fineFold)*density;
+  if(alpha<.009)continue;
+  const highlight=smooth(.58,.98,body)*(.45+.35*Math.sin(angle*3.3+1.4)+.20*Math.cos(angle*8.1));
+  const shadow=Math.exp(-Math.pow((offset+.118)/.05,2))*.28;
+  const i=(y*size+x)*4;
+  // Charcoal-blue shadows transition into smoky silver and pale white highlights.
+  const base=128+highlight*88-shadow*46;
+  image.data[i]=Math.round(base-7);
+  image.data[i+1]=Math.round(base+1);
+  image.data[i+2]=Math.round(base+5);
+  image.data[i+3]=Math.round(255*Math.min(.91,Math.pow(alpha,.82)*.94));
  }
  textureCtx.putImageData(image,0,0);
+ // A few soft radial wisps soften the annulus into vapor, without making it unevenly oval.
+ const haze=textureCtx.createRadialGradient(size*.5,size*.5,coreRadius*1.03,size*.5,size*.5,coreRadius*1.48);
+ haze.addColorStop(0,'rgba(0,0,0,0)');
+ haze.addColorStop(.46,'rgba(178,194,198,0)');
+ haze.addColorStop(.72,'rgba(168,184,188,.10)');
+ haze.addColorStop(1,'rgba(120,143,151,0)');
+ textureCtx.save();textureCtx.globalCompositeOperation='screen';textureCtx.fillStyle=haze;textureCtx.fillRect(0,0,size,size);textureCtx.restore();
  gojoVoidYellowSmokeTexture=texture;
  return texture;
 }
 let gojoVoidOuterRingTexture=null;
 function getGojoVoidOuterRingTexture(){
  if(gojoVoidOuterRingTexture)return gojoVoidOuterRingTexture;
- // The domain cache scales this ring to the viewport, so 512px is enough
- // for clean edges without the cost of generating a 768px pixel field.
- const size=512,cx=size*.5,cy=size*.5;
+ const size=768,cx=size*.5,cy=size*.5;
  const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
- const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
  const texture=document.createElement('canvas');texture.width=size;texture.height=size;
  const textureCtx=texture.getContext('2d'),image=textureCtx.createImageData(size,size);
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
   const dx=(x-cx)/(size*.5),dy=(y-cy)/(size*.5);
-  const radial=Math.hypot(dx,dy),angle=Math.atan2(dy,dx);
-  const leftSide=(1-Math.cos(angle))*.5;
-  const lowerArc=Math.exp(-Math.pow(wrap(angle-Math.PI*.5)/.86,2));
-  const upperArc=Math.exp(-Math.pow(wrap(angle+Math.PI*.5)/.88,2));
-
-  // Preserve the circular silhouette and controlled left-heavy crescent thickness.
-  // Keep the outer silhouette truly circular; only the crescent thickness
-  // changes smoothly around the ring. No sine-wave edge offsets.
+  const radial=Math.hypot(dx,dy);
+  const angle=Math.atan2(dy,dx);
+  // Full, perfectly circular lemon-yellow halo. The band is consistently thick,
+  // with just a little natural surface variation rather than a broken ring.
   const centerline=.62;
-  const bandWidth=.018+Math.pow(leftSide,1.24)*.095;
-  const t=(radial-centerline)/bandWidth;
-
-  // Main luminous body and small smoke shoulders stay within the existing band.
-  const body=1-smooth(.82,1.08,Math.abs(t));
-  const innerShoulder=Math.exp(-Math.pow((t+.80)/.25,2))*.22;
-  const outerShoulder=Math.exp(-Math.pow((t-.80)/.28,2))*.24;
-  const innerWisp=Math.exp(-Math.pow((t+1.02)/.12,2))*.13;
-  const outerWisp=Math.exp(-Math.pow((t-1.01)/.13,2))*.14;
-  const brightRidge=Math.exp(-Math.pow((t-.20)/.25,2))*.30;
-  const fineRidge=Math.exp(-Math.pow((t-.49)/.085,2))*.21;
-
-  // Four narrow nested edge layers: inner groove, inner pearl line,
-  // warm outer lip, and a fine silver-white edge highlight.
-  const innerGroove=Math.exp(-Math.pow((t+.77)/.078,2))*.48;
-  const innerPearl=Math.exp(-Math.pow((t+.53)/.070,2))*.42;
-  const outerGoldLip=Math.exp(-Math.pow((t-.64)/.085,2))*(.22+.16*leftSide);
-  const outerPearlLip=Math.exp(-Math.pow((t-.86)/.060,2))*.46;
-  const outerHairline=Math.exp(-Math.pow((t-.985)/.034,2))*.28;
-  if(body+innerShoulder+outerShoulder+innerWisp+outerWisp+
-     brightRidge+fineRidge+innerGroove+innerPearl+outerGoldLip+
-     outerPearlLip+outerHairline<.003)continue;
-
-  // The right-hand opening remains a real gap, with tapered, irregular ends.
-  const gapCenter=-.045;
-  const gapHalf=.405;
-  const gapDistance=Math.abs(wrap(angle-gapCenter))-gapHalf;
-  const gapMask=smooth(-.025,.145,gapDistance);
-  if(gapMask<=.002)continue;
-
-  // Keep the fine edge contours attached to the smoky body, not detached blobs.
-  // Keep the ring's visible contour clean instead of breaking it up with
-  // pixel-space turbulence; the smoke textures around it remain unchanged.
-  const density=.98;
-  const leftBuild=.72+.28*leftSide;
-  const wisps=(innerWisp+outerWisp)*(.30+.70*leftSide);
-  const layeredLight=innerPearl*.26+outerGoldLip*.24+
-   outerPearlLip*.30+outerHairline*.18;
-  const light=(body*.88+innerShoulder*.42+outerShoulder*.38+
-   brightRidge*.62+fineRidge*.48+wisps*.34+layeredLight);
-  const alpha=Math.min(.98,light*density*gapMask*leftBuild*1.08);
+  const bandWidth=.0325;
+  const micro=.006*Math.sin(angle*7.0)+.003*Math.sin(angle*13.0+1.1);
+  const t=(radial-centerline-micro)/bandWidth;
+  const body=1-smooth(.83,1.13,Math.abs(t));
+  if(body<.004)continue;
+  const centerGlow=Math.exp(-Math.pow(t/.34,2));
+  const innerRidge=Math.exp(-Math.pow((t+.72)/.14,2))*.62;
+  const outerRidge=Math.exp(-Math.pow((t-.70)/.16,2))*.55;
+  const outerGold=Math.exp(-Math.pow((t-1.02)/.11,2))*.22;
+  const alpha=Math.min(.99,body*(.93+.055*centerGlow));
   if(alpha<.004)continue;
-
-  // Cool silver-blue base with a pale cyan-white crest, matching the
-  // icy luminous halo in the Infinite Void reference instead of ivory-gold.
-  const coolness=Math.min(1,.12+.52*leftSide+.22*lowerArc+.12*upperArc);
-  const crest=Math.min(1,brightRidge*.9+fineRidge*.72);
-  let red=216-coolness*8+crest*20;
-  let green=232+coolness*3+crest*17;
-  let blue=247+coolness*5+crest*8;
-
-  // Keep the recessed inner groove deep blue-grey to separate the ring layers.
-  const innerShade=innerGroove*.74;
-  red=red*(1-innerShade)+61*innerShade;
-  green=green*(1-innerShade)+75*innerShade;
-  blue=blue*(1-innerShade)+96*innerShade;
-
-  // The inner pearl line stays nearly white with a slight cool-blue bias.
-  const innerHighlight=innerPearl*.70;
-  red=red*(1-innerHighlight)+239*innerHighlight;
-  green=green*(1-innerHighlight)+248*innerHighlight;
-  blue=blue*(1-innerHighlight)+255*innerHighlight;
-
-  // Replace the old gold lip with a restrained icy-cyan edge highlight.
-  const coolLip=outerGoldLip*.48;
-  red-=coolLip*9;green+=coolLip*2;blue+=coolLip*15;
-  const silverLip=outerPearlLip*.64+outerHairline*.58;
-  red=red*(1-silverLip)+242*silverLip;
-  green=green*(1-silverLip)+250*silverLip;
-  blue=blue*(1-silverLip)+255*silverLip;
-
-  // Only a faint cool-blue lift gathers along the lower-left curve.
-  const cool=(lowerArc*.16+leftSide*.10)*body;
-  red-=cool*6;green+=cool*2;blue+=cool*8;
-
+  // Saturated lemon body with a pale hot core and warm golden edges.
+  let red=255;
+  let green=218+centerGlow*31+innerRidge*6-outerGold*23;
+  let blue=4+centerGlow*88+innerRidge*48+outerRidge*22;
+  const innerWhite=Math.min(.8,innerRidge*.78);
+  red=red*(1-innerWhite)+255*innerWhite;
+  green=green*(1-innerWhite)+250*innerWhite;
+  blue=blue*(1-innerWhite)+142*innerWhite;
+  const outerWhite=Math.min(.42,outerRidge*.32);
+  red=red*(1-outerWhite)+255*outerWhite;
+  green=green*(1-outerWhite)+246*outerWhite;
+  blue=blue*(1-outerWhite)+86*outerWhite;
+  const shimmer=.985+.015*Math.sin(angle*19+Math.sin(angle*5)*2);
   const i=(y*size+x)*4;
-  image.data[i]=Math.max(0,Math.min(255,Math.round(red)));
-  image.data[i+1]=Math.max(0,Math.min(255,Math.round(green)));
-  image.data[i+2]=Math.max(0,Math.min(255,Math.round(blue)));
+  image.data[i]=Math.round(red*shimmer);
+  image.data[i+1]=Math.max(0,Math.min(255,Math.round(green*shimmer)));
+  image.data[i+2]=Math.max(0,Math.min(255,Math.round(blue*shimmer)));
   image.data[i+3]=Math.round(255*alpha);
  }
  textureCtx.putImageData(image,0,0);
@@ -12319,16 +12255,22 @@ function getGojoVoidOuterRingGlowTexture(){
  glow.width=ring.width;glow.height=ring.height;
  const glowCtx=glow.getContext('2d');
  if(!glowCtx)return ring;
- // Bake the halo blur once instead of filtering a large image every domain frame.
- glowCtx.filter='blur(2.3px)';
+ // Two cached blur radii create the broad yellow aura plus its tighter neon bloom.
+ glowCtx.save();
+ glowCtx.globalCompositeOperation='lighter';
+ glowCtx.filter='blur(25px)';
+ glowCtx.globalAlpha=.9;
  glowCtx.drawImage(ring,0,0);
- glowCtx.filter='none';
+ glowCtx.filter='blur(9px)';
+ glowCtx.globalAlpha=.82;
+ glowCtx.drawImage(ring,0,0);
+ glowCtx.restore();
  gojoVoidOuterRingGlowTexture=glow;
  return gojoVoidOuterRingGlowTexture;
 }
 const gojoVoidBlueSmokeTextureCache=new Map();
 function getGojoVoidBlueSmokeTexture(targetWidth=W,targetHeight=H){
- const renderScale=isMobileDevice?.44:.5;
+ const renderScale=isMobileDevice?.58:.64;
  const width=Math.max(1,Math.ceil(targetWidth*renderScale)),height=Math.max(1,Math.ceil(targetHeight*renderScale));
  const key=width+'x'+height+'@'+renderScale;
  const cached=gojoVoidBlueSmokeTextureCache.get(key);
@@ -12336,213 +12278,90 @@ function getGojoVoidBlueSmokeTexture(targetWidth=W,targetHeight=H){
  const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
  const smokeCtx=canvas.getContext('2d');
  if(!smokeCtx)return canvas;
- const cx=width*.5,cy=height*.5,unit=Math.min(width,height);
- const coreRadius=unit*.155;
- let seed=0x41c6ce57;
+ const cx=width*.5,cy=height*.5;
+ let seed=0x5f31a9c7;
  const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
- const puff=(x,y,rx,ry,alpha,rotation)=>{
-  smokeCtx.save();
-  smokeCtx.translate(x,y);smokeCtx.rotate(rotation);smokeCtx.scale(rx,ry);
-  const g=smokeCtx.createRadialGradient(0,0,.025,0,0,1);
-  g.addColorStop(0,'rgba(200,229,255,'+alpha+')');
-  g.addColorStop(.20,'rgba(130,190,255,'+(alpha*.82)+')');
-  g.addColorStop(.48,'rgba(65,132,220,'+(alpha*.48)+')');
-  g.addColorStop(.78,'rgba(25,76,153,'+(alpha*.18)+')');
-  g.addColorStop(1,'rgba(8,29,76,0)');
+ const puff=(x,y,rx,ry,alpha,rotation=0)=>{
+  smokeCtx.save();smokeCtx.translate(x,y);smokeCtx.rotate(rotation);smokeCtx.scale(rx,ry);
+  const g=smokeCtx.createRadialGradient(0,0,.015,0,0,1);
+  g.addColorStop(0,'rgba(184,199,202,'+alpha+')');
+  g.addColorStop(.28,'rgba(143,162,166,'+(alpha*.84)+')');
+  g.addColorStop(.58,'rgba(101,121,126,'+(alpha*.43)+')');
+  g.addColorStop(.82,'rgba(61,78,83,'+(alpha*.13)+')');
+  g.addColorStop(1,'rgba(30,42,46,0)');
   smokeCtx.fillStyle=g;smokeCtx.beginPath();smokeCtx.arc(0,0,1,0,Math.PI*2);smokeCtx.fill();
   smokeCtx.restore();
  };
- smokeCtx.save();
- smokeCtx.globalCompositeOperation='screen';
+ // Broad low-contrast storm-cloud atmosphere; the bottom gradually falls to black.
+ const atmosphere=smokeCtx.createLinearGradient(0,0,0,height);
+ atmosphere.addColorStop(0,'rgba(83,99,103,.58)');
+ atmosphere.addColorStop(.22,'rgba(101,117,120,.70)');
+ atmosphere.addColorStop(.48,'rgba(90,107,111,.72)');
+ atmosphere.addColorStop(.72,'rgba(53,67,71,.56)');
+ atmosphere.addColorStop(1,'rgba(8,14,17,.82)');
+ smokeCtx.fillStyle=atmosphere;smokeCtx.fillRect(0,0,width,height);
 
- // A narrow, luminous haze hugs the black-hole ring and feeds the smoke to both sides.
- for(const side of [-1,1]){
-  const haze=smokeCtx.createRadialGradient(cx+side*coreRadius*.95,cy,2,cx+side*coreRadius*1.65,cy,unit*.68);
-  haze.addColorStop(0,'rgba(110,174,255,.15)');
-  haze.addColorStop(.28,'rgba(74,139,230,.105)');
-  haze.addColorStop(.66,'rgba(30,83,164,.045)');
-  haze.addColorStop(1,'rgba(8,28,74,0)');
-  smokeCtx.fillStyle=haze;
-  smokeCtx.fillRect(side<0?0:cx,cy-unit*.38,width*.5,unit*.76);
+ // Large, overlapping billows form horizontal cloud banks across the viewport.
+ smokeCtx.save();smokeCtx.globalCompositeOperation='screen';smokeCtx.filter='blur('+(19*renderScale)+'px)';
+ const rows=[.075,.24,.48,.68];
+ for(let row=0;row<rows.length;row++){
+  const count=row===2?23:17;
+  for(let i=0;i<count;i++){
+   const x=(i/(count-1))*width+(rand()-.5)*width*.075;
+   const wave=Math.sin(i*.72+row*1.6)*height*(row===2?.055:.075);
+   const y=height*rows[row]+wave+(rand()-.5)*height*.13;
+   const rx=width*(.035+rand()*.065);
+   const ry=height*(.055+rand()*.095);
+   const alpha=.10+rand()*.12;
+   puff(x,y,rx,ry,alpha,(rand()-.5)*.30);
+  }
  }
-
- // Overlapping soft billows make one continuous horizontal smoke plume, not scattered blobs.
- smokeCtx.save();smokeCtx.filter='blur('+(13*renderScale)+'px)';
+ // Heavy rolling cloud masses at the outer sides, echoing the reference's mirrored waves.
  for(const side of [-1,1]){
-  for(let i=0;i<22;i++){
-   const t=(i+.35+rand()*.5)/34;
-   const x=cx+side*(coreRadius*.72+t*(width*.59));
-   const wave=Math.sin(t*7.2+(side<0?.65:1.8))*height*.065;
-   const y=cy+wave+(rand()-.5)*height*.14;
-   const rx=width*(.018+rand()*.027)*(0.72+t*.38);
-   const ry=height*(.018+rand()*.052);
-   const alpha=.055+rand()*.105;
-   puff(x,y,rx,ry,alpha,(rand()-.5)*.8);
+  for(let i=0;i<12;i++){
+   const x=side<0?width*(.02+rand()*.22):width*(.78+rand()*.22);
+   const y=height*(.16+rand()*.53);
+   puff(x,y,width*(.065+rand()*.07),height*(.075+rand()*.13),.13+rand()*.12,(rand()-.5)*.7);
   }
  }
  smokeCtx.restore();
 
- // Smoke wraps the outer ring at its left and right flanks, visibly touching its rim.
- const outerSmokeRadius=coreRadius*1.185*1.75;
- smokeCtx.save();smokeCtx.filter='blur('+(10*renderScale)+'px)';
- for(const side of [-1,1]){
-  for(let i=0;i<=10;i++){
-   const along=i/14;
-   const offset=(along-.5)*1.46;
-   const angle=(side<0?Math.PI:0)+offset;
-   const x=cx+Math.cos(angle)*(outerSmokeRadius+unit*.014);
-   const y=cy+Math.sin(angle)*(outerSmokeRadius+unit*.014);
-   const edgeFade=.38+.62*Math.sin(along*Math.PI);
-   const puffAlpha=(.075+rand()*.085)*edgeFade;
-   // Stretch each cloud along the ring's tangent so the smoke follows its curve.
-   puff(x,y,unit*(.047+rand()*.028),unit*(.022+rand()*.014),puffAlpha,angle+Math.PI*.5);
-   if(i%2===0){
-    const x2=cx+Math.cos(angle)*(outerSmokeRadius+unit*(.048+rand()*.02));
-    const y2=cy+Math.sin(angle)*(outerSmokeRadius+unit*(.048+rand()*.02));
-    puff(x2,y2,unit*(.038+rand()*.024),unit*(.019+rand()*.012),puffAlpha*.62,angle+Math.PI*.5);
-   }
-  }
+ // Soft, curling horizontal vapor ribbons blend the separate clouds into one continuous field.
+ smokeCtx.save();smokeCtx.globalCompositeOperation='screen';smokeCtx.filter='blur('+(10*renderScale)+'px)';smokeCtx.lineCap='round';
+ for(let band=0;band<11;band++){
+  const y0=height*(.08+band*.067)+(rand()-.5)*height*.04;
+  const amp=height*(.025+rand()*.055);
+  smokeCtx.beginPath();smokeCtx.moveTo(-width*.08,y0);
+  smokeCtx.bezierCurveTo(width*.17,y0-amp,width*.22,y0+amp*1.5,width*.43,y0+Math.sin(band*1.7)*amp);
+  smokeCtx.bezierCurveTo(width*.61,y0-amp*1.15,width*.78,y0+amp*1.25,width*1.08,y0-amp*.25);
+  smokeCtx.strokeStyle='rgba(183,198,201,'+(.075+rand()*.085)+')';
+  smokeCtx.lineWidth=height*(.035+rand()*.075);
+  smokeCtx.stroke();
  }
  smokeCtx.restore();
 
- // Fine tendrils peel away from the ring's two sides and merge into the outward plume.
- smokeCtx.save();smokeCtx.filter='blur('+Math.max(.5,.65*renderScale)+'px)';smokeCtx.lineCap='round';
- for(const side of [-1,1]){
-  for(let i=0;i<24;i++){
-   const offset=(rand()-.5)*1.26;
-   const angle=(side<0?Math.PI:0)+offset;
-   const startRadius=outerSmokeRadius+unit*(.012+rand()*.035);
-   const startX=cx+Math.cos(angle)*startRadius;
-   const startY=cy+Math.sin(angle)*startRadius;
-   const endX=side<0?-width*.055:width*1.055;
-   const endY=startY+(rand()-.5)*height*.24;
-   const bend=side*unit*(.08+rand()*.16);
-   smokeCtx.beginPath();
-   smokeCtx.moveTo(startX,startY);
-   smokeCtx.bezierCurveTo(
-    startX+bend*.45,startY+(rand()-.5)*height*.13,
-    startX+bend*1.7,startY+(rand()-.5)*height*.18,
-    startX+bend*2.5,startY+(rand()-.5)*height*.12
-   );
-   smokeCtx.bezierCurveTo(
-    startX+bend*3.6,startY+(endY-startY)*.55,
-    endX-side*unit*(.22+rand()*.22),endY+(rand()-.5)*height*.10,
-    endX,endY
-   );
-   smokeCtx.strokeStyle=rand()>.5?'rgba(191,224,255,'+(.07+rand()*.13)+')':'rgba(91,158,244,'+(.06+rand()*.12)+')';
-   smokeCtx.lineWidth=(.65+rand()*1.65)*renderScale;
-   smokeCtx.stroke();
-  }
+ // Dark rolling gaps between the cloud banks keep their smoky layered depth.
+ smokeCtx.save();smokeCtx.globalCompositeOperation='multiply';smokeCtx.filter='blur('+(16*renderScale)+'px)';
+ for(let i=0;i<9;i++){
+  const y=height*(.14+i*.078)+(rand()-.5)*height*.05;
+  const x=width*(.12+rand()*.76);
+  const g=smokeCtx.createRadialGradient(x,y,1,x,y,width*(.19+rand()*.12));
+  g.addColorStop(0,'rgba(13,21,24,.32)');
+  g.addColorStop(.55,'rgba(22,31,34,.14)');
+  g.addColorStop(1,'rgba(18,27,30,0)');
+  smokeCtx.fillStyle=g;smokeCtx.fillRect(0,y-height*.18,width,height*.36);
  }
  smokeCtx.restore();
 
- // A few long, soft ribbons give the plume its rolling, layered volume.
- smokeCtx.save();smokeCtx.filter='blur('+(7*renderScale)+'px)';smokeCtx.lineCap='round';
- for(const side of [-1,1]){
-  for(let i=0;i<22;i++){
-   const startX=cx+side*(coreRadius*.72+rand()*coreRadius*.34);
-   const startY=cy+(rand()-.5)*coreRadius*1.7;
-   const endX=side<0?-width*.06:width*1.06;
-   const endY=cy+(rand()-.5)*height*.43;
-   const midX=cx+side*width*(.24+rand()*.17);
-   const midY=cy+(rand()-.5)*height*.30;
-   const c1x=startX+side*width*(.08+rand()*.10);
-   const c1y=startY+(rand()-.5)*height*.16;
-   const c2x=midX-side*width*(.08+rand()*.07);
-   const c2y=midY+(rand()-.5)*height*.16;
-   const c3x=midX+side*width*(.12+rand()*.12);
-   const c3y=midY+(rand()-.5)*height*.13;
-   const c4x=endX-side*width*(.12+rand()*.18);
-   const c4y=endY+(rand()-.5)*height*.15;
-   smokeCtx.beginPath();smokeCtx.moveTo(startX,startY);
-   smokeCtx.bezierCurveTo(c1x,c1y,c2x,c2y,midX,midY);
-   smokeCtx.bezierCurveTo(c3x,c3y,c4x,c4y,endX,endY);
-   const alpha=.045+rand()*.095;
-   smokeCtx.strokeStyle=rand()>.52?'rgba(109,174,255,'+alpha+')':'rgba(194,224,255,'+(alpha*.78)+')';
-   smokeCtx.lineWidth=height*(.004+rand()*.012);
-   smokeCtx.stroke();
-  }
- }
- smokeCtx.restore();
-
- // Fine white-blue filaments curl and separate as they stream away from the core.
- smokeCtx.save();smokeCtx.filter='blur('+Math.max(.5,.8*renderScale)+'px)';smokeCtx.lineCap='round';
- for(const side of [-1,1]){
-  for(let i=0;i<62;i++){
-   const startX=cx+side*(coreRadius*.76+rand()*coreRadius*.22);
-   const startY=cy+(rand()-.5)*coreRadius*1.55;
-   const endX=side<0?-width*.055:width*1.055;
-   const endY=cy+(rand()-.5)*height*.47;
-   const spread=(rand()-.5)*height*.22;
-   const c1x=startX+side*width*(.07+rand()*.09);
-   const c1y=startY+spread;
-   const c2x=cx+side*width*(.20+rand()*.19);
-   const c2y=cy+(rand()-.5)*height*.30;
-   const midX=cx+side*width*(.31+rand()*.12);
-   const midY=cy+(rand()-.5)*height*.30;
-   const c3x=midX+side*width*(.10+rand()*.10);
-   const c3y=midY+(rand()-.5)*height*.12;
-   const c4x=endX-side*width*(.12+rand()*.22);
-   const c4y=endY+(rand()-.5)*height*.12;
-   smokeCtx.beginPath();smokeCtx.moveTo(startX,startY);
-   smokeCtx.bezierCurveTo(c1x,c1y,c2x,c2y,midX,midY);
-   smokeCtx.bezierCurveTo(c3x,c3y,c4x,c4y,endX,endY);
-   const alpha=.075+rand()*.19;
-   smokeCtx.strokeStyle=rand()>.58?'rgba(218,237,255,'+alpha+')':'rgba(105,170,255,'+(alpha*.82)+')';
-   smokeCtx.lineWidth=(.55+rand()*1.45)*renderScale;
-   smokeCtx.stroke();
-  }
- }
- smokeCtx.restore();
-
- // Shorter curls around the plume's edge create the wispy, tangled smoke silhouette.
- smokeCtx.save();smokeCtx.filter='blur('+Math.max(.5,1.2*renderScale)+'px)';smokeCtx.lineCap='round';
- for(const side of [-1,1]){
-  for(let i=0;i<16;i++){
-   const x=cx+side*(coreRadius*1.05+rand()*width*.23);
-   const y=cy+(rand()-.5)*height*.27;
-   const reach=width*(.035+rand()*.10);
-   const lift=(rand()-.5)*height*.14;
-   smokeCtx.beginPath();smokeCtx.moveTo(x,y);
-   smokeCtx.bezierCurveTo(x+side*reach*.55,y-lift,x+side*reach*.15,y+lift*1.25,x+side*reach,y+lift*.35);
-   smokeCtx.bezierCurveTo(x+side*reach*1.35,y-lift*.65,x+side*reach*.75,y-lift*1.15,x+side*reach*1.65,y-lift*.15);
-   smokeCtx.strokeStyle='rgba(173,211,255,'+(.09+rand()*.13)+')';
-   smokeCtx.lineWidth=(.8+rand()*1.5)*renderScale;
-   smokeCtx.stroke();
-  }
- }
- smokeCtx.restore();
-
- // Keep the far top and bottom mostly black; only a few distant blue traces remain.
- smokeCtx.save();smokeCtx.filter='blur(19px)';
- for(let i=0;i<10;i++){
-  const x=rand()*width;
-  const y=i%2===0?height*(.025+rand()*.13):height*(.87+rand()*.13);
-  puff(x,y,width*(.025+rand()*.055),height*(.018+rand()*.04),.018+rand()*.035,(rand()-.5)*.55);
- }
- smokeCtx.restore();
-
- // Sparse distant stars add depth without turning the scene into a full-screen nebula.
- for(let i=0;i<100;i++){
-  const x=rand()*width,y=rand()*height;
-  const d=Math.abs(y-cy)/height;
-  const radius=(.35+rand()*1.05)*renderScale;
-  smokeCtx.globalAlpha=.12+rand()*.36;
-  smokeCtx.fillStyle=rand()>.25?'#c9e4ff':'#78b6ff';
-  smokeCtx.beginPath();smokeCtx.arc(x,y,radius,0,Math.PI*2);smokeCtx.fill();
-  if(i%17===0){
-   smokeCtx.globalAlpha=.22;
-   smokeCtx.strokeStyle='#dceeff';smokeCtx.lineWidth=.7*renderScale;
-   smokeCtx.beginPath();smokeCtx.moveTo(x-radius*3,y);smokeCtx.lineTo(x+radius*3,y);smokeCtx.stroke();
-  }
- }
- smokeCtx.restore();
+ // A faint darker vortex immediately behind the silver inner ring keeps the core readable.
+ const coreShade=smokeCtx.createRadialGradient(cx,cy,Math.min(width,height)*.13,cx,cy,Math.min(width,height)*.43);
+ coreShade.addColorStop(0,'rgba(4,8,10,.44)');
+ coreShade.addColorStop(.48,'rgba(11,18,20,.23)');
+ coreShade.addColorStop(1,'rgba(15,23,26,0)');
+ smokeCtx.fillStyle=coreShade;smokeCtx.fillRect(0,0,width,height);
 
  gojoVoidBlueSmokeTextureCache.set(key,canvas);
- while(gojoVoidBlueSmokeTextureCache.size>4){
-  const oldest=gojoVoidBlueSmokeTextureCache.keys().next().value;
-  gojoVoidBlueSmokeTextureCache.delete(oldest);
- }
+ while(gojoVoidBlueSmokeTextureCache.size>4)gojoVoidBlueSmokeTextureCache.delete(gojoVoidBlueSmokeTextureCache.keys().next().value);
  return canvas;
 }
 const gojoVoidOuterRingSideSmokeCache=new Map();
@@ -12665,7 +12484,7 @@ function getGojoVoidWhiteInkSplashImage(){
     image.src='data:image/png;base64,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';
    }else console.warn('Gojo Infinite Void white ink texture failed to load.');
   };
-  image.src=new URL('gojo-void-white-ink.svg?v=1',document.baseURI).href;
+  image.src=new URL('gojo-void-white-ink.svg?v=2',document.baseURI).href;
   gojoVoidWhiteInkSplashImage=image;
  }
  return gojoVoidWhiteInkSplashImage.naturalWidth>0?gojoVoidWhiteInkSplashImage:null;
@@ -12698,28 +12517,17 @@ function drawVoidDomainInterior(cx,cy,r){
  const outerRing=getGojoVoidOuterRingTexture();
  const outerRingGlow=getGojoVoidOuterRingGlowTexture();
  const innerYellowRingDiameter=circleR*2*1.185;
- const outerRingSize=innerYellowRingDiameter*1.75/.62;
+ const outerRingSize=innerYellowRingDiameter*1.95/.62;
  ctx.save();
  ctx.translate(cx,cy);
  // Reuse the pre-blurred halo texture; no full-size blur pass on every frame.
  ctx.globalCompositeOperation='screen';
- ctx.globalAlpha=.42;
+ ctx.globalAlpha=.9;
  ctx.drawImage(outerRingGlow,-outerRingSize*.5,-outerRingSize*.5,outerRingSize,outerRingSize);
  // Brighter crisp surface remains on top of its own glow.
  ctx.globalCompositeOperation='source-over';
  ctx.globalAlpha=1;
  ctx.drawImage(outerRing,-outerRingSize*.5,-outerRingSize*.5,outerRingSize,outerRingSize);
- ctx.restore();
-
- // Overlay two blue smoke crescents so they visibly curl around the outer ring's
- // left and right flanks. This texture is cached and stays clear of the center.
- const outerRingSideSmoke=getGojoVoidOuterRingSideSmokeTexture();
- ctx.save();
- ctx.translate(cx+Math.sin(time*.038)*circleR*.012,cy+Math.cos(time*.031)*circleR*.010);
- ctx.rotate(Math.sin(time*.024)*.003);
- ctx.globalCompositeOperation='screen';
- ctx.globalAlpha=.86;
- ctx.drawImage(outerRingSideSmoke,-W*.5,-H*.5,W,H);
  ctx.restore();
 
  // Add a separate irregular pale-yellow smoke cloud around the core.
@@ -12728,8 +12536,9 @@ function drawVoidDomainInterior(cx,cy,r){
  const yellowSize=circleR*2.5;
  ctx.save();
  ctx.translate(cx,cy);
- ctx.rotate(time*.012);
- ctx.globalAlpha=.94;
+ ctx.rotate(Math.sin(time*.006)*.006);
+ ctx.globalCompositeOperation='screen';
+ ctx.globalAlpha=.98;
  ctx.drawImage(yellowSmoke,-yellowSize*.5,-yellowSize*.5,yellowSize,yellowSize);
  ctx.restore();
 
