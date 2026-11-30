@@ -9723,40 +9723,18 @@ function getGojoOrbTintFrame(source,sourceFrame,tint){
   return cached;
  }
  const frame=document.createElement('canvas');frame.width=205;frame.height=205;
- const frameCtx=frame.getContext('2d',{willReadFrequently:true});
+ const frameCtx=frame.getContext('2d');
  if(!frameCtx)return null;
+ // Apply the tint on this isolated 205px surface. This avoids synchronous
+ // getImageData readback and per-pixel JavaScript conversion on the game loop.
+ frameCtx.filter=tint.filter;
  if(isSheet){
   const sourceX=(sourceFrame%5)*205,sourceY=Math.floor(sourceFrame/5)*205;
   frameCtx.drawImage(source,sourceX,sourceY,205,205,0,0,205,205);
  }else{
   frameCtx.drawImage(source,0,0,source.naturalWidth||source.width,source.naturalHeight||source.height,0,0,205,205);
  }
- let pixels;
- try{pixels=frameCtx.getImageData(0,0,205,205)}catch(error){return null}
- const data=pixels.data,h=tint.hue,saturation=tint.saturation;
- const hueToRgb=(p,q,t)=>{
-  if(t<0)t+=1;if(t>1)t-=1;
-  if(t<1/6)return p+(q-p)*6*t;
-  if(t<.5)return q;
-  if(t<2/3)return p+(q-p)*(2/3-t)*6;
-  return p;
- };
- for(let i=0;i<data.length;i+=4){
-  if(data[i+3]<3)continue;
-  const r=data[i]/255,g=data[i+1]/255,b=data[i+2]/255;
-  const max=Math.max(r,g,b),min=Math.min(r,g,b),light=(max+min)*.5;
-  // Retain the source frame's luminance and alpha, but force every frame to
-  // the same target hue instead of relying on a live canvas hue-rotate filter.
-  const chroma=max-min;
-  const sourceSaturation=chroma===0?0:chroma/(1-Math.abs(2*light-1));
-  const sat=Math.max(.66,Math.min(saturation,.72+sourceSaturation*.28));
-  const q=light<.5?light*(1+sat):light+sat-light*sat;
-  const p=2*light-q;
-  data[i]=Math.round(hueToRgb(p,q,h+1/3)*255);
-  data[i+1]=Math.round(hueToRgb(p,q,h)*255);
-  data[i+2]=Math.round(hueToRgb(p,q,h-1/3)*255);
- }
- frameCtx.putImageData(pixels,0,0);
+ frameCtx.filter='none';
  gojoOrbTintFrameCache.set(key,frame);
  while(gojoOrbTintFrameCache.size>96){
   const oldest=gojoOrbTintFrameCache.keys().next().value;
@@ -9765,15 +9743,16 @@ function getGojoOrbTintFrame(source,sourceFrame,tint){
  return frame;
 }
 function getGojoOrbTintSpec(options){
- if(options.tint==='scarlet')return {key:'scarlet',hue:350/360,saturation:.97};
- if(options.tint==='red')return {key:'red',hue:2/360,saturation:.96};
- if(options.tint==='purple')return {key:'purple',hue:276/360,saturation:.94};
+ if(options.tint==='scarlet')return {key:'scarlet',filter:'hue-rotate(140deg) saturate(2.4) contrast(1.08)'};
+ if(options.tint==='red')return {key:'red',filter:'hue-rotate(160deg) saturate(1.8)'};
+ if(options.tint==='purple')return {key:'purple',filter:'hue-rotate(70deg) saturate(1.95) contrast(1.08)'};
  if(Number.isFinite(options.purpleMix)){
   const mix=clamp(options.purpleMix,0,1),bucket=Math.round(mix*10)/10;
-  return {key:'purple-mix-'+bucket.toFixed(1),hue:(220+bucket*68)/360,saturation:.82+bucket*.12};
+  return {key:'purple-mix-'+bucket.toFixed(1),filter:'hue-rotate('+(bucket*70)+'deg) saturate('+(1+bucket*.95)+') contrast('+(1+bucket*.08)+')'};
  }
  return null;
 }
+
 function drawGojoBlueMaxProjectile(p,x,y,options={}){
  const loader=drawGojoBlueMaxProjectile;
  const loadStaticFallback=()=>{
