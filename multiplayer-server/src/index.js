@@ -1,7 +1,10 @@
 import { defineServer, defineRoom, matchMaker } from "colyseus";
+import { monitorEventLoopDelay } from "node:perf_hooks";
 import { CityRoom } from "./rooms/CityRoom.js";
 
 const port = Number(process.env.PORT || 2567);
+const eventLoopDelay = monitorEventLoopDelay({ resolution: 20 });
+eventLoopDelay.enable();
 matchMaker.controller.exposedMethods = ["join", "reconnect"];
 
 const server = defineServer({
@@ -14,15 +17,26 @@ const server = defineServer({
       const players = Math.max(0, Number(matchMaker.stats.local.ccu) || 0);
       res.status(200).json({ ok: true, players, capacity: 16 });
     });
-    app.get("/health", (_req, res) => res.status(200).json({
-      ok: true,
-      room: "city",
-      maxPlayers: 16,
-      tickHz: 20,
-      statePatchHz: 20,
-      projectileSnapshotHz: 30,
-      buildCommit: process.env.RENDER_GIT_COMMIT || "local"
-    }));
+    app.get("/health", (_req, res) => {
+      const metrics=CityRoom.performanceMetrics;
+      res.status(200).json({
+        ok: true,
+        room: "city",
+        maxPlayers: 16,
+        tickHz: 20,
+        statePatchHz: 20,
+        projectileSnapshotHz: 20,
+        serverLoad: {
+          tickMsAverage: Number(metrics.tickMsAverage.toFixed(2)),
+          tickMsMax: Number(metrics.tickMsMax.toFixed(2)),
+          tickOverruns: metrics.tickOverruns,
+          tickSamples: metrics.tickSamples,
+          eventLoopLagP95Ms: Number((eventLoopDelay.percentile(95)/1e6).toFixed(2)),
+          eventLoopLagMaxMs: Number((eventLoopDelay.max/1e6).toFixed(2))
+        },
+        buildCommit: process.env.RENDER_GIT_COMMIT || "local"
+      });
+    });
   }
 });
 
