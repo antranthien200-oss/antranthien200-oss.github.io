@@ -11993,13 +11993,10 @@ function getGojoVoidYellowSmokeTexture(){
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
   const dx=x-size*.5,dy=y-size*.5;
   const radial=Math.hypot(dx,dy)/coreRadius,angle=Math.atan2(dy,dx);
-  // The smoky rim wanders unevenly, but never extends beyond the 1.25x outer size.
-  const broadWarp=Math.sin(angle*2+.55)*.026+
-   Math.cos(angle*3-1.05)*.017+
-   Math.sin(angle*6+1.4)*.008+
-   Math.cos(angle*9-.7)*.004;
-  const centerline=1.185+broadWarp;
-  const width=.024+.009*(.5+.5*Math.sin(angle*4+1.2));
+  // Keep the inner smoky rim perfectly circular: a fixed radial centerline
+  // and even thickness, with softness and brightness variation only.
+  const centerline=1.185;
+  const width=.028;
   const offset=(radial-centerline)/width;
   const softRim=Math.exp(-offset*offset*1.45);
   const innerMist=Math.exp(-Math.pow((radial-(centerline-.035))/.055,2)*1.25)*.24;
