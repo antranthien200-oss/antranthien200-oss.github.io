@@ -6111,7 +6111,6 @@ function updateGrab(f,dt){
  if(!f||!f.grabTarget)return;
  const t=f.grabTarget,kind=f.grabKind;
  const onlineGrabPair=onlineMode&&((f===player&&!!t.onlineSessionId)||(!!f.onlineSessionId&&(t===player||!!t.onlineSessionId)));
- const replicatedOnlineGrab=onlineGrabPair&&(kind==='yujiDrag'||kind==='gojoBlueRapid');
  const serverControlled=onlineGrabPair;
  if(f.dead||f.stun>.08||t.dead||t.capturedBy!==f){releaseGrab(f,false);return}
  // Other clients must render the server's replicated grab rather than simulate it again.
