@@ -12608,6 +12608,51 @@ function getGojoVoidWhiteInkSplashImage(){
  }
  return gojoVoidWhiteInkSplashImage.naturalWidth>0?gojoVoidWhiteInkSplashImage:null;
 }
+const gojoVoidBlueSmokeTopCache=new Map();
+function getGojoVoidBlueSmokeTopTexture(targetWidth=W,targetHeight=H){
+ const source=getGojoVoidBlueSmokeTexture();
+ const width=Math.max(1,Math.ceil(targetWidth));
+ const height=Math.max(1,Math.ceil(targetHeight*.5));
+ const key=width+'x'+height;
+ const cached=gojoVoidBlueSmokeTopCache.get(key);
+ if(cached)return cached;
+ const canvas=document.createElement('canvas');
+ canvas.width=width;canvas.height=height;
+ const smokeCtx=canvas.getContext('2d');
+ if(!smokeCtx)return canvas;
+ const sourceWidth=source.width,sourceTopHeight=source.height*.5;
+ const targetAspect=width/Math.max(1,height);
+ const sourceAspect=sourceWidth/Math.max(1,sourceTopHeight);
+ let sourceX=0,sourceY=0,sourceW=sourceWidth,sourceH=sourceTopHeight;
+ if(sourceAspect>targetAspect){
+  sourceW=sourceTopHeight*targetAspect;
+  sourceX=(sourceWidth-sourceW)*.5;
+ }else if(sourceAspect<targetAspect){
+  sourceH=sourceWidth/targetAspect;
+ }
+ smokeCtx.imageSmoothingEnabled=true;
+ smokeCtx.drawImage(source,sourceX,sourceY,sourceW,sourceH,0,0,width,height);
+
+ // Let the cosmic smoke dissolve gradually toward the middle of the screen.
+ // The long nonlinear fade avoids a visible straight cutoff at the half-height edge.
+ const fade=smokeCtx.createLinearGradient(0,0,0,height);
+ fade.addColorStop(0,1);
+ fade.addColorStop(.43,.98);
+ fade.addColorStop(.58,.84);
+ fade.addColorStop(.72,.61);
+ fade.addColorStop(.86,.32);
+ fade.addColorStop(.96,.09);
+ fade.addColorStop(1,0);
+ smokeCtx.save();
+ smokeCtx.globalCompositeOperation='destination-in';
+ smokeCtx.fillStyle=fade;
+ smokeCtx.fillRect(0,0,width,height);
+ smokeCtx.restore();
+
+ gojoVoidBlueSmokeTopCache.set(key,canvas);
+ while(gojoVoidBlueSmokeTopCache.size>4)gojoVoidBlueSmokeTopCache.delete(gojoVoidBlueSmokeTopCache.keys().next().value);
+ return canvas;
+}
 function drawVoidDomainInterior(cx,cy,r){
  const circleR=Math.min(W,H)*.155;
  const time=game.time||0;
@@ -12620,26 +12665,12 @@ function drawVoidDomainInterior(cx,cy,r){
  ctx.fillStyle='#000000';
  ctx.fillRect(0,0,W,H);
 
- // Use only the upper half of the earlier full-screen cosmic nebula.
- const blueSmoke=getGojoVoidBlueSmokeTexture();
+ // The upper cosmic layer fades into the darker lower half instead of ending abruptly.
+ const topBlueSmoke=getGojoVoidBlueSmokeTopTexture(W,H);
  ctx.save();
- ctx.beginPath();ctx.rect(0,0,W,H*.5);ctx.clip();
  ctx.globalCompositeOperation='screen';
  ctx.globalAlpha=.94;
- const sourceWidth=blueSmoke.width;
- const sourceTopHeight=blueSmoke.height*.5;
- const targetWidth=W,targetHeight=H*.5;
- const targetAspect=targetWidth/Math.max(1,targetHeight);
- const sourceAspect=sourceWidth/Math.max(1,sourceTopHeight);
- let sourceX=0,sourceY=0,sourceW=sourceWidth,sourceH=sourceTopHeight;
- if(sourceAspect>targetAspect){
-  sourceW=sourceTopHeight*targetAspect;
-  sourceX=(sourceWidth-sourceW)*.5;
- }else if(sourceAspect<targetAspect){
-  sourceH=sourceWidth/targetAspect;
- }
- ctx.imageSmoothingEnabled=true;
- ctx.drawImage(blueSmoke,sourceX,sourceY,sourceW,sourceH,0,0,targetWidth,targetHeight);
+ ctx.drawImage(topBlueSmoke,0,0,W,H*.5);
  ctx.restore();
 
 
