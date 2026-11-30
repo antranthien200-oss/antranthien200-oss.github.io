@@ -11996,47 +11996,79 @@ function getGojoVoidSmokeTextures(){
 let gojoVoidYellowSmokeTexture=null;
 function getGojoVoidYellowSmokeTexture(){
  if(gojoVoidYellowSmokeTexture)return gojoVoidYellowSmokeTexture;
- const size=512,coreRadius=size*.5/1.25;
+ const size=640,coreRadius=size*.5/1.25;
  const texture=document.createElement('canvas');texture.width=size;texture.height=size;
  const textureCtx=texture.getContext('2d'),image=textureCtx.createImageData(size,size);
- const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
+ const clamp01=v=>Math.max(0,Math.min(1,v));
+ const smooth=(a,b,v)=>{const t=clamp01((v-a)/(b-a));return t*t*(3-2*t)};
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
   const dx=x-size*.5,dy=y-size*.5;
   const radial=Math.hypot(dx,dy)/coreRadius,angle=Math.atan2(dy,dx);
-  // Wide, cloudy silver ring with soft radial edges and gently rolling smoke.
-  const warp=Math.sin(angle*3.1+radial*2.2)*.026+
-   Math.sin(angle*6.7-radial*5.1)*.014+
-   Math.cos(angle*11.4+radial*7.2)*.008;
-  const centerline=1.205+warp;
-  const width=.112+.012*Math.sin(angle*4.2+.5);
+  // A thick, irregular smoke ring: it swells and thins organically instead of
+  // reading as a clean, evenly spaced grey donut.
+  const lowCloud=Math.sin(dx*.026+Math.cos(dy*.019)*2.3)*.48+
+   Math.cos(dy*.031-dx*.014)*.34+
+   Math.sin((dx+dy)*.017)*.18;
+  const radialWarp=Math.sin(angle*3.2+radial*2.4)*.048+
+   Math.sin(angle*6.8-radial*5.4)*.026+
+   Math.cos(angle*12.5+radial*8.1)*.014+
+   lowCloud*.022;
+  const centerline=1.49+radialWarp;
+  const width=.225+.026*Math.sin(angle*4.5+1.2)+.012*lowCloud;
   const offset=radial-centerline;
-  const body=Math.exp(-Math.pow(offset/width,2)*.82);
-  const innerCloud=Math.exp(-Math.pow((offset+.105)/.088,2)*1.12)*.42;
-  const outerCloud=Math.exp(-Math.pow((offset-.125)/.105,2)*1.18)*.38;
-  const fineFold=Math.exp(-Math.pow((offset-.015+Math.sin(angle*8+radial*4)*.018)/.034,2))*.12;
-  const angular=.84+.09*Math.sin(angle*2.7+1.1)+.045*Math.cos(angle*7.5-radial*4);
-  const cloudNoise=.88+.08*Math.sin(dx*.033+Math.cos(dy*.027)*2.2)+.055*Math.cos(dy*.051+dx*.014);
-  const density=Math.max(.42,Math.min(1.08,angular*cloudNoise));
-  const alpha=(body*.78+innerCloud+outerCloud+fineFold)*density;
-  if(alpha<.009)continue;
-  const highlight=smooth(.58,.98,body)*(.45+.35*Math.sin(angle*3.3+1.4)+.20*Math.cos(angle*8.1));
-  const shadow=Math.exp(-Math.pow((offset+.118)/.05,2))*.28;
+  const body=Math.exp(-Math.pow(offset/width,2)*.88);
+  const innerCloud=Math.exp(-Math.pow((offset+.225)/.125,2)*1.05)*.40;
+  const outerCloud=Math.exp(-Math.pow((offset-.255)/.16,2)*1.12)*.38;
+  const innerFold=Math.exp(-Math.pow((offset+.30+Math.sin(angle*5.1+radial*4)*.035)/.072,2))*.16;
+  const outerFold=Math.exp(-Math.pow((offset-.31+Math.cos(angle*4.2-radial*3)*.045)/.095,2))*.18;
+  const hollow=Math.exp(-Math.pow((offset+.135)/.052,2))*.17;
+  const turbulence=.78+.12*Math.sin(dx*.054+Math.cos(dy*.04)*2.4)+
+   .075*Math.cos(dy*.067+dx*.025)+.045*Math.sin(angle*9+radial*12);
+  const density=Math.max(.42,Math.min(1.18,turbulence));
+  const alpha=(body*.72+innerCloud+outerCloud+innerFold+outerFold+hollow)*density;
+  if(alpha<.008)continue;
+
+  // Dark folds sit inside a broad silver-white smoky body, with broken bright
+  // highlights distributed across the upper and side arcs.
+  const upperLight=.5+.5*Math.cos(angle+Math.PI*.5);
+  const highlight=smooth(.35,.98,body)*(.52+.20*Math.sin(angle*3.4+1.1)+.16*Math.cos(angle*7.8-radial*3)+.12*upperLight);
+  const brightCloud=Math.max(0,lowCloud+.30)*.22;
+  const shadow=Math.min(.62,hollow*.95+Math.exp(-Math.pow((offset-.24)/.095,2))*.19);
+  const base=112+highlight*76+brightCloud*54-shadow*47;
   const i=(y*size+x)*4;
-  // Charcoal-blue shadows transition into smoky silver and pale white highlights.
-  const base=128+highlight*88-shadow*46;
-  image.data[i]=Math.round(base-7);
-  image.data[i+1]=Math.round(base+1);
-  image.data[i+2]=Math.round(base+5);
-  image.data[i+3]=Math.round(255*Math.min(.91,Math.pow(alpha,.82)*.94));
+  image.data[i]=Math.round(Math.max(0,Math.min(255,base-5)));
+  image.data[i+1]=Math.round(Math.max(0,Math.min(255,base+1)));
+  image.data[i+2]=Math.round(Math.max(0,Math.min(255,base+5)));
+  image.data[i+3]=Math.round(255*Math.min(.92,Math.pow(alpha,.84)*.91));
  }
  textureCtx.putImageData(image,0,0);
- // A few soft radial wisps soften the annulus into vapor, without making it unevenly oval.
- const haze=textureCtx.createRadialGradient(size*.5,size*.5,coreRadius*1.03,size*.5,size*.5,coreRadius*1.48);
- haze.addColorStop(0,'rgba(0,0,0,0)');
- haze.addColorStop(.46,'rgba(178,194,198,0)');
- haze.addColorStop(.72,'rgba(168,184,188,.10)');
- haze.addColorStop(1,'rgba(120,143,151,0)');
- textureCtx.save();textureCtx.globalCompositeOperation='screen';textureCtx.fillStyle=haze;textureCtx.fillRect(0,0,size,size);textureCtx.restore();
+
+ // Soft billows ride along the ring's circumference and merge into its edges.
+ // The cloudy lobes are deliberately faint so no hard circular outline appears.
+ textureCtx.save();
+ textureCtx.globalCompositeOperation='screen';
+ textureCtx.filter='blur(15px)';
+ for(let k=0;k<30;k++){
+  const angle=k/30*Math.PI*2+Math.sin(k*2.13)*.055;
+  const radius=coreRadius*(1.49+Math.sin(k*1.71)*.045);
+  const x=size*.5+Math.cos(angle)*radius;
+  const y=size*.5+Math.sin(angle)*radius;
+  const rx=coreRadius*(.16+.045*(.5+.5*Math.sin(k*2.7)));
+  const ry=coreRadius*(.075+.025*(.5+.5*Math.cos(k*1.9)));
+  textureCtx.save();
+  textureCtx.translate(x,y);
+  textureCtx.rotate(angle+Math.PI*.5+Math.sin(k*1.3)*.18);
+  textureCtx.scale(rx,ry);
+  const g=textureCtx.createRadialGradient(0,0,.06,0,0,1);
+  g.addColorStop(0,'rgba(218,229,231,.20)');
+  g.addColorStop(.52,'rgba(168,184,188,.12)');
+  g.addColorStop(1,'rgba(95,111,116,0)');
+  textureCtx.fillStyle=g;
+  textureCtx.beginPath();textureCtx.arc(0,0,1,0,Math.PI*2);textureCtx.fill();
+  textureCtx.restore();
+ }
+ textureCtx.restore();
+
  gojoVoidYellowSmokeTexture=texture;
  return texture;
 }
@@ -12154,19 +12186,22 @@ let gojoVoidOuterRingGlowTexture=null;
 function getGojoVoidOuterRingGlowTexture(){
  if(gojoVoidOuterRingGlowTexture)return gojoVoidOuterRingGlowTexture;
  const ring=getGojoVoidOuterRingTexture();
+ // Padding gives both blur passes room to expand beyond the source ring.
+ // The padded texture is drawn larger in world space so the crisp ring remains
+ // exactly the same size while its halo can extend beyond the old texture edge.
+ const pad=104;
  const glow=document.createElement('canvas');
- glow.width=ring.width;glow.height=ring.height;
+ glow.width=ring.width+pad*2;glow.height=ring.height+pad*2;
  const glowCtx=glow.getContext('2d');
  if(!glowCtx)return ring;
- // Two cached blur radii create the broad yellow aura plus its tighter neon bloom.
  glowCtx.save();
  glowCtx.globalCompositeOperation='lighter';
- glowCtx.filter='blur(25px)';
- glowCtx.globalAlpha=.9;
- glowCtx.drawImage(ring,0,0);
- glowCtx.filter='blur(9px)';
- glowCtx.globalAlpha=.82;
- glowCtx.drawImage(ring,0,0);
+ glowCtx.filter='blur(30px)';
+ glowCtx.globalAlpha=.78;
+ glowCtx.drawImage(ring,pad,pad);
+ glowCtx.filter='blur(12px)';
+ glowCtx.globalAlpha=.72;
+ glowCtx.drawImage(ring,pad,pad);
  glowCtx.restore();
  gojoVoidOuterRingGlowTexture=glow;
  return gojoVoidOuterRingGlowTexture;
@@ -12387,7 +12422,7 @@ function getGojoVoidWhiteInkSplashImage(){
     image.src='data:image/png;base64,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';
    }else console.warn('Gojo Infinite Void white ink texture failed to load.');
   };
-  image.src=new URL('gojo-void-white-ink.svg?v=2',document.baseURI).href;
+  image.src=new URL('gojo-void-white-ink.svg?v=3',document.baseURI).href;
   gojoVoidWhiteInkSplashImage=image;
  }
  return gojoVoidWhiteInkSplashImage.naturalWidth>0?gojoVoidWhiteInkSplashImage:null;
@@ -12425,9 +12460,10 @@ function drawVoidDomainInterior(cx,cy,r){
  ctx.translate(cx,cy);
  // Reuse the pre-blurred halo texture; no full-size blur pass on every frame.
  ctx.globalCompositeOperation='screen';
- ctx.globalAlpha=.9;
- ctx.drawImage(outerRingGlow,-outerRingSize*.5,-outerRingSize*.5,outerRingSize,outerRingSize);
- // Brighter crisp surface remains on top of its own glow.
+ ctx.globalAlpha=.92;
+ const outerGlowSize=outerRingSize*(outerRingGlow.width/outerRing.width);
+ ctx.drawImage(outerRingGlow,-outerGlowSize*.5,-outerGlowSize*.5,outerGlowSize,outerGlowSize);
+ // Brighter crisp surface remains on top of its padded glow.
  ctx.globalCompositeOperation='source-over';
  ctx.globalAlpha=1;
  ctx.drawImage(outerRing,-outerRingSize*.5,-outerRingSize*.5,outerRingSize,outerRingSize);
