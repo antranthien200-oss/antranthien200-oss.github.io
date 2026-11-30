@@ -11911,6 +11911,10 @@ function drawDomainArenaContent(f){
   ctx.beginPath();ctx.arc(W*.5,H*.5,radius,0,Math.PI*2);ctx.clip();
  }
  ctx.drawImage(cache.canvas,0,0,W,H);
+ if(type==='void'){
+  const sharpWhiteInk=getGojoVoidWhiteInkSplashImage();
+  if(sharpWhiteInk){ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.drawImage(sharpWhiteInk,0,0,W,H)}
+ }
  ctx.restore();
 }
 function domainPolygon(points,fill,stroke=null,width=1){
@@ -12477,120 +12481,16 @@ function getGojoVoidOuterRingSideSmokeTexture(targetWidth=W,targetHeight=H){
 }
 
 
-let gojoVoidWhiteInkSplashCache=null;
-function getGojoVoidWhiteInkSplashTexture(targetWidth=W,targetHeight=H){
- const width=Math.max(600,Math.min(1200,Math.ceil(targetWidth*.72)));
- const height=Math.max(338,Math.min(675,Math.ceil(targetHeight*.72)));
- if(gojoVoidWhiteInkSplashCache&&gojoVoidWhiteInkSplashCache.width===width&&gojoVoidWhiteInkSplashCache.height===height)return gojoVoidWhiteInkSplashCache.canvas;
- const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
- const ink=canvas.getContext('2d');if(!ink)return canvas;
- ink.setTransform(width/732,0,0,height/412,0,0);ink.clearRect(0,0,732,412);
- ink.fillStyle='#f8fbff';ink.shadowColor='rgba(224,241,255,.22)';ink.shadowBlur=2.2;
- const shape=draw=>{ink.beginPath();draw();ink.closePath();ink.fill()};
- // Irregular top band, split into lobed masses by dark gaps.
- shape(()=>{
-  ink.moveTo(-24,-24);ink.lineTo(194,-24);ink.bezierCurveTo(190,-5,177,4,166,12);
-  ink.bezierCurveTo(157,20,165,28,154,38);ink.bezierCurveTo(145,49,132,45,124,35);
-  ink.bezierCurveTo(114,25,106,32,100,45);ink.bezierCurveTo(92,62,77,70,63,61);
-  ink.bezierCurveTo(51,54,49,43,39,40);ink.bezierCurveTo(28,36,21,49,10,51);
-  ink.bezierCurveTo(-2,54,-12,43,-24,38);
- });
- shape(()=>{
-  ink.moveTo(154,-25);ink.lineTo(484,-25);ink.bezierCurveTo(476,-7,466,2,450,8);
-  ink.bezierCurveTo(438,14,445,25,429,34);ink.bezierCurveTo(414,43,402,28,391,23);
-  ink.bezierCurveTo(381,18,372,35,360,45);ink.bezierCurveTo(347,56,332,47,325,37);
-  ink.bezierCurveTo(316,26,306,36,296,48);ink.bezierCurveTo(285,60,270,53,264,43);
-  ink.bezierCurveTo(256,30,245,34,235,46);ink.bezierCurveTo(224,59,209,49,203,38);
-  ink.bezierCurveTo(196,25,184,31,174,39);ink.bezierCurveTo(160,42,151,24,154,-25);
- });
- shape(()=>{
-  ink.moveTo(481,-24);ink.lineTo(756,-24);ink.lineTo(756,107);
-  ink.bezierCurveTo(738,97,728,82,713,77);ink.bezierCurveTo(699,70,686,83,674,72);
-  ink.bezierCurveTo(662,61,668,48,654,41);ink.bezierCurveTo(639,34,631,54,617,58);
-  ink.bezierCurveTo(600,63,594,48,585,39);ink.bezierCurveTo(573,27,560,36,551,48);
-  ink.bezierCurveTo(538,62,523,51,519,37);ink.bezierCurveTo(514,22,500,16,487,24);
-  ink.bezierCurveTo(477,16,473,-4,481,-24);
- });
- // A detached left-side splash and the broken white stream beside the black core.
- shape(()=>{
-  ink.moveTo(91,169);ink.bezierCurveTo(101,158,116,162,122,174);
-  ink.bezierCurveTo(129,187,124,204,111,211);ink.bezierCurveTo(99,218,86,207,84,194);
-  ink.bezierCurveTo(82,184,84,176,91,169);
- });
- shape(()=>{
-  ink.moveTo(393,34);ink.bezierCurveTo(410,38,421,53,426,69);
-  ink.bezierCurveTo(434,84,450,91,449,108);ink.bezierCurveTo(447,123,430,128,427,143);
-  ink.bezierCurveTo(424,158,441,167,439,184);ink.bezierCurveTo(436,199,420,203,414,190);
-  ink.bezierCurveTo(407,177,416,164,407,151);ink.bezierCurveTo(399,139,385,145,381,131);
-  ink.bezierCurveTo(377,117,394,105,388,92);ink.bezierCurveTo(381,79,365,78,364,64);
-  ink.bezierCurveTo(363,50,378,34,393,34);
- });
- // Lower-left formation: broad lobes joined by narrow necks and ripped extensions.
- shape(()=>{
-  ink.moveTo(-26,245);ink.bezierCurveTo(-8,238,6,245,18,257);
-  ink.bezierCurveTo(29,270,42,258,52,249);ink.bezierCurveTo(66,237,80,249,86,265);
-  ink.bezierCurveTo(93,282,107,282,119,269);ink.bezierCurveTo(132,254,149,261,157,275);
-  ink.bezierCurveTo(166,291,180,290,192,277);ink.bezierCurveTo(208,260,225,270,229,286);
-  ink.bezierCurveTo(233,302,248,307,260,296);ink.bezierCurveTo(275,284,290,296,286,313);
-  ink.bezierCurveTo(280,331,264,340,251,351);ink.bezierCurveTo(237,363,239,379,225,390);
-  ink.bezierCurveTo(211,403,197,392,186,405);ink.bezierCurveTo(177,416,164,427,148,430);
-  ink.lineTo(-26,430);
- });
- // Detached low-center patch and dense, irregular lower-right formation.
- shape(()=>{
-  ink.moveTo(384,345);ink.bezierCurveTo(396,337,410,343,414,356);
-  ink.bezierCurveTo(419,370,431,376,428,390);ink.bezierCurveTo(425,406,406,414,394,402);
-  ink.bezierCurveTo(383,391,386,379,376,370);ink.bezierCurveTo(366,360,372,350,384,345);
- });
- shape(()=>{
-  ink.moveTo(476,279);ink.bezierCurveTo(491,265,508,271,519,287);
-  ink.bezierCurveTo(529,302,544,301,557,290);ink.bezierCurveTo(572,278,587,286,596,301);
-  ink.bezierCurveTo(605,316,621,315,634,302);ink.bezierCurveTo(649,287,666,296,672,312);
-  ink.bezierCurveTo(678,328,695,327,707,317);ink.bezierCurveTo(725,302,743,312,756,325);
-  ink.lineTo(756,438);ink.lineTo(465,438);ink.bezierCurveTo(470,417,462,402,475,388);
-  ink.bezierCurveTo(489,373,474,359,464,348);ink.bezierCurveTo(451,332,458,305,476,279);
- });
- shape(()=>{
-  ink.moveTo(440,224);ink.bezierCurveTo(451,216,464,222,466,234);
-  ink.bezierCurveTo(468,247,456,255,445,250);ink.bezierCurveTo(435,246,432,232,440,224);
- });
- // Carve varied transparent holes through the white ink to preserve the reference's black pockets.
- ink.save();ink.shadowBlur=0;ink.globalCompositeOperation='destination-out';
- const hole=(x,y,rx,ry,rot=0)=>{ink.beginPath();ink.ellipse(x,y,rx,ry,rot,0,Math.PI*2);ink.fill()};
- [[35,17,10,7,-.3],[75,35,7,11,.5],[127,13,13,8,-.2],[221,16,8,6,.2],
-  [251,34,7,11,-.4],[291,12,5,8,.2],[343,22,11,6,-.2],[405,13,8,5,.4],
-  [458,20,6,9,.4],[537,17,11,7,.1],[623,25,7,10,-.2],[690,31,13,7,.3],
-  [20,292,10,13,-.2],[67,310,13,8,.4],[105,278,7,11,.2],[145,333,15,10,-.3],
-  [198,365,10,8,.2],[238,319,7,12,.5],[495,311,10,7,-.4],[548,333,14,10,.2],
-  [592,307,8,13,-.3],[628,358,15,9,.3],[683,345,8,12,-.2],[711,390,13,8,.2],
-  [474,378,6,10,.1],[515,401,9,5,-.2],[475,139,6,9,.3],[519,185,7,6,-.2]]
-  .forEach(v=>hole(v[0],v[1],v[2],v[3],v[4]));
- ink.restore();
- // Sparse tapered streaks and tiny droplets hug the main masses rather than filling the whole screen.
- ink.save();ink.shadowBlur=0;ink.strokeStyle='#fff';ink.lineCap='round';ink.lineJoin='round';
- const streak=(w,draw)=>{ink.lineWidth=w;ink.beginPath();draw();ink.stroke()};
- streak(5,()=>{ink.moveTo(61,65);ink.bezierCurveTo(49,77,43,87,31,92)});
- streak(3,()=>{ink.moveTo(174,45);ink.bezierCurveTo(163,56,159,66,151,73)});
- streak(4,()=>{ink.moveTo(304,50);ink.bezierCurveTo(296,63,287,68,277,75)});
- streak(3,()=>{ink.moveTo(564,49);ink.bezierCurveTo(553,63,550,72,541,80)});
- streak(4,()=>{ink.moveTo(429,196);ink.bezierCurveTo(439,208,445,218,455,222)});
- streak(3,()=>{ink.moveTo(239,291);ink.bezierCurveTo(251,280,260,273,268,264)});
- streak(4,()=>{ink.moveTo(177,387);ink.bezierCurveTo(166,398,158,409,146,416)});
- streak(3,()=>{ink.moveTo(662,313);ink.bezierCurveTo(675,301,684,294,695,288)});
- ink.restore();
- ink.save();ink.shadowBlur=1;ink.shadowColor='rgba(232,245,255,.2)';ink.fillStyle='#fff';
- const drop=(x,y,rx,ry,rot=0)=>{ink.beginPath();ink.ellipse(x,y,rx,ry,rot,0,Math.PI*2);ink.fill()};
- [[18,72,3,6,-.4],[37,82,2,3,.2],[181,69,4,3,.3],[202,58,2,4,-.3],[277,76,3,2,.4],
-  [319,66,2,3,0],[365,87,6,9,-.4],[382,97,3,4,.2],[416,116,4,6,.3],[453,157,3,5,-.2],
-  [461,185,2,3,.2],[494,211,4,3,-.3],[116,226,3,5,.2],[128,216,2,3,0],[152,181,3,2,.2],
-  [20,234,3,2,0],[36,251,2,4,-.2],[260,278,3,4,.3],[274,290,2,3,-.2],[337,326,3,5,.4],
-  [357,342,2,3,0],[431,266,3,3,.2],[451,263,2,4,-.4],[475,270,3,2,.1],[513,262,2,4,.3],
-  [576,276,3,4,0],[602,286,2,3,.2],[648,287,3,3,-.2],[703,291,2,4,.4],[445,400,2,4,-.2],
-  [460,411,4,2,.2],[714,278,3,2,0]].forEach(v=>drop(v[0],v[1],v[2],v[3],v[4]));
- ink.restore();ink.shadowBlur=0;ink.globalCompositeOperation='source-over';ink.globalAlpha=1;
- gojoVoidWhiteInkSplashCache={canvas,width,height};return canvas;
+let gojoVoidWhiteInkSplashImage=null;
+function getGojoVoidWhiteInkSplashImage(){
+ if(!gojoVoidWhiteInkSplashImage){
+  const image=new Image();
+  image.decoding='async';
+  image.src='gojo-void-white-ink.png';
+  gojoVoidWhiteInkSplashImage=image;
+ }
+ return gojoVoidWhiteInkSplashImage.complete&&gojoVoidWhiteInkSplashImage.naturalWidth>0?gojoVoidWhiteInkSplashImage:null;
 }
-
 function drawVoidDomainInterior(cx,cy,r){
  const circleR=Math.min(W,H)*.155;
  const time=game.time||0;
@@ -12662,7 +12562,8 @@ function drawVoidDomainInterior(cx,cy,r){
  ctx.beginPath();ctx.arc(cx,cy,circleR,0,TAU);ctx.fill();
   // Keep the original domain artwork and overlay the reference-shaped white ink.
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
-  ctx.drawImage(getGojoVoidWhiteInkSplashTexture(W,H),0,0,W,H);
+  const whiteInk=getGojoVoidWhiteInkSplashImage();
+  if(whiteInk)ctx.drawImage(whiteInk,0,0,W,H);
  ctx.restore();
 }
 
@@ -12695,7 +12596,7 @@ function scheduleGojoVoidPrewarm(){
   ()=>getGojoVoidYellowSmokeTexture(),
   ()=>getGojoVoidOuterRingGlowTexture(),
   ()=>getGojoVoidBlueSmokeTexture(W,H),
-  ()=>getGojoVoidWhiteInkSplashTexture(W,H),
+  ()=>getGojoVoidWhiteInkSplashImage(),
   ()=>{
    const aspect=W/Math.max(1,H),panelH=aspect<1.15?H*.68:aspect>2?H*.32:H*.50;
    getDomainPopupArtwork({domainType:'void'},panelH-48);
