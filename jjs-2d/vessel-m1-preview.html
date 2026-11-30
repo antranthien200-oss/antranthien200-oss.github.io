@@ -11803,7 +11803,7 @@ function drawDomainArenaContent(f){
  if(cache.width!==W||cache.height!==H||cache.scale!==scale||cache.type!==type){
   cache.width=W;cache.height=H;cache.scale=scale;cache.type=type;cache.canvas.width=pixelWidth;cache.canvas.height=pixelHeight;cache.last=-Infinity;
  }
- const interval=type==='void'?(isMobileDevice?1/20:1/24):(isMobileDevice?1/24:1/30);
+ const interval=type==='void'?(isMobileDevice?1/18:1/20):(isMobileDevice?1/24:1/30);
  if(game.time-cache.last>=interval||cache.last===-Infinity){
   const screenCtx=ctx,frameCtx=cache.canvas.getContext('2d');frameCtx.setTransform(scale,0,0,scale,0,0);frameCtx.clearRect(0,0,W,H);ctx=frameCtx;
   try{renderDomainArenaFrame(f)}finally{ctx=screenCtx}cache.last=game.time;
@@ -12055,8 +12055,9 @@ function getGojoVoidOuterRingGlowTexture(){
 let gojoVoidBlueSmokeTexture=null;
 let gojoVoidBlueSmokeTextureSize='';
 function getGojoVoidBlueSmokeTexture(){
- const width=Math.max(1,Math.ceil(W)),height=Math.max(1,Math.ceil(H));
- const key=width+'x'+height;
+ const renderScale=isMobileDevice?.44:.5;
+ const width=Math.max(1,Math.ceil(W*renderScale)),height=Math.max(1,Math.ceil(H*renderScale));
+ const key=width+'x'+height+'@'+renderScale;
  if(gojoVoidBlueSmokeTexture&&gojoVoidBlueSmokeTextureSize===key)return gojoVoidBlueSmokeTexture;
  const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
  const smokeCtx=canvas.getContext('2d');
@@ -12092,9 +12093,9 @@ function getGojoVoidBlueSmokeTexture(){
  }
 
  // Overlapping soft billows make one continuous horizontal smoke plume, not scattered blobs.
- smokeCtx.save();smokeCtx.filter='blur(13px)';
+ smokeCtx.save();smokeCtx.filter='blur('+(13*renderScale)+'px)';
  for(const side of [-1,1]){
-  for(let i=0;i<34;i++){
+  for(let i=0;i<22;i++){
    const t=(i+.35+rand()*.5)/34;
    const x=cx+side*(coreRadius*.72+t*(width*.59));
    const wave=Math.sin(t*7.2+(side<0?.65:1.8))*height*.065;
@@ -12109,9 +12110,9 @@ function getGojoVoidBlueSmokeTexture(){
 
  // Smoke wraps the outer ring at its left and right flanks, visibly touching its rim.
  const outerSmokeRadius=coreRadius*1.185*1.75;
- smokeCtx.save();smokeCtx.filter='blur(10px)';
+ smokeCtx.save();smokeCtx.filter='blur('+(10*renderScale)+'px)';
  for(const side of [-1,1]){
-  for(let i=0;i<=14;i++){
+  for(let i=0;i<=10;i++){
    const along=i/14;
    const offset=(along-.5)*1.46;
    const angle=(side<0?Math.PI:0)+offset;
@@ -12131,9 +12132,9 @@ function getGojoVoidBlueSmokeTexture(){
  smokeCtx.restore();
 
  // Fine tendrils peel away from the ring's two sides and merge into the outward plume.
- smokeCtx.save();smokeCtx.filter='blur(.65px)';smokeCtx.lineCap='round';
+ smokeCtx.save();smokeCtx.filter='blur('+Math.max(.5,.65*renderScale)+'px)';smokeCtx.lineCap='round';
  for(const side of [-1,1]){
-  for(let i=0;i<38;i++){
+  for(let i=0;i<24;i++){
    const offset=(rand()-.5)*1.26;
    const angle=(side<0?Math.PI:0)+offset;
    const startRadius=outerSmokeRadius+unit*(.012+rand()*.035);
@@ -12155,16 +12156,16 @@ function getGojoVoidBlueSmokeTexture(){
     endX,endY
    );
    smokeCtx.strokeStyle=rand()>.5?'rgba(191,224,255,'+(.07+rand()*.13)+')':'rgba(91,158,244,'+(.06+rand()*.12)+')';
-   smokeCtx.lineWidth=.65+rand()*1.65;
+   smokeCtx.lineWidth=(.65+rand()*1.65)*renderScale;
    smokeCtx.stroke();
   }
  }
  smokeCtx.restore();
 
  // A few long, soft ribbons give the plume its rolling, layered volume.
- smokeCtx.save();smokeCtx.filter='blur(7px)';smokeCtx.lineCap='round';
+ smokeCtx.save();smokeCtx.filter='blur('+(7*renderScale)+'px)';smokeCtx.lineCap='round';
  for(const side of [-1,1]){
-  for(let i=0;i<34;i++){
+  for(let i=0;i<22;i++){
    const startX=cx+side*(coreRadius*.72+rand()*coreRadius*.34);
    const startY=cy+(rand()-.5)*coreRadius*1.7;
    const endX=side<0?-width*.06:width*1.06;
@@ -12191,9 +12192,9 @@ function getGojoVoidBlueSmokeTexture(){
  smokeCtx.restore();
 
  // Fine white-blue filaments curl and separate as they stream away from the core.
- smokeCtx.save();smokeCtx.filter='blur(.8px)';smokeCtx.lineCap='round';
+ smokeCtx.save();smokeCtx.filter='blur('+Math.max(.5,.8*renderScale)+'px)';smokeCtx.lineCap='round';
  for(const side of [-1,1]){
-  for(let i=0;i<92;i++){
+  for(let i=0;i<62;i++){
    const startX=cx+side*(coreRadius*.76+rand()*coreRadius*.22);
    const startY=cy+(rand()-.5)*coreRadius*1.55;
    const endX=side<0?-width*.055:width*1.055;
@@ -12214,16 +12215,16 @@ function getGojoVoidBlueSmokeTexture(){
    smokeCtx.bezierCurveTo(c3x,c3y,c4x,c4y,endX,endY);
    const alpha=.075+rand()*.19;
    smokeCtx.strokeStyle=rand()>.58?'rgba(218,237,255,'+alpha+')':'rgba(105,170,255,'+(alpha*.82)+')';
-   smokeCtx.lineWidth=.55+rand()*1.45;
+   smokeCtx.lineWidth=(.55+rand()*1.45)*renderScale;
    smokeCtx.stroke();
   }
  }
  smokeCtx.restore();
 
  // Shorter curls around the plume's edge create the wispy, tangled smoke silhouette.
- smokeCtx.save();smokeCtx.filter='blur(1.2px)';smokeCtx.lineCap='round';
+ smokeCtx.save();smokeCtx.filter='blur('+Math.max(.5,1.2*renderScale)+'px)';smokeCtx.lineCap='round';
  for(const side of [-1,1]){
-  for(let i=0;i<24;i++){
+  for(let i=0;i<16;i++){
    const x=cx+side*(coreRadius*1.05+rand()*width*.23);
    const y=cy+(rand()-.5)*height*.27;
    const reach=width*(.035+rand()*.10);
@@ -12232,7 +12233,7 @@ function getGojoVoidBlueSmokeTexture(){
    smokeCtx.bezierCurveTo(x+side*reach*.55,y-lift,x+side*reach*.15,y+lift*1.25,x+side*reach,y+lift*.35);
    smokeCtx.bezierCurveTo(x+side*reach*1.35,y-lift*.65,x+side*reach*.75,y-lift*1.15,x+side*reach*1.65,y-lift*.15);
    smokeCtx.strokeStyle='rgba(173,211,255,'+(.09+rand()*.13)+')';
-   smokeCtx.lineWidth=.8+rand()*1.5;
+   smokeCtx.lineWidth=(.8+rand()*1.5)*renderScale;
    smokeCtx.stroke();
   }
  }
@@ -12240,7 +12241,7 @@ function getGojoVoidBlueSmokeTexture(){
 
  // Keep the far top and bottom mostly black; only a few distant blue traces remain.
  smokeCtx.save();smokeCtx.filter='blur(19px)';
- for(let i=0;i<18;i++){
+ for(let i=0;i<10;i++){
   const x=rand()*width;
   const y=i%2===0?height*(.025+rand()*.13):height*(.87+rand()*.13);
   puff(x,y,width*(.025+rand()*.055),height*(.018+rand()*.04),.018+rand()*.035,(rand()-.5)*.55);
@@ -12248,16 +12249,16 @@ function getGojoVoidBlueSmokeTexture(){
  smokeCtx.restore();
 
  // Sparse distant stars add depth without turning the scene into a full-screen nebula.
- for(let i=0;i<155;i++){
+ for(let i=0;i<100;i++){
   const x=rand()*width,y=rand()*height;
   const d=Math.abs(y-cy)/height;
-  const radius=.35+rand()*1.05;
+  const radius=(.35+rand()*1.05)*renderScale;
   smokeCtx.globalAlpha=.12+rand()*.36;
   smokeCtx.fillStyle=rand()>.25?'#c9e4ff':'#78b6ff';
   smokeCtx.beginPath();smokeCtx.arc(x,y,radius,0,Math.PI*2);smokeCtx.fill();
   if(i%17===0){
    smokeCtx.globalAlpha=.22;
-   smokeCtx.strokeStyle='#dceeff';smokeCtx.lineWidth=.7;
+   smokeCtx.strokeStyle='#dceeff';smokeCtx.lineWidth=.7*renderScale;
    smokeCtx.beginPath();smokeCtx.moveTo(x-radius*3,y);smokeCtx.lineTo(x+radius*3,y);smokeCtx.stroke();
   }
  }
