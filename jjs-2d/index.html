@@ -12266,6 +12266,60 @@ function getGojoVoidBlueSmokeTexture(){
  }
  smokeCtx.restore();
 
+ // Smoke wraps the outer ring at its left and right flanks, visibly touching its rim.
+ const outerSmokeRadius=coreRadius*1.185*1.75;
+ smokeCtx.save();smokeCtx.filter='blur(10px)';
+ for(const side of [-1,1]){
+  for(let i=0;i<=14;i++){
+   const along=i/14;
+   const offset=(along-.5)*1.46;
+   const angle=(side<0?Math.PI:0)+offset;
+   const x=cx+Math.cos(angle)*(outerSmokeRadius+unit*.014);
+   const y=cy+Math.sin(angle)*(outerSmokeRadius+unit*.014);
+   const edgeFade=.38+.62*Math.sin(along*Math.PI);
+   const puffAlpha=(.075+rand()*.085)*edgeFade;
+   // Stretch each cloud along the ring's tangent so the smoke follows its curve.
+   puff(x,y,unit*(.047+rand()*.028),unit*(.022+rand()*.014),puffAlpha,angle+Math.PI*.5);
+   if(i%2===0){
+    const x2=cx+Math.cos(angle)*(outerSmokeRadius+unit*(.048+rand()*.02));
+    const y2=cy+Math.sin(angle)*(outerSmokeRadius+unit*(.048+rand()*.02));
+    puff(x2,y2,unit*(.038+rand()*.024),unit*(.019+rand()*.012),puffAlpha*.62,angle+Math.PI*.5);
+   }
+  }
+ }
+ smokeCtx.restore();
+
+ // Fine tendrils peel away from the ring's two sides and merge into the outward plume.
+ smokeCtx.save();smokeCtx.filter='blur(.65px)';smokeCtx.lineCap='round';
+ for(const side of [-1,1]){
+  for(let i=0;i<38;i++){
+   const offset=(rand()-.5)*1.26;
+   const angle=(side<0?Math.PI:0)+offset;
+   const startRadius=outerSmokeRadius+unit*(.012+rand()*.035);
+   const startX=cx+Math.cos(angle)*startRadius;
+   const startY=cy+Math.sin(angle)*startRadius;
+   const endX=side<0?-width*.055:width*1.055;
+   const endY=startY+(rand()-.5)*height*.24;
+   const bend=side*unit*(.08+rand()*.16);
+   smokeCtx.beginPath();
+   smokeCtx.moveTo(startX,startY);
+   smokeCtx.bezierCurveTo(
+    startX+bend*.45,startY+(rand()-.5)*height*.13,
+    startX+bend*1.7,startY+(rand()-.5)*height*.18,
+    startX+bend*2.5,startY+(rand()-.5)*height*.12
+   );
+   smokeCtx.bezierCurveTo(
+    startX+bend*3.6,startY+(endY-startY)*.55,
+    endX-side*unit*(.22+rand()*.22),endY+(rand()-.5)*height*.10,
+    endX,endY
+   );
+   smokeCtx.strokeStyle=rand()>.5?'rgba(191,224,255,'+(.07+rand()*.13)+')':'rgba(91,158,244,'+(.06+rand()*.12)+')';
+   smokeCtx.lineWidth=.65+rand()*1.65;
+   smokeCtx.stroke();
+  }
+ }
+ smokeCtx.restore();
+
  // A few long, soft ribbons give the plume its rolling, layered volume.
  smokeCtx.save();smokeCtx.filter='blur(7px)';smokeCtx.lineCap='round';
  for(const side of [-1,1]){
