@@ -9786,12 +9786,28 @@ function getFighterTheme(f,suppressTransientWhiteFlash=false){
  if(f.char==='perfection'&&f.awakened)return {main:'#9239cc',accent:'#e2adff',shadow:'#45156b'};
  return p;
 }
+function isRedStunMiss(f){
+ if(!f)return false;
+ const motionName=f.motion&&typeof f.motion.name==='string'?f.motion.name:'';
+ return (Number(f.redStunMissUntil)||0)>game.time||
+  (f.char==='vessel'&&f.awakened&&motionName==='sukunaHeadCarryMiss')||
+  (f.char==='honored'&&motionName==='gojoRapidMiss')||
+  (f.char==='honored'&&motionName==='gojoCounterMiss')||
+  (f.char==='vessel'&&f.awakened&&motionName==='sukunaFlurryMiss');
+}
 function getStunTintedTheme(f,suppressTransientWhiteFlash=false){
  const base=getFighterTheme(f,suppressTransientWhiteFlash);
- if(!f||f.stun<=.04)return base;
+ if(!f)return base;
+ const redStun=isRedStunMiss(f);
+ if(!redStun&&f.stun<=.04)return base;
  const blend=(hex,tint,amount)=>{
   const source=parseInt(hex.slice(1),16),target=parseInt(tint.slice(1),16);
   return '#'+[16,8,0].map(shift=>Math.round(((source>>shift)&255)*(1-amount)+((target>>shift)&255)*amount).toString(16).padStart(2,'0')).join('');
+ };
+ if(redStun)return {
+  main:blend(base.main,'#d86d7b',.22),
+  accent:blend(base.accent,'#ffc1c8',.20),
+  shadow:blend(base.shadow,'#873344',.24)
  };
  return {
   main:blend(base.main,'#6aaed8',.25),
@@ -10682,13 +10698,7 @@ function drawStunRain(f,x,y,options=null){
  if(!f||isGojoAwakeningCutscene(f))return;
  const forceRed=!!(options&&options.forceRed);
  const effectFade=forceRed?clamp(Number.isFinite(options.fade)?options.fade:1,0,1):1;
- const motionName=f.motion&&typeof f.motion.name==='string'?f.motion.name:'';
- const timedMiss=(Number(f.redStunMissUntil)||0)>game.time;
- const sukunaRushMiss=f.char==='vessel'&&f.awakened&&motionName==='sukunaHeadCarryMiss';
- const gojoRapidMiss=f.char==='honored'&&motionName==='gojoRapidMiss';
- const gojoCounterMiss=f.char==='honored'&&motionName==='gojoCounterMiss';
- const sukunaFlurryMiss=f.char==='vessel'&&f.awakened&&motionName==='sukunaFlurryMiss';
- const redMiss=timedMiss||sukunaRushMiss||gojoRapidMiss||gojoCounterMiss||sukunaFlurryMiss;
+ const redMiss=isRedStunMiss(f);
  if(!forceRed&&f.stun<=.04&&!redMiss)return;
  const strength=(forceRed?clamp(Number.isFinite(options.strength)?options.strength:1,0,1):(redMiss?1:clamp(f.stun/.28,.35,1)))*effectFade;
  ctx.save();ctx.globalAlpha=.72*strength;ctx.lineCap='butt';ctx.shadowBlur=isMobileDevice?0:(0);
