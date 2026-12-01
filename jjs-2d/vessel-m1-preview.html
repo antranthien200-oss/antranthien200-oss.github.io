@@ -11929,6 +11929,22 @@ function drawDomainArenaContent(f){
   }
  }
  ctx.restore();
+ if(type==='void'){
+  // The transparent ink artwork is composited above the cached domain frame.
+  // Re-mask its center afterward so the black aperture stays a mathematically
+  // perfect circle even if the source PNG's transparent opening is uneven.
+  const centerRadius=Math.min(W,H)*.155;
+  ctx.save();
+  ctx.globalCompositeOperation='source-over';
+  ctx.globalAlpha=1;
+  ctx.filter='none';
+  ctx.shadowBlur=0;
+  ctx.fillStyle='#000000';
+  ctx.beginPath();
+  ctx.arc(W*.5,H*.5,centerRadius,0,Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+ }
  // Keep the Gojo timer above the white ink layer. Other HUD is drawn later
  // by the normal gameplay/UI passes, after this domain background pass.
  if(type==='void')drawDomainTimerHud(f,type);
