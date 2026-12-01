@@ -12694,6 +12694,16 @@ function drawVoidDomainInterior(cx,cy,r){
  ctx.drawImage(outerRing,-outerRingSize*.5,-outerRingSize*.5,outerRingSize,outerRingSize);
  ctx.restore();
 
+ // Restore the cached blue vapor that wraps around both sides of the outer ring.
+ const outerRingSideSmoke=getGojoVoidOuterRingSideSmokeTexture(W,H);
+ ctx.save();
+ ctx.translate(cx+Math.sin(time*.038)*circleR*.012,cy+Math.cos(time*.031)*circleR*.010);
+ ctx.rotate(Math.sin(time*.024)*.003);
+ ctx.globalCompositeOperation='screen';
+ ctx.globalAlpha=.86;
+ ctx.drawImage(outerRingSideSmoke,-W*.5,-H*.5,W,H);
+ ctx.restore();
+
  // Add a separate irregular pale-yellow smoke cloud around the core.
  // The cloud's outside diameter is exactly 1.25x the black circle's diameter.
  const yellowSmoke=getGojoVoidYellowSmokeTexture();
