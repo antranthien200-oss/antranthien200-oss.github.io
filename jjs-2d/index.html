@@ -12070,28 +12070,10 @@ function drawDomainArenaContent(f){
   ctx.beginPath();ctx.arc(W*.5,H*.5,radius,0,Math.PI*2);ctx.clip();
  }
  ctx.drawImage(cache.canvas,0,0,W,H);
- if(type==='void'){
-  const sharpWhiteInk=getGojoVoidWhiteInkSplashImage();
-  if(sharpWhiteInk){
-   // Preserve the source artwork's 16:9 proportions; cover the viewport by
-   // scaling uniformly and cropping only the excess edges on unusual screens.
-   const inkScale=Math.max(W/sharpWhiteInk.naturalWidth,H/sharpWhiteInk.naturalHeight);
-   const inkWidth=sharpWhiteInk.naturalWidth*inkScale;
-   const inkHeight=sharpWhiteInk.naturalHeight*inkScale;
-   ctx.save();
-   ctx.imageSmoothingEnabled=true;
-   ctx.imageSmoothingQuality='high';
-   ctx.globalAlpha=1;
-   ctx.globalCompositeOperation='source-over';
-   ctx.drawImage(sharpWhiteInk,(W-inkWidth)*.5,(H-inkHeight)*.5,inkWidth,inkHeight);
-   ctx.restore();
-  }
- }
  ctx.restore();
  if(type==='void'){
-  // The transparent ink artwork is composited above the cached domain frame.
-  // Re-mask its center afterward so the black aperture stays a mathematically
-  // perfect circle even if the source PNG's transparent opening is uneven.
+  // Re-mask the aperture and restore its thin inner ring first; the ink
+  // splash is composited afterward as the topmost domain-art layer.
   const centerRadius=Math.min(W,H)*.155;
   ctx.save();
   ctx.globalCompositeOperation='source-over';
@@ -12115,6 +12097,23 @@ function drawDomainArenaContent(f){
   ctx.drawImage(innerRing,-innerRingSize*.5,-innerRingSize*.5,innerRingSize,innerRingSize);
   ctx.restore();
   ctx.restore();
+ }
+ if(type==='void'){
+  const sharpWhiteInk=getGojoVoidWhiteInkSplashImage();
+  if(sharpWhiteInk){
+   // Preserve the source artwork's 16:9 proportions; cover the viewport by
+   // scaling uniformly and cropping only the excess edges on unusual screens.
+   const inkScale=Math.max(W/sharpWhiteInk.naturalWidth,H/sharpWhiteInk.naturalHeight);
+   const inkWidth=sharpWhiteInk.naturalWidth*inkScale;
+   const inkHeight=sharpWhiteInk.naturalHeight*inkScale;
+   ctx.save();
+   ctx.imageSmoothingEnabled=true;
+   ctx.imageSmoothingQuality='high';
+   ctx.globalAlpha=1;
+   ctx.globalCompositeOperation='source-over';
+   ctx.drawImage(sharpWhiteInk,(W-inkWidth)*.5,(H-inkHeight)*.5,inkWidth,inkHeight);
+   ctx.restore();
+  }
  }
  // Keep the Gojo timer above the white ink layer. Other HUD is drawn later
  // by the normal gameplay/UI passes, after this domain background pass.
