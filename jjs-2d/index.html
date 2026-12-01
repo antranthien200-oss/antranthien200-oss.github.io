@@ -12603,10 +12603,9 @@ function getGojoVoidWhiteInkSplashImage(){
   image.onload=()=>{
    if(typeof domainClashFrameCache!=='undefined')domainClashFrameCache.last=-Infinity;
   };
-  image.onerror=()=>console.warn('Gojo Infinite Void vector ink splash could not load.');
-  // Use the matching 4x vector export (2928x1648) so the original
-  // transparent splash silhouette is rasterized sharply at display size.
-  image.src=new URL('gojo-void-white-ink.svg?v=1',document.baseURI).href;
+  image.onerror=()=>console.warn('Gojo Infinite Void original white ink PNG could not load.');
+  // Keep the exact original generated transparent PNG artwork.
+  image.src=new URL('gojo-void-white-ink.png?v=6',document.baseURI).href;
   gojoVoidWhiteInkSplashImage=image;
  }
  return gojoVoidWhiteInkSplashImage.naturalWidth>0?gojoVoidWhiteInkSplashImage:null;
