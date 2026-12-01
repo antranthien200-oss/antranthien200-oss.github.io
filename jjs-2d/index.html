@@ -12102,6 +12102,18 @@ function drawDomainArenaContent(f){
   ctx.beginPath();
   ctx.arc(W*.5,H*.5,centerRadius,0,Math.PI*2);
   ctx.fill();
+
+  // Restore the original thin, circular pale-yellow inner smoke ring above
+  // the black aperture and ink artwork, so the center and its rim read as one unit.
+  const innerRing=getGojoVoidYellowSmokeTexture();
+  const innerRingSize=centerRadius*2.5;
+  ctx.save();
+  ctx.translate(W*.5,H*.5);
+  ctx.rotate(Math.sin((game.time||0)*.006)*.006);
+  ctx.globalCompositeOperation='screen';
+  ctx.globalAlpha=.98;
+  ctx.drawImage(innerRing,-innerRingSize*.5,-innerRingSize*.5,innerRingSize,innerRingSize);
+  ctx.restore();
   ctx.restore();
  }
  // Keep the Gojo timer above the white ink layer. Other HUD is drawn later
