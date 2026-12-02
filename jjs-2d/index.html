@@ -13894,24 +13894,27 @@ function drawGojoVoidInformationEffect(){
   const f=fighters[playerIndex];
   if(!f||f===owner||f.dead||f.isTrainingDummy||f.vehicle&&!f.vehicleTransition)continue;
   const headX=sx(f.x),headY=sy(f.y)-f.jump*3-23;
-  const focusX=headX+Math.sin(game.time*1.7+playerIndex)*.8;
-  const focusY=headY-17;
   const seedText=String(f.onlineSessionId||((f.team||'')+':'+(f.char||'')));
   let seed=0;for(let j=0;j<seedText.length;j++)seed=(seed*33+seedText.charCodeAt(j))%997;
   for(let i=0;i<symbols.length;i++){
    const phase=(game.time*.88+i/symbols.length+seed*.0017)%1;
-   const angle=i*Math.PI*2/symbols.length+game.time*.19+seed*.013;
-   const radius=35+(i%3)*7;
-   const startX=focusX+Math.cos(angle)*radius*1.22;
-   const startY=focusY+Math.sin(angle)*radius*.86;
-   const bend=Math.cos(angle+.9)*13,bendY=Math.sin(angle+.9)*10;
-   const controlX=(startX+focusX)*.5+bend;
-   const controlY=(startY+focusY)*.5+bendY;
+   // Give every stream its own entry point around the actual head outline.
+   const entryAngle=(i/symbols.length)*Math.PI*2+seed*.006;
+   const endX=headX+Math.cos(entryAngle)*14.2;
+   const endY=headY+Math.sin(entryAngle)*14.2;
+   const flowAngle=entryAngle+Math.PI+(Math.sin(game.time*.55+i*1.9+seed)*.16);
+   const radius=43+(i%4)*7;
+   const startX=headX+Math.cos(flowAngle)*radius;
+   const startY=headY+Math.sin(flowAngle)*radius*.9;
+   const bend=Math.cos(entryAngle+1.1)*12;
+   const bendY=Math.sin(entryAngle+1.1)*10;
+   const controlX=(startX+endX)*.5+bend;
+   const controlY=(startY+endY)*.5+bendY;
    const pointAt=t=>{
     const inv=1-t;
-    return {x:inv*inv*startX+2*inv*t*controlX+t*t*focusX,y:inv*inv*startY+2*inv*t*controlY+t*t*focusY};
+    return {x:inv*inv*startX+2*inv*t*controlX+t*t*endX,y:inv*inv*startY+2*inv*t*controlY+t*t*endY};
    };
-   const p=pointAt(phase),tail=pointAt(Math.max(0,phase-.15));
+   const p=pointAt(phase),tail=pointAt(Math.max(0,phase-.17));
    const fade=Math.min(1,phase*5,(1-phase)*6);
    const alpha=.24+.64*fade;
    ctx.save();
@@ -13924,26 +13927,13 @@ function drawGojoVoidInformationEffect(){
    ctx.globalAlpha=alpha;
    ctx.fillStyle='#ffffff';
    ctx.font='bold '+(7+(i%3===0?1:0))+'px ui-monospace,monospace';
-   ctx.shadowBlur=isMobileDevice?0:4;
+   ctx.shadowBlur=isMobileDevice?0:3;
    ctx.shadowColor='#eaf2ff';
    ctx.translate(p.x,p.y);
-   ctx.rotate(Math.atan2(focusY-p.y,focusX-p.x)*.28);
+   ctx.rotate(Math.atan2(endY-p.y,endX-p.x)*.28);
    ctx.fillText(symbols[i],0,0);
    ctx.restore();
   }
-  const pulse=.8+.2*Math.sin(game.time*8+seed);
-  ctx.save();
-  ctx.globalAlpha=.9;
-  ctx.fillStyle='#ffffff';
-  ctx.shadowBlur=isMobileDevice?0:10;
-  ctx.shadowColor='#ffffff';
-  ctx.beginPath();ctx.arc(focusX,focusY,1.6*pulse,0,Math.PI*2);ctx.fill();
-  ctx.globalAlpha=.72;
-  ctx.shadowBlur=0;
-  ctx.lineWidth=.8;
-  ctx.strokeStyle='rgba(255,255,255,.88)';
-  ctx.beginPath();ctx.moveTo(focusX-4,focusY);ctx.lineTo(focusX+4,focusY);ctx.moveTo(focusX,focusY-4);ctx.lineTo(focusX,focusY+4);ctx.stroke();
-  ctx.restore();
  }
  ctx.restore();
 }
