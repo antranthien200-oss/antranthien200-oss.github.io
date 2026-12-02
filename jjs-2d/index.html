@@ -13887,7 +13887,7 @@ function drawGojoVoidInformationEffect(){
  const fighters=domainFighters();
  const owner=fighters.find(f=>f&&f.char==='honored'&&f.domainType==='void'&&domainIsActive(f));
  if(!owner)return;
- const formulas=['Σx=0','Δt→0','∞','π/2','√x','01·10','∫f dx','λ²','x→0','n!','α+β','∂x','f(x)','lim','E=mc²','x²+y²'];
+ const formulas=['Σx=0','Δt→0','∞','π/2','√x','01·10','∫f dx','λ²','x→0','n!','α+β','∂x','f(x)','lim','E=mc²','x²+y²','÷','≠'];
  ctx.save();
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineCap='round';ctx.lineJoin='round';
  for(let playerIndex=0;playerIndex<fighters.length;playerIndex++){
@@ -13898,39 +13898,36 @@ function drawGojoVoidInformationEffect(){
   let seed=0;for(let j=0;j<seedText.length;j++)seed=(seed*33+seedText.charCodeAt(j))%997;
   const count=formulas.length;
   for(let i=0;i<count;i++){
-   const spread=i/Math.max(1,count-1);
-   const entryAngle=Math.PI+spread*Math.PI+(Math.sin(seed*.013+i*2.1)*.055);
-   const endX=headX+Math.cos(entryAngle)*13.6;
-   const endY=headY+Math.sin(entryAngle)*13.2;
-   const radius=48+(i%4)*7+Math.sin(i*2.7+seed)*3;
-   const startX=headX+Math.cos(entryAngle+Math.sin(i*1.8+seed)*.11)*radius;
-   const startY=headY+Math.sin(entryAngle)*radius*.88-5-(i%3)*3;
-   const phase=(game.time*.58+i/count+seed*.0017)%1;
-   const bendX=Math.sin(entryAngle*1.7+i*.7)*11;
-   const bendY=-7+Math.cos(i*1.3+seed)*5;
-   const controlX=(startX+endX)*.5+bendX;
-   const controlY=(startY+endY)*.5+bendY;
+   // Keep every formula in a loose cluster above the hairline, not around the whole fighter.
+   const column=i%6,row=Math.floor(i/6);
+   const stagger=Math.sin(seed*.019+i*2.3);
+   const startX=headX+(column-2.5)*12+stagger*3.4;
+   const startY=headY-59+row*10+Math.cos(i*1.7+seed)*2.6;
+   // Each stream enters at a separate point along the top of the head.
+   const endX=headX+(((i*7)%9)-4)*2.9;
+   const endY=headY-13.2+((i%3)-1)*1.6;
+   const phase=(game.time*.34+i/count+seed*.0013)%1;
+   const controlX=(startX+endX)*.5+Math.sin(i*1.43+seed)*4.2;
+   const controlY=(startY+endY)*.5-3.5-Math.cos(i*1.9+seed)*2.3;
    const pointAt=t=>{
     const inv=1-t;
     return {x:inv*inv*startX+2*inv*t*controlX+t*t*endX,y:inv*inv*startY+2*inv*t*controlY+t*t*endY};
    };
-   const p=pointAt(phase),tail=pointAt(Math.max(0,phase-.105));
-   const fade=Math.min(1,phase*4.5,(1-phase)*5.5);
-   const alpha=.18+.72*fade;
+   const p=pointAt(phase),tail=pointAt(Math.max(0,phase-.16));
+   const fade=Math.min(1,.42+phase*2.4,(1-phase)*5+0.34);
+   const alpha=.62+.25*fade;
    ctx.save();
-   ctx.globalAlpha=alpha*.58;
-   ctx.strokeStyle='rgba(247,250,255,.95)';
-   ctx.lineWidth=.65;
-   ctx.shadowBlur=isMobileDevice?0:2;
-   ctx.shadowColor='#ffffff';
+   ctx.globalAlpha=alpha*.52;
+   ctx.strokeStyle='rgba(248,250,255,.94)';
+   ctx.lineWidth=.7;
+   ctx.shadowBlur=0;
    ctx.beginPath();ctx.moveTo(tail.x,tail.y);ctx.quadraticCurveTo(controlX,controlY,p.x,p.y);ctx.stroke();
    ctx.globalAlpha=alpha;
    ctx.fillStyle='#ffffff';
    ctx.font='700 '+(6.5+(i%4)*.45)+'px ui-monospace,monospace';
-   ctx.shadowBlur=isMobileDevice?0:2;
-   ctx.shadowColor='#f4f7ff';
+   ctx.shadowBlur=0;
    ctx.translate(p.x,p.y);
-   ctx.rotate(Math.sin(game.time*1.25+i*1.7+seed)*.13+(Math.PI+entryAngle)*.035);
+   ctx.rotate(Math.sin(game.time*.65+i*1.4+seed)*.09);
    ctx.fillText(formulas[i],0,0);
    ctx.restore();
   }
