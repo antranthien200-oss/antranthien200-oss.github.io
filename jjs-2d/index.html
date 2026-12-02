@@ -2877,9 +2877,73 @@ html.manual-screen-rotated #menu .menu-selected{
  justify-self:center!important;
 }
 
+
+/* Canva-referenced startup loading screen */
+#startupLoader{
+ position:fixed;inset:0;z-index:100000;
+ display:block;overflow:hidden;
+ background:#2d2d2d;color:#fff;
+ opacity:1;visibility:visible;pointer-events:auto;
+ transition:opacity .38s ease,visibility .38s ease;
+}
+#startupLoader.finished{opacity:0;visibility:hidden;pointer-events:none}
+#startupLogo{
+ position:absolute;left:50%;top:24.42%;
+ width:clamp(120px,min(16.15vw,28.7vh),310px);
+ aspect-ratio:1;object-fit:cover;
+ transform:translateX(-50%);
+ border-radius:8.4%;
+ image-rendering:pixelated;
+ background:#111820;
+}
+#startupTitle{
+ position:absolute;left:50%;top:55.08%;
+ transform:translateX(-50%);
+ width:92%;margin:0;
+ color:#fff;text-align:center;white-space:nowrap;
+ font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+ font-size:clamp(28px,3.31vw,63.62px);
+ font-weight:700;line-height:1.18;letter-spacing:0;
+}
+#startupProgress{
+ position:absolute;left:13.1%;top:69.35%;
+ width:73.8%;height:clamp(5px,.73vw,14px);
+ overflow:hidden;background:rgba(255,255,255,.19);
+ border-radius:0;
+}
+#startupProgressFill{
+ width:0%;height:100%;
+ background:#fff;border-radius:0;
+ transition:width .16s linear;
+}
+#startupTagline{
+ position:absolute;left:4%;right:4%;bottom:2.9%;
+ margin:0;color:#fff;text-align:center;
+ font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+ font-size:clamp(12px,1.37vw,26.29px);
+ font-weight:400;line-height:1.2;white-space:nowrap;
+}
+@media(max-aspect-ratio:1/1){
+ #startupLogo{top:20%;width:clamp(120px,38vw,260px)}
+ #startupTitle{top:53%;font-size:clamp(26px,6vw,48px)}
+ #startupProgress{left:10%;top:68%;width:80%;height:clamp(5px,1.3vw,10px)}
+ #startupTagline{bottom:4%;font-size:clamp(12px,3vw,20px);white-space:normal}
+}
+@media(prefers-reduced-motion:reduce){
+ #startupLoader,#startupProgressFill{transition:none}
+}
+
 </style>
 </head>
 <body>
+<div id="startupLoader" role="status" aria-label="Loading Balls Shenanigan">
+ <img id="startupLogo" src="favicon.png?v=5" alt="" decoding="async" fetchpriority="high" />
+ <h1 id="startupTitle">Balls shenanigan</h1>
+ <div id="startupProgress" role="progressbar" aria-label="Game asset loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <div id="startupProgressFill"></div>
+ </div>
+ <p id="startupTagline">in this world,balls fight each other huss huss huss</p>
+</div>
 <canvas id="game"></canvas><div id="vignette"></div><div id="hitFlash"></div>
 <div id="awakeningCutscene" aria-hidden="true"><div class="awaken-backdrop-lines"></div><div class="awaken-flash"></div><div class="awaken-content"><div class="awaken-kicker">CURSED ENERGY SURGE</div><div id="awakenCutsceneName">AWAKENING</div><div id="awakenCutsceneSubtitle">LIMIT BREAK</div><div class="awaken-rule"></div></div><div id="vesselAwakeningDialogue" class="vessel-awakening-dialogue">You're such an annoying brat...</div><div id="gojoAwakeningDialogueTop" class="gojo-awakening-dialogue"><span>LET'S</span><span>GET</span></div><div id="gojoAwakeningDialogueBottom" class="gojo-awakening-dialogue">...A
 LITTLE
@@ -5208,7 +5272,7 @@ function leaveOnlineServer(){
 let mapCanvas=null,mapCacheDirty=true;
 const hudSlots=Array.from(document.querySelectorAll('.slot'));
 function resetMatch(){mouse.down=false;mouse.pending=false;mouse.buffer=0;mobileVehicleDriftHeld=false;keys.clear();movementKeys.clear();scheduledTasks.length=0;game.cutsceneTimer=0;game.purpleMaxClash=null;if(purpleMaxWhiteOverlay)purpleMaxWhiteOverlay.style.display='none';game.combatNoticeTimer=0;game.playerDeathNotified=false;$('combatNotice').classList.remove('active','ko','death');$('awakeningCutscene').classList.remove('active');player=makeFighter('player',selected,1110,930);const opponents=Object.keys(CHARS).filter(k=>k!==selected);enemy=makeFighter('enemy',opponents[Math.floor(Math.random()*opponents.length)],1510,930);trainingDummy=makeFighter('enemy',selected,1860,1190);trainingDummy.isTrainingDummy=true;trainingDummy.aiDisabled=true;trainingDummy.passiveNpc=true;trainingDummy.hp=260;trainingDummy.maxHp=260;trainingDummy.face=Math.PI;trainingDummy.aiThink=999;game.over=false;game.domainClash=null;domainClashFrameCache.last=-Infinity;updateDomainClashHud();game.enemyRespawn=0;game.kills=0;game.playerHitStreak=0;game.playerHitTimer=0;const comboDisplay=$('comboDisplay');if(comboDisplay){comboDisplay.classList.remove('active','pop','hot');clearComboRanks(comboDisplay)};game.time=0;game.shake=0;game.hitStop=0;particles.length=0;projectiles.length=0;fireZones.length=0;debris.length=0;texts.length=0;doorTraps.length=0;trailStrokes.length=0;destructibles.forEach(o=>{o.alive=true;o.hp=3});staticBuildings.forEach(b=>{b.skillHits=0;b.damageStage=0;b.collapsed=false;b.respawnTimer=0});mapCacheDirty=true;resetTrashCans();resetCityVehicles();player.vehicle=null;camera.x=1300;camera.y=750;game.hudTimer=0;updateHud(true);scheduleGojoVoidPrewarm()}
-function startGame(){stopOnlinePlayerCountPolling();stopOnlineFightAnimation();stopCharacterPreviewAnimation();stopAccessoryPreviewAnimation();updatePauseActionButton();resetMatch();cancelGojoVoidPrewarm();game.started=true;game.paused=false;document.body.classList.add('game-active');document.body.classList.remove('game-paused');$('menu').style.display='none';$('pause').style.display='none';$('hud').style.display='block';showToast('FIGHT!',900)}
+function startGame(){if(!window.__jjsAssetsReady)return;stopOnlinePlayerCountPolling();stopOnlineFightAnimation();stopCharacterPreviewAnimation();stopAccessoryPreviewAnimation();updatePauseActionButton();resetMatch();cancelGojoVoidPrewarm();game.started=true;game.paused=false;document.body.classList.add('game-active');document.body.classList.remove('game-paused');$('menu').style.display='none';$('pause').style.display='none';$('hud').style.display='block';showToast('FIGHT!',900)}
 $('startBtn').onclick=startGame;
 
 function rotateMenuScreen(){
@@ -13913,17 +13977,146 @@ let mobileAccumulator=0,wasPaused=false,frameUpdateCost=0;
 function loop(ts){requestAnimationFrame(loop);try{const rawDt=Math.min(.1,(ts-game.last)/1000||0);game.last=ts;if(gojoBlueMaxRenderDebug)gojoBlueMaxDebugStats.fps=Math.round(1/Math.max(.001,rawDt));if(game.started&&!game.paused){if(isMobileDevice){mobileAccumulator=Math.min(.05,mobileAccumulator+rawDt);let steps=0;frameUpdateCost=0;while(mobileAccumulator>=1/60&&steps<2){const updateStart=performance.now();update(1/60);frameUpdateCost+=performance.now()-updateStart;mobileAccumulator-=1/60;steps++}if(mobileAccumulator>1/60)mobileAccumulator=1/60;if(steps){const drawStart=performance.now();draw();tuneMobileRenderScale(performance.now()-drawStart,frameUpdateCost);canvasNeedsDraw=false}}else{update(Math.min(.033,rawDt));draw();canvasNeedsDraw=false}}else if(game.started&&game.paused){mobileAccumulator=0;if(!wasPaused||canvasNeedsDraw){draw();canvasNeedsDraw=false}}else{mobileAccumulator=0}wasPaused=game.paused;}catch(error){console.error('JJS2D frame error; pausing instead of stopping the render loop:',error);game.paused=true;mobileAccumulator=0;wasPaused=true;canvasNeedsDraw=false}}requestAnimationFrame(loop);
 // Start positions are rendered behind the title screen too.
 resetMatch();camera.x=1100;camera.y=750;
+
+function startJJSAssetPreloader(){
+ window.__jjsAssetsReady=false;
+ const screen=document.getElementById('startupLoader');
+ const fill=document.getElementById('startupProgressFill');
+ const progress=document.getElementById('startupProgress');
+ const objectUrls=[];
+ let completed=0;
+ const previewKeys=Object.keys(CHARS);
+ const textureTasks=[
+  ['legacy Gojo cloud texture',()=>getGojoVoidSmokeTextures()],
+  ['inner gold ring texture',()=>getGojoVoidYellowSmokeTexture()],
+  ['outer gold ring texture',()=>getGojoVoidOuterRingTexture()],
+  ['outer ring glow texture',()=>getGojoVoidOuterRingGlowTexture()],
+  ['blue nebula texture',()=>getGojoVoidBlueSmokeTexture()],
+  ['grey inner vortex texture',()=>getGojoVoidCoreVortexTexture()],
+  ['upper-screen blue smoke texture',()=>getGojoVoidBlueSmokeTopTexture(W,H)],
+  ['outer-ring side smoke texture',()=>getGojoVoidOuterRingSideSmokeTexture(W,H)],
+  ['Gojo domain popup artwork',()=>{
+   const aspect=W/Math.max(1,H),panelH=aspect<1.15?H*.68:aspect>2?H*.32:H*.50;
+   getDomainPopupArtwork({domainType:'void'},panelH-48);
+   gojoVoidPrewarmed=true;
+  }]
+ ];
+ const total=8+previewKeys.length+textureTasks.length;
+ const paintProgress=()=>{
+  const value=Math.min(100,completed/Math.max(1,total)*100);
+  fill.style.width=value.toFixed(2)+'%';
+  progress.setAttribute('aria-valuenow',String(Math.round(value)));
+ };
+ async function fetchBlob(path){
+  const response=await fetch(path,{cache:'force-cache'});
+  if(!response.ok)throw new Error('Asset request failed ('+response.status+'): '+path);
+  return response.blob();
+ }
+ async function decodeBlob(blob){
+  const url=URL.createObjectURL(blob);objectUrls.push(url);
+  const image=new Image();image.decoding='async';image.src=url;
+  if(typeof image.decode==='function')await image.decode();
+  else await new Promise((resolve,reject)=>{
+   image.onload=resolve;image.onerror=()=>reject(new Error('Image decode failed: '+url));
+  });
+  if(!image.naturalWidth||!image.naturalHeight)throw new Error('Image has no decoded dimensions');
+  return {image,url};
+ }
+ async function loadImageFile(path){
+  return decodeBlob(await fetchBlob(path));
+ }
+ async function loadBase64Webp(path){
+  const response=await fetch(path,{cache:'force-cache'});
+  if(!response.ok)throw new Error('Asset request failed ('+response.status+'): '+path);
+  const encoded=(await response.text()).trim().replace(/\s+/g,'');
+  if(!encoded.startsWith('UklGR'))throw new Error('Invalid WebP base64 asset: '+path);
+  const binary=atob(encoded),bytes=new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+  return decodeBlob(new Blob([bytes],{type:'image/webp'}));
+ }
+ async function tracked(label,task){
+  try{await task()}
+  catch(error){console.warn('Startup preload skipped '+label+':',error)}
+  finally{
+   completed++;paintProgress();
+   await new Promise(resolve=>requestAnimationFrame(resolve));
+  }
+ }
+ function runDuringIdle(task){
+  return new Promise(resolve=>{
+   const run=()=>{try{task()}catch(error){throw error}finally{resolve()}};
+   if(typeof window.requestIdleCallback==='function')window.requestIdleCallback(run,{timeout:350});
+   else requestAnimationFrame(()=>setTimeout(run,0));
+  });
+ }
+ cancelGojoVoidPrewarm();
+
+ const assetTasks=[
+  ['game favicon',async()=>{
+   const asset=await loadImageFile('favicon.png?v=5');
+   const logo=document.getElementById('startupLogo');if(logo)logo.src=asset.url;
+  }],
+  ['browser favicon file',async()=>{await fetchBlob('favicon.ico?v=5')}],
+  ['menu background file',async()=>{await fetchBlob('menu-bg.webp?v=startup-preload')}],
+  ['full-resolution menu artwork',async()=>{
+   const asset=await loadBase64Webp('balls-shenanigan-menu.webp.b64?v=menu-fullres-lossless-1672x941-20261105');
+   const node=document.querySelector('#menu .menu-art');
+   if(node)node.style.backgroundImage='url("'+asset.url+'")';
+  }],
+  ['Gojo Blue MAX sprite sheet',async()=>{
+   const asset=await loadImageFile('gojo-blue-max-frames.webp?v=20261124-frames-static');
+   const loader=drawGojoBlueMaxProjectile;
+   if(asset.image.naturalWidth!==1025||asset.image.naturalHeight!==1845){
+    loader.sheetFailed=true;throw new Error('Gojo Blue MAX sprite sheet has unexpected dimensions');
+   }
+   const frameCanvas=document.createElement('canvas');
+   frameCanvas.width=asset.image.naturalWidth;frameCanvas.height=asset.image.naturalHeight;
+   const frameContext=frameCanvas.getContext('2d');
+   if(!frameContext){loader.sheetFailed=true;throw new Error('Could not prepare Gojo Blue MAX sprite sheet')}
+   frameContext.imageSmoothingEnabled=false;frameContext.drawImage(asset.image,0,0);
+   loader.spriteSheet=frameCanvas;loader.sheetLoading=false;loader.sheetFailed=false;
+  }],
+  ['Gojo Blue MAX fallback orb',async()=>{
+   const asset=await loadBase64Webp('gojo-blue-max-orb.webp.b64?v=20261124');
+   const loader=drawGojoBlueMaxProjectile;
+   loader.fallbackImage=asset.image;loader.fallbackLoading=false;loader.fallbackFailed=false;
+  }],
+  ['legacy Gojo phase-animation file',async()=>{await fetchBlob('gojo-blue-max-phase-animation.avif?v=startup-preload')}],
+  ['original Gojo domain ink image',async()=>{
+   const asset=await loadImageFile('original_white_splash_black_removed.webp?v=1');
+   gojoVoidWhiteInkSplashImage=asset.image;
+   if(typeof domainClashFrameCache!=='undefined')domainClashFrameCache.last=-Infinity;
+  }]
+ ];
+ (async()=>{
+  await Promise.all(assetTasks.map(([label,task])=>tracked(label,task)));
+  for(const key of previewKeys){
+   await tracked('character preview '+key,async()=>{
+    const entry=getCharacterPreviewScene(key);
+    if(entry&&entry.image&&typeof entry.image.decode==='function')await entry.image.decode();
+   });
+  }
+  for(const [label,task] of textureTasks){
+   await tracked(label,()=>runDuringIdle(task));
+  }
+  fill.style.width='100%';progress.setAttribute('aria-valuenow','100');
+  await new Promise(resolve=>setTimeout(resolve,240));
+  window.__jjsAssetsReady=true;
+  if(screen){
+   screen.classList.add('finished');
+   setTimeout(()=>{if(screen.isConnected)screen.remove()},420);
+  }
+ })().catch(error=>{
+  console.error('Startup asset loading failed; allowing the game to continue:',error);
+  window.__jjsAssetsReady=true;
+  if(screen){screen.classList.add('finished');setTimeout(()=>{if(screen.isConnected)screen.remove()},420)}
+ });
+}
+startJJSAssetPreloader();
 })();
 </script>
 
-<script>
-(()=>{const node=document.querySelector('#menu .menu-art');if(!node)return;
-fetch('balls-shenanigan-menu.webp.b64?v=menu-fullres-lossless-1672x941-20261105',{cache:'reload'})
-.then(r=>{if(!r.ok)throw new Error('Menu artwork request failed: '+r.status);return r.text()})
-.then(v=>{const b=v.trim();if(!b.startsWith('UklGR'))throw new Error('Invalid menu artwork data');node.style.backgroundImage='url("data:image/webp;base64,'+b+'")'})
-.catch(e=>console.warn('Balls Shenanigan artwork could not load',e));
-})();
-</script>
+
 
 </body>
 </html>
