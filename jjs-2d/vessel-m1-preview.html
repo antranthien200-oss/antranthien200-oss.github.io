@@ -2866,36 +2866,41 @@ html.manual-screen-rotated #menu .menu-selected{
 }
 
 
-/* Canva-referenced startup loading screen */
+/* Match the Canva slide on a locked 16:9 composition canvas. */
 #startupLoader{
  position:fixed;inset:0;z-index:100000;
  display:block;overflow:hidden;
  background:#2d2d2d;color:#fff;
  opacity:1;visibility:visible;pointer-events:auto;
- transition:opacity .38s ease,visibility .38s ease;
+ transition:opacity .9s cubic-bezier(.22,.61,.36,1);
 }
-#startupLoader.finished{opacity:0;visibility:hidden;pointer-events:none}
+#startupLoader.finished{opacity:0;pointer-events:none}
+#startupLayout{
+ position:absolute;left:50%;top:50%;
+ width:min(100vw,177.7777778vh);
+ aspect-ratio:16/9;
+ transform:translate(-50%,-50%);
+ overflow:hidden;
+}
 #startupLogo{
- position:absolute;left:50%;top:24.42%;
- width:clamp(120px,min(16.15vw,28.7vh),310px);
- aspect-ratio:1;object-fit:cover;
- transform:translateX(-50%);
+ position:absolute;left:41.9319%;top:24.416%;
+ width:16.136%;height:auto;aspect-ratio:1;
+ object-fit:cover;transform:none;
  border-radius:8.4%;
  image-rendering:pixelated;
  background:#111820;
 }
 #startupTitle{
- position:absolute;left:50%;top:55.08%;
- transform:translateX(-50%);
- width:92%;margin:0;
- color:#fff;text-align:center;white-space:nowrap;
+ position:absolute;left:36.5661%;top:55.0814%;
+ width:26.868%;height:6.99%;
+ margin:0;color:#fff;text-align:center;white-space:nowrap;
  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
- font-size:clamp(28px,3.31vw,63.62px);
- font-weight:700;line-height:1.18;letter-spacing:0;
+ font-size:min(3.3135vw,5.8907vh);
+ font-weight:700;line-height:1.185;letter-spacing:0;
 }
 #startupProgress{
- position:absolute;left:13.1%;top:69.35%;
- width:73.8%;height:clamp(5px,.73vw,14px);
+ position:absolute;left:13.0976%;top:69.0906%;
+ width:73.8027%;height:1.2963%;
  overflow:hidden;background:rgba(255,255,255,.19);
  border-radius:0;
 }
@@ -2905,32 +2910,30 @@ html.manual-screen-rotated #menu .menu-selected{
  transition:width .16s linear;
 }
 #startupTagline{
- position:absolute;left:4%;right:4%;bottom:2.9%;
+ position:absolute;left:32.3198%;top:94.0843%;
+ width:35.3605%;height:2.9055%;
  margin:0;color:#fff;text-align:center;
  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
- font-size:clamp(12px,1.37vw,26.29px);
+ font-size:min(1.3681vw,2.4319vh);
  font-weight:400;line-height:1.2;white-space:nowrap;
 }
-@media(max-aspect-ratio:1/1){
- #startupLogo{top:20%;width:clamp(120px,38vw,260px)}
- #startupTitle{top:53%;font-size:clamp(26px,6vw,48px)}
- #startupProgress{left:10%;top:68%;width:80%;height:clamp(5px,1.3vw,10px)}
- #startupTagline{bottom:4%;font-size:clamp(12px,3vw,20px);white-space:normal}
-}
 @media(prefers-reduced-motion:reduce){
- #startupLoader,#startupProgressFill{transition:none}
+ #startupLoader{transition-duration:.01ms}
+ #startupProgressFill{transition:none}
 }
 
 </style>
 </head>
 <body>
 <div id="startupLoader" role="status" aria-label="Loading Balls Shenanigan">
- <img id="startupLogo" src="favicon.png?v=5" alt="" decoding="async" fetchpriority="high" />
- <h1 id="startupTitle">Balls shenanigan</h1>
- <div id="startupProgress" role="progressbar" aria-label="Game asset loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-  <div id="startupProgressFill"></div>
+ <div id="startupLayout">
+  <img id="startupLogo" src="favicon.png?v=5" alt="" decoding="async" fetchpriority="high" />
+  <h1 id="startupTitle">Balls shenanigan</h1>
+  <div id="startupProgress" role="progressbar" aria-label="Game asset loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+   <div id="startupProgressFill"></div>
+  </div>
+  <p id="startupTagline">in this world,balls fight each other huss huss huss</p>
  </div>
- <p id="startupTagline">in this world,balls fight each other huss huss huss</p>
 </div>
 <canvas id="game"></canvas><div id="vignette"></div><div id="hitFlash"></div>
 <div id="awakeningCutscene" aria-hidden="true"><div class="awaken-backdrop-lines"></div><div class="awaken-flash"></div><div class="awaken-content"><div class="awaken-kicker">CURSED ENERGY SURGE</div><div id="awakenCutsceneName">AWAKENING</div><div id="awakenCutsceneSubtitle">LIMIT BREAK</div><div class="awaken-rule"></div></div><div id="vesselAwakeningDialogue" class="vessel-awakening-dialogue">You're such an annoying brat...</div><div id="gojoAwakeningDialogueTop" class="gojo-awakening-dialogue"><span>LET'S</span><span>GET</span></div><div id="gojoAwakeningDialogueBottom" class="gojo-awakening-dialogue">...A
@@ -13927,17 +13930,30 @@ function startJJSAssetPreloader(){
   for(const [label,task] of textureTasks){
    await tracked(label,()=>runDuringIdle(task));
   }
-  fill.style.width='100%';progress.setAttribute('aria-valuenow','100');
-  await new Promise(resolve=>setTimeout(resolve,240));
+ const fadeLoaderAway=()=>{
+  if(!screen||!screen.isConnected)return;
+  let removed=false;
+  const remove=()=>{
+   if(removed)return;removed=true;
+   screen.removeEventListener('transitionend',onFadeEnd);
+   if(screen.isConnected)screen.remove();
+  };
+  const onFadeEnd=event=>{
+   if(event.target===screen&&event.propertyName==='opacity')remove();
+  };
+  screen.addEventListener('transitionend',onFadeEnd);
+  screen.classList.add('finished');
+  // Fallback for browsers that suppress transitionend (e.g. background tabs).
+  setTimeout(remove,1100);
+ };
+   fill.style.width='100%';progress.setAttribute('aria-valuenow','100');
+  await new Promise(resolve=>setTimeout(resolve,320));
   window.__jjsAssetsReady=true;
-  if(screen){
-   screen.classList.add('finished');
-   setTimeout(()=>{if(screen.isConnected)screen.remove()},420);
-  }
+  requestAnimationFrame(()=>requestAnimationFrame(fadeLoaderAway));
  })().catch(error=>{
   console.error('Startup asset loading failed; allowing the game to continue:',error);
   window.__jjsAssetsReady=true;
-  if(screen){screen.classList.add('finished');setTimeout(()=>{if(screen.isConnected)screen.remove()},420)}
+  requestAnimationFrame(()=>requestAnimationFrame(fadeLoaderAway));
  });
 }
 startJJSAssetPreloader();
