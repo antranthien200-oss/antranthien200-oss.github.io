@@ -2883,24 +2883,26 @@ html.manual-screen-rotated #menu .menu-selected{
  overflow:hidden;
 }
 #startupLogo{
- position:absolute;left:41.9319%;top:24.416%;
+ position:absolute;left:50%;top:24.416%;
  width:16.136%;height:auto;aspect-ratio:1;
- object-fit:cover;transform:none;
+ object-fit:cover;transform:translateX(-50%);
  border-radius:8.4%;
  image-rendering:pixelated;
  background:#111820;
 }
 #startupTitle{
- position:absolute;left:0;top:55.0814%;
+ position:absolute;left:50%;top:55.0814%;
  width:100%;height:6.99%;
+ transform:translateX(-50%);
  margin:0;color:#fff;text-align:center;white-space:nowrap;
  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
  font-size:min(3.3135vw,5.8907vh);
  font-weight:700;line-height:1.185;letter-spacing:0;
 }
 #startupProgress{
- position:absolute;left:13.0976%;top:69.0906%;
+ position:absolute;left:50%;top:69.0906%;
  width:73.8027%;height:1.2963%;
+ transform:translateX(-50%);
  overflow:hidden;background:rgba(255,255,255,.19);
  border-radius:999px;
 }
@@ -2910,8 +2912,9 @@ html.manual-screen-rotated #menu .menu-selected{
  transition:none;
 }
 #startupTagline{
- position:absolute;left:32.3198%;top:94.0843%;
+ position:absolute;left:50%;top:94.0843%;
  width:35.3605%;height:2.9055%;
+ transform:translateX(-50%);
  margin:0;color:#fff;text-align:center;
  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
  font-size:min(1.3681vw,2.4319vh);
@@ -2945,14 +2948,14 @@ CRAZY.</div></div>
       <div class="fighter-name" id="pName">THE HONORED ONE</div><div class="fighter-sub">PLAYER 01 · YOU</div>
       <div class="health-track"><div class="health-fill" id="pHealth"></div></div>
       <div class="meter-track"><div class="meter-fill" id="pMeter"></div></div>
-      <div class="stats"><span id="pHpText">100 / 100</span><span id="pState">READY</span></div>
+      <div class="stats"><span id="pHpText">150 / 150</span><span id="pState">READY</span></div>
     </div>
     <div id="roundLabel">CITY BRAWL · 1 VS 1</div>
     <div class="fighter-card enemy">
       <div class="fighter-name" id="eName">VESSEL</div><div class="fighter-sub">CPU OPPONENT · LV. 01</div>
       <div class="health-track"><div class="health-fill" id="eHealth"></div></div>
       <div class="meter-track"><div class="meter-fill" id="eMeter"></div></div>
-      <div class="stats"><span id="eHpText">100 / 100</span><span id="eState">FIGHTING</span></div>
+      <div class="stats"><span id="eHpText">150 / 150</span><span id="eState">FIGHTING</span></div>
     </div>
   </div>
   <div id="comboDisplay" aria-live="polite" aria-atomic="true"><span class="combo-count" id="comboCount">2</span><span class="combo-label" id="comboLabel">HIT COMBO</span></div>
@@ -3159,36 +3162,36 @@ canvas.addEventListener('pointermove',e=>{const p=screenPointToGame(e.clientX,e.
 canvas.addEventListener('mousedown',e=>{if(e.button===0){const p=screenPointToGame(e.clientX,e.clientY);mouse.x=p.x;mouse.y=p.y;mouse.down=true;mouse.pending=true;mouse.buffer=.72}});addEventListener('mouseup',e=>{if(e.button===0)mouse.down=false});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 const CHARS={
- honored:{name:'THE HONORED ONE',desc:'Satoru Gojo. Use Blue, Red, and Purple to control space, then Flash Step behind your opponent. Awakening: Six Eyes.',color:'#318bff',hair:'#d8ecff',coat:'#123c79',accent:'#50baff',skin:'#f1c7a9',hp:100,
+ honored:{name:'THE HONORED ONE',desc:'Satoru Gojo. Use Blue, Red, and Purple to control space, then Flash Step behind your opponent. Awakening: Six Eyes.',color:'#318bff',hair:'#d8ecff',coat:'#123c79',accent:'#50baff',skin:'#f1c7a9',hp:150,
   moves:[['LAPSE BLUE','Create a small Blue sphere that pulls a foe in before a 360° spin slap'],['REVERSAL RED','A repulsive orb that explodes on impact'],['RAPID PUNCHES','A spinning kick into a long punch barrage'],['TWOFOLD COUNTER','Counter an incoming hit with a quick yellow cursed punch, then a stronger follow-up punch']],
   awakeMoves:[['LAPSE BLUE MAX','Controllable vortex that pulls and damages nearby enemies'],['REVERSAL RED MAX','Charged, piercing repulsion blast'],['HOLLOW PURPLE','A devastating imaginary-mass projectile'],['INFINITE VOID','Domain expansion that stuns trapped enemies']],
   special:'LIMITLESS',specialDesc:'Instantly moves behind the opponent, facing the same direction.',awakeSpecial:'LIMITLESS',awakeSpecialDesc:'Instantly moves behind the opponent; G+R still triggers the 0.2-second domain variant.',awakening:'SIX EYES',awakeName:'SIX EYES'},
- vessel:{name:'VESSEL',desc:'Yuji Itadori. A close-range combo fighter with delayed cursed energy, counters, and Black Flash. Awakening: King of Curses (Sukuna).',color:'#f05d76',hair:'#ff879e',coat:'#511b31',accent:'#ff496b',skin:'#c98968',hp:85,
+ vessel:{name:'VESSEL',desc:'Yuji Itadori. A close-range combo fighter with delayed cursed energy, counters, and Black Flash. Awakening: King of Curses (Sukuna).',color:'#f05d76',hair:'#ff879e',coat:'#511b31',accent:'#ff496b',skin:'#c98968',hp:150,
   moves:[['CURSED STRIKES','A sliding flurry of punches ending in a kick'],['CRUSHING BLOW','Grab, slam twice, then launch; shockwave on miss'],['DIVERGENT FIST','A wind-up punch with a timed mid-swing input for Black Flash'],['MANJI BLOCK','Block an incoming hit, then punch the attacker back']],
   awakeMoves:[['DISMANTLE','Wind up, thrust forward, grab a target, then unleash varied slashes that stun and launch them'],['OPEN','Summon fire and launch a flame arrow'],['RUSH','Explosive dash, one-hand head carry, brutal throw, aerial chase, and ground slam'],['MALEVOLENT SHRINE','Domain expansion with repeated sure-hit slashes']],
   special:'COMBAT INSTINCTS',specialDesc:'Instantly cancel your active skill and gain 10% awakening meter. 15s cooldown.',awakeSpecial:'CLEAVE COUNTER',awakeSpecialDesc:'Counter a nearby melee hit, grab the attacker, unleash a rapid slash flurry, then throw them away.',awakening:'KING OF CURSES',awakeName:'KING OF CURSES'},
- restless:{name:'RESTLESS GAMBLER',desc:'Kinji Hakari. Use shutter doors, steel balls, and heavy cursed-energy attacks. Awakening: Idle Death Gamble; hit Jackpot for the immortal rushdown form.',color:'#35cf78',hair:'#8cffb1',coat:'#155a36',accent:'#51e98d',skin:'#e0b49b',hp:100,
+ restless:{name:'RESTLESS GAMBLER',desc:'Kinji Hakari. Use shutter doors, steel balls, and heavy cursed-energy attacks. Awakening: Idle Death Gamble; hit Jackpot for the immortal rushdown form.',color:'#35cf78',hair:'#8cffb1',coat:'#155a36',accent:'#51e98d',skin:'#e0b49b',hp:150,
   moves:[['RESERVE BALLS','A fast steel-ball projectile; ricochets off walls'],['SHUTTER DOORS','Trap and briefly stun an enemy with doors'],['ROUGH ENERGY','A charged unblockable punch; aerial stomp variant'],['FEVER BREAKER','Kick the target, then dropkick them through shutter doors']],
   awakeMoves:[['LUCKY VOLLEY','A mobile punch barrage ending in an unblockable swipe'],['LUCKY RUSHDOWN','Long forward run into a leg grab and throw'],['OVERWHELMING LUCK','A rushing multi-hit combo with an airborne juggle'],['ENERGY SURGE','A short dash punch followed by an aerial kick']],
   special:'DOOR GUARD',specialDesc:'Raise shutter doors to counter melee for 0.6 seconds; projectiles break the doors.',awakeSpecial:'RHYTHM',awakeSpecialDesc:'Dance to build a permanent stackable speed boost and accelerate cooldowns.',awakening:'IDLE DEATH GAMBLE',awakeName:'JACKPOT'},
- ten:{name:'TEN SHADOWS',desc:'Megumi Fushiguro. Summon and command shikigami with Rabbit Escape, Nue, Toad and Divine Dog. Awakening: Insanity.',color:'#171923',hair:'#090b11',coat:'#12151f',accent:'#565b6d',skin:'#e0bea8',hp:85,
+ ten:{name:'TEN SHADOWS',desc:'Megumi Fushiguro. Summon and command shikigami with Rabbit Escape, Nue, Toad and Divine Dog. Awakening: Insanity.',color:'#171923',hair:'#090b11',coat:'#12151f',accent:'#565b6d',skin:'#e0bea8',hp:150,
   moves:[['RABBIT ESCAPE','A swarm of rabbits traps a target and chips them for 14 damage'],['NUE','A winged shikigami dives toward your aim; Special lets you ride it'],['TOAD','A frog catches a target with its tongue and pulls them in'],['DIVINE DOG: TOTALITY','Summon the dog, then command three tracking bites']],
   awakeMoves:[['MAX ELEPHANT','Mark an area and crush it with a falling elephant'],['GREAT SERPENT','A giant serpent grabs and poisons a target for 10 seconds'],['SHADOW SWARM','Two shadow clones rush in before a heavy bat strike'],['MAHORAGA','Hold the three-second ritual to summon the Divine General']],
   special:'LURKING SHADOW',specialDesc:'Sink into your shadow for 1.15 seconds and move faster; Special or M1 exits.',awakeSpecial:'LURKING SHADOW',awakeSpecialDesc:'The same shadow movement and item storage.',awakening:'INSANITY',awakeName:'INSANITY'},
- perfection:{name:'PERFECTION',desc:'Mahito. Reshape your limbs, attack the shape of the soul, and unleash transfigured bodies. Awakening: Essence of the Soul.',color:'#9f4bdd',hair:'#d4a0ff',coat:'#532477',accent:'#b55bfa',skin:'#d5a992',hp:100,
+ perfection:{name:'PERFECTION',desc:'Mahito. Reshape your limbs, attack the shape of the soul, and unleash transfigured bodies. Awakening: Essence of the Soul.',color:'#9f4bdd',hair:'#d4a0ff',coat:'#532477',accent:'#b55bfa',skin:'#d5a992',hp:150,
   moves:[['STOCKPILE','Swing two transfigured-human hammers'],['SOUL FIRE','Morph your arm into a gun and fire three shots'],['FOCUS STRIKE','A heavy cursed-energy punch'],['BODY REPEL','Send a grotesque amalgamation charging forward']],
   awakeMoves:[['IDLE TRANSFIGURATION','Grab and reshape the target’s soul'],['BODY DISFIGURE','Rapid close-range body-warping slashes'],['SPIKE WRATH','Raise a fan of spikes from the ground'],['EMBODIMENT OF SELF PERFECTION','Expand a soul-warping domain around you']],
   special:'SELF-TRANSFIGURATION',specialDesc:'Cycle your arm between normal, blade, and club forms.',awakeSpecial:'SELF-TRANSFIGURATION',awakeSpecialDesc:'Cycle arm form to alter attacks.',awakening:'ESSENCE OF THE SOUL',awakeName:'ESSENCE OF THE SOUL'},
- todo:{name:'SWITCHER',desc:'Aoi Todo. Chain brutal close-range strikes and swap positions with Boogie Woogie. Awakening: False Memories.',color:'#e78a29',hair:'#ffc47f',coat:'#854010',accent:'#ff9b36',skin:'#b98267',hp:110,
+ todo:{name:'SWITCHER',desc:'Aoi Todo. Chain brutal close-range strikes and swap positions with Boogie Woogie. Awakening: False Memories.',color:'#e78a29',hair:'#ffc47f',coat:'#854010',accent:'#ff9b36',skin:'#b98267',hp:150,
   moves:[['SWIFT KICK','Spin into a kick, grab the target, and throw them'],['BRUTE FORCE','Charge a powerful punch that launches the target'],['PEBBLE THROW','Kick a stone up and fire it forward'],['ELBOW DROP','Uppercut the target, then dive down for a slam']],
   awakeMoves:[["IDOL'S DEBUT",'Launch the target into a heavy partner-assisted kick'],['CLIMAX JUMPING','Rush forward with a long barrage and upward finisher'],['DREAMS','Counter an incoming attack and retaliate'],['BROTHERS','A high-risk counter with a devastating finish']],
   special:'BOOGIE WOOGIE',specialDesc:'Clap and switch positions with the target you are aiming at.',awakeSpecial:'BOOGIE WOOGIE',awakeSpecialDesc:'A faster position swap.',awakening:'FALSE MEMORIES',awakeName:'FALSE MEMORIES'},
- yuta:{name:'CURSED PARTNER',desc:'Yuta Okkotsu and Rika Orimoto. Katana strings, cursed-energy counters, Rika assists and the True Love domain.',color:'#e65ca8',hair:'#ffc5e7',coat:'#7d2856',accent:'#ff78c5',skin:'#e8c1a9',hp:90,
+ yuta:{name:'CURSED PARTNER',desc:'Yuta Okkotsu and Rika Orimoto. Katana strings, cursed-energy counters, Rika assists and the True Love domain.',color:'#e65ca8',hair:'#ffc5e7',coat:'#7d2856',accent:'#ff78c5',skin:'#e8c1a9',hp:150,
   moves:[['SEVERING PATH','Slide forward with a katana sweep and a three-hit follow-up'],['RESOLUTE SLASH','Vanish and reappear with an unblockable aimed slash'],['OUTBURST','Cursed-energy katana burst; parries melee and absorbs projectiles'],['SECOND WIND','Rush forward and grab-slam; a first miss grants one retry']],
   awakeMoves:[['ELBOW RUSH','Yuta and Rika rush together with a multi-hit finisher'],['COPY: CURSED SPEECH','Use a stored copied technique; cycle the Copy Wheel with G'],['ENERGY RIPPLE','Drive the katana into the floor and blast enemies away'],['AUTHENTIC MUTUAL LOVE','Open the katana domain; land four direct sword hits to unlock Jacob’s Ladder']],
   special:'RIKA',specialDesc:'Summon Rika. Press again to switch between Yuta and Rika’s moves; double-tap to dismiss.',awakeSpecial:'RIKA',awakeSpecialDesc:'Rika remains fully manifested during True Love.',awakening:'TRUE LOVE',awakeName:'TRUE LOVE'},
- trashman:{name:'TRASH MAN',desc:'A walking garbage disaster. Throw cans, dash with a garbage-loaded punch, drop giant bins, and turn both fists into mini trash cans. Awakening: STOP THROWING TRASH CAN.',color:'#9aa3a5',hair:'#6f777a',coat:'#3a4549',accent:'#a6d0a0',skin:'#a6a8a1',hp:105,moves:[['TRASH CAN TOSS','Throw a trash can straight toward your pointer'],['GARBAGE PUNCH','Dash with a garbage-filled fist'],['GIANT BIN DROP','Drop a huge trash can a short distance ahead'],['CAN-FIST BARRAGE','Turn both hands into tiny trash cans and punch nonstop']],awakeMoves:[['FLYING DUMPSTER','Summon a trash can that rockets toward your pointer'],['TOXIC STENCH','Create a stinky damage zone'],['TRASH ERUPTION','Continuously fire garbage from your body'],['DOMAIN EXPANSION: LANDFILL','Create a dump arena with a reusable golden trash can']],special:'TRASH SWAP',specialDesc:'A timed counter: swap with a trash can and appear behind the attacker just before a hit lands.',awakeSpecial:'TRASH SWAP',awakeSpecialDesc:'The same trash-can substitution counter.',awakening:'STOP THROWING TRASH CAN',awakeName:'TRASH STORM'},
- choso:{name:'BLOOD MANIPULATOR',desc:'Choso. Shape blood into beams, blades, explosions, and a Convergence arsenal. Awakening: Duty as a Brother.',color:'#d9bec0',hair:'#17151a',coat:'#31252c',accent:'#b82e45',skin:'#c68c76',hp:100,
+ trashman:{name:'TRASH MAN',desc:'A walking garbage disaster. Throw cans, dash with a garbage-loaded punch, drop giant bins, and turn both fists into mini trash cans. Awakening: STOP THROWING TRASH CAN.',color:'#9aa3a5',hair:'#6f777a',coat:'#3a4549',accent:'#a6d0a0',skin:'#a6a8a1',hp:150,moves:[['TRASH CAN TOSS','Throw a trash can straight toward your pointer'],['GARBAGE PUNCH','Dash with a garbage-filled fist'],['GIANT BIN DROP','Drop a huge trash can a short distance ahead'],['CAN-FIST BARRAGE','Turn both hands into tiny trash cans and punch nonstop']],awakeMoves:[['FLYING DUMPSTER','Summon a trash can that rockets toward your pointer'],['TOXIC STENCH','Create a stinky damage zone'],['TRASH ERUPTION','Continuously fire garbage from your body'],['DOMAIN EXPANSION: LANDFILL','Create a dump arena with a reusable golden trash can']],special:'TRASH SWAP',specialDesc:'A timed counter: swap with a trash can and appear behind the attacker just before a hit lands.',awakeSpecial:'TRASH SWAP',awakeSpecialDesc:'The same trash-can substitution counter.',awakening:'STOP THROWING TRASH CAN',awakeName:'TRASH STORM'},
+ choso:{name:'BLOOD MANIPULATOR',desc:'Choso. Shape blood into beams, blades, explosions, and a Convergence arsenal. Awakening: Duty as a Brother.',color:'#d9bec0',hair:'#17151a',coat:'#31252c',accent:'#b82e45',skin:'#c68c76',hp:150,
   moves:[['PIERCING BLOOD','Compress blood and fire a razor-thin beam'],['FLOWING RED SCALE','Boost your body and rush through a combo'],['SUPERNOVA','Counter melee attacks or use an orb for a blood bomb'],['BLOOD EDGE','Create blood blades, impale, and slam the target']],
   awakeMoves:[['SLICING EXORCISM','Fire a powerful pressurized stream of blood'],['WING KING','Rush with a flurry and pull the target in'],['BLOOD RAIN','Create a blood sphere and rain projectiles'],['PLASMA WAVE','Build blood orbs and unleash a huge blast']],
   special:'CONVERGENCE',specialDesc:'Condense four blood orbs to empower your techniques.',awakeSpecial:'CONVERGENCE',awakeSpecialDesc:'Command your stored blood orbs.',awakening:'DUTY AS A BROTHER',awakeName:'DUTY AS A BROTHER'}
