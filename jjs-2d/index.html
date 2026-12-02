@@ -12071,6 +12071,7 @@ function drawDomainArenaContent(f){
  }
  ctx.drawImage(cache.canvas,0,0,W,H);
  ctx.restore();
+ const voidCoreCenterY=H*.5-Math.min(24,H*.025);
  if(type==='void'){
   // Re-mask the aperture and restore its thin inner ring first; the ink
   // splash is composited afterward as the topmost domain-art layer.
@@ -12082,7 +12083,7 @@ function drawDomainArenaContent(f){
   ctx.shadowBlur=0;
   ctx.fillStyle='#000000';
   ctx.beginPath();
-  ctx.arc(W*.5,H*.5,centerRadius,0,Math.PI*2);
+  ctx.arc(W*.5,voidCoreCenterY,centerRadius,0,Math.PI*2);
   ctx.fill();
 
   // Restore the original thin, circular pale-yellow inner smoke ring above
@@ -12090,7 +12091,7 @@ function drawDomainArenaContent(f){
   const innerRing=getGojoVoidYellowSmokeTexture();
   const innerRingSize=centerRadius*2.5;
   ctx.save();
-  ctx.translate(W*.5,H*.5);
+  ctx.translate(W*.5,voidCoreCenterY);
   ctx.rotate(Math.sin((game.time||0)*.006)*.006);
   ctx.globalCompositeOperation='screen';
   ctx.globalAlpha=.98;
@@ -12099,7 +12100,7 @@ function drawDomainArenaContent(f){
   ctx.restore();
  }
  // Render the spinning inner vortex beneath the original white paint/ink splash.
- if(type==='void')drawGojoVoidCoreVortex(W*.5,H*.5,Math.min(W,H)*.155,game.time||0);
+ if(type==='void')drawGojoVoidCoreVortex(W*.5,voidCoreCenterY,Math.min(W,H)*.155,game.time||0);
  if(type==='void'){
   const sharpWhiteInk=getGojoVoidWhiteInkSplashImage();
   if(sharpWhiteInk){
@@ -12127,7 +12128,7 @@ function drawDomainArenaContent(f){
   ctx.shadowBlur=0;
   ctx.fillStyle='#000000';
   ctx.beginPath();
-  ctx.arc(W*.5,H*.5,Math.min(W,H)*.155,0,Math.PI*2);
+  ctx.arc(W*.5,voidCoreCenterY,Math.min(W,H)*.155,0,Math.PI*2);
   ctx.fill();
   ctx.restore();
  }
@@ -12757,6 +12758,7 @@ function getGojoVoidBlueSmokeTopTexture(targetWidth=W,targetHeight=H){
 }
 function drawVoidDomainInterior(cx,cy,r){
  const circleR=Math.min(W,H)*.155;
+ const coreY=cy-Math.min(24,H*.025);
  const time=game.time||0;
  const TAU=Math.PI*2;
  ctx.save();
@@ -12783,7 +12785,7 @@ function drawVoidDomainInterior(cx,cy,r){
  const innerYellowRingDiameter=circleR*2*1.185;
  const outerRingSize=innerYellowRingDiameter*1.75/.62;
  ctx.save();
- ctx.translate(cx,cy);
+ ctx.translate(cx,coreY);
  // Reuse the pre-blurred halo texture; no full-size blur pass on every frame.
  ctx.globalCompositeOperation='screen';
  ctx.globalAlpha=.92;
@@ -12798,7 +12800,7 @@ function drawVoidDomainInterior(cx,cy,r){
  // Restore the cached blue vapor that wraps around both sides of the outer ring.
  const outerRingSideSmoke=getGojoVoidOuterRingSideSmokeTexture(W,H);
  ctx.save();
- ctx.translate(cx+Math.sin(time*.038)*circleR*.012,cy+Math.cos(time*.031)*circleR*.010);
+ ctx.translate(cx+Math.sin(time*.038)*circleR*.012,coreY+Math.cos(time*.031)*circleR*.010);
  ctx.rotate(Math.sin(time*.024)*.003);
  ctx.globalCompositeOperation='screen';
  ctx.globalAlpha=.86;
@@ -12810,7 +12812,7 @@ function drawVoidDomainInterior(cx,cy,r){
  const yellowSmoke=getGojoVoidYellowSmokeTexture();
  const yellowSize=circleR*2.5;
  ctx.save();
- ctx.translate(cx,cy);
+ ctx.translate(cx,coreY);
  ctx.rotate(Math.sin(time*.006)*.006);
  ctx.globalCompositeOperation='screen';
  ctx.globalAlpha=.98;
@@ -12822,7 +12824,7 @@ function drawVoidDomainInterior(cx,cy,r){
  ctx.shadowBlur=0;
  ctx.globalAlpha=1;
  ctx.fillStyle='#000000';
- ctx.beginPath();ctx.arc(cx,cy,circleR,0,TAU);ctx.fill();
+ ctx.beginPath();ctx.arc(cx,coreY,circleR,0,TAU);ctx.fill();
 
  ctx.restore();
 }
