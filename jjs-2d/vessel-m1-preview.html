@@ -12444,9 +12444,9 @@ function getGojoVoidWhiteInkSplashImage(){
   image.onload=()=>{
    if(typeof domainClashFrameCache!=='undefined')domainClashFrameCache.last=-Infinity;
   };
-  image.onerror=()=>console.warn('Gojo Infinite Void original white ink PNG could not load.');
-  // Keep the exact original generated transparent PNG artwork.
-  image.src=new URL('gojo-void-white-ink.png?v=6',document.baseURI).href;
+  image.onerror=()=>console.warn('Gojo Infinite Void original white ink WebP could not load.');
+  // Load the exact uploaded original transparent WebP asset directly; do not preprocess the source.
+  image.src=new URL('original_white_splash_black_removed.webp?v=1',document.baseURI).href;
   gojoVoidWhiteInkSplashImage=image;
  }
  return gojoVoidWhiteInkSplashImage.naturalWidth>0?gojoVoidWhiteInkSplashImage:null;
