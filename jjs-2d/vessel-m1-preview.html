@@ -13871,8 +13871,8 @@ function startJJSAssetPreloader(){
   }
  }
  function runDuringIdle(task){
-  return new Promise(resolve=>{
-   const run=()=>{try{task()}catch(error){throw error}finally{resolve()}};
+  return new Promise((resolve,reject)=>{
+   const run=()=>{try{task();resolve()}catch(error){reject(error)}};
    if(typeof window.requestIdleCallback==='function')window.requestIdleCallback(run,{timeout:350});
    else requestAnimationFrame(()=>setTimeout(run,0));
   });
