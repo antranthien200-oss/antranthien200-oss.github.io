@@ -13887,7 +13887,7 @@ function drawGojoVoidInformationEffect(){
  const fighters=domainFighters();
  const owner=fighters.find(f=>f&&f.char==='honored'&&f.domainType==='void'&&domainIsActive(f));
  if(!owner)return;
- const symbols=['∞','Σx','Δ','π','√','01','∫','λ','x²','+1','÷','≠'];
+ const formulas=['Σx=0','Δt→0','∞','π/2','√x','01·10','∫f dx','λ²','x→0','n!','α+β','∂x','f(x)','lim','E=mc²','x²+y²'];
  ctx.save();
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineCap='round';ctx.lineJoin='round';
  for(let playerIndex=0;playerIndex<fighters.length;playerIndex++){
@@ -13896,42 +13896,42 @@ function drawGojoVoidInformationEffect(){
   const headX=sx(f.x),headY=sy(f.y)-f.jump*3-23;
   const seedText=String(f.onlineSessionId||((f.team||'')+':'+(f.char||'')));
   let seed=0;for(let j=0;j<seedText.length;j++)seed=(seed*33+seedText.charCodeAt(j))%997;
-  for(let i=0;i<symbols.length;i++){
-   const phase=(game.time*.88+i/symbols.length+seed*.0017)%1;
-   // Give every stream its own entry point around the actual head outline.
-   const entryAngle=(i/symbols.length)*Math.PI*2+seed*.006;
-   const endX=headX+Math.cos(entryAngle)*14.2;
-   const endY=headY+Math.sin(entryAngle)*14.2;
-   const flowAngle=entryAngle+Math.PI+(Math.sin(game.time*.55+i*1.9+seed)*.16);
-   const radius=43+(i%4)*7;
-   const startX=headX+Math.cos(flowAngle)*radius;
-   const startY=headY+Math.sin(flowAngle)*radius*.9;
-   const bend=Math.cos(entryAngle+1.1)*12;
-   const bendY=Math.sin(entryAngle+1.1)*10;
-   const controlX=(startX+endX)*.5+bend;
+  const count=formulas.length;
+  for(let i=0;i<count;i++){
+   const spread=i/Math.max(1,count-1);
+   const entryAngle=Math.PI+spread*Math.PI+(Math.sin(seed*.013+i*2.1)*.055);
+   const endX=headX+Math.cos(entryAngle)*13.6;
+   const endY=headY+Math.sin(entryAngle)*13.2;
+   const radius=48+(i%4)*7+Math.sin(i*2.7+seed)*3;
+   const startX=headX+Math.cos(entryAngle+Math.sin(i*1.8+seed)*.11)*radius;
+   const startY=headY+Math.sin(entryAngle)*radius*.88-5-(i%3)*3;
+   const phase=(game.time*.58+i/count+seed*.0017)%1;
+   const bendX=Math.sin(entryAngle*1.7+i*.7)*11;
+   const bendY=-7+Math.cos(i*1.3+seed)*5;
+   const controlX=(startX+endX)*.5+bendX;
    const controlY=(startY+endY)*.5+bendY;
    const pointAt=t=>{
     const inv=1-t;
     return {x:inv*inv*startX+2*inv*t*controlX+t*t*endX,y:inv*inv*startY+2*inv*t*controlY+t*t*endY};
    };
-   const p=pointAt(phase),tail=pointAt(Math.max(0,phase-.17));
-   const fade=Math.min(1,phase*5,(1-phase)*6);
-   const alpha=.24+.64*fade;
+   const p=pointAt(phase),tail=pointAt(Math.max(0,phase-.105));
+   const fade=Math.min(1,phase*4.5,(1-phase)*5.5);
+   const alpha=.18+.72*fade;
    ctx.save();
-   ctx.globalAlpha=alpha*.78;
-   ctx.strokeStyle='rgba(246,250,255,.92)';
-   ctx.lineWidth=.75;
-   ctx.shadowBlur=isMobileDevice?0:3;
+   ctx.globalAlpha=alpha*.58;
+   ctx.strokeStyle='rgba(247,250,255,.95)';
+   ctx.lineWidth=.65;
+   ctx.shadowBlur=isMobileDevice?0:2;
    ctx.shadowColor='#ffffff';
    ctx.beginPath();ctx.moveTo(tail.x,tail.y);ctx.quadraticCurveTo(controlX,controlY,p.x,p.y);ctx.stroke();
    ctx.globalAlpha=alpha;
    ctx.fillStyle='#ffffff';
-   ctx.font='bold '+(7+(i%3===0?1:0))+'px ui-monospace,monospace';
-   ctx.shadowBlur=isMobileDevice?0:3;
-   ctx.shadowColor='#eaf2ff';
+   ctx.font='700 '+(6.5+(i%4)*.45)+'px ui-monospace,monospace';
+   ctx.shadowBlur=isMobileDevice?0:2;
+   ctx.shadowColor='#f4f7ff';
    ctx.translate(p.x,p.y);
-   ctx.rotate(Math.atan2(endY-p.y,endX-p.x)*.28);
-   ctx.fillText(symbols[i],0,0);
+   ctx.rotate(Math.sin(game.time*1.25+i*1.7+seed)*.13+(Math.PI+entryAngle)*.035);
+   ctx.fillText(formulas[i],0,0);
    ctx.restore();
   }
  }
