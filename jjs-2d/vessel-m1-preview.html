@@ -11978,61 +11978,66 @@ function getGojoVoidCoreVortexTexture(){
  const textureCtx=texture.getContext('2d');if(!textureCtx)return texture;
  const image=textureCtx.createImageData(size,size);
  const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
+ const makeNoiseGrid=(cells,seed)=>{
+  const side=cells+1,data=new Float32Array(side*side);
+  for(let y=0;y<side;y++)for(let x=0;x<side;x++){
+   let n=(x*374761393+y*668265263+seed*1442695041)|0;
+   n=Math.imul(n^(n>>>13),1274126177);n^=n>>>16;
+   data[y*side+x]=(n>>>0)/4294967295;
+  }
+  return {side,cells,data};
+ };
+ const grids=[makeNoiseGrid(4,17),makeNoiseGrid(9,31),makeNoiseGrid(19,53),makeNoiseGrid(39,79)];
+ const sample=(grid,x,y)=>{
+  const px=x/size*grid.cells,py=y/size*grid.cells;
+  const ix=Math.min(grid.cells-1,Math.max(0,Math.floor(px)));
+  const iy=Math.min(grid.cells-1,Math.max(0,Math.floor(py)));
+  const tx=smooth(0,1,px-ix),ty=smooth(0,1,py-iy),s=grid.side,d=grid.data;
+  const a=d[iy*s+ix],b=d[iy*s+ix+1],c=d[(iy+1)*s+ix],e=d[(iy+1)*s+ix+1];
+  const top=a+(b-a)*tx,bottom=c+(e-c)*tx;
+  return top+(bottom-top)*ty;
+ };
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
   const dx=x-cx,dy=y-cy,distPx=Math.hypot(dx,dy);
-  // The texture maps to a 1.45x core radius. Keep all grey pixels outside
-  // the pure-black aperture, leaving the aperture itself completely untouched.
   const radial=distPx/256*1.45;
-  const band=smooth(.965,1.055,radial)*(1-smooth(1.335,1.435,radial));
-  if(band<=.002)continue;
+  // A broad, soft annulus sits outside the aperture. Its edges are irregularly
+  // feathered by the noise field rather than drawn as separate curved lines.
+  if(radial<.91||radial>1.49)continue;
   const angle=Math.atan2(dy,dx);
-  const flow=.5+.5*Math.sin(angle*5.0+(radial-1.18)*18.5);
-  const folds=.5+.5*Math.sin(angle*9.0-(radial-1.18)*31.0);
-  const cloudy=.76+.14*Math.sin(angle*3.0+radial*13.0)+.10*Math.cos(angle*7.0-radial*19.0);
-  const density=Math.max(0,Math.min(1,band*cloudy*(.79+.16*flow+.08*folds)));
+  // Rotate the sampled cloud field progressively around the center to create
+  // a continuous inward-flowing spiral, then distort it with low-frequency turbulence.
+  const warpedAngle=angle+(1.42-radial)*2.35+
+   Math.sin(angle*2.1+radial*6.4)*.085+
+   Math.cos(angle*3.2-radial*8.1)*.045;
+  const warpedRadius=radial+.026*Math.sin(angle*3.1+radial*8.7)+
+   .014*Math.cos(angle*5.2-radial*11.3);
+  const sampleRadius=warpedRadius/1.45*size*.5;
+  const sampleX=cx+Math.cos(warpedAngle)*sampleRadius;
+  const sampleY=cy+Math.sin(warpedAngle)*sampleRadius;
+  const broad=sample(grids[0],sampleX,sampleY);
+  const medium=sample(grids[1],sampleX,sampleY);
+  const detail=sample(grids[2],sampleX,sampleY);
+  const fine=sample(grids[3],sampleX,sampleY);
+  const field=broad*.48+medium*.29+detail*.16+fine*.07;
+  const cloud=smooth(.34,.69,field);
+  const innerEdge=smooth(.965,1.075,radial);
+  const outerEdge=1-smooth(1.335,1.475,radial);
+  const envelope=innerEdge*outerEdge;
+  if(envelope<.006)continue;
+  const softMass=.20+cloud*.76;
+  const density=envelope*softMass;
   if(density<.008)continue;
-  const silver=Math.max(0,Math.min(1,.43+.30*flow+.18*folds+(1-Math.abs(radial-1.18)/.255)*.12));
+  // Keep the palette silver-grey; subtle tonal shifts come from cloud density,
+  // not outlines, separate strands, or hard highlights.
+  const tone=Math.max(0,Math.min(1,.22+broad*.30+medium*.23+detail*.13+
+   (1-Math.abs(radial-1.19)/.28)*.12));
   const i=(y*size+x)*4;
-  image.data[i]=Math.round(116+silver*105);
-  image.data[i+1]=Math.round(122+silver*106);
-  image.data[i+2]=Math.round(129+silver*108);
-  image.data[i+3]=Math.round(255*density*.95);
+  image.data[i]=Math.round(119+tone*88);
+  image.data[i+1]=Math.round(126+tone*89);
+  image.data[i+2]=Math.round(134+tone*91);
+  image.data[i+3]=Math.round(255*density*.76);
  }
  textureCtx.putImageData(image,0,0);
-
- // Layer several curved streams through the annulus to make the smoke read
- // as a slow whirlpool wrapping around the black centre.
- textureCtx.save();
- textureCtx.lineCap='round';textureCtx.lineJoin='round';
- for(let arm=0;arm<5;arm++){
-  textureCtx.beginPath();
-  for(let step=0;step<=190;step++){
-   const t=step/190,radial=1.405-.405*t;
-   const angle=arm*Math.PI*2/5+t*Math.PI*1.12;
-   const rr=radial/1.45*256,x=cx+Math.cos(angle)*rr,y=cy+Math.sin(angle)*rr;
-   if(step===0)textureCtx.moveTo(x,y);else textureCtx.lineTo(x,y);
-  }
-  const stream=textureCtx.createLinearGradient(cx-220,cy-180,cx+220,cy+180);
-  stream.addColorStop(0,'rgba(205,210,216,.10)');
-  stream.addColorStop(.35,'rgba(238,241,244,.82)');
-  stream.addColorStop(.68,'rgba(160,167,175,.54)');
-  stream.addColorStop(1,'rgba(224,228,232,.12)');
-  textureCtx.strokeStyle=stream;textureCtx.lineWidth=13;
-  textureCtx.shadowColor='rgba(220,225,231,.55)';textureCtx.shadowBlur=12;
-  textureCtx.stroke();
- }
- textureCtx.shadowBlur=0;
- for(let arm=0;arm<5;arm++){
-  textureCtx.beginPath();
-  for(let step=0;step<=170;step++){
-   const t=step/170,radial=1.38-.37*t;
-   const angle=arm*Math.PI*2/5+.20+t*Math.PI*1.12;
-   const rr=radial/1.45*256,x=cx+Math.cos(angle)*rr,y=cy+Math.sin(angle)*rr;
-   if(step===0)textureCtx.moveTo(x,y);else textureCtx.lineTo(x,y);
-  }
-  textureCtx.strokeStyle='rgba(246,248,250,.43)';textureCtx.lineWidth=3.5;textureCtx.stroke();
- }
- textureCtx.restore();
  gojoVoidCoreVortexTexture=texture;
  return gojoVoidCoreVortexTexture;
 }
@@ -12040,12 +12045,12 @@ function drawGojoVoidCoreVortex(cx,cy,r,time){
  const texture=getGojoVoidCoreVortexTexture();if(!texture)return;
  ctx.save();
  ctx.translate(cx,cy);
- ctx.rotate(-(Number(time)||0)*.18);
+ ctx.rotate(-(Number(time)||0)*.055);
  const size=r*2.9;
  ctx.globalCompositeOperation='source-over';
- ctx.globalAlpha=.98;
+ ctx.globalAlpha=.96;
  ctx.drawImage(texture,-size*.5,-size*.5,size,size);
- // Redraw the aperture last: it must remain a perfectly solid, pure-black circle.
+ // The aperture is redrawn after the cloudy vortex so its fill remains pure black.
  ctx.globalCompositeOperation='source-over';
  ctx.globalAlpha=1;
  ctx.fillStyle='#000000';
