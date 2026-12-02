@@ -11875,8 +11875,40 @@ function getDomainPopupArtwork(f,stripHeight){
  return cache.canvas;
 }
 
+const gojoVoidCutinWarmState=new WeakMap();
+function warmGojoVoidArenaDuringCutin(f,p){
+ if(!f||f.domainType!=='void'||f.domainWindup<=0||p<.18)return;
+ const scale=isMobileDevice?.68:.82;
+ const key=W+'x'+H+'@'+scale;
+ let state=gojoVoidCutinWarmState.get(f);
+ if(!state||state.key!==key){
+  state={key,stage:0};
+  gojoVoidCutinWarmState.set(f,state);
+ }
+ // Spread expensive first-use work across the visible cut-in instead of
+ // letting the first active-domain frame build everything at once.
+ if(state.stage<1&&p>=.18){
+  getGojoVoidWhiteInkSplashImage();
+  getGojoVoidCoreVortexTexture();
+  state.stage=1;
+ }
+ if(state.stage<2&&p>=.34){
+  getGojoVoidBlueSmokeTopTexture(W,H);
+  getGojoVoidOuterRingSideSmokeTexture(W,H);
+  state.stage=2;
+ }
+ if(state.stage<3&&p>=.52){
+  prewarmGojoVoidArenaCache(f);
+  const cache=domainFrameCache.get(f);
+  if(cache&&cache.type==='void'&&cache.width===W&&cache.height===H&&cache.scale===scale&&cache.last!==-Infinity){
+   state.stage=3;
+  }
+ }
+}
+
 function drawDomainHandsignCutin(f,p,accent){
  const t=clamp(p,0,1),cx=W*.5,cy=H*.465;
+ warmGojoVoidArenaDuringCutin(f,t);
  const theme=getFighterTheme(f),compact=W/H<1.15,wide=W/H>2;
  const enter=clamp(t/.18,0,1),enterEase=enter*enter*(3-2*enter);
  const exit=clamp((t-.82)/.18,0,1),fold=exit*exit*(3-2*exit);
