@@ -11956,6 +11956,7 @@ function drawDomainArenaContent(f){
    ctx.restore();
   }
  }
+ if(type==='void')drawGojoVoidCoreVortex(W*.5,H*.5,Math.min(W,H)*.155,game.time||0);
  // Keep the Gojo timer above the white ink layer. Other HUD is drawn later
  // by the normal gameplay/UI passes, after this domain background pass.
  if(type==='void')drawDomainTimerHud(f,type);
@@ -11969,6 +11970,82 @@ function domainGlow(cx,cy,r,color,alpha=.4){
  const g=ctx.createRadialGradient(cx,cy,2,cx,cy,r);g.addColorStop(0,solid);g.addColorStop(.42,solid+'66');g.addColorStop(1,solid+'00');
  ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=g;ctx.fillRect(cx-r,cy-r,r*2,r*2);ctx.restore();
 }
+let gojoVoidCoreVortexTexture=null;
+function getGojoVoidCoreVortexTexture(){
+ if(gojoVoidCoreVortexTexture)return gojoVoidCoreVortexTexture;
+ const size=512,cx=size*.5,cy=size*.5,r=size*.485;
+ const canvas=document.createElement('canvas');canvas.width=size;canvas.height=size;
+ const vortexCtx=canvas.getContext('2d');if(!vortexCtx)return canvas;
+ const base=vortexCtx.createRadialGradient(cx-r*.12,cy-r*.16,4,cx,cy,r);
+ base.addColorStop(0,'#aeb3b8');
+ base.addColorStop(.18,'#8c9299');
+ base.addColorStop(.42,'#666d74');
+ base.addColorStop(.68,'#454b52');
+ base.addColorStop(.88,'#282d33');
+ base.addColorStop(1,'#171b20');
+ vortexCtx.fillStyle=base;vortexCtx.beginPath();vortexCtx.arc(cx,cy,r,0,Math.PI*2);vortexCtx.fill();
+
+ // Soft, offset silver cloud patches give the core depth without changing its circular edge.
+ const mist=vortexCtx.createRadialGradient(cx-r*.30,cy-r*.31,2,cx-r*.18,cy-r*.18,r*.92);
+ mist.addColorStop(0,'rgba(232,235,238,.48)');
+ mist.addColorStop(.34,'rgba(188,193,198,.20)');
+ mist.addColorStop(1,'rgba(170,176,183,0)');
+ vortexCtx.fillStyle=mist;vortexCtx.fillRect(0,0,size,size);
+
+ // Pale-grey spiral streams bend inward toward a darker central eye.
+ vortexCtx.save();vortexCtx.lineCap='round';vortexCtx.lineJoin='round';
+ for(let arm=0;arm<4;arm++){
+  vortexCtx.beginPath();
+  for(let step=0;step<=190;step++){
+   const t=step/190,radial=7+232*Math.pow(1-t,.88);
+   const angle=arm*Math.PI*.5+t*Math.PI*2.08;
+   const x=cx+Math.cos(angle)*radial,y=cy+Math.sin(angle)*radial;
+   if(step===0)vortexCtx.moveTo(x,y);else vortexCtx.lineTo(x,y);
+  }
+  const sheen=vortexCtx.createLinearGradient(cx-r,cy-r*.2,cx+r,cy+r*.5);
+  sheen.addColorStop(0,'rgba(224,228,232,.08)');
+  sheen.addColorStop(.35,'rgba(226,230,234,.64)');
+  sheen.addColorStop(.72,'rgba(174,180,186,.30)');
+  sheen.addColorStop(1,'rgba(242,244,246,.08)');
+  vortexCtx.strokeStyle=sheen;vortexCtx.lineWidth=17;
+  vortexCtx.shadowColor='rgba(221,226,231,.52)';vortexCtx.shadowBlur=13;
+  vortexCtx.stroke();
+ }
+ vortexCtx.shadowBlur=0;
+ for(let arm=0;arm<4;arm++){
+  vortexCtx.beginPath();
+  for(let step=0;step<=170;step++){
+   const t=step/170,radial=12+226*Math.pow(1-t,.91);
+   const angle=arm*Math.PI*.5+.24+t*Math.PI*2.08;
+   const x=cx+Math.cos(angle)*radial,y=cy+Math.sin(angle)*radial;
+   if(step===0)vortexCtx.moveTo(x,y);else vortexCtx.lineTo(x,y);
+  }
+  vortexCtx.strokeStyle='rgba(238,241,244,.31)';vortexCtx.lineWidth=4.5;vortexCtx.stroke();
+ }
+ vortexCtx.restore();
+
+ // A soft silver whirlpool eye, kept small so the spiral remains the focal point.
+ const eye=vortexCtx.createRadialGradient(cx-5,cy-7,2,cx,cy,58);
+ eye.addColorStop(0,'rgba(48,53,59,.98)');
+ eye.addColorStop(.27,'rgba(91,97,104,.86)');
+ eye.addColorStop(.62,'rgba(179,184,190,.48)');
+ eye.addColorStop(1,'rgba(205,210,215,0)');
+ vortexCtx.fillStyle=eye;vortexCtx.beginPath();vortexCtx.arc(cx,cy,60,0,Math.PI*2);vortexCtx.fill();
+ gojoVoidCoreVortexTexture=canvas;
+ return gojoVoidCoreVortexTexture;
+}
+function drawGojoVoidCoreVortex(cx,cy,r,time){
+ const texture=getGojoVoidCoreVortexTexture();if(!texture)return;
+ ctx.save();
+ ctx.translate(cx,cy);
+ ctx.beginPath();ctx.arc(0,0,r*.985,0,Math.PI*2);ctx.clip();
+ ctx.rotate(-(Number(time)||0)*.24);
+ ctx.globalCompositeOperation='source-over';
+ ctx.globalAlpha=1;
+ ctx.drawImage(texture,-r,-r,r*2,r*2);
+ ctx.restore();
+}
+
 let gojoVoidSmokeTextures=null;
 function getGojoVoidSmokeTextures(){
  if(gojoVoidSmokeTextures)return gojoVoidSmokeTextures;
