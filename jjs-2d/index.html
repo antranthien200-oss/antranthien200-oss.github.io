@@ -12098,6 +12098,8 @@ function drawDomainArenaContent(f){
   ctx.restore();
   ctx.restore();
  }
+ // Render the spinning inner vortex beneath the original white paint/ink splash.
+ if(type==='void')drawGojoVoidCoreVortex(W*.5,H*.5,Math.min(W,H)*.155,game.time||0);
  if(type==='void'){
   const sharpWhiteInk=getGojoVoidWhiteInkSplashImage();
   if(sharpWhiteInk){
@@ -12115,7 +12117,20 @@ function drawDomainArenaContent(f){
    ctx.restore();
   }
  }
- if(type==='void')drawGojoVoidCoreVortex(W*.5,H*.5,Math.min(W,H)*.155,game.time||0);
+ if(type==='void'){
+  // Keep the aperture as a perfectly clean black circle above the splash,
+  // while the rotating grey ring itself remains underneath the splash layer.
+  ctx.save();
+  ctx.globalCompositeOperation='source-over';
+  ctx.globalAlpha=1;
+  ctx.filter='none';
+  ctx.shadowBlur=0;
+  ctx.fillStyle='#000000';
+  ctx.beginPath();
+  ctx.arc(W*.5,H*.5,Math.min(W,H)*.155,0,Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+ }
  // Keep the Gojo timer above the white ink layer. Other HUD is drawn later
  // by the normal gameplay/UI passes, after this domain background pass.
  if(type==='void')drawDomainTimerHud(f,type);
@@ -12204,16 +12219,12 @@ function drawGojoVoidCoreVortex(cx,cy,r,time){
  const texture=getGojoVoidCoreVortexTexture();if(!texture)return;
  ctx.save();
  ctx.translate(cx,cy);
- ctx.rotate(-(Number(time)||0)*.055);
+ // Faster continuous counter-clockwise rotation for the inner cloud ring.
+ ctx.rotate(-(Number(time)||0)*.18);
  const size=r*2.9;
  ctx.globalCompositeOperation='source-over';
  ctx.globalAlpha=.96;
  ctx.drawImage(texture,-size*.5,-size*.5,size,size);
- // The aperture is redrawn after the cloudy vortex so its fill remains pure black.
- ctx.globalCompositeOperation='source-over';
- ctx.globalAlpha=1;
- ctx.fillStyle='#000000';
- ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();
  ctx.restore();
 }
 
