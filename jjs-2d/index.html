@@ -2903,8 +2903,8 @@ html.manual-screen-rotated #menu .menu-selected{
  background:#111820;
 }
 #startupTitle{
- position:absolute;left:36.5661%;top:55.0814%;
- width:26.868%;height:6.99%;
+ position:absolute;left:0;top:55.0814%;
+ width:100%;height:6.99%;
  margin:0;color:#fff;text-align:center;white-space:nowrap;
  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
  font-size:min(3.3135vw,5.8907vh);
@@ -2914,12 +2914,12 @@ html.manual-screen-rotated #menu .menu-selected{
  position:absolute;left:13.0976%;top:69.0906%;
  width:73.8027%;height:1.2963%;
  overflow:hidden;background:rgba(255,255,255,.19);
- border-radius:0;
+ border-radius:999px;
 }
 #startupProgressFill{
  width:0%;height:100%;
- background:#fff;border-radius:0;
- transition:width .16s linear;
+ background:#fff;border-radius:999px;
+ transition:none;
 }
 #startupTagline{
  position:absolute;left:32.3198%;top:94.0843%;
@@ -13988,6 +13988,7 @@ function startJJSAssetPreloader(){
  const progress=document.getElementById('startupProgress');
  const objectUrls=[];
  let completed=0;
+ let progressTarget=0,progressCurrent=0,progressAnimationFrame=0,progressLastTimestamp=0;
  const previewKeys=Object.keys(CHARS);
  const textureTasks=[
   ['legacy Gojo cloud texture',()=>getGojoVoidSmokeTextures()],
@@ -14005,10 +14006,30 @@ function startJJSAssetPreloader(){
   }]
  ];
  const total=8+previewKeys.length+textureTasks.length;
+ const animateProgress=timestamp=>{
+  const dt=progressLastTimestamp?Math.min(.05,Math.max(0,(timestamp-progressLastTimestamp)/1000)):1/60;
+  progressLastTimestamp=timestamp;
+  const blend=1-Math.exp(-dt*8.5);
+  progressCurrent+=(progressTarget-progressCurrent)*blend;
+  if(Math.abs(progressTarget-progressCurrent)<.035)progressCurrent=progressTarget;
+  fill.style.width=progressCurrent.toFixed(2)+'%';
+  progress.setAttribute('aria-valuenow',String(Math.round(progressCurrent)));
+  if(progressCurrent!==progressTarget){
+   progressAnimationFrame=requestAnimationFrame(animateProgress);
+  }else{
+   progressAnimationFrame=0;progressLastTimestamp=0;
+  }
+ };
  const paintProgress=()=>{
-  const value=Math.min(100,completed/Math.max(1,total)*100);
-  fill.style.width=value.toFixed(2)+'%';
-  progress.setAttribute('aria-valuenow',String(Math.round(value)));
+  progressTarget=Math.min(100,completed/Math.max(1,total)*100);
+  if(!progressAnimationFrame)progressAnimationFrame=requestAnimationFrame(animateProgress);
+ };
+ const finishProgress=async()=>{
+  progressTarget=100;
+  if(!progressAnimationFrame)progressAnimationFrame=requestAnimationFrame(animateProgress);
+  while(progressAnimationFrame||Math.abs(progressCurrent-100)>=.035){
+   await new Promise(resolve=>requestAnimationFrame(resolve));
+  }
  };
  async function fetchBlob(path){
   const response=await fetch(path,{cache:'force-cache'});
@@ -14118,12 +14139,14 @@ function startJJSAssetPreloader(){
   // Fallback for browsers that suppress transitionend (e.g. background tabs).
   setTimeout(remove,1100);
  };
-   fill.style.width='100%';progress.setAttribute('aria-valuenow','100');
+  await finishProgress();
   await new Promise(resolve=>setTimeout(resolve,320));
   window.__jjsAssetsReady=true;
   requestAnimationFrame(()=>requestAnimationFrame(fadeLoaderAway));
- })().catch(error=>{
+ })().catch(async error=>{
   console.error('Startup asset loading failed; allowing the game to continue:',error);
+  completed=total;paintProgress();
+  await finishProgress();
   window.__jjsAssetsReady=true;
   requestAnimationFrame(()=>requestAnimationFrame(fadeLoaderAway));
  });
