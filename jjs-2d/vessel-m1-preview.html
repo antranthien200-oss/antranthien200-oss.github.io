@@ -5085,7 +5085,7 @@ function leaveOnlineServer(){
 let mapCanvas=null,mapCacheDirty=true;
 const hudSlots=Array.from(document.querySelectorAll('.slot'));
 function resetMatch(){mouse.down=false;mouse.pending=false;mouse.buffer=0;keys.clear();movementKeys.clear();scheduledTasks.length=0;game.cutsceneTimer=0;game.purpleMaxClash=null;if(purpleMaxWhiteOverlay)purpleMaxWhiteOverlay.style.display='none';game.combatNoticeTimer=0;game.playerDeathNotified=false;$('combatNotice').classList.remove('active','ko','death');$('awakeningCutscene').classList.remove('active');player=makeFighter('player',selected,1110,930);if(SUKUNA_PREVIEW_MODE){if(player.char==='honored'){player.awakened=true;player.awakeMode='sixeyes';player.awakeFuel=100;player.awakeFuelDrainRate=0;player.meter=0;player.jackpot=false}else player.meter=100;}const opponents=Object.keys(CHARS).filter(k=>k!==selected);enemy=makeFighter('enemy',opponents[Math.floor(Math.random()*opponents.length)],1510,930);trainingDummy=makeFighter('enemy',selected,1860,1190);trainingDummy.isTrainingDummy=true;trainingDummy.aiDisabled=true;trainingDummy.passiveNpc=true;trainingDummy.hp=260;trainingDummy.maxHp=260;trainingDummy.face=Math.PI;trainingDummy.aiThink=999;game.over=false;game.domainClash=null;domainClashFrameCache.last=-Infinity;updateDomainClashHud();game.enemyRespawn=0;game.kills=0;game.playerHitStreak=0;game.playerHitTimer=0;const comboDisplay=$('comboDisplay');if(comboDisplay){comboDisplay.classList.remove('active','pop','hot');clearComboRanks(comboDisplay)};game.time=0;game.shake=0;game.hitStop=0;particles.length=0;projectiles.length=0;fireZones.length=0;debris.length=0;texts.length=0;doorTraps.length=0;trailStrokes.length=0;destructibles.forEach(o=>{o.alive=true;o.hp=3});staticBuildings.forEach(b=>{b.skillHits=0;b.damageStage=0;b.collapsed=false;b.respawnTimer=0});mapCacheDirty=true;resetTrashCans();resetCityVehicles();player.vehicle=null;camera.x=1300;camera.y=750;game.hudTimer=0;updateHud(true);scheduleGojoVoidPrewarm()}
-function startGame(){stopOnlinePlayerCountPolling();stopOnlineFightAnimation();stopCharacterPreviewAnimation();stopAccessoryPreviewAnimation();updatePauseActionButton();resetMatch();game.started=true;game.paused=false;document.body.classList.add('game-active');document.body.classList.remove('game-paused');$('menu').style.display='none';$('pause').style.display='none';$('hud').style.display='block';showToast('FIGHT!',900)}
+function startGame(){stopOnlinePlayerCountPolling();stopOnlineFightAnimation();stopCharacterPreviewAnimation();stopAccessoryPreviewAnimation();updatePauseActionButton();resetMatch();cancelGojoVoidPrewarm();game.started=true;game.paused=false;document.body.classList.add('game-active');document.body.classList.remove('game-paused');$('menu').style.display='none';$('pause').style.display='none';$('hud').style.display='block';showToast('FIGHT!',900)}
 $('startBtn').onclick=startGame;
 
 function rotateMenuScreen(){
@@ -5225,7 +5225,7 @@ syncMobileControls();
 function updatePauseActionButton(){const button=$('restartBtn');if(!button)return;const label=onlineMode?'RESET CHARACTER':'RESTART MATCH';const textNode=Array.from(button.childNodes).find(node=>node.nodeType===3);if(textNode)textNode.textContent=label;button.setAttribute('aria-label',label)}
 function togglePause(){if(!game.started||game.over)return;updatePauseActionButton();game.paused=!game.paused;document.body.classList.toggle('game-paused',game.paused);if(game.paused){stopMobileJoystick();mouse.pending=false;mouse.buffer=0;if(player){player.block=false;if(player.motion&&player.motion.name==='blockGesture')player.motion=null}} $('pause').style.display=game.paused?'flex':'none';if(typeof scheduleMenuFit==='function')scheduleMenuFit()}
 $('resumeBtn').onclick=togglePause;$('restartBtn').onclick=()=>{if(onlineMode&&onlineRoom){clearHeldInputs();try{onlineRoom.send('player:reset',{});showToast('RESETTING CHARACTER',700)}catch(error){console.warn('Online character reset failed:',error);showToast('RESET FAILED · CHECK CONNECTION',900)}return}resetMatch();game.paused=false;document.body.classList.remove('game-paused');syncMobileControls();$('pause').style.display='none';showToast('ROUND 1',800)};
-$('menuBtn').onclick=()=>{if(onlineMode){leaveOnlineServer();return}game.started=false;game.paused=false;document.body.classList.remove('game-active','game-paused','online-mode');stopMobileJoystick();$('pause').style.display='none';$('hud').style.display='none';$('menu').style.display='flex'};
+$('menuBtn').onclick=()=>{if(onlineMode){leaveOnlineServer();return}game.started=false;game.paused=false;document.body.classList.remove('game-active','game-paused','online-mode');stopMobileJoystick();$('pause').style.display='none';$('hud').style.display='none';$('menu').style.display='flex';scheduleGojoVoidPrewarm()};
 function showToast(){const toast=$('toast');if(toast){toast.textContent='';toast.classList.remove('show')}game.toastTimer=0}function showCombatAnnouncement(message,type='ko'){
  const el=$('combatNotice');if(!el)return;
  const label=String(message);
@@ -12568,7 +12568,17 @@ function drawVoidDomainInterior(cx,cy,r){
  ctx.restore();
 }
 
-let gojoVoidPrewarmQueued=false;
+let gojoVoidPrewarmQueued=false,gojoVoidPrewarmed=false,gojoVoidPrewarmCallback=null,gojoVoidPrewarmUsesIdle=false;
+function cancelGojoVoidPrewarm(){
+ if(gojoVoidPrewarmCallback!==null){
+  if(gojoVoidPrewarmUsesIdle){
+   if(typeof window.cancelIdleCallback==='function')window.cancelIdleCallback(gojoVoidPrewarmCallback);
+  }else clearTimeout(gojoVoidPrewarmCallback);
+ }
+ gojoVoidPrewarmCallback=null;
+ gojoVoidPrewarmUsesIdle=false;
+ gojoVoidPrewarmQueued=false;
+}
 function prewarmGojoVoidArenaCache(f){
  if(!f)return;
  const scratch=document.createElement('canvas');scratch.width=1;scratch.height=1;
@@ -12590,7 +12600,7 @@ function prewarmGojoVoidArenaCache(f){
  }
 }
 function scheduleGojoVoidPrewarm(){
- if(gojoVoidPrewarmQueued)return;
+ if(gojoVoidPrewarmQueued||gojoVoidPrewarmed||game.started)return;
  gojoVoidPrewarmQueued=true;
  const tasks=[
   ()=>getGojoVoidSmokeTextures(),
@@ -12605,17 +12615,27 @@ function scheduleGojoVoidPrewarm(){
   ()=>prewarmGojoVoidArenaCache(player)
  ];
  let index=0;
+ const scheduleNext=runNext=>{
+  gojoVoidPrewarmUsesIdle=typeof window.requestIdleCallback==='function';
+  gojoVoidPrewarmCallback=gojoVoidPrewarmUsesIdle
+   ?window.requestIdleCallback(runNext)
+   :setTimeout(runNext,1200);
+ };
  const runNext=()=>{
+  gojoVoidPrewarmCallback=null;
+  gojoVoidPrewarmUsesIdle=false;
+  // Never perform domain-cache work during live gameplay.
+  if(game.started){gojoVoidPrewarmQueued=false;return;}
   if(index<tasks.length){
    try{tasks[index++]()}catch(error){console.warn('Gojo domain prewarm skipped a task:',error)}
   }
-  if(index<tasks.length){
-   if(typeof window.requestIdleCallback==='function')window.requestIdleCallback(runNext,{timeout:1800});
-   else setTimeout(runNext,180);
-  }else gojoVoidPrewarmQueued=false;
+  if(index<tasks.length)scheduleNext(runNext);
+  else{
+   gojoVoidPrewarmQueued=false;
+   gojoVoidPrewarmed=true;
+  }
  };
- if(typeof window.requestIdleCallback==='function')window.requestIdleCallback(runNext,{timeout:2500});
- else setTimeout(runNext,900);
+ scheduleNext(runNext);
 }
 
 let yujiSmokeCloudSprites=null;
