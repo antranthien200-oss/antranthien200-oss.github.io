@@ -12132,76 +12132,83 @@ function domainGlow(cx,cy,r,color,alpha=.4){
 let gojoVoidCoreVortexTexture=null;
 function getGojoVoidCoreVortexTexture(){
  if(gojoVoidCoreVortexTexture)return gojoVoidCoreVortexTexture;
- const size=512,cx=size*.5,cy=size*.5,r=size*.485;
- const canvas=document.createElement('canvas');canvas.width=size;canvas.height=size;
- const vortexCtx=canvas.getContext('2d');if(!vortexCtx)return canvas;
- const base=vortexCtx.createRadialGradient(cx-r*.12,cy-r*.16,4,cx,cy,r);
- base.addColorStop(0,'#aeb3b8');
- base.addColorStop(.18,'#8c9299');
- base.addColorStop(.42,'#666d74');
- base.addColorStop(.68,'#454b52');
- base.addColorStop(.88,'#282d33');
- base.addColorStop(1,'#171b20');
- vortexCtx.fillStyle=base;vortexCtx.beginPath();vortexCtx.arc(cx,cy,r,0,Math.PI*2);vortexCtx.fill();
+ const size=512,cx=size*.5,cy=size*.5;
+ const texture=document.createElement('canvas');texture.width=size;texture.height=size;
+ const textureCtx=texture.getContext('2d');if(!textureCtx)return texture;
+ const image=textureCtx.createImageData(size,size);
+ const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  const dx=x-cx,dy=y-cy,distPx=Math.hypot(dx,dy);
+  // The texture maps to a 1.45x core radius. Keep all grey pixels outside
+  // the pure-black aperture, leaving the aperture itself completely untouched.
+  const radial=distPx/256*1.45;
+  const band=smooth(.965,1.055,radial)*(1-smooth(1.335,1.435,radial));
+  if(band<=.002)continue;
+  const angle=Math.atan2(dy,dx);
+  const flow=.5+.5*Math.sin(angle*5.0+(radial-1.18)*18.5);
+  const folds=.5+.5*Math.sin(angle*9.0-(radial-1.18)*31.0);
+  const cloudy=.76+.14*Math.sin(angle*3.0+radial*13.0)+.10*Math.cos(angle*7.0-radial*19.0);
+  const density=Math.max(0,Math.min(1,band*cloudy*(.79+.16*flow+.08*folds)));
+  if(density<.008)continue;
+  const silver=Math.max(0,Math.min(1,.43+.30*flow+.18*folds+(1-Math.abs(radial-1.18)/.255)*.12));
+  const i=(y*size+x)*4;
+  image.data[i]=Math.round(116+silver*105);
+  image.data[i+1]=Math.round(122+silver*106);
+  image.data[i+2]=Math.round(129+silver*108);
+  image.data[i+3]=Math.round(255*density*.95);
+ }
+ textureCtx.putImageData(image,0,0);
 
- // Soft, offset silver cloud patches give the core depth without changing its circular edge.
- const mist=vortexCtx.createRadialGradient(cx-r*.30,cy-r*.31,2,cx-r*.18,cy-r*.18,r*.92);
- mist.addColorStop(0,'rgba(232,235,238,.48)');
- mist.addColorStop(.34,'rgba(188,193,198,.20)');
- mist.addColorStop(1,'rgba(170,176,183,0)');
- vortexCtx.fillStyle=mist;vortexCtx.fillRect(0,0,size,size);
-
- // Pale-grey spiral streams bend inward toward a darker central eye.
- vortexCtx.save();vortexCtx.lineCap='round';vortexCtx.lineJoin='round';
- for(let arm=0;arm<4;arm++){
-  vortexCtx.beginPath();
+ // Layer several curved streams through the annulus to make the smoke read
+ // as a slow whirlpool wrapping around the black centre.
+ textureCtx.save();
+ textureCtx.lineCap='round';textureCtx.lineJoin='round';
+ for(let arm=0;arm<5;arm++){
+  textureCtx.beginPath();
   for(let step=0;step<=190;step++){
-   const t=step/190,radial=7+232*Math.pow(1-t,.88);
-   const angle=arm*Math.PI*.5+t*Math.PI*2.08;
-   const x=cx+Math.cos(angle)*radial,y=cy+Math.sin(angle)*radial;
-   if(step===0)vortexCtx.moveTo(x,y);else vortexCtx.lineTo(x,y);
+   const t=step/190,radial=1.405-.405*t;
+   const angle=arm*Math.PI*2/5+t*Math.PI*1.12;
+   const rr=radial/1.45*256,x=cx+Math.cos(angle)*rr,y=cy+Math.sin(angle)*rr;
+   if(step===0)textureCtx.moveTo(x,y);else textureCtx.lineTo(x,y);
   }
-  const sheen=vortexCtx.createLinearGradient(cx-r,cy-r*.2,cx+r,cy+r*.5);
-  sheen.addColorStop(0,'rgba(224,228,232,.08)');
-  sheen.addColorStop(.35,'rgba(226,230,234,.64)');
-  sheen.addColorStop(.72,'rgba(174,180,186,.30)');
-  sheen.addColorStop(1,'rgba(242,244,246,.08)');
-  vortexCtx.strokeStyle=sheen;vortexCtx.lineWidth=17;
-  vortexCtx.shadowColor='rgba(221,226,231,.52)';vortexCtx.shadowBlur=13;
-  vortexCtx.stroke();
+  const stream=textureCtx.createLinearGradient(cx-220,cy-180,cx+220,cy+180);
+  stream.addColorStop(0,'rgba(205,210,216,.10)');
+  stream.addColorStop(.35,'rgba(238,241,244,.82)');
+  stream.addColorStop(.68,'rgba(160,167,175,.54)');
+  stream.addColorStop(1,'rgba(224,228,232,.12)');
+  textureCtx.strokeStyle=stream;textureCtx.lineWidth=13;
+  textureCtx.shadowColor='rgba(220,225,231,.55)';textureCtx.shadowBlur=12;
+  textureCtx.stroke();
  }
- vortexCtx.shadowBlur=0;
- for(let arm=0;arm<4;arm++){
-  vortexCtx.beginPath();
+ textureCtx.shadowBlur=0;
+ for(let arm=0;arm<5;arm++){
+  textureCtx.beginPath();
   for(let step=0;step<=170;step++){
-   const t=step/170,radial=12+226*Math.pow(1-t,.91);
-   const angle=arm*Math.PI*.5+.24+t*Math.PI*2.08;
-   const x=cx+Math.cos(angle)*radial,y=cy+Math.sin(angle)*radial;
-   if(step===0)vortexCtx.moveTo(x,y);else vortexCtx.lineTo(x,y);
+   const t=step/170,radial=1.38-.37*t;
+   const angle=arm*Math.PI*2/5+.20+t*Math.PI*1.12;
+   const rr=radial/1.45*256,x=cx+Math.cos(angle)*rr,y=cy+Math.sin(angle)*rr;
+   if(step===0)textureCtx.moveTo(x,y);else textureCtx.lineTo(x,y);
   }
-  vortexCtx.strokeStyle='rgba(238,241,244,.31)';vortexCtx.lineWidth=4.5;vortexCtx.stroke();
+  textureCtx.strokeStyle='rgba(246,248,250,.43)';textureCtx.lineWidth=3.5;textureCtx.stroke();
  }
- vortexCtx.restore();
-
- // A soft silver whirlpool eye, kept small so the spiral remains the focal point.
- const eye=vortexCtx.createRadialGradient(cx-5,cy-7,2,cx,cy,58);
- eye.addColorStop(0,'rgba(48,53,59,.98)');
- eye.addColorStop(.27,'rgba(91,97,104,.86)');
- eye.addColorStop(.62,'rgba(179,184,190,.48)');
- eye.addColorStop(1,'rgba(205,210,215,0)');
- vortexCtx.fillStyle=eye;vortexCtx.beginPath();vortexCtx.arc(cx,cy,60,0,Math.PI*2);vortexCtx.fill();
- gojoVoidCoreVortexTexture=canvas;
+ textureCtx.restore();
+ gojoVoidCoreVortexTexture=texture;
  return gojoVoidCoreVortexTexture;
 }
 function drawGojoVoidCoreVortex(cx,cy,r,time){
  const texture=getGojoVoidCoreVortexTexture();if(!texture)return;
  ctx.save();
  ctx.translate(cx,cy);
- ctx.beginPath();ctx.arc(0,0,r*.985,0,Math.PI*2);ctx.clip();
- ctx.rotate(-(Number(time)||0)*.24);
+ ctx.rotate(-(Number(time)||0)*.18);
+ const size=r*2.9;
+ ctx.globalCompositeOperation='source-over';
+ ctx.globalAlpha=.98;
+ ctx.drawImage(texture,-size*.5,-size*.5,size,size);
+ // Redraw the aperture last: it must remain a perfectly solid, pure-black circle.
  ctx.globalCompositeOperation='source-over';
  ctx.globalAlpha=1;
- ctx.drawImage(texture,-r,-r,r*2,r*2);
+ ctx.fillStyle='#000000';
+ ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();
  ctx.restore();
 }
 
