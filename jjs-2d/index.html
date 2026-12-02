@@ -14129,6 +14129,7 @@ function startJJSAssetPreloader(){
   // picked up in the same frame that loading completes.
   screen.style.pointerEvents='none';
   screen.style.opacity='1';
+  let fadeCompleted=false;
   if(typeof screen.animate==='function'){
    try{
     const animation=screen.animate(
@@ -14136,11 +14137,12 @@ function startJJSAssetPreloader(){
      {duration:1350,easing:'cubic-bezier(.22,.61,.36,1)',fill:'forwards'}
     );
     await animation.finished;
+    fadeCompleted=true;
    }catch(error){
     console.warn('Startup fade animation was interrupted; using CSS fallback:',error);
    }
   }
-  if(screen.isConnected&&screen.style.opacity!=='0'){
+  if(screen.isConnected&&!fadeCompleted){
    screen.style.transition='none';
    screen.style.opacity='1';
    void screen.offsetWidth;
