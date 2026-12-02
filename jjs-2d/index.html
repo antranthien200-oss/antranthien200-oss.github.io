@@ -2897,10 +2897,11 @@ html.manual-screen-rotated #menu .menu-selected{
 #startupLogo{
  position:absolute;left:50%;top:24.416%;
  width:16.136%;height:auto;aspect-ratio:1;
- object-fit:cover;transform:translateX(-50%);
+ object-fit:cover;object-position:center center;transform:translateX(-50%);
  border-radius:8.4%;
- image-rendering:pixelated;
+ image-rendering:auto;
  background:#111820;
+ box-shadow:0 9px 20px rgba(0,0,0,.36),0 0 0 1px rgba(255,255,255,.14);
 }
 #startupTitle{
  position:absolute;left:50%;top:55.0814%;
@@ -12736,7 +12737,7 @@ function getGojoVoidOuterRingSideSmokeTexture(targetWidth=W,targetHeight=H){
     const inner=Math.exp(-Math.pow(radial-ringR-innerOffset,2)/(2*.027*.027))*Math.pow(n2,1.9)*.24;
     const brokenCloud=Math.pow(clamp((cloud-.20)/.78,0,1),1.48);
     const fineTurbulence=.40+.60*n4;
-    const density=angular*(core*(.018+.285*brokenCloud* fineTurbulence)+outer*.12+inner*.075);
+    const density=angular*(core*(.025+.40*brokenCloud*fineTurbulence)+outer*.19+inner*.12);
     if(density>alpha){
      alpha=density;
      const pale=clamp((n4-.58)*2.15,0,.56)*(.35+.65*n2);
@@ -12750,7 +12751,7 @@ function getGojoVoidOuterRingSideSmokeTexture(targetWidth=W,targetHeight=H){
    pixels[index]=Math.round(red);
    pixels[index+1]=Math.round(green);
    pixels[index+2]=Math.round(blue);
-   pixels[index+3]=Math.round(255*Math.min(.36,alpha));
+   pixels[index+3]=Math.round(255*Math.min(.48,alpha));
   }
  }
  smokeCtx.putImageData(image,0,0);
@@ -12855,7 +12856,7 @@ function drawVoidDomainInterior(cx,cy,r){
  const coreY=cy-Math.min(24,H*.025);
  const time=game.time||0;
  const TAU=Math.PI*2;
- const smokeBreath=.5+.5*Math.sin(time*.62);
+ const smokeBreath=.5+.5*Math.sin(time*.72);
  ctx.save();
  ctx.globalCompositeOperation='source-over';
  ctx.globalAlpha=1;
@@ -12867,12 +12868,14 @@ function drawVoidDomainInterior(cx,cy,r){
  // The upper cosmic layer fades into the darker lower half instead of ending abruptly.
  const topBlueSmoke=getGojoVoidBlueSmokeTopTexture(W,H);
  ctx.save();
- ctx.translate(W*.5,H*.25);
- ctx.rotate(Math.sin(time*.19)*.008);
- const topSmokeScale=1.018+smokeBreath*.004;
+ const topDriftX=Math.sin(time*.17)*W*.014;
+ const topDriftY=Math.cos(time*.14)*H*.014;
+ ctx.translate(W*.5+topDriftX,H*.25+topDriftY);
+ ctx.rotate(Math.sin(time*.18)*.018);
+ const topSmokeScale=1.025+Math.sin(time*.23)*.012;
  ctx.scale(topSmokeScale,topSmokeScale);
  ctx.globalCompositeOperation='screen';
- ctx.globalAlpha=.82+smokeBreath*.14;
+ ctx.globalAlpha=.74+smokeBreath*.24;
  ctx.drawImage(topBlueSmoke,-W*.5,-H*.25,W,H*.5);
  ctx.restore();
 
@@ -12900,11 +12903,14 @@ function drawVoidDomainInterior(cx,cy,r){
  // Restore the cached blue vapor that wraps around both sides of the outer ring.
  const outerRingSideSmoke=getGojoVoidOuterRingSideSmokeTexture(W,H);
  ctx.save();
- ctx.translate(cx+Math.sin(time*.32)*circleR*.028,coreY+Math.cos(time*.27)*circleR*.022);
- ctx.rotate(Math.sin(time*.21)*.009);
- ctx.scale(1.012,1.012);
+ const sideSmokeDriftX=Math.sin(time*.30)*circleR*.12;
+ const sideSmokeDriftY=Math.cos(time*.24)*circleR*.09;
+ ctx.translate(cx+sideSmokeDriftX,coreY+sideSmokeDriftY);
+ ctx.rotate(Math.sin(time*.21)*.025);
+ const sideSmokeScale=1.025+Math.sin(time*.28)*.015;
+ ctx.scale(sideSmokeScale,sideSmokeScale);
  ctx.globalCompositeOperation='screen';
- ctx.globalAlpha=.70+smokeBreath*.20;
+ ctx.globalAlpha=.72+smokeBreath*.26;
  ctx.drawImage(outerRingSideSmoke,-W*.5,-H*.5,W,H);
  ctx.restore();
 
