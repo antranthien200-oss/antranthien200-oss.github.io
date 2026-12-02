@@ -14123,32 +14123,45 @@ function startJJSAssetPreloader(){
   for(const [label,task] of textureTasks){
    await tracked(label,()=>runDuringIdle(task));
   }
- const fadeLoaderAway=()=>{
+ const fadeLoaderAway=async()=>{
   if(!screen||!screen.isConnected)return;
-  let removed=false;
-  const remove=()=>{
-   if(removed)return;removed=true;
-   screen.removeEventListener('transitionend',onFadeEnd);
-   if(screen.isConnected)screen.remove();
-  };
-  const onFadeEnd=event=>{
-   if(event.target===screen&&event.propertyName==='opacity')remove();
-  };
-  screen.addEventListener('transitionend',onFadeEnd);
-  screen.classList.add('finished');
-  // Fallback for browsers that suppress transitionend (e.g. background tabs).
-  setTimeout(remove,1100);
+  // Drive the fade explicitly; do not depend on a CSS class transition being
+  // picked up in the same frame that loading completes.
+  screen.style.pointerEvents='none';
+  screen.style.opacity='1';
+  if(typeof screen.animate==='function'){
+   try{
+    const animation=screen.animate(
+     [{opacity:1},{opacity:0}],
+     {duration:1350,easing:'cubic-bezier(.22,.61,.36,1)',fill:'forwards'}
+    );
+    await animation.finished;
+   }catch(error){
+    console.warn('Startup fade animation was interrupted; using CSS fallback:',error);
+   }
+  }
+  if(screen.isConnected&&screen.style.opacity!=='0'){
+   screen.style.transition='none';
+   screen.style.opacity='1';
+   void screen.offsetWidth;
+   screen.style.transition='opacity 1.35s cubic-bezier(.22,.61,.36,1)';
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    screen.style.opacity='0';
+    setTimeout(resolve,1400);
+   })));
+  }
+  if(screen.isConnected)screen.remove();
  };
   await finishProgress();
   await new Promise(resolve=>setTimeout(resolve,320));
   window.__jjsAssetsReady=true;
-  requestAnimationFrame(()=>requestAnimationFrame(fadeLoaderAway));
+  await fadeLoaderAway();
  })().catch(async error=>{
   console.error('Startup asset loading failed; allowing the game to continue:',error);
   completed=total;paintProgress();
   await finishProgress();
   window.__jjsAssetsReady=true;
-  requestAnimationFrame(()=>requestAnimationFrame(fadeLoaderAway));
+  await fadeLoaderAway();
  });
 }
 startJJSAssetPreloader();
