@@ -12347,7 +12347,7 @@ function getGojoVoidOuterRingTexture(){
   // Keep the outer silhouette truly circular; only the crescent thickness
   // changes smoothly around the ring. No sine-wave edge offsets.
   const centerline=.62;
-  const bandWidth=.018+Math.pow(leftSide,1.24)*.095;
+  const bandWidth=.017+Math.pow(leftSide,1.24)*.084;
   const t=(radial-centerline)/bandWidth;
 
   // Main luminous body and small smoke shoulders stay within the existing band.
