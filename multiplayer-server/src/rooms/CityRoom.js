@@ -726,7 +726,7 @@ modifyProjectile(client,payload={}){
     continue;
    }
   }
-  if(now-this.projectileBatchAt>=33){
+  if(now-this.projectileBatchAt>=50){
    this.projectileBatchAt=now;
    const live=Array.from(this.projectiles.values(),p=>({sessionId:p.ownerId,id:p.clientId,x:p.x,y:p.y,vx:p.vx,vy:p.vy,life:p.life,travelled:p.travelled,maxDistance:p.maxDistance,kind:p.kind,phase:p.phase,phaseRemaining:p.phaseRemaining,phaseDuration:p.phaseDuration,golden:p.golden,domainBound:p.domainBound,rideVariant:p.rideVariant,serverTime:now}));
    if(live.length)this.broadcast("combat:projectile-state",{projectiles:live,serverTime:now});
