@@ -7659,7 +7659,7 @@ if(f.char==='choso'){
    f.attackAnim=.72;f.reserveBallWindow=0;f.skillCd[idx]=12;
    const cursor=aimedAt(f);
         const idleDistance=Math.hypot(cursor.x-f.x,cursor.y-(f.y-23))||1;
-        const idleBase=clamp(idleDistance*.56,23,76)+Math.sin(game.time*4.2+(f===player?0:1.5))*1.4;
+        const idleBase=clamp(idleDistance*.56,23,76)+Math.sin(game.time*4.2+(f.team==='player'?0:1.5))*1.4;
         f.hakariBallIdlePose={forward:idleBase,supportForward:idleBase-3};
         f.hakariBallAimAngle=angle;
    setMotion(f,'hakariBall',.72,angle,t);registerGambleVisual(f);
@@ -11576,7 +11576,7 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
       const castAngle=Number.isFinite(f.hakariBallAimAngle)?f.hakariBallAimAngle:angle;
       const idlePose=f.hakariBallIdlePose||{forward:reach+idle,supportForward:reach+idle-3};
       const tuck=.90;
-      const leadForward=idlePose.forward*tuck,supportForward=idlePose.supportForward*tuck;
+      const leadForward=idlePose.forward*tuck,supportForward=Math.max(21.5,idlePose.supportForward)*tuck;
       const leadHome=P(leadForward,13.5,0),supportHome=P(supportForward,-13.5,0);
       const anticipation=P(leadForward-5,13.5,0);
       const extended=P(84,-4,0);
