@@ -3870,6 +3870,11 @@ function drawCharacterAwakeningPreview(charKey,accent,time,cx,headY,radius){
   ctx.restore();
   return;
  }
+ if(charKey==='vessel'){
+  // Keep Sukuna's red-black smoke aura, but skip the generic orbit ring and spokes.
+  ctx.restore();
+  return;
+ }
  ctx.globalAlpha=.18+.12*pulse;ctx.strokeStyle=accent;ctx.lineWidth=1.5;
  ctx.beginPath();ctx.ellipse(cx,headY,radius*(1.12+.025*pulse),radius*.76,0,time*.35,time*.35+Math.PI*1.78);ctx.stroke();
  ctx.globalAlpha=.32+.18*pulse;ctx.lineWidth=1;
@@ -3877,12 +3882,6 @@ function drawCharacterAwakeningPreview(charKey,accent,time,cx,headY,radius){
   const a=time*.45+i*Math.PI/4,r=radius*(1.06+.025*Math.sin(time*3+i));
   const x=cx+Math.cos(a)*r,y=headY+Math.sin(a)*r*.72;
   ctx.beginPath();ctx.moveTo(x-Math.cos(a)*3,y-Math.sin(a)*3);ctx.lineTo(x+Math.cos(a)*5,y+Math.sin(a)*5);ctx.stroke();
- }
- if(charKey==='vessel'){
-  // Sukuna gets his red-black smoke aura from the same frame set as live gameplay.
-  // Do not draw the generic orbit ring or spokes around the character.
-  ctx.restore();
-  return;
  }
  if(charKey==='perfection'){
   ctx.globalAlpha=.35+.2*pulse;ctx.beginPath();ctx.ellipse(cx,headY,radius*.83,radius*.61,time*.18,0,Math.PI*2);ctx.stroke();
