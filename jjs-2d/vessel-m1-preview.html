@@ -7501,11 +7501,10 @@ if(f.char==='choso'){
  if(f.char==='restless'&&!f.jackpot){
   if(idx===0){
    f.attackAnim=.72;f.reserveBallWindow=0;f.skillCd[idx]=12;
-   const idlePose=getCharacterIdlePose('restless',game.time);
-        f.hakariBallIdlePose={
-         left:{x:idlePose.left.x,y:idlePose.left.y,angle:idlePose.left.angle,scale:idlePose.left.scale},
-         right:{x:idlePose.right.x,y:idlePose.right.y,angle:idlePose.right.angle,scale:idlePose.right.scale}
-        };
+   const cursor=aimedAt(f);
+        const idleDistance=Math.hypot(cursor.x-f.x,cursor.y-(f.y-23))||1;
+        const idleBase=clamp(idleDistance*.56,23,76)+Math.sin(game.time*4.2+(f===player?0:1.5))*1.4;
+        f.hakariBallIdlePose={forward:idleBase,supportForward:idleBase-3};
         f.hakariBallAimAngle=angle;
    setMotion(f,'hakariBall',.72,angle,t);registerGambleVisual(f);
    // Let Hakari settle into the accessory-preview pose, lift his lead hand, then release.
@@ -11413,20 +11412,15 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
     }
    }else if(name.startsWith('hakari')){
     if(name==='hakariBall'){
-      // Use the exact two-hand idle pose captured at cast start; only pull it slightly inward.
-      // Rotate the same idle offsets around the head toward the locked cursor direction.
+      // Match Hakari's normal in-game idle fists exactly, just tucked closer to the head.
+      // P() uses the locked aim basis, so this same idle pose works at every pointer angle.
       const castAngle=Number.isFinite(f.hakariBallAimAngle)?f.hakariBallAimAngle:angle;
-      const idlePose=f.hakariBallIdlePose||getCharacterIdlePose('restless',game.time);
-      const compact=.95,castCos=Math.cos(castAngle),castSin=Math.sin(castAngle);
-      const rotatePose=(hand,forwardAdjust=0,sideAdjust=0)=>{
-       const localX=(hand.x+forwardAdjust)*compact,localY=(hand.y+sideAdjust)*compact;
-       return{x:x+castCos*localX-castSin*localY,
-              y:headY+castSin*localX+castCos*localY};
-      };
-      const leadHome=rotatePose(idlePose.right);
-      const supportHome=rotatePose(idlePose.left);
-      const anticipation=rotatePose(idlePose.right,-7,-2);
-      const extended=rotatePose({x:84,y:-5});
+      const idlePose=f.hakariBallIdlePose||{forward:reach+idle,supportForward:reach+idle-3};
+      const tuck=.90;
+      const leadForward=idlePose.forward*tuck,supportForward=idlePose.supportForward*tuck;
+      const leadHome=P(leadForward,13.5,0),supportHome=P(supportForward,-13.5,0);
+      const anticipation=P(leadForward-5,13.5,0);
+      const extended=P(84,-4,0);
       let lead;
       if(progress<.10)lead=leadHome;
       else if(progress<.23){
@@ -11438,8 +11432,9 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
       }else if(progress<.78)lead=extended;
       else{const q=smoothstep01((progress-.78)/.16);lead={x:lerp(extended.x,leadHome.x,q),y:lerp(extended.y,leadHome.y,q)}}
       handA=lead;handB=supportHome;
-      handAScale=idlePose.right.scale||1.2;handBScale=idlePose.left.scale||1.18;
-      handAAngle=castAngle+idlePose.right.angle;handBAngle=castAngle+idlePose.left.angle;
+      // Preserve the normal idle pose's hand scale and pointer-facing orientation.
+      handAScale=1.04;handBScale=.94;
+      handAAngle=castAngle;handBAngle=castAngle;
      }else if(name==='hakariDoors'||name==='hakariDoorGuard'){
      const open=Math.sin(progress*Math.PI);handA=P(25+8*open,18+19*open,-2);handB=P(25+8*open,-18-19*open,-2);handAScale=1.12;handBScale=1.12;
     }else if(name==='hakariRough'||name==='hakariStomp'){
