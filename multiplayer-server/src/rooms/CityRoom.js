@@ -480,7 +480,6 @@ modifyProjectile(client,payload={}){
   }
  }
  resolvePurpleMaxProjectileClashes(dt,now=Date.now()){
-  if(now<(this.purpleMaxClashUntil||0))return false;
   const blues=Array.from(this.projectiles.values()).filter(p=>p&&p.kind==="blueMax"&&(p.phase==="forming"||p.phase==="active")&&p.life>0);
   const reds=Array.from(this.projectiles.values()).filter(p=>p&&p.kind==="redmax"&&p.life>0);
   let best=null,bestGap=Infinity;
@@ -506,7 +505,7 @@ modifyProjectile(client,payload={}){
     const redX=redStartX+(redEndX-redStartX)*t,redY=redStartY+(redEndY-redStartY)*t;
     const blueX=blue.x+(blueEndX-blue.x)*t,blueY=blue.y+(blueEndY-blue.y)*t;
     const gap=Math.hypot(redX-blueX,redY-blueY);
-    const hitRadius=Math.max(92,(Number(red.hitRadius)||Number(red.r)||16)+(Number(blue.hitRadius)||Number(blue.r)||30)+36;
+    const hitRadius=Math.max(92,(Number(red.hitRadius)||Number(red.r)||16)+(Number(blue.hitRadius)||Number(blue.r)||30)+36);
     if(gap<=hitRadius&&gap<bestGap){
      const phaseDuration=Math.max(.001,Number(blue.phaseDuration)||.5);
      const phaseRemaining=Number.isFinite(Number(blue.phaseRemaining))?Number(blue.phaseRemaining):phaseDuration;
@@ -522,7 +521,6 @@ modifyProjectile(client,payload={}){
    if(target.blueMaxSuckedBy===best.blue.ownerId)target.blueMaxSuckedBy="";
   }
   const eventId="purple-max-"+(++this.purpleMaxSequence);
-  this.purpleMaxClashUntil=now+7000;
   this.broadcast("combat:purple-max-clash",{
    eventId,x:best.x,y:best.y,
    redSessionId:best.red.ownerId,redProjectileId:best.red.clientId,
