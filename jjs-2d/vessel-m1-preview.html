@@ -7501,15 +7501,16 @@ if(f.char==='choso'){
  if(f.char==='restless'&&!f.jackpot){
   if(idx===0){
    f.attackAnim=.72;f.reserveBallWindow=0;f.skillCd[idx]=12;
-   f.hakariBallAimAngle=angle;f.hakariBallLeadSide=Math.cos(angle)<-.12?-1:1;
+   f.hakariBallAimAngle=angle;
    setMotion(f,'hakariBall',.72,angle,t);registerGambleVisual(f);
    // Let Hakari settle into the accessory-preview pose, lift his lead hand, then release.
    schedule(()=>{
     if(f.dead||f.stun>.04||!f.motion||f.motion.name!=='hakariBall')return;
     const shotAngle=Number.isFinite(f.hakariBallAimAngle)?f.hakariBallAimAngle:angle;
-    const zoom=clamp(Number(camera.zoom)||1,.4,2),spawnDistance=95/zoom;
-    const spawnX=f.x+Math.cos(shotAngle)*spawnDistance;
-    const spawnY=f.y-23+Math.sin(shotAngle)*spawnDistance-11/zoom;
+    const zoom=clamp(Number(camera.zoom)||1,.4,2),spawnForward=95/zoom,spawnSide=-8/zoom;
+    const shotCos=Math.cos(shotAngle),shotSin=Math.sin(shotAngle);
+    const spawnX=f.x+shotCos*spawnForward-shotSin*spawnSide;
+    const spawnY=f.y-23+shotSin*spawnForward+shotCos*spawnSide;
     projectiles.push({
      x:spawnX,y:spawnY,vx:Math.cos(shotAngle)*26,vy:Math.sin(shotAngle)*26,
      r:7.33,life:3.8,maxDistance:520,travelled:0,owner:f,kind:'ball',
@@ -11397,21 +11398,22 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
     }
    }else if(name.startsWith('hakari')){
     if(name==='hakariBall'){
-     // Keep the original one-hand reach animation, rotated as a rigid pose around Hakari.
-     // The offsets are measured in Hakari-local forward/side axes, so their body distance
-     // stays the same at every cursor direction.
+     // Start from Hakari's normal two-hand idle pose, pulled slightly inward.
+     // Rotate the whole pose in 2D around the head so it follows the cast direction.
      const castAngle=Number.isFinite(f.hakariBallAimAngle)?f.hakariBallAimAngle:angle;
-     const castCos=Math.cos(castAngle),castSin=Math.sin(castAngle);
-     const castPoint=(forward,side,vertical=0)=>{
-      // Rotate the complete 2D hand offset as one local-space vector.
-      // Folding vertical into the side axis keeps every pose radius unchanged
-      // when the cast direction points up, down, or diagonally.
-      const orbitSide=side+vertical;
-      return{x:x+castCos*forward-castSin*orbitSide,
-             y:headY+castSin*forward+castCos*orbitSide};
-     };
-     const homeLead=castPoint(0,22,16),homeSupport=castPoint(0,-22,16);
-     const raised=castPoint(15,13,-17),extended=castPoint(90,0,-11);
+     const castCos=Math.cos(castAngle),castSin=Math.sin(castAngle),compact=.98;
+     const rotatePose=(localX,localY)=>({
+      x:x+castCos*localX-castSin*localY,
+      y:headY+castSin*localX+castCos*localY
+     });
+     // These are Hakari's regular idle-hand offsets; the compact scale keeps
+     // the fists close to the head without letting them touch it.
+     const leadHomeLocal={x:20*compact,y:17*compact};
+     const supportHomeLocal={x:-22*compact,y:10*compact};
+     const homeLead=rotatePose(leadHomeLocal.x,leadHomeLocal.y);
+     const homeSupport=rotatePose(supportHomeLocal.x,supportHomeLocal.y);
+     const raised=rotatePose(leadHomeLocal.x+15,leadHomeLocal.y-7);
+     const extended=rotatePose(90,-8);
      let lead;
      if(progress<.12)lead=homeLead;
      else if(progress<.30){const q=smoothstep01((progress-.12)/.18);lead={x:lerp(homeLead.x,raised.x,q),y:lerp(homeLead.y,raised.y,q)}}
@@ -11419,7 +11421,8 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
      else if(progress<.78)lead=extended;
      else{const q=smoothstep01((progress-.78)/.16);lead={x:lerp(extended.x,homeLead.x,q),y:lerp(extended.y,homeLead.y,q)}}
      handA=lead;handB=homeSupport;
-     handAScale=1.2;handBScale=1.2;handAAngle=castAngle;handBAngle=castAngle;
+     handAScale=1.14;handBScale=1.14;
+     handAAngle=castAngle+.34;handBAngle=castAngle-.48;
     }else if(name==='hakariDoors'||name==='hakariDoorGuard'){
      const open=Math.sin(progress*Math.PI);handA=P(25+8*open,18+19*open,-2);handB=P(25+8*open,-18-19*open,-2);handAScale=1.12;handBScale=1.12;
     }else if(name==='hakariRough'||name==='hakariStomp'){
