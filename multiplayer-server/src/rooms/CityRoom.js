@@ -650,7 +650,7 @@ modifyProjectile(client,payload={}){
     const sx=p.vx*60*dt,sy=p.vy*60*dt;p.x+=sx;p.y+=sy;p.travelled+=Math.hypot(sx,sy);p.life-=dt;
    }
    if(p.kind==="redmax")p.phaseRemaining=Math.max(0,(Number(p.phaseRemaining)||0)-dt);
-   else if(p.kind!=="gojoPurple"){p.vx*=Math.pow(.993,dt*60);p.vy*=Math.pow(.993,dt*60);}
+   else if(p.kind!=="gojoPurple"&&p.move!=="hakariBall"){p.vx*=Math.pow(.993,dt*60);p.vy*=Math.pow(.993,dt*60);}
    if(p.kind==="ball"){
     if(p.x<12||p.x>WORLD_WIDTH-12){p.vx*=-1;p.x=clamp(p.x,12,WORLD_WIDTH-12);p.life-=.25}
     if(p.y<12||p.y>WORLD_HEIGHT-12){p.vy*=-1;p.y=clamp(p.y,12,WORLD_HEIGHT-12);p.life-=.25}
