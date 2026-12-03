@@ -3818,7 +3818,7 @@ function drawCharacterDomainPreviewBackdrop(charKey,accent,time,width,height,cx,
   const frameContext=entry.canvas.getContext('2d'),domainType=characterPreviewDomainType(charKey);
   try{
    ctx=frameContext;W=width;H=height;game.time=time;
-   ctx.setTransform(entry.scale,0,0,entry.scale,0,0);ctx.clearRect(0,0,width,height);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+   ctx.setTransform(entry.scale,0,0,entry.scale,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.filter='none';ctx.shadowBlur=0;ctx.clearRect(0,0,width,height);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
    if(domainType){
     const fighter=entry.fighter;
     fighter.domainType=domainType;fighter.domainTimer=30;fighter.domainWindup=0;fighter.domainFlashTimer=0;fighter.domainVisualRadius=Math.min(width/1600,height/900)*860;
