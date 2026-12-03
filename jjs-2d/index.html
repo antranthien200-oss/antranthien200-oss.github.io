@@ -13812,6 +13812,18 @@ function drawEffects(){
    ctx.lineWidth=p.reverse?2.2:2.4;ctx.shadowBlur=isMobileDevice?0:(0);
    ctx.fill();ctx.stroke();
    ctx.restore();
+  }else if(p.shape==='hakariLineBurst'){
+   const life=clamp(p.life/p.max,0,1),angle=Math.atan2(p.vy,p.vx);
+   const length=(p.size||13)*(.82+.42*(1-life)),halfWidth=Math.max(.55,(p.thickness||1.2)*(.65+life*.55));
+   ctx.save();ctx.translate(px,py);ctx.rotate(angle);ctx.globalAlpha*=life*.95;
+   ctx.fillStyle=p.color||'#f7fbff';
+   ctx.beginPath();
+   ctx.moveTo(-length*.48,0);
+   ctx.lineTo(-length*.15,-halfWidth);
+   ctx.lineTo(length*.52,0);
+   ctx.lineTo(-length*.15,halfWidth);
+   ctx.closePath();ctx.fill();
+   ctx.restore();
   }else if(p.shape==='redShockwave'){
    const life=clamp(p.life/p.max,0,1),progress=1-life,radius=8+(p.size||150)*progress;
    ctx.save();ctx.globalAlpha=.24*life;ctx.fillStyle=p.color||'#ff405f';ctx.beginPath();ctx.arc(px,py,Math.max(2,radius*.72),0,Math.PI*2);ctx.fill();
