@@ -11397,25 +11397,33 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
     }
    }else if(name.startsWith('hakari')){
     if(name==='hakariBall'){
-     // Match the accessory preview's two floating hands, with the whole pose
-     // aligned to the captured pointer direction (forward + perpendicular sides).
+     // Snapshot the aim at cast start; keep both hands side by side and pointed along it.
      const castAngle=Number.isFinite(f.hakariBallAimAngle)?f.hakariBallAimAngle:angle;
      const castCos=Math.cos(castAngle),castSin=Math.sin(castAngle);
-     // Keep the two preview-style hands arranged across the aim axis, so the
-     // entire pair turns with the pointer from the first frame through release.
      const castPoint=(forward,side,vertical=0)=>({
       x:x+castCos*forward-castSin*side,
       y:headY+castSin*forward+castCos*side+vertical
      });
      const homeLead=castPoint(0,22,16),homeSupport=castPoint(0,-22,16);
-     const raised=castPoint(15,13,-17),extended=castPoint(90,0,-11);
-     let lead;
-     if(progress<.12)lead=homeLead;
-     else if(progress<.30){const q=smoothstep01((progress-.12)/.18);lead={x:lerp(homeLead.x,raised.x,q),y:lerp(homeLead.y,raised.y,q)}}
-     else if(progress<.50){const q=smoothstep01((progress-.30)/.20);lead={x:lerp(raised.x,extended.x,q),y:lerp(raised.y,extended.y,q)}}
-     else if(progress<.78)lead=extended;
-     else{const q=smoothstep01((progress-.78)/.16);lead={x:lerp(extended.x,homeLead.x,q),y:lerp(extended.y,homeLead.y,q)}}
-     handA=lead;handB=homeSupport;
+     const raisedLead=castPoint(15,22,-17),raisedSupport=castPoint(15,-22,-17);
+     const extendedLead=castPoint(76,22,-11),extendedSupport=castPoint(76,-22,-11);
+     let lead,support;
+     if(progress<.12){lead=homeLead;support=homeSupport;}
+     else if(progress<.30){
+      const q=smoothstep01((progress-.12)/.18);
+      lead={x:lerp(homeLead.x,raisedLead.x,q),y:lerp(homeLead.y,raisedLead.y,q)};
+      support={x:lerp(homeSupport.x,raisedSupport.x,q),y:lerp(homeSupport.y,raisedSupport.y,q)};
+     }else if(progress<.50){
+      const q=smoothstep01((progress-.30)/.20);
+      lead={x:lerp(raisedLead.x,extendedLead.x,q),y:lerp(raisedLead.y,extendedLead.y,q)};
+      support={x:lerp(raisedSupport.x,extendedSupport.x,q),y:lerp(raisedSupport.y,extendedSupport.y,q)};
+     }else if(progress<.78){lead=extendedLead;support=extendedSupport;}
+     else{
+      const q=smoothstep01((progress-.78)/.16);
+      lead={x:lerp(extendedLead.x,homeLead.x,q),y:lerp(extendedLead.y,homeLead.y,q)};
+      support={x:lerp(extendedSupport.x,homeSupport.x,q),y:lerp(extendedSupport.y,homeSupport.y,q)};
+     }
+     handA=lead;handB=support;
      handAScale=1.2;handBScale=1.2;handAAngle=castAngle;handBAngle=castAngle;
     }else if(name==='hakariDoors'||name==='hakariDoorGuard'){
      const open=Math.sin(progress*Math.PI);handA=P(25+8*open,18+19*open,-2);handB=P(25+8*open,-18-19*open,-2);handAScale=1.12;handBScale=1.12;
