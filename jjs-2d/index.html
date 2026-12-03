@@ -11561,10 +11561,14 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
      // stays the same at every cursor direction.
      const castAngle=Number.isFinite(f.hakariBallAimAngle)?f.hakariBallAimAngle:angle;
      const castCos=Math.cos(castAngle),castSin=Math.sin(castAngle);
-     const castPoint=(forward,side,vertical=0)=>({
-      x:x+castCos*forward-castSin*side,
-      y:headY+castSin*forward+castCos*side+vertical
-     });
+     const castPoint=(forward,side,vertical=0)=>{
+      // Rotate the complete 2D hand offset as one local-space vector.
+      // Folding vertical into the side axis keeps every pose radius unchanged
+      // when the cast direction points up, down, or diagonally.
+      const orbitSide=side+vertical;
+      return{x:x+castCos*forward-castSin*orbitSide,
+             y:headY+castSin*forward+castCos*orbitSide};
+     };
      const homeLead=castPoint(0,22,16),homeSupport=castPoint(0,-22,16);
      const raised=castPoint(15,13,-17),extended=castPoint(90,0,-11);
      let lead;
