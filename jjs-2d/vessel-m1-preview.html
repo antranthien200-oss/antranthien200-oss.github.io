@@ -3734,13 +3734,112 @@ function characterPreviewGroundMarkup(key){
  image.onerror=()=>{entry.failed=true;console.warn('Character preview scene failed to load:',key)};
  image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(characterPreviewSceneSvg(key));return entry;
 }
-function drawCharacterPreviewBackdrop(charKey,accent,time,width,height,cx,headY,awakened){
- const scene=getCharacterPreviewScene(charKey);ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
- if(scene.ready&&scene.image.naturalWidth>0)ctx.drawImage(scene.image,0,0,width,height);
- else{const ch=CHARS[charKey]||CHARS.honored,g=ctx.createLinearGradient(0,0,0,height);g.addColorStop(0,ch.color||'#15243a');g.addColorStop(1,'#080d16');ctx.fillStyle=g;ctx.fillRect(0,0,width,height)}
- if(charKey==='yuta'||charKey==='choso'){ctx.strokeStyle=charKey==='yuta'?'rgba(190,220,230,.2)':'rgba(190,125,145,.25)';ctx.lineWidth=.8;for(let i=0;i<14;i++){const x=(i*53+time*18)%(width+18)-9,y=height*(.79+(i%5)*.027);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(charKey==='yuta'?-3:16),y+(charKey==='yuta'?9:0));ctx.stroke()}}
- if(awakened){const glow=ctx.createRadialGradient(cx,headY,2,cx,headY,Math.min(width,height)*.48);glow.addColorStop(0,accent+'12');glow.addColorStop(1,accent+'00');ctx.fillStyle=glow;ctx.fillRect(0,0,width,height)}
+const characterDomainPreviewCache=Object.create(null);
+function characterPreviewDomainType(charKey){
+ return ({honored:'void',vessel:'shrine',restless:'hakari',perfection:'soul',yuta:'yuta',trashman:'trash'})[charKey]||'';
+}
+function drawCharacterCustomDomainPreview(charKey,time,width,height){
+ const w=560,h=360,sx=width/w,sy=height/h;
+ ctx.save();ctx.scale(sx,sy);
+ if(charKey==='ten'){
+  const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#030711');sky.addColorStop(.48,'#0b1424');sky.addColorStop(1,'#020509');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+  const moon=ctx.createRadialGradient(432,77,4,432,77,91);moon.addColorStop(0,'rgba(211,224,246,.95)');moon.addColorStop(.42,'rgba(120,146,186,.32)');moon.addColorStop(1,'rgba(65,89,135,0)');ctx.fillStyle=moon;ctx.fillRect(330,0,210,190);
+  ctx.fillStyle='#c6d5e9';ctx.globalAlpha=.72;ctx.beginPath();ctx.arc(432,77,41,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+  for(let i=0;i<11;i++){const x=18+i*56,top=120+(i%4)*17;ctx.fillStyle=i%2?'#080e19':'#101a29';ctx.beginPath();ctx.moveTo(x-25,top+85);ctx.lineTo(x-9,top+19);ctx.lineTo(x,top);ctx.lineTo(x+12,top+22);ctx.lineTo(x+30,top+85);ctx.closePath();ctx.fill()}
+  // Shadow-garden torii gates and their broken reflections.
+  for(let i=0;i<3;i++){const x=86+i*194,y=175+i%2*12,scale=1-i*.13;ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.fillStyle='#080d17';ctx.fillRect(-5,0,10,122);ctx.fillRect(93,0,10,122);ctx.fillRect(-17,-11,122,13);ctx.fillRect(-10,-24,108,9);ctx.strokeStyle='#687b9a';ctx.globalAlpha=.3;ctx.lineWidth=2;ctx.strokeRect(-17,-11,122,13);ctx.restore()}
+  const water=ctx.createLinearGradient(0,205,0,h);water.addColorStop(0,'#111d31');water.addColorStop(.36,'#07101d');water.addColorStop(1,'#010307');ctx.fillStyle=water;ctx.fillRect(0,208,w,h-208);
+  ctx.strokeStyle='#627896';ctx.lineWidth=1;ctx.globalAlpha=.23;
+  for(let i=0;i<17;i++){const y=225+i*i*.72,x=280+Math.sin(i*1.7+time*.32)*38;ctx.beginPath();ctx.ellipse(x,y,34+i*9,3+i*.18,0,0,Math.PI*2);ctx.stroke()}
+  ctx.globalAlpha=.22;ctx.strokeStyle='#8fa5c3';ctx.lineWidth=2;
+  for(let i=0;i<8;i++){const x=i*81-25+Math.sin(time*.3+i)*8;ctx.beginPath();ctx.moveTo(x,215);ctx.bezierCurveTo(x+36,250,x-34,290,x+5,360);ctx.stroke()}
+  ctx.globalAlpha=.65;
+  for(let i=0;i<8;i++){const x=(i*79+time*14)%(w+20)-10,y=234+(i*37)%105;ctx.fillStyle=i%2?'#a4b7d1':'#647d9f';ctx.beginPath();ctx.ellipse(x,y,2.2,6,Math.sin(i+time)*.15,0,Math.PI*2);ctx.fill()}
+  ctx.restore();return;
+ }
+ if(charKey==='todo'){
+  const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#211308');sky.addColorStop(.5,'#64401f');sky.addColorStop(1,'#160d08');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+  const glow=ctx.createRadialGradient(w*.5,92,5,w*.5,92,225);glow.addColorStop(0,'rgba(255,206,123,.48)');glow.addColorStop(1,'rgba(255,160,65,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+  ctx.fillStyle='#2a1a0e';ctx.fillRect(0,92,w,178);
+  for(let i=0;i<8;i++){const x=14+i*78;ctx.fillStyle=i%2?'#4c2c16':'#38200f';ctx.fillRect(x,78,10,194);ctx.fillStyle='#b17b42';ctx.globalAlpha=.5;ctx.fillRect(x+11,80,2,188);ctx.globalAlpha=1;ctx.fillStyle='#180f09';ctx.fillRect(x-18,70,47,12)}
+  // Mirrored memory panels float above the dojo floor.
+  for(let i=0;i<6;i++){const x=42+i*94,y=104+(i%2)*19,bob=Math.sin(time*1.1+i)*4;ctx.save();ctx.translate(x,y+bob);ctx.rotate((i%2?1:-1)*.055);ctx.fillStyle='#1a120f';ctx.fillRect(-24,-35,48,72);ctx.strokeStyle='#d2a066';ctx.lineWidth=2;ctx.strokeRect(-24,-35,48,72);ctx.globalAlpha=.5;ctx.fillStyle=i%2?'#a15b32':'#d2a66e';ctx.fillRect(-17,-27,34,55);ctx.globalAlpha=.38;ctx.strokeStyle='#f6d49b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-12,-12);ctx.lineTo(11,12);ctx.moveTo(10,-18);ctx.lineTo(-9,19);ctx.stroke();ctx.restore()}
+  // A wide tatami floor converges into the centre of the arena.
+  const floor=ctx.createLinearGradient(0,246,0,h);floor.addColorStop(0,'#9b6538');floor.addColorStop(1,'#241509');ctx.fillStyle=floor;ctx.beginPath();ctx.moveTo(0,238);ctx.lineTo(w,238);ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#e0b77a';ctx.lineWidth=2;ctx.globalAlpha=.45;
+  for(let i=0;i<9;i++){const x=i*w/8;ctx.beginPath();ctx.moveTo(w*.5,238);ctx.lineTo(x,h);ctx.stroke()}
+  for(let i=0;i<5;i++){const y=254+i*i*5;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
+  // Paired clap rings frame the centre without covering the fighter.
+  ctx.globalAlpha=.48;ctx.strokeStyle='#ffd28b';ctx.lineWidth=3;
+  for(let side=-1;side<=1;side+=2){const x=w*.5+side*174;ctx.beginPath();ctx.ellipse(x,190,38+Math.sin(time*2+side)*3,56,side*.15,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(x,190,24, time*.45, time*.45+Math.PI*1.35);ctx.stroke()}
+  ctx.restore();return;
+ }
+ if(charKey==='choso'){
+  const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#130710');sky.addColorStop(.38,'#450d20');sky.addColorStop(.68,'#200813');sky.addColorStop(1,'#050307');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+  const eclipse=ctx.createRadialGradient(424,76,5,424,76,104);eclipse.addColorStop(0,'rgba(244,107,131,.48)');eclipse.addColorStop(.52,'rgba(165,29,62,.27)');eclipse.addColorStop(1,'rgba(102,12,39,0)');ctx.fillStyle=eclipse;ctx.fillRect(310,0,250,205);
+  ctx.fillStyle='#b93459';ctx.globalAlpha=.56;ctx.beginPath();ctx.arc(424,76,49,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+  // Tall pillars rise from the dark blood-red horizon.
+  for(let i=0;i<10;i++){const x=-15+i*65,top=95+(i*37%72),widthP=19+(i%3)*8;ctx.fillStyle=i%2?'#170b15':'#260b19';ctx.fillRect(x,top,widthP,180);ctx.fillStyle='#76223a';ctx.globalAlpha=.5;ctx.fillRect(x+3,top+8,widthP-6,5);ctx.globalAlpha=1;ctx.fillStyle='#0c060d';ctx.fillRect(x-8,top-8,widthP+16,11)}
+  const sea=ctx.createLinearGradient(0,218,0,h);sea.addColorStop(0,'#61132b');sea.addColorStop(.44,'#310a1b');sea.addColorStop(1,'#08040a');ctx.fillStyle=sea;ctx.fillRect(0,218,w,h-218);
+  ctx.globalAlpha=.58;ctx.strokeStyle='#e64b72';ctx.lineWidth=1.5;
+  for(let i=0;i<19;i++){const x=(i*37+Math.sin(time*1.3+i)*12)%(w+24),y=218+(i*53)%145,len=12+(i%5)*10;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-3,y+len);ctx.stroke()}
+  ctx.globalAlpha=.32;ctx.strokeStyle='#ff8aa2';ctx.lineWidth=2;
+  for(let i=0;i<7;i++){const y=248+i*17;ctx.beginPath();ctx.ellipse(w*.5+Math.sin(i+time*.4)*65,y,70+i*32,5+i*.8,0,0,Math.PI*2);ctx.stroke()}
+  ctx.globalAlpha=.9;ctx.fillStyle='#160710';ctx.beginPath();ctx.moveTo(0,303);ctx.lineTo(76,263);ctx.lineTo(122,295);ctx.lineTo(182,256);ctx.lineTo(236,306);ctx.lineTo(315,260);ctx.lineTo(382,301);ctx.lineTo(460,255);ctx.lineTo(560,306);ctx.lineTo(560,360);ctx.lineTo(0,360);ctx.closePath();ctx.fill();
+  ctx.restore();return;
+ }
  ctx.restore();
+}
+function drawCharacterDomainPreviewBackdrop(charKey,accent,time,width,height,cx,headY,awakened){
+ const cacheKey=charKey+'|'+Math.round(width)+'x'+Math.round(height);
+ let entry=characterDomainPreviewCache[cacheKey];
+ const scale=1.5;
+ if(!entry){
+  const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.ceil(width*scale));canvas.height=Math.max(1,Math.ceil(height*scale));
+  entry={canvas,last:-Infinity,scale,fighter:{domainTimer:30,domainWindup:0,domainFlashTimer:0,domainDuration:30,domainVisualRadius:0,jackpot:false,tenKatanas:[],yutaKatanas:[],yutaDomainSwords:[],gambleVisuals:0,gambleAttempts:0}};
+  characterDomainPreviewCache[cacheKey]=entry;
+ }
+ if(time-entry.last>=1/18||entry.last===-Infinity){
+  const previousContext=ctx,previousWidth=W,previousHeight=H,previousTime=game.time;
+  const frameContext=entry.canvas.getContext('2d'),domainType=characterPreviewDomainType(charKey);
+  try{
+   ctx=frameContext;W=width;H=height;game.time=time;
+   ctx.setTransform(entry.scale,0,0,entry.scale,0,0);ctx.clearRect(0,0,width,height);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+   if(domainType){
+    const fighter=entry.fighter;
+    fighter.domainType=domainType;fighter.domainTimer=30;fighter.domainWindup=0;fighter.domainFlashTimer=0;fighter.domainVisualRadius=Math.min(width/1600,height/900)*860;
+    if(domainType==='shrine'){
+     drawYujiDomainSmokeBackground();
+     drawYujiBlackWaterRipples(W,H,game.time);
+     drawShrineDomainSlashField(W,H,game.time);
+     drawSukunaPagoda(W,H);
+    }else{
+     renderDomainArenaFrame(fighter,true);
+     if(domainType==='void'){
+      const centerY=H*.5-Math.min(24,H*.025),radius=Math.min(W,H)*.155;
+      ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.filter='none';ctx.shadowBlur=0;ctx.fillStyle='#000000';ctx.beginPath();ctx.arc(W*.5,centerY,radius,0,Math.PI*2);ctx.fill();ctx.restore();
+      const innerRing=getGojoVoidYellowSmokeTexture(),ringSize=radius*2.5;
+      ctx.save();ctx.translate(W*.5,centerY);ctx.globalCompositeOperation='screen';ctx.globalAlpha=.98;ctx.drawImage(innerRing,-ringSize*.5,-ringSize*.5,ringSize,ringSize);ctx.restore();
+      drawGojoVoidCoreVortex(W*.5,centerY,radius,time);
+      drawGojoVoidInkSplashOverlay();
+     }
+    }
+   }else{
+    drawCharacterCustomDomainPreview(charKey,time,width,height);
+   }
+   const vignette=ctx.createRadialGradient(W*.5,H*.48,Math.min(W,H)*.15,W*.5,H*.48,Math.max(W,H)*.78);
+   vignette.addColorStop(0,'rgba(0,0,0,0)');vignette.addColorStop(1,'rgba(0,0,0,.34)');ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
+   entry.last=time;
+  }finally{ctx=previousContext;W=previousWidth;H=previousHeight;game.time=previousTime}
+ }
+ ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(entry.canvas,0,0,width,height);ctx.restore();
+ if(awakened){
+  const glow=ctx.createRadialGradient(cx,headY,2,cx,headY,Math.min(width,height)*.5);
+  glow.addColorStop(0,accent+'12');glow.addColorStop(1,accent+'00');ctx.fillStyle=glow;ctx.fillRect(0,0,width,height);
+ }
+}
+function drawCharacterPreviewBackdrop(charKey,accent,time,width,height,cx,headY,awakened){
+ drawCharacterDomainPreviewBackdrop(charKey,accent,time,width,height,cx,headY,awakened);
 }
 function drawCharacterAwakeningPreview(charKey,accent,time,cx,headY,radius){
  const pulse=.5+.5*Math.sin(time*4.8);
