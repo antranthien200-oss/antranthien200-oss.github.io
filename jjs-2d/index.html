@@ -5207,7 +5207,7 @@ function removeOnlineProjectile(data,hit=false){
    return;
   }
   projectiles.splice(index,1);
-  if(hit){if(p.kind==='red'||p.kind==='redmax')spawnGojoRedExplosionFx(x,y,p.kind==='redmax');else if(p.kind!=='gojoPurple')burst(x,y,p.color||'#b8e8ff',14,4);if(data.sessionId!==onlineSessionId)game.shake=Math.max(game.shake,1.5)}
+  if(hit){if(p.kind==='red'||p.kind==='redmax')spawnGojoRedExplosionFx(x,y,p.kind==='redmax');else if(p.hakariWhiteOrb)spawnHakariOrbImpactFx(x,y);else if(p.kind!=='gojoPurple')burst(x,y,p.color||'#b8e8ff',14,4);if(data.sessionId!==onlineSessionId)game.shake=Math.max(game.shake,1.5)}
  }
 }
 function bindOnlineRoom(client,room){
@@ -5896,6 +5896,11 @@ function m1Feedback(f,t,angle,hit,finisher){
 }
 function popText(){/* Floating combat callouts disabled to keep the arena clear. */}
 function burst(x,y,color,n=14,power=3){if(isMobileDevice){n=Math.min(n,4);const overflow=particles.length+n-28;if(overflow>0)particles.splice(0,overflow)}for(let i=0;i<n;i++){let a=rnd(0,Math.PI*2),v=rnd(.7,power);particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(.25,.7),max:.7,size:rnd(2,7),color,shape:Math.random()<.5?'square':'circle'})}}
+function spawnHakariOrbImpactFx(x,y){
+ if(!Number.isFinite(x)||!Number.isFinite(y))return;
+ burst(x,y,'#f7fbff',isMobileDevice?4:7,2.4);
+ particles.push({x,y,vx:0,vy:0,life:.2,max:.2,size:18,color:'#f7fbff',shape:'redShockwave'});
+}
 function fireBurst(x,y,n=12){
  if(isMobileDevice)n=Math.min(n,4);
  for(let i=0;i<n;i++){
@@ -7653,7 +7658,7 @@ if(f.char==='choso'){
     const spawnY=f.y-23+Math.sin(angle)*spawnDistance-11/zoom;
     projectiles.push({
      x:spawnX,y:spawnY,vx:Math.cos(angle)*14,vy:Math.sin(angle)*14,
-     r:11,life:3.8,maxDistance:520,travelled:0,owner:f,kind:'ball',
+     r:7.33,life:3.8,maxDistance:520,travelled:0,owner:f,kind:'ball',
      damage:7.5,color:'#f7fbff',hakariWhiteOrb:true,
      ringX:spawnX,ringY:spawnY,ringLife:.42,ringMax:.42
     });
@@ -8604,7 +8609,9 @@ function updateProjectiles(dt){
    }else{
     damage(t,p.damage,p.owner,{stun:p.kind==='slash'?.55:p.kind==='ball'?.38:.38,kx:p.vx*.7*(p.knockback||1),ky:p.vy*.7*(p.knockback||1),color:p.color,big:p.kind==='slash',damageType:'bullet'});if(p.kind==='ball'&&p.attachDoors){doorTraps.push({x:t.x,y:t.y,life:1.25,owner:p.doorOwner||p.owner,hit:true});damage(t,3,p.doorOwner||p.owner,{stun:.45,color:'#c4ccdc',ignoreInvuln:true});t.vy-=3;burst(t.x,t.y,'#e4e8f5',18,5);popText(t.x,t.y-46,'RESERVE DOORS','#e4e8f5',12)}
     if(p.kind==='blue'){t.vx-=p.vx*.3;t.vy-=p.vy*.3}
-    burst(p.x,p.y,p.color,p.kind==='slash'?28:18,5);p.life=0;
+    if(p.hakariWhiteOrb)spawnHakariOrbImpactFx(p.x,p.y);
+    else burst(p.x,p.y,p.color,p.kind==='slash'?28:18,5);
+    p.life=0;
    }
   }
   if(p.kind==='ball'){
@@ -10985,15 +10992,6 @@ function drawCharacterDesignFaceDetails(f,x=0,y=0,scale=1,visual={}){
   drawPixelatedCircle(0,0,7.6,theme,2.0);
   ctx.restore();
  }
- function drawHakariPointingHand(x,y,angle,theme,scale=1){
-  // Preserve the preview's round pixel hand, with a short finger pointing at the aim angle.
-  ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.rotate(Number.isFinite(angle)?angle:0);ctx.scale(scale,scale);
-  ctx.fillStyle=theme.shadow;ctx.fillRect(4,-2.7,8,5.4);
-  ctx.fillStyle=theme.main;ctx.fillRect(4,-1.8,7,3.6);
-  ctx.fillStyle=theme.accent;ctx.fillRect(8,-1.5,2.4,1.1);
-  drawPixelatedCircle(0,0,7.6,theme,2.0);
-  ctx.restore();
- }
 function drawCuteHead(f,c,themeOverride=null){
  if(f.char==='trashman'){drawTrashManHead();if(themeOverride){ctx.save();ctx.globalAlpha=.22;ctx.fillStyle='#61b6e8';ctx.fillRect(-12,-10,24,24);ctx.restore()}return}
  const theme=themeOverride||getFighterTheme(f);drawPixelatedCircle(0,0,14.8,theme,2.4);
@@ -11548,14 +11546,16 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
     }
    }else if(name.startsWith('hakari')){
     if(name==='hakariBall'){
-     const home={x:x+18,y:headY+16},raised=P(15,9,-17),extended=P(83,0,-11);
+     // Match the accessory preview's two floating hands, with the whole pose
+     // aligned to the captured pointer direction (forward + perpendicular sides).
+     const homeLead=P(0,18,16),homeSupport=P(0,-18,16),raised=P(15,9,-17),extended=P(83,0,-11);
      let lead;
-     if(progress<.18)lead=home;
-     else if(progress<.38){const q=smoothstep01((progress-.18)/.20);lead={x:lerp(home.x,raised.x,q),y:lerp(home.y,raised.y,q)}}
+     if(progress<.18)lead=homeLead;
+     else if(progress<.38){const q=smoothstep01((progress-.18)/.20);lead={x:lerp(homeLead.x,raised.x,q),y:lerp(homeLead.y,raised.y,q)}}
      else if(progress<.62){const q=smoothstep01((progress-.38)/.24);lead={x:lerp(raised.x,extended.x,q),y:lerp(raised.y,extended.y,q)}}
      else if(progress<.80)lead=extended;
-     else{const q=smoothstep01((progress-.80)/.18);lead={x:lerp(extended.x,home.x,q),y:lerp(extended.y,home.y,q)}}
-     handA=lead;handB={x:x-18,y:headY+16};
+     else{const q=smoothstep01((progress-.80)/.18);lead={x:lerp(extended.x,homeLead.x,q),y:lerp(extended.y,homeLead.y,q)}}
+     handA=lead;handB=homeSupport;
      handAScale=1.2;handBScale=1.2;handAAngle=angle;handBAngle=angle;
     }else if(name==='hakariDoors'||name==='hakariDoorGuard'){
      const open=Math.sin(progress*Math.PI);handA=P(25+8*open,18+19*open,-2);handB=P(25+8*open,-18-19*open,-2);handAScale=1.12;handBScale=1.12;
@@ -11686,7 +11686,7 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
  // Small idle drift, but active attacks own the hand positions for their complete animation.
  if(!name&&!f.sideViewPreview){handA.x+=px*idle;handA.y+=py*idle;handB.x-=px*idle;handB.y-=py*idle}
  if(renderHandsOnly){
-  f.motionHandPose={a:{x:handA.x,y:handA.y,angle:handAAngle,scale:handAScale},b:{x:handB.x,y:handB.y,angle:handBAngle,scale:handBScale},theme:stunTheme,hakariPointerPose:f.char==='restless'&&name==='hakariBall',sideViewBackHand,sideViewFrontHand};
+  f.motionHandPose={a:{x:handA.x,y:handA.y,angle:handAAngle,scale:handAScale},b:{x:handB.x,y:handB.y,angle:handBAngle,scale:handBScale},theme:stunTheme,sideViewBackHand,sideViewFrontHand};
   return;
  }
  if(!mobileFighterEffects){ctx.save();ctx.fillStyle='#10161e55';ctx.beginPath();ctx.ellipse(x,y+15,22,8,0,0,Math.PI*2);ctx.fill();ctx.restore();}
@@ -11759,12 +11759,12 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
   drawTrashCanScreen(canX,canY,.9,angle,0);
  }
  const deferHands=!!(suppressHands||(deferMotionVfx&&m&&name&&name!=='carEnter'&&name!=='carExit'&&!m.skipMotionVfx));
- if(deferHands)f.motionHandPose={a:{x:handA.x,y:handA.y,angle:handAAngle,scale:handAScale},b:{x:handB.x,y:handB.y,angle:handBAngle,scale:handBScale},theme:stunTheme,hakariPointerPose:f.char==='restless'&&name==='hakariBall',sideViewBackHand,sideViewFrontHand};
+ if(deferHands)f.motionHandPose={a:{x:handA.x,y:handA.y,angle:handAAngle,scale:handAScale},b:{x:handB.x,y:handB.y,angle:handBAngle,scale:handBScale},theme:stunTheme,sideViewBackHand,sideViewFrontHand};
  else f.motionHandPose=null;
  if(!deferHands){
   ctx.save();
   if(f.char==='honored'&&f.awakened){ctx.shadowColor=c.accent||'#50baff';ctx.shadowBlur=mobileFighterEffects?7:16;}
-  if(f.sideViewPreview&&sideViewBackHand){drawFloatingHand(sideViewBackHand.x,sideViewBackHand.y,sideViewBackHand.angle,stunTheme,sideViewBackHand.scale)}else if(f.char==='trashman'&&f.trashBarrageTimer>0){const pulse=Math.sin(game.time*26)*5;drawTinyTrashCanScreen(handB.x+pulse,handB.y,1.12,handBAngle);drawTinyTrashCanScreen(handA.x-pulse,handA.y,1.12,handAAngle)}else if(f.char==='restless'&&name==='hakariBall'){drawHakariPointingHand(handB.x,handB.y,handBAngle,stunTheme,handBScale);drawHakariPointingHand(handA.x,handA.y,handAAngle,stunTheme,handAScale)}else{drawFloatingHand(handB.x,handB.y,handBAngle,stunTheme,handBScale);drawFloatingHand(handA.x,handA.y,handAAngle,stunTheme,handAScale)}
+  if(f.sideViewPreview&&sideViewBackHand){drawFloatingHand(sideViewBackHand.x,sideViewBackHand.y,sideViewBackHand.angle,stunTheme,sideViewBackHand.scale)}else if(f.char==='trashman'&&f.trashBarrageTimer>0){const pulse=Math.sin(game.time*26)*5;drawTinyTrashCanScreen(handB.x+pulse,handB.y,1.12,handBAngle);drawTinyTrashCanScreen(handA.x-pulse,handA.y,1.12,handAAngle)}else{drawFloatingHand(handB.x,handB.y,handBAngle,stunTheme,handBScale);drawFloatingHand(handA.x,handA.y,handAAngle,stunTheme,handAScale)}
   ctx.restore();
  }
  if(!f.isTrainingDummy)drawAccessoryAura(f,x+gojoBlueHeadShiftX,headY+gojoBlueHeadShiftY+gojoBlueHeadBob);ctx.save();ctx.translate(x+gojoBlueHeadShiftX,headY+gojoBlueHeadShiftY+awakenHeadDrop+gojoBlueHeadBob);ctx.rotate(awakenHeadTilt+gojoBlueHeadTilt);if(f.char==='honored'&&f.awakened){ctx.shadowColor=c.accent||'#50baff';ctx.shadowBlur=mobileFighterEffects?8:18;}
@@ -12060,7 +12060,7 @@ function drawFighterHandsForeground(f){
  if(f.char==='honored'&&f.awakened){const look=getFighterLook(f);ctx.shadowColor=look.accent||'#50baff';ctx.shadowBlur=isMobileDevice?7:16;}
  if(pose.sideViewBackHand)drawFloatingHand(pose.sideViewBackHand.x,pose.sideViewBackHand.y,pose.sideViewBackHand.angle,pose.theme,pose.sideViewBackHand.scale);
  else if(f.char==='trashman'&&f.trashBarrageTimer>0){const pulse=Math.sin(game.time*26)*5;drawTinyTrashCanScreen(pose.b.x+pulse,pose.b.y,1.12,pose.b.angle);drawTinyTrashCanScreen(pose.a.x-pulse,pose.a.y,1.12,pose.a.angle)}
- else if(pose.hakariPointerPose){drawHakariPointingHand(pose.b.x,pose.b.y,pose.b.angle,pose.theme,pose.b.scale);drawHakariPointingHand(pose.a.x,pose.a.y,pose.a.angle,pose.theme,pose.a.scale)}else{drawFloatingHand(pose.b.x,pose.b.y,pose.b.angle,pose.theme,pose.b.scale);drawFloatingHand(pose.a.x,pose.a.y,pose.a.angle,pose.theme,pose.a.scale)}
+ else{drawFloatingHand(pose.b.x,pose.b.y,pose.b.angle,pose.theme,pose.b.scale);drawFloatingHand(pose.a.x,pose.a.y,pose.a.angle,pose.theme,pose.a.scale)}
  if(pose.sideViewFrontHand)drawFloatingHand(pose.sideViewFrontHand.x,pose.sideViewFrontHand.y,pose.sideViewFrontHand.angle,pose.theme,pose.sideViewFrontHand.scale);
  ctx.restore();
 }
@@ -13719,13 +13719,14 @@ function drawEffects(){
     ctx.beginPath();ctx.arc(ringX,ringY,8+ringProgress*38,0,Math.PI*2);ctx.stroke();ctx.restore();
    }
    ctx.save();ctx.translate(x,y);ctx.globalCompositeOperation='lighter';
-   const glow=ctx.createRadialGradient(0,0,1,0,0,26);
+   // 2/3 scale: 1.5x smaller while keeping the same soft white energy finish.
+   const glow=ctx.createRadialGradient(0,0,.7,0,0,17.33);
    glow.addColorStop(0,'rgba(255,255,255,.92)');glow.addColorStop(.28,'rgba(245,250,255,.46)');glow.addColorStop(1,'rgba(225,238,255,0)');
-   ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,26,0,Math.PI*2);ctx.fill();
-   const core=ctx.createRadialGradient(-3,-4,1,0,0,11);
+   ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,17.33,0,Math.PI*2);ctx.fill();
+   const core=ctx.createRadialGradient(-2,-2.67,.67,0,0,7.33);
    core.addColorStop(0,'#ffffff');core.addColorStop(.52,'#ffffff');core.addColorStop(.84,'#edf3fb');core.addColorStop(1,'#bfccdc');
-   ctx.fillStyle=core;ctx.beginPath();ctx.arc(0,0,11,0,Math.PI*2);ctx.fill();
-   ctx.strokeStyle='rgba(255,255,255,.94)';ctx.lineWidth=1.1;ctx.beginPath();ctx.arc(0,0,10.4,0,Math.PI*2);ctx.stroke();
+   ctx.fillStyle=core;ctx.beginPath();ctx.arc(0,0,7.33,0,Math.PI*2);ctx.fill();
+   ctx.strokeStyle='rgba(255,255,255,.94)';ctx.lineWidth=.73;ctx.beginPath();ctx.arc(0,0,6.93,0,Math.PI*2);ctx.stroke();
    ctx.restore();
   }else if(p.kind==='sukunaFireArrow'){ctx.translate(x,y);ctx.rotate(Math.atan2(p.vy,p.vx));ctx.shadowColor='#ff6524';ctx.shadowBlur=isMobileDevice?0:(10);drawSukunaFlameArrowGlyph(0,0,1,1);}else if(p.kind==='tenNue'){ctx.translate(x,y);ctx.rotate(Math.atan2(p.vy,p.vx));drawPixelSpriteGrid(['....BB....','...BMMB...','..BMMMMB..','BBBBMMBBBB','..BMMMMB..','.BBM..MBB.','..B....B..'],0,0,4,{B:'#26364d',M:'#9eb7e4'});ctx.fillStyle='#f5f8ff';ctx.fillRect(7,-5,4,4)}else if(p.kind==='trashCan'){ctx.translate(x,y);ctx.rotate(Number.isFinite(p.rotation)?p.rotation:Math.atan2(p.vy,p.vx));if(p.golden){ctx.fillStyle='#825b18';ctx.fillRect(-18,-14,36,28);ctx.fillStyle='#e9b839';ctx.fillRect(-15,-12,30,24);ctx.fillStyle='#fff0a0';ctx.fillRect(-10,-9,4,19);ctx.fillRect(6,-9,4,19);ctx.fillStyle='#8d6118';ctx.fillRect(-20,-18,40,5);ctx.fillStyle='#ffdc70';ctx.fillRect(-18,-20,36,4);ctx.strokeStyle='#fff1ad';ctx.lineWidth=2;ctx.strokeRect(-15,-12,30,24)}else{ctx.fillStyle='#65717e';ctx.fillRect(-17,-12,34,24);ctx.fillStyle='#c5d0d9';ctx.fillRect(-19,-16,38,5);ctx.fillStyle='#303b47';ctx.fillRect(-11,-7,4,15);ctx.fillRect(4,-7,4,15);ctx.strokeStyle='#edf3f7';ctx.lineWidth=2;ctx.strokeRect(-17,-12,34,24)}}else if(p.kind==='trashJunk'){ctx.translate(x,y);ctx.rotate(Math.atan2(p.vy,p.vx));ctx.fillStyle=p.color;ctx.fillRect(-8,-5,16,10);ctx.fillStyle='#596653';ctx.fillRect(-5,-8,7,5);ctx.fillStyle='#c5d0ab';ctx.fillRect(2,-3,4,3);ctx.strokeStyle='#293229';ctx.lineWidth=1;ctx.strokeRect(-8,-5,16,10)}else if(p.kind==='bloodBomb'||p.kind==='bloodBombProjectile'){drawPixelSpriteGrid(['...BBB...','..BMMMB..','.BMMMMMB.','BMMHHHMMB','BMMHHHMMB','.BMMMMMB.','..BMMMB..','...BBB...'],x,y,4,{B:'#641c35',M:'#d93459',H:'#ffb3c0'});ctx.fillStyle='#ff9eaf';ctx.fillRect(x-3,y-22,6,6)}else if(p.kind==='bloodBeam'){ctx.translate(x,y);ctx.rotate(Math.atan2(p.vy,p.vx));ctx.fillStyle='#e63d5b';ctx.globalAlpha=.9;ctx.fillRect(-28,-7,56,14);ctx.fillStyle='#ffc2cc';ctx.fillRect(-23,-2,46,4)}else if(p.kind==='red'){
    ctx.save();ctx.translate(x,y);drawRedGradientSphere(0,0,13,.96);ctx.restore();
