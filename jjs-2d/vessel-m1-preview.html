@@ -7501,7 +7501,12 @@ if(f.char==='choso'){
  if(f.char==='restless'&&!f.jackpot){
   if(idx===0){
    f.attackAnim=.72;f.reserveBallWindow=0;f.skillCd[idx]=12;
-   f.hakariBallAimAngle=angle;
+   const idlePose=getCharacterIdlePose('restless',game.time);
+        f.hakariBallIdlePose={
+         left:{x:idlePose.left.x,y:idlePose.left.y,angle:idlePose.left.angle,scale:idlePose.left.scale},
+         right:{x:idlePose.right.x,y:idlePose.right.y,angle:idlePose.right.angle,scale:idlePose.right.scale}
+        };
+        f.hakariBallAimAngle=angle;
    setMotion(f,'hakariBall',.72,angle,t);registerGambleVisual(f);
    // Let Hakari settle into the accessory-preview pose, lift his lead hand, then release.
    schedule(()=>{
@@ -11408,34 +11413,34 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
     }
    }else if(name.startsWith('hakari')){
     if(name==='hakariBall'){
-      // Compact idle pose first, facing the pointer captured at cast start.
-      // Then pull the lead hand back briefly before accelerating it into the throw.
+      // Use the exact two-hand idle pose captured at cast start; only pull it slightly inward.
+      // Rotate the same idle offsets around the head toward the locked cursor direction.
       const castAngle=Number.isFinite(f.hakariBallAimAngle)?f.hakariBallAimAngle:angle;
-      const castCos=Math.cos(castAngle),castSin=Math.sin(castAngle),compact=.98;
-      const rotatePose=(localX,localY)=>({
-       x:x+castCos*localX-castSin*localY,
-       y:headY+castSin*localX+castCos*localY
-      });
-      const leadHomeLocal={x:20*compact,y:17*compact};
-      const supportHomeLocal={x:-22*compact,y:10*compact};
-      const homeLead=rotatePose(leadHomeLocal.x,leadHomeLocal.y);
-      const homeSupport=rotatePose(supportHomeLocal.x,supportHomeLocal.y);
-      const anticipation=rotatePose(leadHomeLocal.x-9,leadHomeLocal.y+1);
-      const extended=rotatePose(90,-8);
+      const idlePose=f.hakariBallIdlePose||getCharacterIdlePose('restless',game.time);
+      const compact=.95,castCos=Math.cos(castAngle),castSin=Math.sin(castAngle);
+      const rotatePose=(hand,forwardAdjust=0,sideAdjust=0)=>{
+       const localX=(hand.x+forwardAdjust)*compact,localY=(hand.y+sideAdjust)*compact;
+       return{x:x+castCos*localX-castSin*localY,
+              y:headY+castSin*localX+castCos*localY};
+      };
+      const leadHome=rotatePose(idlePose.right);
+      const supportHome=rotatePose(idlePose.left);
+      const anticipation=rotatePose(idlePose.right,-7,-2);
+      const extended=rotatePose({x:84,y:-5});
       let lead;
-      if(progress<.10)lead=homeLead;
+      if(progress<.10)lead=leadHome;
       else if(progress<.23){
        const q=smoothstep01((progress-.10)/.13);
-       lead={x:lerp(homeLead.x,anticipation.x,q),y:lerp(homeLead.y,anticipation.y,q)};
+       lead={x:lerp(leadHome.x,anticipation.x,q),y:lerp(leadHome.y,anticipation.y,q)};
       }else if(progress<.48){
        const raw=clamp((progress-.23)/.25,0,1),q=raw*raw;
        lead={x:lerp(anticipation.x,extended.x,q),y:lerp(anticipation.y,extended.y,q)};
       }else if(progress<.78)lead=extended;
-      else{const q=smoothstep01((progress-.78)/.16);lead={x:lerp(extended.x,homeLead.x,q),y:lerp(extended.y,homeLead.y,q)}}
-      handA=lead;handB=homeSupport;
-      handAScale=1.14;handBScale=1.14;
-      handAAngle=castAngle+.34;handBAngle=castAngle-.48;
-    }else if(name==='hakariDoors'||name==='hakariDoorGuard'){
+      else{const q=smoothstep01((progress-.78)/.16);lead={x:lerp(extended.x,leadHome.x,q),y:lerp(extended.y,leadHome.y,q)}}
+      handA=lead;handB=supportHome;
+      handAScale=idlePose.right.scale||1.2;handBScale=idlePose.left.scale||1.18;
+      handAAngle=castAngle+idlePose.right.angle;handBAngle=castAngle+idlePose.left.angle;
+     }else if(name==='hakariDoors'||name==='hakariDoorGuard'){
      const open=Math.sin(progress*Math.PI);handA=P(25+8*open,18+19*open,-2);handB=P(25+8*open,-18-19*open,-2);handAScale=1.12;handBScale=1.12;
     }else if(name==='hakariRough'||name==='hakariStomp'){
      const slam=progress>.58?(progress-.58)/.42:0,raise=progress<.58?progress/.58:1-slam;handA=P(12+20*raise,13,-20*raise+22*slam);handB=P(12+20*raise,-13,-20*raise+22*slam);handAScale=1.18;handBScale=1.18;
