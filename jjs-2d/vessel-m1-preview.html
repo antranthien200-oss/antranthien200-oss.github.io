@@ -7501,15 +7501,17 @@ if(f.char==='choso'){
  if(f.char==='restless'&&!f.jackpot){
   if(idx===0){
    f.attackAnim=.72;f.reserveBallWindow=0;f.skillCd[idx]=12;
+   f.hakariBallAimAngle=angle;f.hakariBallLeadSide=Math.cos(angle)<-.12?-1:1;
    setMotion(f,'hakariBall',.72,angle,t);registerGambleVisual(f);
    // Let Hakari settle into the accessory-preview pose, lift his lead hand, then release.
    schedule(()=>{
     if(f.dead||f.stun>.04||!f.motion||f.motion.name!=='hakariBall')return;
+    const shotAngle=Number.isFinite(f.hakariBallAimAngle)?f.hakariBallAimAngle:angle;
     const zoom=clamp(Number(camera.zoom)||1,.4,2),spawnDistance=95/zoom;
-    const spawnX=f.x+Math.cos(angle)*spawnDistance;
-    const spawnY=f.y-23+Math.sin(angle)*spawnDistance-11/zoom;
+    const spawnX=f.x+Math.cos(shotAngle)*spawnDistance;
+    const spawnY=f.y-23+Math.sin(shotAngle)*spawnDistance-11/zoom;
     projectiles.push({
-     x:spawnX,y:spawnY,vx:Math.cos(angle)*14,vy:Math.sin(angle)*14,
+     x:spawnX,y:spawnY,vx:Math.cos(shotAngle)*26,vy:Math.sin(shotAngle)*26,
      r:7.33,life:3.8,maxDistance:520,travelled:0,owner:f,kind:'ball',
      damage:7.5,color:'#f7fbff',hakariWhiteOrb:true,
      ringX:spawnX,ringY:spawnY,ringLife:.42,ringMax:.42
@@ -8444,7 +8446,7 @@ function updateProjectiles(dt){
   if(p.kind==='hollow'&&!t.dead){const dx=t.x-p.x,dy=t.y-p.y,l=Math.hypot(dx,dy)||1,speed=Math.max(1,Math.hypot(p.vx,p.vy)),turn=clamp(dt*1.35,0,1);p.vx=lerp(p.vx,dx/l*speed,turn);p.vy=lerp(p.vy,dy/l*speed,turn)}
   const ox=p.x,oy=p.y;p.x+=p.vx*60*dt;p.y+=p.vy*60*dt;
   p.travelled=(p.travelled||0)+Math.hypot(p.x-ox,p.y-oy);p.life-=dt;
-  p.vx*=projectileDamping;p.vy*=projectileDamping;
+  const damping=p.hakariWhiteOrb?1:projectileDamping;p.vx*=damping;p.vy*=damping;
   if(p.kind==='trashCan')p.rotation=(Number(p.rotation)||0)+(Number(p.spin)||22)*dt;
   if(p.domainBound)bounceGoldenBinInsideDomain(p);
   const hit=!t.dead&&Math.hypot(p.x-t.x,p.y-t.y)<p.r+18;
@@ -11397,7 +11399,10 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
     if(name==='hakariBall'){
      // Match the accessory preview's two floating hands, with the whole pose
      // aligned to the captured pointer direction (forward + perpendicular sides).
-     const homeLead=P(0,22,16),homeSupport=P(0,-22,16),raised=P(15,13,-17),extended=P(90,0,-11);
+     const castAngle=Number.isFinite(f.hakariBallAimAngle)?f.hakariBallAimAngle:angle;
+     const aimCos=Math.cos(castAngle),aimSin=Math.sin(castAngle),leadSide=Number.isFinite(f.hakariBallLeadSide)?f.hakariBallLeadSide:1;
+     const homeLead={x:x+leadSide*22,y:headY+16},homeSupport={x:x-leadSide*22,y:headY+16};
+     const raised={x:homeLead.x+aimCos*18,y:homeLead.y+aimSin*18-17},extended={x:x+aimCos*90,y:headY+aimSin*90-11};
      let lead;
      if(progress<.12)lead=homeLead;
      else if(progress<.30){const q=smoothstep01((progress-.12)/.18);lead={x:lerp(homeLead.x,raised.x,q),y:lerp(homeLead.y,raised.y,q)}}
@@ -11405,7 +11410,7 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
      else if(progress<.78)lead=extended;
      else{const q=smoothstep01((progress-.78)/.16);lead={x:lerp(extended.x,homeLead.x,q),y:lerp(extended.y,homeLead.y,q)}}
      handA=lead;handB=homeSupport;
-     handAScale=1.2;handBScale=1.2;handAAngle=angle;handBAngle=angle;
+     handAScale=1.2;handBScale=1.2;handAAngle=castAngle;handBAngle=castAngle;
     }else if(name==='hakariDoors'||name==='hakariDoorGuard'){
      const open=Math.sin(progress*Math.PI);handA=P(25+8*open,18+19*open,-2);handB=P(25+8*open,-18-19*open,-2);handAScale=1.12;handBScale=1.12;
     }else if(name==='hakariRough'||name==='hakariStomp'){
@@ -13655,7 +13660,7 @@ function drawEffects(){
    ctx.restore();
   }else if(p.shape==='hakariLineBurst'){
    const life=clamp(p.life/p.max,0,1),angle=Math.atan2(p.vy,p.vx);
-   const length=(p.size||13)*(.82+.42*(1-life)),halfWidth=Math.max(.55,(p.thickness||1.2)*(.65+life*.55));
+   const length=(p.size||13)*2*(.82+.42*(1-life)),halfWidth=Math.max(.55,(p.thickness||1.2)*2*(.65+life*.55));
    ctx.save();ctx.translate(px,py);ctx.rotate(angle);ctx.globalAlpha*=life*.95;
    ctx.fillStyle=p.color||'#f7fbff';
    ctx.beginPath();
