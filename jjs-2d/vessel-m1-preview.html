@@ -11416,7 +11416,7 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
       // P() uses the locked aim basis, so this same idle pose works at every pointer angle.
       const castAngle=Number.isFinite(f.hakariBallAimAngle)?f.hakariBallAimAngle:angle;
       const idlePose=f.hakariBallIdlePose||{forward:reach+idle,supportForward:reach+idle-3};
-      const tuck=.90;
+      const tuck=.72;
       const leadForward=idlePose.forward*tuck,supportForward=Math.max(21.5,idlePose.supportForward)*tuck;
       const leadHome=P(leadForward,13.5,0),supportHome=P(supportForward,-13.5,0);
       const anticipation=P(leadForward-5,13.5,0);
@@ -11429,8 +11429,8 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
       }else if(progress<.48){
        const raw=clamp((progress-.23)/.25,0,1),q=raw*raw;
        lead={x:lerp(anticipation.x,extended.x,q),y:lerp(anticipation.y,extended.y,q)};
-      }else if(progress<.78)lead=extended;
-      else{const q=smoothstep01((progress-.78)/.16);lead={x:lerp(extended.x,leadHome.x,q),y:lerp(extended.y,leadHome.y,q)}}
+      }else if(progress<.60)lead=extended;
+      else{const q=smoothstep01((progress-.60)/.20);lead={x:lerp(extended.x,leadHome.x,q),y:lerp(extended.y,leadHome.y,q)}}
       handA=lead;handB=supportHome;
       // Preserve the normal idle pose's hand scale and pointer-facing orientation.
       handAScale=1.04;handBScale=.94;
