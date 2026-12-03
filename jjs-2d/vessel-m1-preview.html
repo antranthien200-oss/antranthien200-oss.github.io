@@ -3856,6 +3856,11 @@ function drawCharacterAwakeningPreview(charKey,accent,time,cx,headY,radius){
   ctx.restore();
   return;
  }
+ if(charKey==='vessel'){
+  // Keep Sukuna's red-black smoke aura, but skip the generic orbit ring and spokes.
+  ctx.restore();
+  return;
+ }
  ctx.globalAlpha=.18+.12*pulse;ctx.strokeStyle=accent;ctx.lineWidth=1.5;
  ctx.beginPath();ctx.ellipse(cx,headY,radius*(1.12+.025*pulse),radius*.76,0,time*.35,time*.35+Math.PI*1.78);ctx.stroke();
  ctx.globalAlpha=.32+.18*pulse;ctx.lineWidth=1;
@@ -3863,12 +3868,6 @@ function drawCharacterAwakeningPreview(charKey,accent,time,cx,headY,radius){
   const a=time*.45+i*Math.PI/4,r=radius*(1.06+.025*Math.sin(time*3+i));
   const x=cx+Math.cos(a)*r,y=headY+Math.sin(a)*r*.72;
   ctx.beginPath();ctx.moveTo(x-Math.cos(a)*3,y-Math.sin(a)*3);ctx.lineTo(x+Math.cos(a)*5,y+Math.sin(a)*5);ctx.stroke();
- }
- if(charKey==='vessel'){
-  // Sukuna's awakened form uses the same close-hugging red/black smoke aura as gameplay,
-  // never the generic orbit ring or its spokes.
-  ctx.restore();
-  return;
  }
  if(charKey==='perfection'){
   ctx.globalAlpha=.35+.2*pulse;ctx.beginPath();ctx.ellipse(cx,headY,radius*.83,radius*.61,time*.18,0,Math.PI*2);ctx.stroke();
@@ -3930,7 +3929,7 @@ function drawCharacterSelectPreview(now=0){
    ctx.save();ctx.globalAlpha=(1-entranceEase)*.28;ctx.strokeStyle=accent;ctx.lineWidth=2;
    ctx.beginPath();ctx.ellipse(-18,0,25+entranceEase*20,20+entranceEase*12,-.18,Math.PI*.1,Math.PI*1.1);ctx.stroke();ctx.restore();
   }
-  drawAccessoryAura(previewFighter,0,pose.headBob*.12,1.1+Math.sin(time*3.2)*.035+pose.effect*.025);
+  if(!(key==='vessel'&&characterPreviewAwakened))drawAccessoryAura(previewFighter,0,pose.headBob*.12,1.1+Math.sin(time*3.2)*.035+pose.effect*.025);
   drawCharacterIdleEffects(key,time,accent,pose);
   drawCharacterIdleHand(pose.left,theme);
   drawCharacterIdleHand(pose.right,theme);
