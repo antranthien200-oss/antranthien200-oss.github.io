@@ -5102,6 +5102,8 @@ function removeOnlineProjectile(data,hit=false){
  const index=findOnlineProjectileIndex(data.sessionId,data.id);
  if(index>=0){
   const p=projectiles[index],x=Number.isFinite(Number(data.x))?Number(data.x):p.x,y=Number.isFinite(Number(data.y))?Number(data.y):p.y;
+  if(hit&&p.kind==='gojoPurple')applyOnlineGojoPurpleDummyHit(p,x,y);
+  if(hit&&p.kind==='redmax')applyOnlineGojoRedMaxDummyBlast(p,x,y);
   if(p.kind==='gojoPurple'&&!hit){
    p.x=x;p.y=y;p.networkX=x;p.networkY=y;p.phase='collapse';p.phaseElapsed=0;p.phaseDuration=.5;p.phaseRemaining=.5;p.life=.5;p.vx=0;p.vy=0;
    return;
@@ -5744,7 +5746,7 @@ function updateDomainState(f,dt){
    if(f.domainTick<=0){f.domainTick=.11;if(inside){const a=Math.atan2(t.y-f.y,t.x-f.x);if(!onlineMode||f!==player)damage(t,2,f,{stun:.04,color:'#f34a60',damageType:'domain',blockedDamage:.5,ignoreInvuln:true});spawnShrineDomainSlashes(t.x,t.y,a);burst(t.x+rnd(-28,28),t.y+rnd(-28,28),'#fb5267',2,3)}}
   }else if(f.domainType==='void'){
    f.domainTick-=dt;
-   if(f.domainTick<=0){f.domainTick=.35;if(inside){t.stun=Math.max(t.stun,.42);t.invuln=0;burst(t.x+rnd(-18,18),t.y+rnd(-18,18),'#b9caff',2,2)}}
+   if(f.domainTick<=0){f.domainTick=.35;if(inside){t.stun=Math.max(t.stun,.42);t.invuln=0;burst(t.x+rnd(-18,18),t.y+rnd(-18,18),'#b9caff',2,2)}if(onlineMode&&f===player&&trainingDummy&&!trainingDummy.dead&&trainingDummy.domainInsideOwner===f&&t!==trainingDummy){trainingDummy.stun=Math.max(trainingDummy.stun,.42);trainingDummy.invuln=0;burst(trainingDummy.x+rnd(-18,18),trainingDummy.y+rnd(-18,18),'#b9caff',2,2)}}
   }else if(f.domainType==='yuta'){
    updateYutaDomainArsenal(f,dt);
   }else if(f.domainType==='soul'){
@@ -8164,6 +8166,87 @@ function updateGojoBlueMaxProjectile(p,dt){
  return false;
 }
 
+function isOnlineGojoTrainingDummy(owner){
+ return !!(onlineMode&&owner===player&&owner&&owner.char==='honored'&&owner.awakened&&trainingDummy&&trainingDummy.isTrainingDummy&&!trainingDummy.dead);
+}
+function onlineGojoDummySegmentHit(target,x1,y1,x2,y2,radius){
+ const dx=x2-x1,dy=y2-y1,lengthSq=dx*dx+dy*dy;
+ const along=lengthSq>1e-8?clamp(((target.x-x1)*dx+(target.y-y1)*dy)/lengthSq,0,1):0;
+ const x=x1+dx*along,y=y1+dy*along;
+ return {hit:Math.hypot(target.x-x,target.y-y)<=radius,x,y};
+}
+function applyOnlineGojoPurpleDummyHit(p,x,y){
+ const target=trainingDummy,owner=p&&p.owner;
+ if(!isOnlineGojoTrainingDummy(owner)||!target||p.localDummyPurpleHit)return false;
+ if(Math.hypot(target.x-x,target.y-y)>(Number(p.hitRadius)||Number(p.r)||125)+23)return false;
+ p.localDummyPurpleHit=true;
+ const angle=Math.atan2(Number(p.vy)||0,Number(p.vx)||1);
+ damage(target,70,owner,{stun:.9,kx:Math.cos(angle)*15,ky:Math.sin(angle)*15,color:'#a65cff',big:true,unblockable:true,ignoreInvuln:true,damageType:'explosion',suppressHitParticles:true,suppressHitFlash:true,suppressHitShake:true});
+ return true;
+}
+function applyOnlineGojoRedMaxDummyBlast(p,x,y){
+ const target=trainingDummy,owner=p&&p.owner;
+ if(!isOnlineGojoTrainingDummy(owner)||!target||p.localDummyRedMaxHit)return false;
+ const radius=Number(p.blastRadius)||360,dx=target.x-x,dy=target.y-y,distance=Math.hypot(dx,dy);
+ if(distance>radius+23)return false;
+ p.localDummyRedMaxHit=true;
+ const angle=Math.atan2(dy,dx),falloff=clamp(1-distance/radius*.42,.58,1);
+ damage(target,(Number(p.damage)||30)*falloff,owner,{stun:.8,kx:Math.cos(angle)*18,ky:Math.sin(angle)*18,color:p.color||'#ff405f',big:true,unblockable:true,damageType:'explosion'});
+ return true;
+}
+function applyOnlineGojoBlueMaxDummyBlast(p){
+ const target=trainingDummy,owner=p&&p.owner;
+ if(!isOnlineGojoTrainingDummy(owner)||!target||p.localDummyCollapseApplied)return false;
+ p.localDummyCollapseApplied=true;
+ const dx=target.x-p.x,dy=target.y-23-p.y,gap=Math.hypot(dx,dy),radius=Number(p.explosionRadius)||275;
+ if(gap>radius+23)return false;
+ const angle=gap>1?Math.atan2(dy,dx):(Number.isFinite(owner.face)?owner.face:0);
+ const nx=Math.cos(angle),ny=Math.sin(angle),falloff=1-clamp(gap/radius,0,1),push=18+14*falloff;
+ target.blueMaxSuckedBy='';
+ damage(target,Number(p.explosionDamage)||18,owner,{stun:.48,kx:nx*push,ky:ny*push,color:'#70dfff',unblockable:true,ignoreInvuln:true,damageType:'explosion',blockedDamage:2.16,suppressHitFlash:true,suppressHitFeedback:true,suppressSkillInterrupt:true,suppressComboTracking:true,suppressHudUpdate:true});
+ target.vx=nx*push;target.vy=ny*push;
+ updateHud();
+ return true;
+}
+function updateOnlineGojoTrainingDummyProjectile(p,previousX,previousY,dt){
+ const target=trainingDummy,owner=p&&p.owner;
+ if(!isOnlineGojoTrainingDummy(owner)||!target)return;
+ if(p.kind==='gojoPurple'&&p.phase!=='collapse'&&!p.localDummyPurpleHit){
+  const hit=onlineGojoDummySegmentHit(target,previousX,previousY,p.x,p.y,(Number(p.hitRadius)||Number(p.r)||125)+23);
+  if(hit.hit)applyOnlineGojoPurpleDummyHit(p,hit.x,hit.y);
+  return;
+ }
+ if(p.kind==='redmax'&&!p.localDummyRedMaxHit){
+  const hit=onlineGojoDummySegmentHit(target,previousX,previousY,p.x,p.y,(Number(p.hitRadius)||Number(p.r)||16)+23);
+  if(hit.hit)applyOnlineGojoRedMaxDummyBlast(p,hit.x,hit.y);
+  return;
+ }
+ if(p.kind!=='blueMax')return;
+ if(p.phase==='collapse'){
+  applyOnlineGojoBlueMaxDummyBlast(p);
+  return;
+ }
+ if(p.phase!=='active')return;
+ const dx=p.x-target.x,dy=p.y+23-target.y,gap=Math.hypot(dx,dy),pullRadius=Number(p.pullRadius)||420;
+ if(gap>=pullRadius){p.localDummyTickRemaining=.12;return}
+ if(gap>.001){
+  const pullSpeed=190+((pullRadius-gap)/pullRadius)*260,step=Math.min(gap,pullSpeed*Math.max(0,Number(dt)||0));
+  target.x=clamp(target.x+dx/gap*step,28,WORLD.w-28);
+  target.y=clamp(target.y+dy/gap*step,28,WORLD.h-28);
+ }
+ target.vx=0;target.vy=0;target.stun=Math.max(target.stun,.08);
+ const afterGap=Math.hypot(p.x-target.x,p.y+23-target.y),damageRadius=Number(p.damageRadius)||165;
+ if(afterGap>=damageRadius)return;
+ if(!Number.isFinite(Number(p.localDummyTickRemaining)))p.localDummyTickRemaining=.12;
+ p.localDummyTickRemaining-=Math.max(0,Number(dt)||0);
+ let hitAny=false;
+ while(p.localDummyTickRemaining<=0){
+  p.localDummyTickRemaining+=.2;
+  damage(target,Number(p.damage)||2.2,owner,{stun:.12,kx:0,ky:0,color:'#70dfff',unblockable:true,ignoreInvuln:true,suppressHitFlash:true,suppressHitFeedback:true,suppressSkillInterrupt:true,suppressComboTracking:true,suppressHudUpdate:true});
+  hitAny=true;
+ }
+ if(hitAny)updateHud();
+}
 function updateGojoPurpleProjectileRotation(p,dt){
   p.rotation=(Number(p.rotation)||0)+(Number(p.spin)||15)*dt;
  }
@@ -8183,8 +8266,10 @@ function updateProjectiles(dt){
    }
   }
   if(p.serverOwnedVisual){
+   const previousNetworkX=p.x,previousNetworkY=p.y;
    if(Number.isFinite(p.networkX)){const blend=clamp(dt*13,0,1);p.x=lerp(p.x,p.networkX,blend);p.y=lerp(p.y,p.networkY,blend)}
    if(p.kind==='gojoPurple'){
+    updateOnlineGojoTrainingDummyProjectile(p,previousNetworkX,previousNetworkY,dt);
     if(p.phase==='collapse'){p.phaseElapsed=(Number(p.phaseElapsed)||0)+dt;p.life=Math.max(0,.5-p.phaseElapsed);updateGojoPurpleProjectileRotation(p,dt);if(p.life<=0)projectiles.splice(i,1);continue}
     updateGojoPurpleProjectileRotation(p,dt);continue;
    }
@@ -8218,6 +8303,7 @@ function updateProjectiles(dt){
       recordGojoBlueMaxTrail(p);
      }
     }
+   if(p.kind==='blueMax'||p.kind==='redmax')updateOnlineGojoTrainingDummyProjectile(p,previousNetworkX,previousNetworkY,dt);
    if(p.kind==='trashCan')p.rotation=(Number(p.rotation)||0)+(Number(p.spin)||22)*dt;
    p.life=Math.min(Number.isFinite(p.networkLife)?p.networkLife:p.life,Math.max(0,p.life-dt));
    if(p.life<=0){if(p.kind==='blueMax')releaseGojoBlueMaxVisual(p);projectiles.splice(i,1);}
