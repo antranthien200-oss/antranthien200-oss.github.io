@@ -11400,9 +11400,15 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
      // Match the accessory preview's two floating hands, with the whole pose
      // aligned to the captured pointer direction (forward + perpendicular sides).
      const castAngle=Number.isFinite(f.hakariBallAimAngle)?f.hakariBallAimAngle:angle;
-     const aimCos=Math.cos(castAngle),aimSin=Math.sin(castAngle),leadSide=Number.isFinite(f.hakariBallLeadSide)?f.hakariBallLeadSide:1;
-     const homeLead={x:x+leadSide*22,y:headY+16},homeSupport={x:x-leadSide*22,y:headY+16};
-     const raised={x:homeLead.x+aimCos*18,y:homeLead.y+aimSin*18-17},extended={x:x+aimCos*90,y:headY+aimSin*90-11};
+     const castCos=Math.cos(castAngle),castSin=Math.sin(castAngle);
+     // Keep the two preview-style hands arranged across the aim axis, so the
+     // entire pair turns with the pointer from the first frame through release.
+     const castPoint=(forward,side,vertical=0)=>({
+      x:x+castCos*forward-castSin*side,
+      y:headY+castSin*forward+castCos*side+vertical
+     });
+     const homeLead=castPoint(0,22,16),homeSupport=castPoint(0,-22,16);
+     const raised=castPoint(15,13,-17),extended=castPoint(90,0,-11);
      let lead;
      if(progress<.12)lead=homeLead;
      else if(progress<.30){const q=smoothstep01((progress-.12)/.18);lead={x:lerp(homeLead.x,raised.x,q),y:lerp(homeLead.y,raised.y,q)}}
