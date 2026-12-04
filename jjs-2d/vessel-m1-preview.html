@@ -8501,20 +8501,38 @@ function updateProjectiles(dt){
 }
 
 function updateDoorTraps(dt){for(let i=doorTraps.length-1;i>=0;i--){doorTraps[i].life-=dt;if(doorTraps[i].life<=0)doorTraps.splice(i,1)}}
+let hakariShutterDoorCanvases=null;
+function getHakariShutterDoorCanvas(mirrored){
+ if(!hakariShutterDoorCanvases){
+  const doorW=34.23,doorH=54.45,scale=3;
+  const makeDoor=mirror=>{
+   const canvas=document.createElement('canvas');
+   canvas.width=Math.ceil(doorW*scale);canvas.height=Math.ceil(doorH*scale);
+   const g=canvas.getContext('2d');g.scale(scale,scale);
+   g.fillStyle='#212b31';g.fillRect(0,0,doorW,doorH);
+   g.fillStyle='#8d8c8f';g.fillRect(2.22,.98,27.18,52.49);
+   g.fillStyle='#c6c6c6';g.fillRect(2.22,44.71,27.18,8.76);
+   g.fillStyle='#212b31';g.fillRect(7.56,7.93,15.96,23.64);
+   // The inset is punched out below so the game world shows through the door.
+   const handleX=mirror?doorW-3.04-2.76:3.04;
+   const trimX=mirror?5.75:27.58;
+   g.fillStyle='#212b31';g.fillRect(handleX,33.13,2.76,8.04);
+   g.fillStyle='#8d8c8f';g.fillRect(handleX+(mirror?1.37:.63),33.95,1.39,6.41);
+   g.fillStyle='#212b31';g.fillRect(trimX,1.57,.90,50.94);
+   g.clearRect(8.83,9.18,13.43,21.14);
+   return canvas;
+  };
+  hakariShutterDoorCanvases=[makeDoor(true),makeDoor(false)];
+ }
+ return hakariShutterDoorCanvases[mirrored?0:1];
+}
 function drawHakariShutterDoorPair(d){
  const cx=sx(d.x),cy=sy(d.y),doorW=34.23,doorH=54.45,gap=3.94;
  if(!effectsViewportContains(cx,cy,82))return;
  ctx.save();ctx.globalAlpha=.78;
  for(let i=0;i<2;i++){
   const x=cx-doorW-gap/2+i*(doorW+gap),y=cy-doorH/2;
-  ctx.fillStyle='#212b31';ctx.fillRect(x,y,doorW,doorH);
-  ctx.fillStyle='#8d8c8f';ctx.fillRect(x+2.22,y+.98,27.18,52.49);
-  ctx.fillStyle='#c6c6c6';ctx.fillRect(x+2.22,y+44.71,27.18,8.76);
-  ctx.fillStyle='#212b31';ctx.fillRect(x+7.56,y+7.93,15.96,23.64);
-  ctx.fillStyle='#ffffff';ctx.fillRect(x+8.83,y+9.18,13.43,21.14);
-  ctx.fillStyle='#212b31';ctx.fillRect(x+3.04,y+33.13,2.76,8.04);
-  ctx.fillStyle='#8d8c8f';ctx.fillRect(x+3.67,y+33.95,1.39,6.41);
-  ctx.fillStyle='#212b31';ctx.fillRect(x+27.58,y+1.57,.90,50.94);
+  ctx.drawImage(getHakariShutterDoorCanvas(i===0),x,y,doorW,doorH);
  }
  ctx.restore();
 }
