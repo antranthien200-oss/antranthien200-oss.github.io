@@ -7527,7 +7527,22 @@ if(f.char==='choso'){
     f.reserveBallWindow=.95;
    },390);
   }
-  if(idx===1){const ballVariant=f.reserveBallWindow>0;const ball=ballVariant?projectiles.find(p=>p.owner===f&&p.kind==='ball'&&p.life>0):null;const hit=targetInAim(f,t,205,.95,angle);const doorX=hit?t.x:clamp(aim.x,f.x-360,f.x+360),doorY=hit?t.y:clamp(aim.y,f.y-360,f.y+360);if(ball){ball.attachDoors=true;ball.doorOwner=f;if(onlineMode&&onlineRoom&&ball.networkId)try{onlineRoom.send('combat:projectile-modify',{id:ball.networkId,attachDoors:true})}catch(error){}showToast('RESERVE DOORS VARIANT',650);f.reserveBallWindow=0}else{doorTraps.push({x:doorX,y:doorY,life:hit?1.1:7,owner:f,hit:hit});if(hit){damage(t,8,f,{stun:.72,kx:Math.cos(angle)*1.2,ky:Math.sin(angle)*1.2,color:'#c4ccdc'});t.rooted=Math.max(t.rooted,.22);f.combo=2;f.comboTimer=1.1;burst(t.x,t.y,'#c4ccdc',18,4)}else{burst(doorX,doorY,'#c4ccdc',12,3);popText(doorX,doorY-28,'SHUTTER DOORS','#e4e8f5',12)}}f.attackAnim=.55;setMotion(f,'hakariDoors',.65,angle,t);f.skillCd[idx]=15;registerGambleVisual(f)}
+  if(idx===1){
+   const ballVariant=f.reserveBallWindow>0,ball=ballVariant?projectiles.find(p=>p.owner===f&&p.kind==='ball'&&p.life>0):null;
+   const hit=targetInAim(f,t,205,.95,angle),doorX=hit?t.x:clamp(aim.x,f.x-360,f.x+360),doorY=hit?t.y:clamp(aim.y,f.y-360,f.y+360);
+   if(ball){
+    ball.attachDoors=true;ball.doorOwner=f;
+    if(onlineMode&&onlineRoom&&ball.networkId)try{onlineRoom.send('combat:projectile-modify',{id:ball.networkId,attachDoors:true})}catch(error){}
+    showToast('RESERVE DOORS VARIANT',650);f.reserveBallWindow=0;
+   }else{
+    const doorWidth=34.23*1.75,clapAt=.50,slideDuration=.28,closedAt=clapAt+slideDuration,holdDuration=3,fadeDuration=.42;
+    doorTraps.push({x:doorX,y:doorY,life:closedAt+holdDuration+fadeDuration,age:0,sequence:true,owner:f,targetRef:hit?t:null,hit,faceAngle:Math.atan2(f.y-doorY,f.x-doorX),doorScale:1.75,startSeparation:doorWidth*1.32,closedSeparation:doorWidth*.49,clapAt,slideDuration,closedAt,holdDuration,fadeStart:closedAt+holdDuration,fadeDuration,hitApplied:false});
+    f.onlineLastMove='hakariDoors';
+    if(hit){f.combo=2;f.comboTimer=1.1}
+    showToast('SHUTTER DOORS',550);
+   }
+   f.attackAnim=.78;setMotion(f,'hakariDoors',.78,angle,t);f.skillInputLocked=true;f.attackType='skill';f.vx=0;f.vy=0;f.skillCd[idx]=15;registerGambleVisual(f);
+  }
   if(idx===2){const jumpAtCast=f.jump;f.skillCd[idx]=14;f.attackAnim=1.0;setMotion(f,jumpAtCast>.1?'hakariStomp':'hakariRough',1.05,angle,t);showToast('ROUGH ENERGY · CHARGING',450);schedule(()=>{if(f.dead)return;if(jumpAtCast>.1){const high=jumpAtCast>.75;const cx=f.x,cy=f.y+18;circleHit(cx,cy,140,f,high?16:8,{stun:.65,big:true,unblockable:high,color:'#d8a6ff',push:9});burst(cx,cy,'#d8a6ff',34,7);for(let k=0;k<14;k++){const a=k*Math.PI/7;burst(cx+Math.cos(a)*75,cy+Math.sin(a)*75,'#e5c8ff',1,2)}popText(cx,cy-45,high?'HIGH AIR STOMP':'AIR STOMP','#e3c4ff',13)}else if(targetInAim(f,t,160,.8,angle)){damage(t,12.5,f,{stun:.7,kx:Math.cos(angle)*12,ky:Math.sin(angle)*12,big:true,unblockable:true,color:'#d8a6ff'});burst(t.x,t.y,'#d8a6ff',22,6)}else{burst(f.x+Math.cos(angle)*55,f.y+Math.sin(angle)*55,'#d8a6ff',18,4);popText(f.x,f.y-48,'ROUGH ENERGY · MISS','#d8a6ff',11)}},710)}
   if(idx===3){f.skillCd[idx]=23;f.attackAnim=1.7;setMotion(f,'hakariFever',1.7,angle,t);if(targetInAim(f,t,195,.82,angle)){schedule(()=>{if(!t.dead&&dist(f,t)<205){damage(t,5,f,{stun:.3,color:'#d8a6ff'});t.vx=Math.cos(angle)*6;t.vy=Math.sin(angle)*6;doorTraps.push({x:t.x+Math.cos(angle)*35,y:t.y+Math.sin(angle)*35,life:1.25,owner:f,hit:true});burst(t.x,t.y,'#d8a6ff',18,5)}},450);f.feverWindow=1.4;schedule(()=>{if(!t.dead&&dist(f,t)<270&&f.feverWindow>0){f.invuln=.35;f.vx+=Math.cos(angle)*11;f.vy+=Math.sin(angle)*11;damage(t,10,f,{stun:.75,kx:Math.cos(angle)*13,ky:Math.sin(angle)*13,color:'#d8a6ff',ignoreInvuln:true,big:true});registerGambleVisual(f);burst(t.x,t.y,'#d8a6ff',28,7);popText(t.x,t.y-60,'FEVER BREAKER','#e3c4ff',14)}f.feverWindow=0},1320)}else popText(f.x,f.y-48,'FEVER BREAKER · MISS','#d8a6ff',11)}return;
  }
@@ -7823,6 +7838,7 @@ function updateFighter(f,dt){if(f.dead)return;
  if(f.gojoBlueOrb){f.gojoBlueOrb.life=Math.max(0,f.gojoBlueOrb.life-dt);if(f.gojoBlueOrb.life<=0)f.gojoBlueOrb=null}
  if(!onlineMode){f.hpRegenWait=Math.max(0,(f.hpRegenWait||0)-dt);if(!f.jackpot&&f.hp<f.maxHp&&f.hpRegenWait<=0&&!(game.domainClash&&game.domainClash.members.includes(f)))f.hp=Math.min(f.maxHp,f.hp+f.maxHp*.012*dt)}if(f.char==='vessel'&&f.awakened)f.sukunaAwakeningVisualTime=(f.sukunaAwakeningVisualTime??game.time)+dt;if(f.sukunaFireCast>0){f.sukunaFireCast=Math.max(0,f.sukunaFireCast-dt);if(f.sukunaFireCast>0){f.stun=0;f.rooted=0;f.vx=0;f.vy=0;f.jump=0;f.jumpV=0;f.block=false}}if(f.cursedWhiteFlash>0)f.cursedWhiteFlash=Math.max(0,f.cursedWhiteFlash-dt);if(f.yujiCancelBurstFx){f.yujiCancelBurstFx.life-=dt;if(f.yujiCancelBurstFx.life<=0)f.yujiCancelBurstFx=null}for(const key of ['yujiEnergyStrike','yujiBlackFlashFx']){const fx=f[key];if(fx){fx.life-=dt;if(fx.life<=0)f[key]=null}}if(f.yujiCrushSlam){f.yujiCrushSlam.life-=dt;if(f.yujiCrushSlam.life<=0)f.yujiCrushSlam=null}if(f.capturedBy){const h=f.capturedBy;if(h&&!h.dead&&(h.grabTarget===f||(h.vesselAwakenSequence&&h.vesselAwakenSequence.target===f))){f.vx=0;f.vy=0;return}f.capturedBy=null}f.stun=Math.max(0,f.stun-dt);f.ragdollTimer=Math.max(0,(f.ragdollTimer||0)-dt);f.invuln=Math.max(0,f.invuln-dt);f.blockImpact=Math.max(0,(f.blockImpact||0)-dt);updateDomainState(f,dt);updateTenEffects(f,dt);updateTrashManEffects(f,dt);if(f.dead)return;f.attackCd=Math.max(0,f.attackCd-dt);f.pullTimer=Math.max(0,(f.pullTimer||0)-dt);if(f.pullTimer>0&&f.pullSource&&!f.pullSource.dead){const ps=f.pullSource,dx=ps.x-f.x,dy=ps.y-f.y,dd=Math.hypot(dx,dy)||1;if(dd>58){const strength=f.pullStrength||4.5;f.vx=lerp(f.vx,dx/dd*strength,clamp(dt*7,0,1));f.vy=lerp(f.vy,dy/dd*strength,clamp(dt*7,0,1))}}else if(f.pullTimer<=0){f.pullSource=null;f.pullStrength=0}f.comboTimer=Math.max(0,f.comboTimer-dt);f.attackAnim=Math.max(0,f.attackAnim-dt);if(f.motion){
   f.motion.t+=dt;
+  if(f.motion.name==='hakariDoors'&&f.skillInputLocked&&f.motion.t>=.50){f.skillInputLocked=false;f.attackType=''}
   if(f.motion.name==='gojoPurpleCast'&&f.gojoPurpleCast){
    const cast=f.gojoPurpleCast;cast.elapsed=f.motion.t;f.vx=0;f.vy=0;
    if(!cast.smashFx&&cast.elapsed>=.84){
@@ -8500,39 +8516,103 @@ function updateProjectiles(dt){
  }
 }
 
-function updateDoorTraps(dt){for(let i=doorTraps.length-1;i>=0;i--){doorTraps[i].life-=dt;if(doorTraps[i].life<=0)doorTraps.splice(i,1)}}
+function updateDoorTraps(dt){
+ for(let i=doorTraps.length-1;i>=0;i--){
+  const d=doorTraps[i];
+  if(Number.isFinite(d.age)){
+   d.age+=dt;
+   if(d.sequence&&!d.hitApplied&&d.hit&&d.age>=(Number(d.closedAt)||.78)){
+    d.hitApplied=true;
+    const target=d.targetRef,owner=d.owner;
+    if(target&&!target.dead&&owner){
+     const hold=Math.max(.1,Number(d.holdDuration)||3);
+     target.rooted=Math.max(Number(target.rooted)||0,hold);
+     target.stun=Math.max(Number(target.stun)||0,hold);
+     target.invuln=0;target.vx=0;target.vy=0;target.jump=0;target.jumpV=0;
+     target.face=Math.atan2(owner.y-target.y,owner.x-target.x);
+     owner.onlineLastMove='hakariDoors';
+     damage(target,8,owner,{stun:hold,kx:0,ky:0,unblockable:true,ignoreInvuln:true,color:'#c4ccdc'});
+     burst(target.x,target.y-23,'#e8edf4',20,4.6);
+     burst(target.x,target.y-23,'#c4ccdc',13,3.4);
+     game.shake=Math.max(game.shake,4);
+     popText(target.x,target.y-58,'SHUTTERED','#e4e8f5',13);
+    }
+   }
+   const endAt=(Number(d.fadeStart)||3.78)+(Number(d.fadeDuration)||.42);
+   if(d.age>=endAt){doorTraps.splice(i,1);continue}
+   d.life=Math.max(0,endAt-d.age);
+  }else{
+   d.life-=dt;
+   if(d.life<=0)doorTraps.splice(i,1);
+  }
+ }
+}
 let hakariShutterDoorCanvases=null;
-function getHakariShutterDoorCanvas(mirrored){
+function getHakariShutterDoorCanvas(mirrored,white=false){
  if(!hakariShutterDoorCanvases){
   const doorW=34.23,doorH=54.45,scale=3;
-  const makeDoor=mirror=>{
+  const makeDoor=(mirror,pale)=>{
    const canvas=document.createElement('canvas');
    canvas.width=Math.ceil(doorW*scale);canvas.height=Math.ceil(doorH*scale);
    const g=canvas.getContext('2d');g.scale(scale,scale);
-   g.fillStyle='#212b31';g.fillRect(0,0,doorW,doorH);
-   g.fillStyle='#8d8c8f';g.fillRect(2.22,.98,27.18,52.49);
-   g.fillStyle='#c6c6c6';g.fillRect(2.22,44.71,27.18,8.76);
-   g.fillStyle='#212b31';g.fillRect(7.56,7.93,15.96,23.64);
-   // The inset is punched out below so the game world shows through the door.
-   const handleX=mirror?doorW-3.04-2.76:3.04;
-   const trimX=mirror?5.75:27.58;
-   g.fillStyle='#212b31';g.fillRect(handleX,33.13,2.76,8.04);
-   g.fillStyle='#8d8c8f';g.fillRect(handleX+(mirror?1.37:.63),33.95,1.39,6.41);
-   g.fillStyle='#212b31';g.fillRect(trimX,1.57,.90,50.94);
+   const frame=pale?'#ffffff':'#212b31',body=pale?'#f5f8fc':'#8d8c8f',lower=pale?'#e9eff6':'#c6c6c6',inner=pale?'#ffffff':'#212b31',handle=pale?'#f0f4f9':'#8d8c8f',trim=pale?'#ffffff':'#212b31';
+   g.fillStyle=frame;g.fillRect(0,0,doorW,doorH);
+   g.fillStyle=body;g.fillRect(2.22,.98,27.18,52.49);
+   g.fillStyle=lower;g.fillRect(2.22,44.71,27.18,8.76);
+   g.fillStyle=inner;g.fillRect(7.56,7.93,15.96,23.64);
+   const handleX=mirror?doorW-3.04-2.76:3.04,trimX=mirror?5.75:27.58;
+   g.fillStyle=frame;g.fillRect(handleX,33.13,2.76,8.04);
+   g.fillStyle=handle;g.fillRect(handleX+(mirror?1.37:.63),33.95,1.39,6.41);
+   g.fillStyle=trim;g.fillRect(trimX,1.57,.90,50.94);
+   // The window stays a true cutout in both the white reveal and the finished door.
    g.clearRect(8.83,9.18,13.43,21.14);
    return canvas;
   };
-  hakariShutterDoorCanvases=[makeDoor(true),makeDoor(false)];
+  hakariShutterDoorCanvases=[makeDoor(true,false),makeDoor(false,false),makeDoor(true,true),makeDoor(false,true)];
  }
- return hakariShutterDoorCanvases[mirrored?0:1];
+ return hakariShutterDoorCanvases[(white?2:0)+(mirrored?0:1)];
+}
+function drawHakariCurvedDoorSpark(x,y,size,rotation,alpha){
+ ctx.save();ctx.translate(x,y);ctx.rotate(rotation);ctx.globalAlpha*=alpha;ctx.fillStyle='#ffffff';ctx.shadowColor='#f4f9ff';ctx.shadowBlur=6;
+ ctx.beginPath();ctx.moveTo(-size,0);ctx.quadraticCurveTo(-size*.16,-size*1.12,size,.06*size);ctx.quadraticCurveTo(size*.34,size*.30,-size,0);ctx.closePath();ctx.fill();
+ ctx.restore();
 }
 function drawHakariShutterDoorPair(d){
- const cx=sx(d.x),cy=sy(d.y),doorW=34.23,doorH=54.45,gap=3.94;
- if(!effectsViewportContains(cx,cy,82))return;
- ctx.save();ctx.globalAlpha=.78;
+ const cx=sx(d.x),cy=sy(d.y),scale=Number(d.doorScale)||1.75,doorW=34.23*scale,doorH=54.45*scale;
+ const sequence=d.sequence===true,age=sequence?Math.max(0,Number(d.age)||0):0;
+ if(!effectsViewportContains(cx,cy,doorW*2.7+doorH))return;
+ const appear=sequence?clamp(age/.16,0,1):1;
+ const colorBlend=sequence?clamp((age-.16)/.30,0,1):1;
+ const fadeOut=sequence?1-smoothstep01((age-(Number(d.fadeStart)||3.78))/(Number(d.fadeDuration)||.42)):
+  (Number.isFinite(d.life)&&d.life<.34?clamp(d.life/.34,0,1):1);
+ const alpha=.78*appear*fadeOut;
+ const clapAt=Number(d.clapAt)||.50,slideDuration=Number(d.slideDuration)||.28;
+ const slide=sequence?smoothstep01((age-clapAt)/slideDuration):1;
+ const startSep=Number(d.startSeparation)||doorW*1.32,closedSep=Number(d.closedSeparation)||doorW*.49;
+ const separation=lerp(startSep,closedSep,slide);
+ const faceAngle=Number.isFinite(Number(d.faceAngle))?Number(d.faceAngle):(d.owner?Math.atan2(d.owner.y-d.y,d.owner.x-d.x):0);
+ const rotation=faceAngle-Math.PI/2;
+ if(alpha<=.001)return;
+ ctx.save();ctx.translate(cx,cy);ctx.rotate(rotation);
+ if(sequence&&age<1.05){
+  const shineAlpha=alpha*(1-colorBlend*.62)*.92;
+  for(let i=0;i<12;i++){
+   const side=i%2===0?-1:1,phase=(age*2.25+i*.137)%1,theta=phase*Math.PI*2+i*1.71;
+   const px=side*separation+Math.cos(theta)*doorW*.43,py=Math.sin(theta)*doorH*.39;
+   const pulse=.48+.52*(.5+.5*Math.sin(age*13+i*2.2));
+   drawHakariCurvedDoorSpark(px,py,1.8+(i%3)*.72,theta*.58,shineAlpha*pulse);
+  }
+ }
  for(let i=0;i<2;i++){
-  const x=cx-doorW-gap/2+i*(doorW+gap),y=cy-doorH/2;
-  ctx.drawImage(getHakariShutterDoorCanvas(i===0),x,y,doorW,doorH);
+  const offset=i===0?-separation:separation,x=offset-doorW/2,y=-doorH/2,mirrored=i===0;
+  if(colorBlend<1){
+   ctx.globalAlpha=alpha*(1-colorBlend);
+   ctx.drawImage(getHakariShutterDoorCanvas(mirrored,true),x,y,doorW,doorH);
+  }
+  if(colorBlend>0){
+   ctx.globalAlpha=alpha*colorBlend;
+   ctx.drawImage(getHakariShutterDoorCanvas(mirrored,false),x,y,doorW,doorH);
+  }
  }
  ctx.restore();
 }
@@ -11472,7 +11552,12 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
       // Preserve the normal idle pose's hand scale and pointer-facing orientation.
       handAScale=1.04;handBScale=.94;
       handAAngle=castAngle;handBAngle=castAngle;
-     }else if(name==='hakariDoors'||name==='hakariDoorGuard'){
+     }else if(name==='hakariDoors'){
+     const clap=smoothstep01(clamp(progress/.64,0,1)),recovery=progress>.64?smoothstep01((progress-.64)/.36):0;
+     const spread=progress<.64?lerp(30,3.5,clap):lerp(3.5,18,recovery);
+     const forward=progress<.64?lerp(18,39,clap):lerp(39,24,recovery);
+     handA=P(forward,spread,-2);handB=P(forward,-spread,-2);handAScale=1.18;handBScale=1.18;
+    }else if(name==='hakariDoorGuard'){
      const open=Math.sin(progress*Math.PI);handA=P(25+8*open,18+19*open,-2);handB=P(25+8*open,-18-19*open,-2);handAScale=1.12;handBScale=1.12;
     }else if(name==='hakariRough'||name==='hakariStomp'){
      const slam=progress>.58?(progress-.58)/.42:0,raise=progress<.58?progress/.58:1-slam;handA=P(12+20*raise,13,-20*raise+22*slam);handB=P(12+20*raise,-13,-20*raise+22*slam);handAScale=1.18;handBScale=1.18;
