@@ -8655,6 +8655,23 @@ function updateProjectiles(dt){
 }
 
 function updateDoorTraps(dt){for(let i=doorTraps.length-1;i>=0;i--){doorTraps[i].life-=dt;if(doorTraps[i].life<=0)doorTraps.splice(i,1)}}
+function drawHakariShutterDoorPair(d){
+ const cx=sx(d.x),cy=sy(d.y),doorW=34.23,doorH=54.45,gap=3.94;
+ if(!effectsViewportContains(cx,cy,82))return;
+ ctx.save();ctx.globalAlpha=.78;
+ for(let i=0;i<2;i++){
+  const x=cx-doorW-gap/2+i*(doorW+gap),y=cy-doorH/2;
+  ctx.fillStyle='#212b31';ctx.fillRect(x,y,doorW,doorH);
+  ctx.fillStyle='#8d8c8f';ctx.fillRect(x+2.22,y+.98,27.18,52.49);
+  ctx.fillStyle='#c6c6c6';ctx.fillRect(x+2.22,y+44.71,27.18,8.76);
+  ctx.fillStyle='#212b31';ctx.fillRect(x+7.56,y+7.93,15.96,23.64);
+  ctx.fillStyle='#ffffff';ctx.fillRect(x+8.83,y+9.18,13.43,21.14);
+  ctx.fillStyle='#212b31';ctx.fillRect(x+3.04,y+33.13,2.76,8.04);
+  ctx.fillStyle='#8d8c8f';ctx.fillRect(x+3.67,y+33.95,1.39,6.41);
+  ctx.fillStyle='#212b31';ctx.fillRect(x+27.58,y+1.57,.90,50.94);
+ }
+ ctx.restore();
+}
 function updateBuildingRespawns(dt){
  if(onlineMode)return;
  for(const b of staticBuildings){
@@ -13745,10 +13762,7 @@ function drawEffects(){
   if(!effectsViewportContains(mx,my,Math.hypot(x2-x1,y2-y1)*.5+s.width*2))continue;
   ctx.save();ctx.globalAlpha=clamp(s.life/s.max,0,1)*.82;ctx.strokeStyle=s.color;ctx.lineWidth=s.width;ctx.lineCap='round';ctx.shadowBlur=isMobileDevice?0:(isMobileDevice?0:s.width*1.4);ctx.shadowColor=s.color;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore();
  }
- for(const d of doorTraps){
-  if(!effectsViewportContains(sx(d.x),sy(d.y),58))continue;
-  ctx.save();ctx.globalAlpha=.78;ctx.fillStyle='#a9b7d0';ctx.fillRect(sx(d.x-25),sy(d.y-24),18,48);ctx.fillRect(sx(d.x+7),sy(d.y-24),18,48);ctx.fillStyle='#e9f1ff';ctx.fillRect(sx(d.x-25),sy(d.y-24),18,5);ctx.fillRect(sx(d.x+7),sy(d.y-24),18,5);ctx.strokeStyle='#626f88';ctx.lineWidth=2;ctx.strokeRect(sx(d.x-25),sy(d.y-24),18,48);ctx.strokeRect(sx(d.x+7),sy(d.y-24),18,48);ctx.restore();
- }
+ for(const d of doorTraps)drawHakariShutterDoorPair(d);
  drawYutaDomainKatanas();for(const p of projectiles){if(p.purpleMaxConsumed||p.finished)continue;if(activeDomainView&&!domainViewMatches(p.owner,activeDomainView))continue;let x=sx(p.x),y=sy(p.y)-(p.kind==='tenNue'?(p.altitude||0):0);if(!effectsViewportContains(x,y,Math.max(88,p.r||0)+28))continue;ctx.save();ctx.globalAlpha=.88;ctx.shadowBlur=isMobileDevice?0:(p.kind==='blueMax'?0:22);ctx.shadowColor=p.color;ctx.fillStyle=p.color;if(p.kind==='ball'&&p.hakariWhiteOrb){
    const ringMax=Math.max(.01,Number(p.ringMax)||.42),ringLife=clamp(Number(p.ringLife)||0,0,ringMax),ringProgress=1-ringLife/ringMax;
    if(ringLife>0){
