@@ -5162,8 +5162,9 @@ function receiveOnlineProjectile(data){
   const d=Math.hypot((Number(candidate.x)||0)-x,(Number(candidate.y)||0)-y);
   if(d<=predictedDistance){predictedDistance=d;predictedIndex=i}
  }
- const authoritative={x,y,networkX:x,networkY:y,vx:Number(data.vx)||0,vy:Number(data.vy)||0,r:Number(data.r)||18,life:Number(data.life)||1.2,maxDistance:Number(data.maxDistance)||700,owner,targetRef,kind,color:String(data.color||'#b8e8ff'),phase:String(data.phase||'active'),phaseRemaining:Number.isFinite(Number(data.phaseRemaining))?Number(data.phaseRemaining):0,phaseDuration:Number.isFinite(Number(data.phaseDuration))?Number(data.phaseDuration):0,networkPhase:String(data.phase||'active'),networkPhaseRemaining:Number.isFinite(Number(data.phaseRemaining))?Number(data.phaseRemaining):0,networkPhaseDuration:Number.isFinite(Number(data.phaseDuration))?Number(data.phaseDuration):0,golden:!!data.golden,domainBound:!!data.domainBound,rideVariant:!!data.rideVariant,networkId:String(data.id),networkSessionId:String(data.sessionId),serverOwnedVisual:true,networkReplayPlaceholder:false,hakariWhiteOrb:kind==='ball'&&(String(data.move||'')==='hakariBall'||owner.char==='restless'),ringX:x,ringY:y,ringLife:kind==='ball'&&(String(data.move||'')==='hakariBall'||owner.char==='restless')?.42:0,ringMax:.42,rotation:0,spin:15,phase:'active',hitTargets:new Set()};
+ const authoritative={x,y,networkX:x,networkY:y,vx:Number(data.vx)||0,vy:Number(data.vy)||0,r:Number(data.r)||18,life:Number(data.life)||1.2,maxDistance:Number(data.maxDistance)||700,owner,targetRef,kind,color:String(data.color||'#b8e8ff'),phase:String(data.phase||'active'),phaseRemaining:Number.isFinite(Number(data.phaseRemaining))?Number(data.phaseRemaining):0,phaseDuration:Number.isFinite(Number(data.phaseDuration))?Number(data.phaseDuration):0,networkPhase:String(data.phase||'active'),networkPhaseRemaining:Number.isFinite(Number(data.phaseRemaining))?Number(data.phaseRemaining):0,networkPhaseDuration:Number.isFinite(Number(data.phaseDuration))?Number(data.phaseDuration):0,golden:!!data.golden,domainBound:!!data.domainBound,rideVariant:!!data.rideVariant,networkId:String(data.id),networkSessionId:String(data.sessionId),serverOwnedVisual:true,networkReplayPlaceholder:false,hakariWhiteOrb:kind==='ball'&&(String(data.move||'')==='hakariBall'||owner.char==='restless'),ringX:x,ringY:y,ringLife:kind==='ball'&&(String(data.move||'')==='hakariBall'||owner.char==='restless')?.42:0,ringMax:.42,rotation:0,spin:15,phase:'active',hitTargets:new Set(),hitRadius:Number(data.hitRadius)||Number(data.r)||18};
  if(predictedIndex>=0){Object.assign(projectiles[predictedIndex],authoritative);return}
+ if(authoritative.hakariWhiteOrb)spawnHakariOrbImpactFx(x,y);
  nativeProjectilePush({...authoritative,travelled:0,rotation:0,spin:22});
 }
 function spawnOnlineSukunaFireZone(data){
@@ -5904,7 +5905,7 @@ function spawnHakariOrbImpactFx(x,y){
   particles.push({
    x:x+rnd(-1,1),y:y+rnd(-1,1),
    vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
-   life,max:life,size:rnd(9,17),thickness:rnd(1.05,2.1),
+   life,max:life,size:rnd(18,34),thickness:rnd(2.1,4.2),
    color:i%4===0?'#c9eaff':'#f7fbff',shape:'hakariLineBurst'
   });
  }
@@ -7674,10 +7675,11 @@ if(f.char==='choso'){
     const spawnY=f.y-23+shotSin*spawnForward+shotCos*spawnSide;
     projectiles.push({
      x:spawnX,y:spawnY,vx:Math.cos(shotAngle)*26,vy:Math.sin(shotAngle)*26,
-     r:7.33,life:3.8,maxDistance:520,travelled:0,owner:f,kind:'ball',
+     r:7.33,hitRadius:24,life:3.8,maxDistance:520,travelled:0,owner:f,kind:'ball',
      damage:7.5,color:'#f7fbff',hakariWhiteOrb:true,hakariCreateElapsed:0,hakariCreateScale:.16,
      ringX:spawnX,ringY:spawnY,ringLife:.42,ringMax:.42
     });
+    spawnHakariOrbImpactFx(spawnX,spawnY);
     f.reserveBallWindow=.95;
    },390);
   }
@@ -8618,7 +8620,7 @@ function updateProjectiles(dt){
   const damping=p.hakariWhiteOrb?1:projectileDamping;p.vx*=damping;p.vy*=damping;
   if(p.kind==='trashCan')p.rotation=(Number(p.rotation)||0)+(Number(p.spin)||22)*dt;
   if(p.domainBound)bounceGoldenBinInsideDomain(p);
-  const hit=!t.dead&&Math.hypot(p.x-t.x,p.y-t.y)<p.r+18;
+  const hit=!t.dead&&Math.hypot(p.x-t.x,p.y-t.y)<(p.hakariWhiteOrb?(p.hitRadius||p.r):p.r)+18;
   if(hit){
    if(p.kind==='trashCan'){damage(t,p.damage,p.owner,{stun:.78,kx:p.vx*.78,ky:p.vy*.78,color:'#c5d0d9',big:true,unblockable:true,damageType:'projectile'});burst(p.x,p.y,'#c8d4df',30,7);addDebris(p.x,p.y,'#7a8792',8);game.shake=Math.max(game.shake,8);popText(t.x,t.y-62,'TRASHED!','#e0ebf2',15);p.life=0;
    }else if(p.kind==='red'){
