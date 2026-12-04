@@ -8739,7 +8739,7 @@ function drawHakariShutterDoorPair(d){
  const colorBlend=sequence?clamp((age-.16)/.30,0,1):1;
  const fadeOut=sequence?1-smoothstep01((age-(Number(d.fadeStart)||3.78))/(Number(d.fadeDuration)||.42)):
   (Number.isFinite(d.life)&&d.life<.34?clamp(d.life/.34,0,1):1);
- const alpha=.78*appear*fadeOut;
+ const alpha=appear*fadeOut;
  const clapAt=Number(d.clapAt)||.50,slideDuration=Number(d.slideDuration)||.28;
  const slide=sequence?smoothstep01((age-clapAt)/slideDuration):1;
  const startSep=Number(d.startSeparation)||doorW*1.32,closedSep=Number(d.closedSeparation)||doorW*.49;
