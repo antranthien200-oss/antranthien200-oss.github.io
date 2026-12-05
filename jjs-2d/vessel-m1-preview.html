@@ -6269,7 +6269,7 @@ function endHakariDoorTrapOnHit(target){
  if(!target)return false;
  let ended=false;
  for(const d of doorTraps){
-  if(!d||!d.sequence||!d.hitApplied||d.targetRef!==target||d.endedByHit)continue;
+  if(!d||!d.sequence||!d.hit||d.targetRef!==target||d.endedByHit)continue;
   const fadeStart=Number(d.fadeStart),age=Number(d.age)||0;
   if(Number.isFinite(fadeStart)&&age>=fadeStart)continue;
   d.endedByHit=true;d.fadeStart=age;d.fadeDuration=.42;ended=true;
@@ -6280,9 +6280,10 @@ function endHakariDoorTrapOnHit(target){
 function fadeHakariDoorTrapForOnlineTarget(targetId){
  const id=String(targetId||"");if(!id)return;
  for(const d of doorTraps){
-  if(!d||!d.sequence||!d.hitApplied||d.endedByHit||!d.targetRef)continue;
+  if(!d||!d.sequence||!d.hit||d.endedByHit||!d.targetRef)continue;
   if(String(d.targetRef.onlineSessionId||"")!==id)continue;
   d.endedByHit=true;d.fadeStart=Math.max(0,Number(d.age)||0);d.fadeDuration=.42;
+  d.targetRef.rooted=0;d.targetRef.stun=0;
  }
 }
 function damage(target,amount,source,opts={}){
@@ -6450,6 +6451,30 @@ function aimedAt(f){if(f&&f.onlineActionAim&&Number(f.onlineActionAimUntil)>perf
 
 function aimedAngle(f){const a=aimedAt(f);return Math.atan2(a.y-f.y,a.x-f.x)}
 function targetInAim(f,t,range,halfAngle=.8,angle=aimedAngle(f)){const mobileBoost=mobileControlsEnabled&&f===player;if(!t||t.dead||dist(f,t)>range*(mobileBoost?1.22:1))return false;const da=Math.atan2(t.y-f.y,t.x-f.x);return Math.abs(Math.atan2(Math.sin(da-angle),Math.cos(da-angle)))<=halfAngle+(mobileBoost?.16:0)}
+function findHakariDoorSightTarget(f,preferred,angle=aimedAngle(f)){
+ const candidates=[];
+ const add=target=>{if(target&&target!==f&&!candidates.includes(target))candidates.push(target)};
+ add(preferred);
+ if(f===player){
+  if(onlineMode){
+   add(trainingDummy);
+   if(onlineRemotePlayers)for(const remote of onlineRemotePlayers.values())add(remote);
+  }else{
+   add(enemy);add(trainingDummy);
+  }
+ }else add(player);
+ let best=null,bestDistance=205;
+ for(const candidate of candidates){
+  if(!candidate||candidate.dead||candidate.capturedBy)continue;
+  const distance=dist(f,candidate);
+  if(distance>205)continue;
+  const targetAngle=Math.atan2(candidate.y-f.y,candidate.x-f.x);
+  const delta=Math.abs(Math.atan2(Math.sin(targetAngle-angle),Math.cos(targetAngle-angle)));
+  if(delta>.95)continue;
+  if(distance<bestDistance){best=candidate;bestDistance=distance}
+ }
+ return best;
+}
 function burstLine(f,t,color,n=12){let dx=t.x-f.x,dy=t.y-f.y,l=Math.hypot(dx,dy)||1;for(let i=0;i<n;i++){let k=i/(n-1);burst(f.x+dx*k,f.y+dy*k,color,1,2.5)}}
 
 function setMotion(f,name,duration=.5,angle=f.face,target=null){
@@ -7192,6 +7217,7 @@ function useAttack(f,kind,networkReplay=false){
  const previousSkillScheduleOwner=activeSkillScheduleOwner;activeSkillScheduleOwner={fighter:f,serial:f.skillCastSerial};
  try{
  if(kind==='dash'&&!(onlineMode&&f!==player)){const dashAim=aimedAt(f);f.face=Math.atan2(dashAim.y-f.y,dashAim.x-f.x)}
+ if(f.char==='restless'&&!f.jackpot&&kind==='2'){const skillAim=aimedAt(f);f.face=Math.atan2(skillAim.y-f.y,skillAim.x-f.x)}
  if(onlineMode&&f===player&&onlineRoom){try{
   if(f.char==='honored'&&!f.awakened&&(kind==='1'||kind==='2')){const skillAim=aimedAt(f);f.face=Math.atan2(skillAim.y-f.y,skillAim.x-f.x)}
   const actionTarget=(kind==='special'&&f.char==='honored')?(gojoFlashStepTargetRef||gojoFlashStepTarget(f)):(gojoBlueMaxAutoTarget||targetOf(f)),actionAim=gojoBlueMaxAutoTarget?{x:gojoBlueMaxAutoTarget.x,y:gojoBlueMaxAutoTarget.y-23}:aimedAt(f);
@@ -7736,14 +7762,20 @@ if(f.char==='choso'){
   }
   if(idx===1){
    const ballVariant=f.reserveBallWindow>0,ball=ballVariant?projectiles.find(p=>p.owner===f&&p.kind==='ball'&&p.life>0):null;
-   const hit=targetInAim(f,t,205,.95,angle),doorX=hit?t.x:clamp(aim.x,f.x-360,f.x+360),doorY=hit?t.y:clamp(aim.y,f.y-360,f.y+360);
+   const hitTarget=ball?null:findHakariDoorSightTarget(f,t,angle),hit=!!hitTarget,doorX=hit?hitTarget.x:clamp(aim.x,f.x-360,f.x+360),doorY=hit?hitTarget.y:clamp(aim.y,f.y-360,f.y+360);
    if(ball){
     ball.attachDoors=true;ball.doorOwner=f;
     if(onlineMode&&onlineRoom&&ball.networkId)try{onlineRoom.send('combat:projectile-modify',{id:ball.networkId,attachDoors:true})}catch(error){}
     showToast('RESERVE DOORS VARIANT',650);f.reserveBallWindow=0;
    }else{
     const doorWidth=34.23*1.5,clapAt=.50,slideDuration=.28,closedAt=clapAt+slideDuration,holdDuration=3,fadeDuration=.42;
-    doorTraps.push({x:doorX,y:doorY,life:closedAt+holdDuration+fadeDuration,age:0,sequence:true,owner:f,targetRef:hit?t:null,hit,faceAngle:Math.atan2(f.y-doorY,f.x-doorX),doorScale:1.5,startSeparation:doorWidth*1.32,closedSeparation:doorWidth*.49,clapAt,slideDuration,closedAt,holdDuration,fadeStart:closedAt+holdDuration,fadeDuration,hitApplied:false});
+    if(hitTarget){
+     const approachLock=closedAt+.08;
+     hitTarget.rooted=Math.max(Number(hitTarget.rooted)||0,approachLock);
+     hitTarget.stun=Math.max(Number(hitTarget.stun)||0,approachLock);
+     hitTarget.vx=0;hitTarget.vy=0;hitTarget.jump=0;hitTarget.jumpV=0;
+    }
+    doorTraps.push({x:doorX,y:doorY,life:closedAt+holdDuration+fadeDuration,age:0,sequence:true,owner:f,targetRef:hitTarget,hit,faceAngle:Math.atan2(f.y-doorY,f.x-doorX),doorScale:1.5,startSeparation:doorWidth*1.32,closedSeparation:doorWidth*.49,clapAt,slideDuration,closedAt,holdDuration,fadeStart:closedAt+holdDuration,fadeDuration,hitApplied:false});
     f.onlineLastMove='hakariDoors';
     if(hit){f.combo=2;f.comboTimer=1.1}
     showToast('SHUTTER DOORS',550);
@@ -8728,7 +8760,7 @@ function updateDoorTraps(dt){
   const d=doorTraps[i];
   if(Number.isFinite(d.age)){
    d.age+=dt;
-   if(d.sequence&&!d.hitApplied&&d.hit&&d.age>=(Number(d.closedAt)||.78)){
+   if(d.sequence&&!d.endedByHit&&!d.hitApplied&&d.hit&&d.age>=(Number(d.closedAt)||.78)){
     d.hitApplied=true;
     const target=d.targetRef,owner=d.owner;
     if(target&&!target.dead&&owner){
@@ -8745,7 +8777,7 @@ function updateDoorTraps(dt){
      popText(target.x,target.y-58,'SHUTTERED','#e4e8f5',13);
     }
    }
-   const endAt=(Number(d.fadeStart)||3.78)+(Number(d.fadeDuration)||.42);
+   const endAt=(Number.isFinite(Number(d.fadeStart))?Number(d.fadeStart):3.78)+(Number.isFinite(Number(d.fadeDuration))?Number(d.fadeDuration):.42);
    if(d.age>=endAt){doorTraps.splice(i,1);continue}
    d.life=Math.max(0,endAt-d.age);
   }else{
@@ -8790,7 +8822,8 @@ function drawHakariShutterDoorPair(d){
  if(!effectsViewportContains(cx,cy,doorW*2.7+doorH))return;
  const appear=sequence?clamp(age/.16,0,1):1;
  const colorBlend=sequence?clamp((age-.16)/.30,0,1):1;
- const fadeOut=sequence?1-smoothstep01((age-(Number(d.fadeStart)||3.78))/(Number(d.fadeDuration)||.42)):
+ const fadeStart=Number.isFinite(Number(d.fadeStart))?Number(d.fadeStart):3.78,fadeDuration=Number.isFinite(Number(d.fadeDuration))?Number(d.fadeDuration):.42;
+ const fadeOut=sequence?1-smoothstep01((age-fadeStart)/fadeDuration):
   (Number.isFinite(d.life)&&d.life<.34?clamp(d.life/.34,0,1):1);
  const alpha=appear*fadeOut;
  const clapAt=Number(d.clapAt)||.50,slideDuration=Number(d.slideDuration)||.28;
