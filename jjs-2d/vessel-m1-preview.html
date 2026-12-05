@@ -3508,6 +3508,14 @@ function scheduleMenuFit(){
 window.addEventListener('resize',scheduleMenuFit,{passive:true});
 window.addEventListener('orientationchange',scheduleMenuFit,{passive:true});
 if(window.visualViewport)window.visualViewport.addEventListener('resize',scheduleMenuFit,{passive:true});
+let menuFitObserver=null;
+if(typeof ResizeObserver==='function'){
+ menuFitObserver=new ResizeObserver(()=>scheduleMenuFit());
+ const watchMenuFitSize=element=>{if(element)menuFitObserver.observe(element)};
+ watchMenuFitSize(document.querySelector('#menuSub .menu-sub-panel'));
+ watchMenuFitSize(document.getElementById('menuSubCards'));
+ watchMenuFitSize(document.querySelector('#pause .pausebox'));
+}
 
 function showMenuSub(view){if(view==='online')return;menuView=view;if(view==='accessory')accessorySlot='head';$('menuSub').hidden=false;renderMenuSub();scheduleMenuFit();if(view==='online')startOnlinePlayerCountPolling();else stopOnlinePlayerCountPolling()}
 scheduleMenuFit();
