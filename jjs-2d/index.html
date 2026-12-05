@@ -5432,6 +5432,10 @@ function bindOnlineRoom(client,room){
   for(const key of stateNumbers)if(Number.isFinite(Number(data[key])))remote[key]=Number(data[key]);
   if(typeof data.awakeMode==='string')remote.awakeMode=data.awakeMode;
   const targetId=String(data.targetId||''),target=targetId===onlineSessionId?player:onlineRemotePlayers.get(targetId)||null;
+  if(actionKind==='2'&&remote.char==='restless'&&!remote.jackpot&&target&&target!==remote){
+   const captureUntil=Number(data.hakariDoorCaptureUntil),captureRemaining=Number.isFinite(captureUntil)?clamp((captureUntil-Date.now())/1000,0,3.78):0;
+   if(captureRemaining>0){target.rooted=Math.max(Number(target.rooted)||0,captureRemaining);target.stun=Math.max(Number(target.stun)||0,captureRemaining);target.vx=0;target.vy=0;target.jump=0;target.jumpV=0;target.moveX=0;target.moveY=0;target.block=false}
+  }
   remote.onlineActionTarget=target&&target!==remote?target:null;
   remote.onlineActionAim=Number.isFinite(Number(data.aimX))&&Number.isFinite(Number(data.aimY))?{x:Number(data.aimX),y:Number(data.aimY)}:null;
   const replayUntil=performance.now()+7500;
@@ -7925,9 +7929,9 @@ if(f.char==='choso'){
    }else{
     const doorWidth=34.23*1.5,clapAt=.50,slideDuration=.28,closedAt=clapAt+slideDuration,holdDuration=3,fadeDuration=.42;
     if(hitTarget){
-     const approachLock=closedAt+.08;
-     hitTarget.rooted=Math.max(Number(hitTarget.rooted)||0,approachLock);
-     hitTarget.stun=Math.max(Number(hitTarget.stun)||0,approachLock);
+     const captureDuration=closedAt+holdDuration;
+     hitTarget.rooted=Math.max(Number(hitTarget.rooted)||0,captureDuration);
+     hitTarget.stun=Math.max(Number(hitTarget.stun)||0,captureDuration);
      hitTarget.vx=0;hitTarget.vy=0;hitTarget.jump=0;hitTarget.jumpV=0;
     }
     doorTraps.push({x:doorX,y:doorY,life:closedAt+holdDuration+fadeDuration,age:0,sequence:true,owner:f,targetRef:hitTarget,hit,faceAngle:Math.atan2(f.y-doorY,f.x-doorX),doorScale:1.5,startSeparation:doorWidth*1.32,closedSeparation:doorWidth*.49,clapAt,slideDuration,closedAt,holdDuration,fadeStart:closedAt+holdDuration,fadeDuration,hitApplied:false});
@@ -7949,8 +7953,8 @@ if(f.char==='choso'){
  }finally{activeSkillScheduleOwner=previousSkillScheduleOwner}
 }
 
-function handleInput(dt){if(!game.started||game.paused||game.over||game.cutsceneTimer>0)return;document.body.classList.toggle('mobile-driving',!!(mobileControlsEnabled&&player&&player.vehicle));syncMobileVehicleButton();if(player&&player.vehicleTransition){mouse.pending=false;mouse.buffer=0;return}if(player&&player.vehicle){if(mouse.pending){mouse.pending=false;mouse.buffer=0;useAttack(player,'m1');return}if(keys.has('q')){keys.delete('q');useAttack(player,'dash');return}mouse.pending=false;mouse.buffer=0;updateDrivenVehicle(player,dt);return}if(player&&player.vesselAwakenSequence){player.vx=0;player.vy=0;return}if(player.skillInputLocked&&!player.motion)player.skillInputLocked=false;if(player.gojoPurpleCast&&!player.gojoPurpleCast.launched){const purpleAim=aimedAt(player);if(purpleAim&&Number.isFinite(purpleAim.x)&&Number.isFinite(purpleAim.y)){player.face=Math.atan2(purpleAim.y-player.y,purpleAim.x-player.x);if(player.motion&&player.motion.name==='gojoPurpleCast')player.motion.angle=player.face}player.vx=0;player.vy=0}const gojoBlueMaxMobileControl=getGojoBlueMaxMobileProjectile(player),skillInputLocked=!!(player.skillInputLocked&&player.motion),m1InputLocked=isM1Motion(player),grabInputLocked=!!player.grabbedBy,movementLocked=skillInputLocked||grabInputLocked||!!gojoBlueMaxMobileControl,actionLocked=skillInputLocked||grabInputLocked||m1InputLocked||!!gojoBlueMaxMobileControl;if(keys.has('q')){keys.delete('q');if(!player.dead&&!m1InputLocked&&!grabInputLocked)useAttack(player,'dash')}let x=0,y=0;if(!movementLocked){if(movementKeys.has('w')||movementKeys.has('arrowup'))y--;if(movementKeys.has('s')||movementKeys.has('arrowdown'))y++;if(movementKeys.has('a')||movementKeys.has('arrowleft'))x--;if(movementKeys.has('d')||movementKeys.has('arrowright'))x++;if(mobileControlsEnabled&&mobileJoyPointer!==null){x+=mobileMove.x;y+=mobileMove.y}}let l=Math.hypot(x,y)||1;x/=l;y/=l;
- if(player.stun<=0&&!player.grabbedBy&&!player.dead&&player.sukunaFireCast<=0){
+function handleInput(dt){if(!game.started||game.paused||game.over||game.cutsceneTimer>0)return;document.body.classList.toggle('mobile-driving',!!(mobileControlsEnabled&&player&&player.vehicle));syncMobileVehicleButton();if(player&&player.vehicleTransition){mouse.pending=false;mouse.buffer=0;return}if(player&&player.vehicle){if(mouse.pending){mouse.pending=false;mouse.buffer=0;useAttack(player,'m1');return}if(keys.has('q')){keys.delete('q');useAttack(player,'dash');return}mouse.pending=false;mouse.buffer=0;updateDrivenVehicle(player,dt);return}if(player&&player.vesselAwakenSequence){player.vx=0;player.vy=0;return}if(player.skillInputLocked&&!player.motion)player.skillInputLocked=false;if(player.gojoPurpleCast&&!player.gojoPurpleCast.launched){const purpleAim=aimedAt(player);if(purpleAim&&Number.isFinite(purpleAim.x)&&Number.isFinite(purpleAim.y)){player.face=Math.atan2(purpleAim.y-player.y,purpleAim.x-player.x);if(player.motion&&player.motion.name==='gojoPurpleCast')player.motion.angle=player.face}player.vx=0;player.vy=0}const gojoBlueMaxMobileControl=getGojoBlueMaxMobileProjectile(player),skillInputLocked=!!(player.skillInputLocked&&player.motion),m1InputLocked=isM1Motion(player),grabInputLocked=!!player.grabbedBy,movementLocked=skillInputLocked||grabInputLocked||player.rooted>0||!!gojoBlueMaxMobileControl,actionLocked=skillInputLocked||grabInputLocked||player.rooted>0||m1InputLocked||!!gojoBlueMaxMobileControl;if(keys.has('q')){keys.delete('q');if(!player.dead&&!m1InputLocked&&!grabInputLocked)useAttack(player,'dash')}let x=0,y=0;if(!movementLocked){if(movementKeys.has('w')||movementKeys.has('arrowup'))y--;if(movementKeys.has('s')||movementKeys.has('arrowdown'))y++;if(movementKeys.has('a')||movementKeys.has('arrowleft'))x--;if(movementKeys.has('d')||movementKeys.has('arrowright'))x++;if(mobileControlsEnabled&&mobileJoyPointer!==null){x+=mobileMove.x;y+=mobileMove.y}}let l=Math.hypot(x,y)||1;x/=l;y/=l;
+ if(player.stun<=0&&player.rooted<=0&&!player.grabbedBy&&!player.dead&&player.sukunaFireCast<=0){
   if(!movementLocked){const moveScale=mobileControlsEnabled?1.5:1;player.vx+=x*.8*dt*60*moveScale;player.vy+=y*.8*dt*60*moveScale;}
   const wantsBlock=keys.has('f');
   if(wantsBlock&&!player.block&&!actionLocked){player.block=true;setMotion(player,'blockGesture',.22,player.face,targetOf(player))}
@@ -7958,7 +7962,7 @@ function handleInput(dt){if(!game.started||game.paused||game.over||game.cutscene
   if(!gojoBlueMaxMobileControl){if(keys.has('1')){useAttack(player,'1');keys.delete('1')}if(keys.has('2')){useAttack(player,'2');keys.delete('2')}if(keys.has('3')){useAttack(player,'3');keys.delete('3')}if(keys.has('4')){useAttack(player,'4');keys.delete('4')}}
  }else player.block=false;
  // A physical click creates one M1 request. Holding the mouse button never auto-repeats.
- if(mouse.pending){if(gojoBlueMaxMobileControl||player.dead||player.stun>0||player.grabbedBy||player.block){mouse.pending=false;mouse.buffer=0}else if(player.attackCd<=0){useAttack(player,'m1');mouse.pending=false;mouse.buffer=0}else{mouse.buffer=Math.max(0,mouse.buffer-dt);if(mouse.buffer<=0)mouse.pending=false}}
+ if(mouse.pending){if(gojoBlueMaxMobileControl||player.dead||player.stun>0||player.rooted>0||player.grabbedBy||player.block){mouse.pending=false;mouse.buffer=0}else if(player.attackCd<=0){useAttack(player,'m1');mouse.pending=false;mouse.buffer=0}else{mouse.buffer=Math.max(0,mouse.buffer-dt);if(mouse.buffer<=0)mouse.pending=false}}
 }
 function ai(dt){if(trainingDummy)trainingDummy.aiDisabled=true;if(enemy.dead){enemy.respawn-=dt;if(enemy.respawn<=0){const defeatedChar=enemy.char;let nextChars=Object.keys(CHARS).filter(k=>k!==defeatedChar&&k!==player.char);if(!nextChars.length)nextChars=Object.keys(CHARS).filter(k=>k!==defeatedChar);const nextChar=nextChars.length?nextChars[Math.floor(Math.random()*nextChars.length)]:defeatedChar;enemy=makeFighter('enemy',nextChar,1510+rnd(-120,120),930+rnd(-110,110));showToast('NEW CHALLENGER · '+CHARS[nextChar].name,1100)}return}
  enemy.aiThink-=dt;enemy.aiAction-=dt;
