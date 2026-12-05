@@ -8813,8 +8813,16 @@ function getHakariShutterDoorCanvas(mirrored,white=false){
  return hakariShutterDoorCanvases[(white?2:0)+(mirrored?0:1)];
 }
 function drawHakariCurvedDoorSpark(x,y,size,rotation,alpha){
- ctx.save();ctx.translate(x,y);ctx.rotate(rotation);ctx.globalAlpha*=alpha;ctx.fillStyle='#ffffff';ctx.shadowColor='#f4f9ff';ctx.shadowBlur=6;
- ctx.beginPath();ctx.moveTo(-size,0);ctx.quadraticCurveTo(-size*.16,-size*1.12,size,.06*size);ctx.quadraticCurveTo(size*.34,size*.30,-size,0);ctx.closePath();ctx.fill();
+ ctx.save();ctx.translate(x,y);ctx.rotate(rotation);ctx.globalAlpha*=alpha;
+ ctx.fillStyle='#ffffff';ctx.shadowColor='#eaf7ff';ctx.shadowBlur=8;
+ // Four bowed edges form a curved diamond-shaped shine.
+ ctx.beginPath();
+ ctx.moveTo(0,-size*1.12);
+ ctx.quadraticCurveTo(size*.72,-size*.82,size,0);
+ ctx.quadraticCurveTo(size*.72,size*.82,0,size*1.12);
+ ctx.quadraticCurveTo(-size*.72,size*.82,-size,0);
+ ctx.quadraticCurveTo(-size*.72,-size*.82,0,-size*1.12);
+ ctx.closePath();ctx.fill();
  ctx.restore();
 }
 function drawHakariShutterDoorPair(d){
@@ -8835,8 +8843,9 @@ function drawHakariShutterDoorPair(d){
  const rotation=faceAngle-Math.PI/2;
  if(alpha<=.001)return;
  ctx.save();ctx.translate(cx,cy);ctx.rotate(rotation);
- if(sequence&&age<1.05){
-  const shineAlpha=alpha*(1-colorBlend*.62)*.92;
+ if(sequence&&age<.78){
+  const shineFade=1-smoothstep01((age-.08)/.70);
+  const shineAlpha=alpha*shineFade*.92;
   for(let i=0;i<12;i++){
    const side=i%2===0?-1:1,phase=(age*2.25+i*.137)%1,theta=phase*Math.PI*2+i*1.71;
    const px=side*separation+Math.cos(theta)*doorW*.43,py=Math.sin(theta)*doorH*.39;
