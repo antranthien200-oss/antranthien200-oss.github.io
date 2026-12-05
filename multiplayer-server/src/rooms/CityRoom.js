@@ -25,7 +25,7 @@ export class CityRoom extends Room{
  onCreate(){
   this.maxClients=MAX_PLAYERS;
   const initial=new CityState();initial.world=new WorldState();this.setState(initial);
-  this.lastUpdateAt=new Map();this.lastActivityAt=new Map();this.lastCarControlAt=new Map();this.lastHitAt=new Map();this.lastPropHitAt=new Map();this.lastActionAt=new Map();this.blackFlashFollowUps=new Map();this.lastBuildingAt=new Map();this.projectiles=new Map();this.fireZones=new Map();this.domainClashes=new Map();this.activeBuildings=BUILDING_LAYOUT.slice();this.blueMaxProjectilesByOwner=new Map();this.projectileBatchAt=0;this.domainTickAt=0;this.shrineTickAt=0;this.sukunaFireArrowCasts=new Map();this.projectileSequence=0;this.purpleMaxSequence=0;this.purpleMaxClashUntil=0;this.kingSessionId="";
+  this.lastUpdateAt=new Map();this.lastActivityAt=new Map();this.lastCarControlAt=new Map();this.lastHitAt=new Map();this.lastPropHitAt=new Map();this.lastActionAt=new Map();this.blackFlashFollowUps=new Map();this.lastBuildingAt=new Map();this.projectiles=new Map();this.fireZones=new Map();this.domainClashes=new Map();this.activeBuildings=BUILDING_LAYOUT.slice();this.blueMaxProjectilesByOwner=new Map();this.hakariDoorTraps=new Map();this.projectileBatchAt=0;this.domainTickAt=0;this.shrineTickAt=0;this.sukunaFireArrowCasts=new Map();this.projectileSequence=0;this.purpleMaxSequence=0;this.purpleMaxClashUntil=0;this.kingSessionId="";
   BUILDING_LAYOUT.forEach((b,id)=>this.state.world.buildings.set(String(id),new BuildingState()));
   CAR_SPAWNS.forEach(spawn=>{const c=new CarState();c.x=spawn.x;c.y=spawn.y;this.state.world.cars.set(String(spawn.id),c)});
   PROP_SPAWNS.forEach(p=>this.state.world.props.set(String(p.id),new PropState()));
@@ -55,7 +55,7 @@ export class CityRoom extends Room{
  onLeave(client){
   const sessionId=client.sessionId,p=this.state.players.get(sessionId);
   if(p?.vehicleId){const c=this.state.world.cars.get(p.vehicleId);if(c&&c.occupiedBy===sessionId){c.occupiedBy="";c.speed=0;c.vx=0;c.vy=0}}if(p?.grabbedBy){const owner=this.state.players.get(p.grabbedBy);if(owner)owner.activeGrabTarget=""}if(p?.activeGrabTarget){const target=this.state.players.get(p.activeGrabTarget);if(target){target.grabbedBy="";target.grabKind="";target.grabRemaining=0;target.stun=Math.max(target.stun,.25)}}
-  this.state.players.delete(sessionId);this.sukunaFireArrowCasts.delete(sessionId);this.lastUpdateAt.delete(sessionId);this.lastActivityAt.delete(sessionId);this.lastCarControlAt.delete(sessionId);this.lastActionAt.delete(sessionId);this.blackFlashFollowUps.delete(sessionId);this.updateKingAnnouncement();
+  this.state.players.delete(sessionId);for(const [targetId,trap] of this.hakariDoorTraps)if(targetId===sessionId||trap.ownerId===sessionId)this.hakariDoorTraps.delete(targetId);this.sukunaFireArrowCasts.delete(sessionId);this.lastUpdateAt.delete(sessionId);this.lastActivityAt.delete(sessionId);this.lastCarControlAt.delete(sessionId);this.lastActionAt.delete(sessionId);this.blackFlashFollowUps.delete(sessionId);this.updateKingAnnouncement();
   for(const [zoneId,zone] of this.fireZones)if(zone.ownerId===sessionId){this.fireZones.delete(zoneId);this.broadcast("combat:fire-zone-end",{sessionId,id:zoneId})}
   for(const [key,projectile] of this.projectiles)if(projectile.ownerId===sessionId){this.projectiles.delete(key);this.broadcast("combat:projectile-end",{sessionId,id:projectile.clientId})}
   for(const [id,clash] of this.domainClashes)if(clash.participants.includes(sessionId)){
@@ -413,6 +413,10 @@ modifyProjectile(client,payload={}){
   if(!owner||!target||target.dead)return false;
   if(!ignoreInvuln&&target.invuln>0)return false;
   if(this.resolveCounter(owner,target,incomingType))return false;
+  if(this.breakHakariDoorTrap(target,"",Date.now())){
+   damage=clamp(damage*1.5,0,250);
+   if(Number.isFinite(Number(blockedDamage)))blockedDamage=clamp(Number(blockedDamage)*1.5,0,250);
+  }
   if(target.tenDogActive){target.tenDogActive=false;target.tenDogCharges=0;target.tenDogTimer=0;}
   if(target.tenGardenTimer>0)target.tenGardenTimer=0;
   const fireArmor=Number(target.sukunaFireCast)>0;
@@ -864,22 +868,40 @@ modifyProjectile(client,payload={}){
   target.attackAnim=settings.duration;target.attackType="grab";target.block=false;target.invuln=0;target.stun=.08;target.vx=0;target.vy=0;target.jump=0;
   client.send("combat:grab-started",{targetId,kind:settings.kind,serverTime:now});
  }
- combatHit(client,payload={}){
+ breakHakariDoorTrap(target,targetId="",now=Date.now()){
+  let id=String(targetId||"");
+  if(!id&&target){
+   for(const [candidateId,candidate] of this.state.players){if(candidate===target){id=candidateId;break}}
+  }
+  if(!id)return false;
+  const trap=this.hakariDoorTraps.get(id);
+  if(!trap)return false;
+  if(Number(trap.expiresAt)<=now){this.hakariDoorTraps.delete(id);return false}
+  this.hakariDoorTraps.delete(id);
+  if(target)target.stun=0;
+  this.broadcast("combat:hakari-door-break",{targetId:id,sessionId:trap.ownerId,serverTime:now});
+  return true;
+ }
+ combatHit(client,payload={})
   const a=this.state.players.get(client.sessionId),id=String(payload.targetId||""),target=this.state.players.get(id),move=String(payload.move||"").slice(0,48);
   const guaranteedRapidGrab=isGuaranteedRapidGrabAllowed(a?.character,move,a?.gojoRapidAt,Date.now(),payload.guaranteedContact===true,a?.awakened);
   if(!a||!target||a===target||a.dead||target.dead||(a.stun>0&&!guaranteedRapidGrab)||a.activeGrabTarget||(target.grabbedBy&&!guaranteedRapidGrab)||(Number(a.skillLockUntil)>Date.now()&&/m1(?:_|$)/i.test(move)))return;
   const profile=combatProfile(a.character,move,a.awakened);
   const incomingType=String(payload.damageType||"melee").slice(0,24);
-  const amountValue=Number(payload.amount),amount=Number.isFinite(amountValue)?clamp(amountValue,0,250):profile.damage;
+  const amountValue=Number(payload.amount);let amount=Number.isFinite(amountValue)?clamp(amountValue,0,250):profile.damage;
   const stunValue=Number(payload.stun),stun=Number.isFinite(stunValue)?clamp(stunValue,0,8):profile.stun;
   const invulnValue=Number(payload.invuln),invuln=Number.isFinite(invulnValue)?clamp(invulnValue,0,5):.12;
   const kxValue=Number(payload.kx),kyValue=Number(payload.ky);
   const kx=Number.isFinite(kxValue)?clamp(kxValue,-60,60):0,ky=Number.isFinite(kyValue)?clamp(kyValue,-60,60):0;
   const ignoreInvuln=payload.ignoreInvuln===true,unblockable=payload.unblockable===true;
   const blockAllSides=payload.blockAllSides===true,blockedValue=Number(payload.blockedDamage);
-  const blockedDamage=Number.isFinite(blockedValue)?clamp(blockedValue,0,250):amount*.12;
+  let blockedDamage=Number.isFinite(blockedValue)?clamp(blockedValue,0,250):amount*.12;
   if(!guaranteedRapidGrab&&this.resolveCounter(a,target,incomingType,client.sessionId,id))return;
   if(target.invuln>0&&!ignoreInvuln&&!guaranteedRapidGrab)return;
+  const isHakariDoorCapture=a.character==="restless"&&move==="hakariDoors";
+  if(!isHakariDoorCapture&&this.breakHakariDoorTrap(target,id,Date.now())){
+   amount=clamp(amount*1.5,0,250);blockedDamage=clamp(blockedDamage*1.5,0,250);
+  }
   // A successful Lapse Blue slap must break the suction hold before applying knockback.
   // Otherwise tick() keeps resetting the victim's velocity to zero until the old grab timer expires.
   if(a.character==="honored"&&!a.awakened&&move==="gojoBlueSlap"&&target.blueSuckedBy===client.sessionId){
@@ -940,6 +962,7 @@ modifyProjectile(client,payload={}){
   }
   if(!target.awakened)target.meter=clamp(target.meter+amount*.42,0,100);
   if(!a.awakened)a.meter=clamp(a.meter+amount*.58,0,100);
+  if(isHakariDoorCapture&&!target.dead)this.hakariDoorTraps.set(id,{ownerId:client.sessionId,expiresAt:Date.now()+3000});
   if(target.hp<=0)this.killPlayer(target,a);
  }
 killPlayer(p,killer=null){
@@ -1030,13 +1053,14 @@ killPlayer(p,killer=null){
   else{c.x=nextX;c.y=nextY}
   p.x=c.x;p.y=c.y;p.face=Math.atan2(hy,hx);
   if(impactSpeed>95){
-   const speedRatio=clamp((impactSpeed-95)/(680-95),0,1),hitDamage=Math.round(10+22*speedRatio),push=5+speedRatio*7,angle=Math.atan2(hy,hx);
+   const speedRatio=clamp((impactSpeed-95)/(680-95),0,1),push=5+speedRatio*7,angle=Math.atan2(hy,hx);let hitDamage=Math.round(10+22*speedRatio);
    for(const [id,target] of this.state.players){
     if(id===client.sessionId||target.dead||target.vehicleId||distance(c,target)>52)continue;
     const key="car:"+p.vehicleId+":"+id;
     if(now-(this.lastHitAt.get(key)||0)<680)continue;
     this.lastHitAt.set(key,now);
     if(this.resolveCounter(p,target,"vehicle"))continue;
+    if(this.breakHakariDoorTrap(target,id,now))hitDamage=clamp(hitDamage*1.5,0,250);
     if(!this.consumeJackpotFuel(target,hitDamage)){const hpBefore=target.hp;target.hp=Math.max(0,target.hp-hitDamage);if(target.hp<hpBefore)target.hpRegenWait=4.5}
     target.stun=Math.max(target.stun,.5+speedRatio*.45);target.invuln=.12;
     target.vx=clamp((Number(target.vx)||0)+hx*push,-60,60);
