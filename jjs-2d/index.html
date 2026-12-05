@@ -10188,6 +10188,38 @@ function drawGojoBlueMaxTrail(p,color='#ffffff'){
  }
 
 const gojoOrbTintFrameCache=new Map();
+function applyGojoOrbPixelTint(frameCtx,tint){
+ let imageData;
+ try{imageData=frameCtx.getImageData(0,0,205,205)}catch(error){return false}
+ const pixels=imageData.data,angle=(Number(tint.hue)||0)*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle);
+ const hr=[.213+cos*.787-sin*.213,.715-cos*.715-sin*.715,.072-cos*.072+sin*.928];
+ const hg=[.213-cos*.213+sin*.143,.715+cos*.285+sin*.140,.072-cos*.072-sin*.283];
+ const hb=[.213-cos*.213-sin*.787,.715-cos*.715+sin*.715,.072+cos*.928+sin*.072];
+ const saturation=Number.isFinite(Number(tint.saturation))?Number(tint.saturation):1;
+ const sr=[.213+.787*saturation,.715-.715*saturation,.072-.072*saturation];
+ const sg=[.213-.213*saturation,.715+.285*saturation,.072-.072*saturation];
+ const sb=[.213-.213*saturation,.715-.715*saturation,.072+.928*saturation];
+ const contrast=Number.isFinite(Number(tint.contrast))?Number(tint.contrast):1,offset=127.5*(1-contrast);
+ for(let i=0;i<pixels.length;i+=4){
+  if(pixels[i+3]===0)continue;
+  const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
+  const hR=hr[0]*r+hr[1]*g+hr[2]*b,hG=hg[0]*r+hg[1]*g+hg[2]*b,hB=hb[0]*r+hb[1]*g+hb[2]*b;
+  const sR=sr[0]*hR+sr[1]*hG+sr[2]*hB,sG=sg[0]*hR+sg[1]*hG+sg[2]*hB,sB=sb[0]*hR+sb[1]*hG+sb[2]*hB;
+  pixels[i]=Math.max(0,Math.min(255,sR*contrast+offset));
+  pixels[i+1]=Math.max(0,Math.min(255,sG*contrast+offset));
+  pixels[i+2]=Math.max(0,Math.min(255,sB*contrast+offset));
+ }
+ try{frameCtx.putImageData(imageData,0,0);return true}catch(error){return false}
+}
+function applyGojoOrbCompositeTint(frameCtx,tint){
+ if(!tint.fallbackAlpha||!tint.fallbackColor)return;
+ frameCtx.save();
+ frameCtx.globalCompositeOperation='source-atop';
+ frameCtx.globalAlpha=clamp(Number(tint.fallbackAlpha)||0,0,1);
+ frameCtx.fillStyle=tint.fallbackColor;
+ frameCtx.fillRect(0,0,205,205);
+ frameCtx.restore();
+}
 function getGojoOrbTintFrame(source,sourceFrame,tint){
  if(!source||!tint)return null;
  const isSheet=source===drawGojoBlueMaxProjectile.spriteSheet;
@@ -10199,18 +10231,16 @@ function getGojoOrbTintFrame(source,sourceFrame,tint){
   return cached;
  }
  const frame=document.createElement('canvas');frame.width=205;frame.height=205;
- const frameCtx=frame.getContext('2d');
+ const frameCtx=frame.getContext('2d',{willReadFrequently:true});
  if(!frameCtx)return null;
- // Apply the tint on this isolated 205px surface. This avoids synchronous
- // getImageData readback and per-pixel JavaScript conversion on the game loop.
- frameCtx.filter=tint.filter;
+ frameCtx.imageSmoothingEnabled=false;
  if(isSheet){
   const sourceX=(sourceFrame%5)*205,sourceY=Math.floor(sourceFrame/5)*205;
   frameCtx.drawImage(source,sourceX,sourceY,205,205,0,0,205,205);
  }else{
   frameCtx.drawImage(source,0,0,source.naturalWidth||source.width,source.naturalHeight||source.height,0,0,205,205);
  }
- frameCtx.filter='none';
+ if(!tint.neutral&&!applyGojoOrbPixelTint(frameCtx,tint))applyGojoOrbCompositeTint(frameCtx,tint);
  gojoOrbTintFrameCache.set(key,frame);
  while(gojoOrbTintFrameCache.size>96){
   const oldest=gojoOrbTintFrameCache.keys().next().value;
@@ -10219,12 +10249,12 @@ function getGojoOrbTintFrame(source,sourceFrame,tint){
  return frame;
 }
 function getGojoOrbTintSpec(options){
- if(options.tint==='scarlet')return {key:'scarlet',filter:'hue-rotate(140deg) saturate(2.4) contrast(1.08)'};
- if(options.tint==='red')return {key:'red',filter:'hue-rotate(160deg) saturate(1.8)'};
- if(options.tint==='purple')return {key:'purple',filter:'hue-rotate(70deg) saturate(1.95) contrast(1.08)'};
+ if(options.tint==='scarlet')return {key:'scarlet',hue:140,saturation:2.4,contrast:1.08,fallbackColor:'#ff3048',fallbackAlpha:.72};
+ if(options.tint==='red')return {key:'red',hue:160,saturation:1.8,contrast:1,fallbackColor:'#ff2838',fallbackAlpha:.68};
+ if(options.tint==='purple')return {key:'purple',hue:70,saturation:1.95,contrast:1.08,fallbackColor:'#a34dff',fallbackAlpha:.68};
  if(Number.isFinite(options.purpleMix)){
   const mix=clamp(options.purpleMix,0,1),bucket=Math.round(mix*10)/10;
-  return {key:'purple-mix-'+bucket.toFixed(1),filter:'hue-rotate('+(bucket*70)+'deg) saturate('+(1+bucket*.95)+') contrast('+(1+bucket*.08)+')'};
+  return {key:'purple-mix-'+bucket.toFixed(1),hue:bucket*70,saturation:1+bucket*.95,contrast:1+bucket*.08,fallbackColor:'#a34dff',fallbackAlpha:bucket*.68,neutral:bucket===0};
  }
  return null;
 }
