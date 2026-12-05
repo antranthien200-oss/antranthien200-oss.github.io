@@ -212,7 +212,7 @@ combatAction(client,payload={}){
   const requestedAimX=Number(payload.aimX),requestedAimY=Number(payload.aimY);
   let actionAimX=clamp(Number.isFinite(requestedAimX)?requestedAimX:(Number(p.aimX)||p.x),45,WORLD_WIDTH-45);
   let actionAimY=clamp(Number.isFinite(requestedAimY)?requestedAimY:(Number(p.aimY)||p.y),45,WORLD_HEIGHT-45);
-  let flashStep=null;
+  let flashStep=null,hakariDoorCaptureUntil=0;
   const hakariDoorAction=kind==="2"&&p.character==="restless"&&!p.jackpot&&!(Number(p.reserveBallWindow)>0);
   if(hakariDoorAction){
    const aimDx=actionAimX-p.x,aimDy=actionAimY-p.y,aimLength=Math.hypot(aimDx,aimDy);
@@ -230,7 +230,8 @@ combatAction(client,payload={}){
    if(nearestTarget){
     actionTargetId=nearestId;actionAimX=nearestTarget.x;actionAimY=nearestTarget.y-23;
     nearestTarget.stun=Math.max(nearestTarget.stun,.86);nearestTarget.vx=0;nearestTarget.vy=0;nearestTarget.jump=0;nearestTarget.moveX=0;nearestTarget.moveY=0;nearestTarget.block=false;
-    this.hakariDoorTraps.set(nearestId,{ownerId:id,expiresAt:now+3780});
+    hakariDoorCaptureUntil=now+3780;
+    this.hakariDoorTraps.set(nearestId,{ownerId:id,expiresAt:hakariDoorCaptureUntil});
    }
   }
   if(gojoFlashStepAction){
@@ -287,7 +288,7 @@ combatAction(client,payload={}){
   }
   times.set(kind,now);this.lastActionAt.set(id,times);p.lastActionKind=kind;p.lastActionAt=now;if(kind==="3"&&p.character==="honored"&&!p.awakened)p.gojoRapidAt=now;
   if(counter){p.counterKind=counter.kind;p.counterWindow=counter.window}
-  this.broadcast("combat:action",{sessionId:id,kind,blackFlashFollowUp,character:p.character,awakened:p.awakened,modeToggle,awakenedJustNow:kind==="awaken"&&!modeToggle&&!wasAwakened&&p.awakened,serverTime:now,face:p.face,targetId:actionTargetId,aimX:actionAimX,aimY:actionAimY,jackpot:boolState("jackpot"),awakeMode:textState("awakeMode",24),awakeFuel:numberState("awakeFuel",100),tenBase:boolState("tenBase"),rikaMode:boolState("rikaMode"),rikaSummoned:boolState("rikaSummoned"),soulMode:numberState("soulMode",2),yutaCopyIndex:numberState("yutaCopyIndex",10),convergenceOrbs:numberState("convergenceOrbs",4),reserveBallWindow:numberState("reserveBallWindow",3),tenDogActive:boolState("tenDogActive"),tenDogCharges:numberState("tenDogCharges",3),tenDogTimer:numberState("tenDogTimer",30),tenGardenTimer:numberState("tenGardenTimer",999),shadowTimer:numberState("shadowTimer",30),sukunaFireCast:numberState("sukunaFireCast",5),...(blueSuction||{}),...(flashStep||{})});
+  this.broadcast("combat:action",{sessionId:id,kind,blackFlashFollowUp,character:p.character,awakened:p.awakened,modeToggle,awakenedJustNow:kind==="awaken"&&!modeToggle&&!wasAwakened&&p.awakened,serverTime:now,hakariDoorCaptureUntil,face:p.face,targetId:actionTargetId,aimX:actionAimX,aimY:actionAimY,jackpot:boolState("jackpot"),awakeMode:textState("awakeMode",24),awakeFuel:numberState("awakeFuel",100),tenBase:boolState("tenBase"),rikaMode:boolState("rikaMode"),rikaSummoned:boolState("rikaSummoned"),soulMode:numberState("soulMode",2),yutaCopyIndex:numberState("yutaCopyIndex",10),convergenceOrbs:numberState("convergenceOrbs",4),reserveBallWindow:numberState("reserveBallWindow",3),tenDogActive:boolState("tenDogActive"),tenDogCharges:numberState("tenDogCharges",3),tenDogTimer:numberState("tenDogTimer",30),tenGardenTimer:numberState("tenGardenTimer",999),shadowTimer:numberState("shadowTimer",30),sukunaFireCast:numberState("sukunaFireCast",5),...(blueSuction||{}),...(flashStep||{})});
  }
  requestDomain(client,payload={}){
   const id=client.sessionId,p=this.state.players.get(id),requested=String(payload.domainType||"");
