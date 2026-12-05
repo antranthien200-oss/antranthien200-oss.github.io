@@ -5476,7 +5476,22 @@ function bindOnlineRoom(client,room){
  room.onMessage('combat:projectile',receiveOnlineProjectile);
   room.onMessage('combat:purple-max-clash',receiveOnlinePurpleMaxClash);
   room.onMessage('combat:door-trap',data=>{if(!data||!Number.isFinite(Number(data.x))||!Number.isFinite(Number(data.y)))return;const owner=data.sessionId===onlineSessionId?player:onlineRemotePlayers.get(data.sessionId)||null;doorTraps.push({x:Number(data.x),y:Number(data.y),life:clamp(Number(data.life)||1.25,.1,2),owner,hit:true})});
- room.onMessage('combat:hakari-door-break',data=>fadeHakariDoorTrapForOnlineTarget(data&&data.targetId));
+ room.onMessage('combat:hakari-door-break',data=>fadeHakariDoorTrapForOnlineTarget(data&&data.targetId,data&&data.sessionId));
+ room.onMessage('combat:hakari-door-captured',data=>{
+  if(!data)return;
+  const targetId=String(data.targetId||''),ownerId=String(data.ownerId||'');
+  const target=targetId===onlineSessionId?player:onlineRemotePlayers.get(targetId)||null;
+  if(!target)return;
+  const remaining=clamp((Number(data.expiresAt)-Date.now())/1000,0,3);
+  if(remaining<=0)return;
+  target.rooted=Math.max(Number(target.rooted)||0,remaining);target.stun=Math.max(Number(target.stun)||0,remaining);
+  target.invuln=0;target.vx=0;target.vy=0;target.jump=0;target.jumpV=0;target.block=false;
+  for(const d of doorTraps){
+   if(!d||!d.sequence||d.endedByHit||!d.owner||String(d.owner.onlineSessionId||'')!==ownerId)continue;
+   if(Math.hypot(d.x-Number(data.x),d.y-Number(data.y))>8)continue;
+   d.hit=true;d.capturedTargetIds ||= new Set();d.capturedTargetIds.add(targetId);
+  }
+ });
  room.onMessage('combat:projectile-state',data=>{for(const state of data&&data.projectiles||[]){const i=findOnlineProjectileIndex(state.sessionId,state.id);if(i>=0){const p=projectiles[i];p.networkX=Number(state.x)||p.x;p.networkY=Number(state.y)||p.y;p.networkLife=Number(state.life)||p.life;p.networkVx=Number(state.vx)||p.networkVx||p.vx;p.networkVy=Number(state.vy)||p.networkVy||p.vy;if(typeof state.phase==='string'){if(p.kind==='blueMax')syncGojoBlueMaxNetworkPhase(p,state.phase,state.phaseRemaining,state.phaseDuration);else{p.networkPhase=state.phase;p.networkPhaseRemaining=Number.isFinite(Number(state.phaseRemaining))?Number(state.phaseRemaining):p.networkPhaseRemaining;p.networkPhaseDuration=Number.isFinite(Number(state.phaseDuration))?Number(state.phaseDuration):p.networkPhaseDuration}}p.travelled=Number(state.travelled)||p.travelled||0;p.maxDistance=Number(state.maxDistance)||p.maxDistance||700;p.golden=!!state.golden;p.domainBound=!!state.domainBound;p.rideVariant=!!state.rideVariant;p.altitude=p.kind==='tenNue'?Math.sin(Math.PI*clamp(p.travelled/p.maxDistance,0,1))*175:p.altitude||0}}});
  room.onMessage('combat:projectile-hit',data=>removeOnlineProjectile(data,true));
  room.onMessage('combat:projectile-impact',data=>removeOnlineProjectile(data,true));
@@ -6429,7 +6444,9 @@ function endHakariDoorTrapOnHit(target){
  if(!target)return false;
  let ended=false;
  for(const d of doorTraps){
-  if(!d||!d.sequence||!d.hit||d.targetRef!==target||d.endedByHit)continue;
+  const capturedByRef=d&&d.capturedTargetRefs instanceof Set&&d.capturedTargetRefs.has(target);
+  const capturedOnlineId=d&&target.onlineSessionId&&d.capturedTargetIds instanceof Set&&d.capturedTargetIds.has(String(target.onlineSessionId));
+  if(!d||!d.sequence||!d.hit||!(d.targetRef===target||capturedByRef||capturedOnlineId)||d.endedByHit)continue;
   const fadeStart=Number(d.fadeStart),age=Number(d.age)||0;
   if(Number.isFinite(fadeStart)&&age>=fadeStart)continue;
   d.endedByHit=true;d.fadeStart=age;d.fadeDuration=.42;ended=true;
@@ -6437,15 +6454,18 @@ function endHakariDoorTrapOnHit(target){
  if(ended){target.rooted=0;target.stun=0}
  return ended;
 }
-function fadeHakariDoorTrapForOnlineTarget(targetId){
- const id=String(targetId||"");if(!id)return;
+function fadeHakariDoorTrapForOnlineTarget(targetId,ownerId=''){
+ const id=String(targetId||""),sourceId=String(ownerId||"");if(!id)return;
  const capturedTarget=id===onlineSessionId?player:onlineRemotePlayers.get(id)||null;
  if(capturedTarget){capturedTarget.rooted=0;capturedTarget.stun=0}
  for(const d of doorTraps){
-  if(!d||!d.sequence||!d.hit||d.endedByHit||!d.targetRef)continue;
-  if(String(d.targetRef.onlineSessionId||"")!==id)continue;
+  if(!d||!d.sequence||!d.hit||d.endedByHit)continue;
+  const capturedByRef=d.targetRef&&String(d.targetRef.onlineSessionId||"")===id;
+  const capturedById=d.capturedTargetIds instanceof Set&&d.capturedTargetIds.has(id);
+  const ownerMatches=sourceId&&d.owner&&String(d.owner.onlineSessionId||"")===sourceId;
+  if(!capturedByRef&&!capturedById&&!(ownerMatches&&capturedTarget&&hakariDoorContainsFighter(d,capturedTarget)))continue;
   d.endedByHit=true;d.fadeStart=Math.max(0,Number(d.age)||0);d.fadeDuration=.42;
-  d.targetRef.rooted=0;d.targetRef.stun=0;
+  if(capturedByRef){d.targetRef.rooted=0;d.targetRef.stun=0}
  }
 }
 function damage(target,amount,source,opts={}){
@@ -8914,27 +8934,52 @@ function updateProjectiles(dt){
  }
 }
 
+function hakariDoorContainsFighter(d,target){
+ if(!d||!target||!Number.isFinite(Number(target.x))||!Number.isFinite(Number(target.y)))return false;
+ const doorW=34.23*(Number(d.doorScale)||1.5),doorH=54.45*(Number(d.doorScale)||1.5);
+ const separation=Number(d.closedSeparation)||doorW*.49;
+ const faceAngle=Number.isFinite(Number(d.faceAngle))?Number(d.faceAngle):(d.owner?Math.atan2(d.owner.y-d.y,d.owner.x-d.x):0);
+ const rotation=faceAngle-Math.PI/2,dx=target.x-d.x,dy=target.y-d.y;
+ const localX=dx*Math.cos(rotation)+dy*Math.sin(rotation);
+ const localY=-dx*Math.sin(rotation)+dy*Math.cos(rotation);
+ return Math.abs(localX)<=separation+doorW*.5+18&&Math.abs(localY)<=doorH*.5+18;
+}
+function captureHakariDoorTarget(d,target){
+ const owner=d&&d.owner;
+ if(!owner||!target||target===owner||target.dead||target.vehicle||target.capturedBy)return false;
+ d.capturedTargetRefs ||= new Set();
+ if(d.capturedTargetRefs.has(target))return false;
+ d.capturedTargetRefs.add(target);d.hit=true;
+ const hold=Math.max(.1,Number(d.holdDuration)||3);
+ target.rooted=Math.max(Number(target.rooted)||0,hold);
+ target.stun=Math.max(Number(target.stun)||0,hold);
+ target.invuln=0;target.vx=0;target.vy=0;target.jump=0;target.jumpV=0;
+ target.face=Math.atan2(owner.y-target.y,owner.x-target.x);
+ owner.onlineLastMove='hakariDoors';
+ damage(target,8,owner,{stun:hold,kx:0,ky:0,unblockable:true,ignoreInvuln:true,color:'#c4ccdc',hakariDoorCapture:true});
+ burst(target.x,target.y-23,'#e8edf4',20,4.6);
+ burst(target.x,target.y-23,'#c4ccdc',13,3.4);
+ game.shake=Math.max(game.shake,4);
+ popText(target.x,target.y-58,'SHUTTERED','#e4e8f5',13);
+ return true;
+}
 function updateDoorTraps(dt){
  for(let i=doorTraps.length-1;i>=0;i--){
   const d=doorTraps[i];
   if(Number.isFinite(d.age)){
    d.age+=dt;
-   if(d.sequence&&!d.endedByHit&&!d.hitApplied&&d.hit&&d.age>=(Number(d.closedAt)||.78)){
+   const closedAt=Number.isFinite(Number(d.closedAt))?Number(d.closedAt):.78;
+   if(d.sequence&&!d.endedByHit&&!d.hitApplied&&d.age>=closedAt){
     d.hitApplied=true;
-    const target=d.targetRef,owner=d.owner;
-    if(target&&!target.dead&&owner){
-     const hold=Math.max(.1,Number(d.holdDuration)||3);
-     target.rooted=Math.max(Number(target.rooted)||0,hold);
-     target.stun=Math.max(Number(target.stun)||0,hold);
-     target.invuln=0;target.vx=0;target.vy=0;target.jump=0;target.jumpV=0;
-     target.face=Math.atan2(owner.y-target.y,owner.x-target.x);
-     owner.onlineLastMove='hakariDoors';
-     damage(target,8,owner,{stun:hold,kx:0,ky:0,unblockable:true,ignoreInvuln:true,color:'#c4ccdc',hakariDoorCapture:true});
-     burst(target.x,target.y-23,'#e8edf4',20,4.6);
-     burst(target.x,target.y-23,'#c4ccdc',13,3.4);
-     game.shake=Math.max(game.shake,4);
-     popText(target.x,target.y-58,'SHUTTERED','#e4e8f5',13);
+    const owner=d.owner,targets=[];
+    if(d.targetRef&&!d.targetRef.dead)targets.push(d.targetRef);
+    if(!onlineMode&&owner){
+     for(const candidate of [player,enemy,trainingDummy]){
+      if(!candidate||candidate===owner||candidate.dead||candidate.vehicle||candidate.capturedBy)continue;
+      if(hakariDoorContainsFighter(d,candidate)&&!targets.includes(candidate))targets.push(candidate);
+     }
     }
+    for(const target of targets)captureHakariDoorTarget(d,target);
    }
    const endAt=(Number.isFinite(Number(d.fadeStart))?Number(d.fadeStart):3.78)+(Number.isFinite(Number(d.fadeDuration))?Number(d.fadeDuration):.42);
    if(d.age>=endAt){doorTraps.splice(i,1);continue}
