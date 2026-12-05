@@ -7691,8 +7691,8 @@ if(f.char==='choso'){
     if(onlineMode&&onlineRoom&&ball.networkId)try{onlineRoom.send('combat:projectile-modify',{id:ball.networkId,attachDoors:true})}catch(error){}
     showToast('RESERVE DOORS VARIANT',650);f.reserveBallWindow=0;
    }else{
-    const doorWidth=34.23*1.75,clapAt=.50,slideDuration=.28,closedAt=clapAt+slideDuration,holdDuration=3,fadeDuration=.42;
-    doorTraps.push({x:doorX,y:doorY,life:closedAt+holdDuration+fadeDuration,age:0,sequence:true,owner:f,targetRef:hit?t:null,hit,faceAngle:Math.atan2(f.y-doorY,f.x-doorX),doorScale:1.75,startSeparation:doorWidth*1.32,closedSeparation:doorWidth*.49,clapAt,slideDuration,closedAt,holdDuration,fadeStart:closedAt+holdDuration,fadeDuration,hitApplied:false});
+    const doorWidth=34.23*1.5,clapAt=.50,slideDuration=.28,closedAt=clapAt+slideDuration,holdDuration=3,fadeDuration=.42;
+    doorTraps.push({x:doorX,y:doorY,life:closedAt+holdDuration+fadeDuration,age:0,sequence:true,owner:f,targetRef:hit?t:null,hit,faceAngle:Math.atan2(f.y-doorY,f.x-doorX),doorScale:1.5,startSeparation:doorWidth*1.32,closedSeparation:doorWidth*.49,clapAt,slideDuration,closedAt,holdDuration,fadeStart:closedAt+holdDuration,fadeDuration,hitApplied:false});
     f.onlineLastMove='hakariDoors';
     if(hit){f.combo=2;f.comboTimer=1.1}
     showToast('SHUTTER DOORS',550);
