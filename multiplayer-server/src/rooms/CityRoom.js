@@ -130,6 +130,12 @@ export class CityRoom extends Room{
   // facing, or velocity overwrite the server-driven capture animation.
   if(p.grabbedBy){p.moveX=0;p.moveY=0;p.vx=0;p.vy=0;p.jump=0;p.block=false;return}
   if(p.blueMaxSuckedBy){p.moveX=0;p.moveY=0;p.vx=0;p.vy=0;p.jump=0;p.block=false;return}
+  const hakariDoorCapture=this.hakariDoorTraps.get(id),captureNow=Date.now();
+  if(hakariDoorCapture){
+   const captureRemaining=(Number(hakariDoorCapture.expiresAt)||0)-captureNow;
+   if(captureRemaining>0){p.moveX=0;p.moveY=0;p.vx=0;p.vy=0;p.jump=0;p.block=false;p.stun=Math.max(p.stun,captureRemaining/1000);return}
+   this.hakariDoorTraps.delete(id);
+  }
   const previousMotion=p.motionName;
   if(!p.awakened&&!p.domainType)p.meter=Math.max(p.meter,clamp(Number(payload.meter)||0,0,100));
   if(p.awakened){
@@ -207,6 +213,26 @@ combatAction(client,payload={}){
   let actionAimX=clamp(Number.isFinite(requestedAimX)?requestedAimX:(Number(p.aimX)||p.x),45,WORLD_WIDTH-45);
   let actionAimY=clamp(Number.isFinite(requestedAimY)?requestedAimY:(Number(p.aimY)||p.y),45,WORLD_HEIGHT-45);
   let flashStep=null;
+  const hakariDoorAction=kind==="2"&&p.character==="restless"&&!p.jackpot&&!(Number(p.reserveBallWindow)>0);
+  if(hakariDoorAction){
+   const aimDx=actionAimX-p.x,aimDy=actionAimY-p.y,aimLength=Math.hypot(aimDx,aimDy);
+   const aimAngle=aimLength>1?Math.atan2(aimDy,aimDx):p.face;
+   p.face=aimAngle;
+   let nearestId="",nearestTarget=null,nearestDistance=205;
+   for(const [otherId,other] of this.state.players){
+    if(otherId===id||other.dead||other.grabbedBy||other.activeGrabTarget||other.blueSuckedBy||other.blueMaxSuckedBy||this.hakariDoorTraps.has(otherId))continue;
+    const dx=other.x-p.x,dy=other.y-p.y,distance=Math.hypot(dx,dy);
+    if(distance>205||distance>=nearestDistance)continue;
+    const targetAngle=Math.atan2(dy,dx),delta=Math.abs(Math.atan2(Math.sin(targetAngle-aimAngle),Math.cos(targetAngle-aimAngle)));
+    if(delta>.95)continue;
+    nearestDistance=distance;nearestId=otherId;nearestTarget=other;
+   }
+   if(nearestTarget){
+    actionTargetId=nearestId;actionAimX=nearestTarget.x;actionAimY=nearestTarget.y-23;
+    nearestTarget.stun=Math.max(nearestTarget.stun,.86);nearestTarget.vx=0;nearestTarget.vy=0;nearestTarget.jump=0;nearestTarget.moveX=0;nearestTarget.moveY=0;nearestTarget.block=false;
+    this.hakariDoorTraps.set(nearestId,{ownerId:id,expiresAt:now+3780});
+   }
+  }
   if(gojoFlashStepAction){
    let target=actionTargetId?this.state.players.get(actionTargetId):null;
    if(!target||target===p||target.dead){
@@ -894,12 +920,12 @@ modifyProjectile(client,payload={}){
   const kxValue=Number(payload.kx),kyValue=Number(payload.ky);
   const kx=Number.isFinite(kxValue)?clamp(kxValue,-60,60):0,ky=Number.isFinite(kyValue)?clamp(kyValue,-60,60):0;
   const ignoreInvuln=payload.ignoreInvuln===true,unblockable=payload.unblockable===true;
+  const hakariDoorCapture=a.character==="restless"&&move==="hakariDoors"&&this.hakariDoorTraps.get(id)?.ownerId===client.sessionId&&Number(this.hakariDoorTraps.get(id)?.expiresAt)>Date.now();
   const blockAllSides=payload.blockAllSides===true,blockedValue=Number(payload.blockedDamage);
   let blockedDamage=Number.isFinite(blockedValue)?clamp(blockedValue,0,250):amount*.12;
-  if(!guaranteedRapidGrab&&this.resolveCounter(a,target,incomingType,client.sessionId,id))return;
+  if(!guaranteedRapidGrab&&!hakariDoorCapture&&this.resolveCounter(a,target,incomingType,client.sessionId,id))return;
   if(target.invuln>0&&!ignoreInvuln&&!guaranteedRapidGrab)return;
-  const isHakariDoorCapture=a.character==="restless"&&move==="hakariDoors";
-  if(!isHakariDoorCapture&&this.breakHakariDoorTrap(target,id,Date.now())){
+  if(!hakariDoorCapture&&this.breakHakariDoorTrap(target,id,Date.now())){
    amount=clamp(amount*1.5,0,250);blockedDamage=clamp(blockedDamage*1.5,0,250);
   }
   // A successful Lapse Blue slap must break the suction hold before applying knockback.
@@ -962,7 +988,7 @@ modifyProjectile(client,payload={}){
   }
   if(!target.awakened)target.meter=clamp(target.meter+amount*.42,0,100);
   if(!a.awakened)a.meter=clamp(a.meter+amount*.58,0,100);
-  if(isHakariDoorCapture&&!target.dead)this.hakariDoorTraps.set(id,{ownerId:client.sessionId,expiresAt:Date.now()+3000});
+  if(hakariDoorCapture&&!target.dead)this.hakariDoorTraps.set(id,{ownerId:client.sessionId,expiresAt:Date.now()+3000});
   if(target.hp<=0)this.killPlayer(target,a);
  }
 killPlayer(p,killer=null){
