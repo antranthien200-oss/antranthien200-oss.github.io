@@ -908,7 +908,7 @@ modifyProjectile(client,payload={}){
   this.broadcast("combat:hakari-door-break",{targetId:id,sessionId:trap.ownerId,serverTime:now});
   return true;
  }
- combatHit(client,payload={})
+ combatHit(client,payload={}){
   const a=this.state.players.get(client.sessionId),id=String(payload.targetId||""),target=this.state.players.get(id),move=String(payload.move||"").slice(0,48);
   const guaranteedRapidGrab=isGuaranteedRapidGrabAllowed(a?.character,move,a?.gojoRapidAt,Date.now(),payload.guaranteedContact===true,a?.awakened);
   if(!a||!target||a===target||a.dead||target.dead||(a.stun>0&&!guaranteedRapidGrab)||a.activeGrabTarget||(target.grabbedBy&&!guaranteedRapidGrab)||(Number(a.skillLockUntil)>Date.now()&&/m1(?:_|$)/i.test(move)))return;
