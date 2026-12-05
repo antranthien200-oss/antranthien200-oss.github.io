@@ -8813,16 +8813,22 @@ function getHakariShutterDoorCanvas(mirrored,white=false){
  return hakariShutterDoorCanvases[(white?2:0)+(mirrored?0:1)];
 }
 function drawHakariCurvedDoorSpark(x,y,size,rotation,alpha){
- ctx.save();ctx.translate(x,y);ctx.rotate(rotation);ctx.globalAlpha*=alpha;
- ctx.fillStyle='#ffffff';ctx.shadowColor='#eaf7ff';ctx.shadowBlur=8;
- // Four bowed edges form a curved diamond-shaped shine.
- ctx.beginPath();
- ctx.moveTo(0,-size*1.12);
- ctx.quadraticCurveTo(size*.72,-size*.82,size,0);
- ctx.quadraticCurveTo(size*.72,size*.82,0,size*1.12);
- ctx.quadraticCurveTo(-size*.72,size*.82,-size,0);
- ctx.quadraticCurveTo(-size*.72,-size*.82,0,-size*1.12);
- ctx.closePath();ctx.fill();
+ ctx.save();ctx.translate(x,y);ctx.rotate(rotation);
+ const baseAlpha=ctx.globalAlpha;
+ const diamond=scale=>{
+  ctx.beginPath();
+  ctx.moveTo(0,-size*1.18*scale);
+  ctx.quadraticCurveTo(size*.72*scale,-size*.78*scale,size*scale,0);
+  ctx.quadraticCurveTo(size*.72*scale,size*.78*scale,0,size*1.18*scale);
+  ctx.quadraticCurveTo(-size*.72*scale,size*.78*scale,-size*scale,0);
+  ctx.quadraticCurveTo(-size*.72*scale,-size*.78*scale,0,-size*1.18*scale);
+  ctx.closePath();
+ };
+ // A soft cyan-white halo under a crisp, solid-white four-curved-edge diamond.
+ ctx.globalAlpha=baseAlpha*alpha*.30;ctx.fillStyle='#dff8ff';ctx.shadowColor='#dff8ff';ctx.shadowBlur=9;
+ diamond(1.55);ctx.fill();
+ ctx.globalAlpha=baseAlpha*alpha;ctx.fillStyle='#ffffff';ctx.shadowBlur=0;
+ diamond(1);ctx.fill();
  ctx.restore();
 }
 function drawHakariShutterDoorPair(d){
@@ -8843,16 +8849,6 @@ function drawHakariShutterDoorPair(d){
  const rotation=faceAngle-Math.PI/2;
  if(alpha<=.001)return;
  ctx.save();ctx.translate(cx,cy);ctx.rotate(rotation);
- if(sequence&&age<.78){
-  const shineFade=1-smoothstep01((age-.08)/.70);
-  const shineAlpha=alpha*shineFade*.92;
-  for(let i=0;i<12;i++){
-   const side=i%2===0?-1:1,phase=(age*2.25+i*.137)%1,theta=phase*Math.PI*2+i*1.71;
-   const px=side*separation+Math.cos(theta)*doorW*.43,py=Math.sin(theta)*doorH*.39;
-   const pulse=.48+.52*(.5+.5*Math.sin(age*13+i*2.2));
-   drawHakariCurvedDoorSpark(px,py,1.8+(i%3)*.72,theta*.58,shineAlpha*pulse);
-  }
- }
  for(let i=0;i<2;i++){
   const offset=i===0?-separation:separation,x=offset-doorW/2,y=-doorH/2,mirrored=i===0;
   if(colorBlend<1){
@@ -8862,6 +8858,23 @@ function drawHakariShutterDoorPair(d){
   if(colorBlend>0){
    ctx.globalAlpha=alpha*colorBlend;
    ctx.drawImage(getHakariShutterDoorCanvas(mirrored,false),x,y,doorW,doorH);
+  }
+ }
+ // Draw the shine AFTER the door canvases so it sits visibly on top of the panels.
+ if(sequence&&age<.66){
+  const shineFade=1-smoothstep01(age/.66);
+  const shinePop=age<.095?.28+.72*smoothstep01(age/.095):1;
+  const shineAlpha=shineFade*shinePop*.98;
+  for(let sideIndex=0;sideIndex<2;sideIndex++){
+   const side=sideIndex===0?-1:1,offset=side*separation;
+   const points=[
+    {x:-side*doorW*.23,y:-doorH*.27,size:4.9,angle:-.24},
+    {x: side*doorW*.17,y:-doorH*.015,size:6.1,angle:.18},
+    {x:-side*doorW*.13,y: doorH*.285,size:4.7,angle:-.30}
+   ];
+   for(const point of points){
+    drawHakariCurvedDoorSpark(offset+point.x,point.y,point.size,point.angle,shineAlpha);
+   }
   }
  }
  ctx.restore();
