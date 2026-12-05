@@ -3104,6 +3104,10 @@ html.manual-screen-rotated #menuSub.online-menu-open .menu-sub-panel{width:900px
 html.manual-screen-rotated #menuSub.online-menu-open .online-panel-actions{flex-direction:row!important}
 
 
+/* Preserve the native hidden state above the high-specificity mobile layout reset. */
+#menu #menuSub[hidden],
+html.manual-screen-rotated #menu #menuSub[hidden]{display:none!important}
+
 /* Mobile submenu parity: keep the exact desktop composition and scale only the whole panel.
    These selectors intentionally outrank the older phone-specific reflow rules above. */
 #menu #menuSub,
