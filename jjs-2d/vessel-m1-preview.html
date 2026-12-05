@@ -5390,7 +5390,6 @@ function bindOnlineRoom(client,room){if(SUKUNA_PREVIEW_MODE)return;
   target.invuln=0;target.vx=0;target.vy=0;target.jump=0;target.jumpV=0;target.block=false;
   for(const d of doorTraps){
    if(!d||!d.sequence||d.endedByHit||!d.owner||String(d.owner.onlineSessionId||'')!==ownerId)continue;
-   if(Math.hypot(d.x-Number(data.x),d.y-Number(data.y))>8)continue;
    d.hit=true;d.capturedTargetIds ||= new Set();d.capturedTargetIds.add(targetId);
   }
  });
