@@ -6457,8 +6457,9 @@ function findHakariDoorSightTarget(f,preferred,angle=aimedAngle(f)){
  add(preferred);
  if(f===player){
   if(onlineMode){
-   add(trainingDummy);
-   if(onlineRemotePlayers)for(const remote of onlineRemotePlayers.values())add(remote);
+   const remotes=onlineRemotePlayers?[...onlineRemotePlayers.values()]:[];
+   if(remotes.length)for(const remote of remotes)add(remote);
+   else add(trainingDummy);
   }else{
    add(enemy);add(trainingDummy);
   }
