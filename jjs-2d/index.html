@@ -9017,12 +9017,13 @@ function drawHakariShutterDoorPair(d){
   const shineFade=1-smoothstep01(age/.66);
   const shinePop=age<.095?.28+.72*smoothstep01(age/.095):1;
   const shineAlpha=shineFade*shinePop*.98;
+  // Reset inherited door-fade alpha so the white glints stay bright above the reveal.
+  ctx.globalAlpha=1;
   for(let sideIndex=0;sideIndex<2;sideIndex++){
    const side=sideIndex===0?-1:1,offset=side*separation;
    const points=[
-    {x:-side*doorW*.23,y:-doorH*.27,size:4.9,angle:-.24},
-    {x: side*doorW*.17,y:-doorH*.015,size:6.1,angle:.18},
-    {x:-side*doorW*.13,y: doorH*.285,size:4.7,angle:-.30}
+    {x:-side*doorW*.22,y:-doorH*.355,size:5.0,angle:-.24},
+    {x: side*doorW*.20,y: doorH*.355,size:5.4,angle:.22}
    ];
    for(const point of points){
     drawHakariCurvedDoorSpark(offset+point.x,point.y,point.size,point.angle,shineAlpha);
