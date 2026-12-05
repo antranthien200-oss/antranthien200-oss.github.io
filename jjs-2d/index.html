@@ -6439,6 +6439,8 @@ function endHakariDoorTrapOnHit(target){
 }
 function fadeHakariDoorTrapForOnlineTarget(targetId){
  const id=String(targetId||"");if(!id)return;
+ const capturedTarget=id===onlineSessionId?player:onlineRemotePlayers.get(id)||null;
+ if(capturedTarget){capturedTarget.rooted=0;capturedTarget.stun=0}
  for(const d of doorTraps){
   if(!d||!d.sequence||!d.hit||d.endedByHit||!d.targetRef)continue;
   if(String(d.targetRef.onlineSessionId||"")!==id)continue;
