@@ -6340,6 +6340,8 @@ function releaseDomainOccupants(owner){
  function domainViewMatches(f,owner){return !!f&&!!owner}
  function startDomain(f,type,duration,windup=1.25,tick=.2,radius=545,power=1){
  if(!f||f.dead||f.domainWindup>0||f.domainTimer>0||game.domainClash)return false;
+ // Shorten only the cast / popup windup; the active domain duration stays unchanged.
+ windup=Math.max(.2,(Number(windup)||1.25)-.2);
  if(f.jump>.12){showToast('DOMAIN · LAND FIRST',700);return false}
  const other=f===player?enemy:player;
  if(other&&(other.domainTimer>0||other.domainWindup>0)){
