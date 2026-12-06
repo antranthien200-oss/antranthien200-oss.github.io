@@ -5934,6 +5934,7 @@ function mobileAimAtTarget(){
 }
 function mobileButtonAction(action){
  if(!game.started||game.paused||game.over||!player||player.dead)return;
+ if(game.domainClash&&game.domainClash.introPlaying&&action!=='pause')return;
  if(game.domainClash&&action!=='m1'&&action!=='dash'&&action!=='pause')return;
  if(action!=='pause'&&(action!=='trash'||player.carryingTrashCan))mobileAimAtTarget();
  if(action==='m1')useAttack(player,'m1');
@@ -6137,7 +6138,7 @@ function canDomainClash(a,b){
  return timed;
 }
 function updateDomainClashHud(){
- const panel=$('domainClashHud');if(!panel)return;const q=game.domainClash;panel.classList.toggle('visible',!!q);if(!q)return;
+ const panel=$('domainClashHud');if(!panel)return;const q=game.domainClash;panel.classList.toggle('visible',!!q&&!q.introPlaying);if(!q||q.introPlaying)return;
  const p=clamp(q.scores.player||0,0,100),e=clamp(q.scores.enemy||0,0,100);
  $('pClashFill').style.width=p+'%';$('eClashFill').style.width=e+'%';$('pClashPct').textContent=Math.round(p)+'%';$('eClashPct').textContent=Math.round(e)+'%';$('domainClashTime').textContent=Math.max(0,q.time).toFixed(1)+'s';
 }
@@ -6153,15 +6154,18 @@ function resolveDomainClash(winner,reason='TIME'){
  }else{for(const f of contestants){f.domainType='';f.domainTimer=0;f.domainTick=0;f.domainState='';f.domainDuration=0;f.domainFlashTimer=0;burst(f.x,f.y,'#e5e9f4',24,5)}showToast(reason==='TIME'?'DOMAIN CLASH · BOTH DOMAINS BREAK':'DOMAIN CLASH · DRAW',1500);game.shake=Math.max(game.shake,7)}
  if(winner&&winner.domainTimer>0)captureDomainOccupants(winner);updateDomainClashHud();updateHud(true);
 }
-function beginDomainClash(a,b){
+function beginDomainClash(a,b,cutinOverrides=null,serverTime=0){
  if(game.domainClash||!canDomainClash(a,b))return false;
- game.domainClash={members:[a,b],time:15,maxTime:15,scores:{player:0,enemy:0},startedAt:game.time};releaseDomainOccupants(a);releaseDomainOccupants(b);
- for(const f of [a,b]){if(f.grabTarget)releaseGrab(f,false);if(f.capturedBy&&!f.capturedBy.dead)releaseGrab(f.capturedBy,false);f.domainState='clashing';f.block=false;f.combo=0;f.comboTimer=0;f.attackCd=0;f.counterWindow=0;f.counterKind='';f.rooted=0;f.pullTimer=0;f.pullSource=null;f.bloodRain=null;f.stun=Math.min(f.stun||0,.12);f.ragdollTimer=0;if(f.transfigureSource){f.transfigureSource=null;f.transfigureMeter=0}}
+ const cutin=createDomainClashCutin([a,b],cutinOverrides,serverTime);
+ game.domainClash={members:[a,b],time:15,maxTime:15,scores:{player:0,enemy:0},startedAt:game.time,cutin,introPlaying:true};
+ releaseDomainOccupants(a);releaseDomainOccupants(b);
+ for(const f of [a,b]){if(f.grabTarget)releaseGrab(f,false);if(f.capturedBy&&!f.capturedBy.dead)releaseGrab(f.capturedBy,false);f.domainState='clashing';f.domainWindup=0;f.domainTimer=0;f.block=false;f.combo=0;f.comboTimer=0;f.attackCd=0;f.counterWindow=0;f.counterKind='';f.rooted=0;f.pullTimer=0;f.pullSource=null;f.bloodRain=null;f.vx=0;f.vy=0;f.stun=Math.min(f.stun||0,.12);f.ragdollTimer=0;if(f.transfigureSource){f.transfigureSource=null;f.transfigureMeter=0}}
  scheduledTasks.length=0;for(let i=projectiles.length-1;i>=0;i--)if(a===projectiles[i].owner||b===projectiles[i].owner)projectiles.splice(i,1);
- showToast('DOMAIN CLASH · LAND HITS TO WIN',1600);burst((a.x+b.x)/2,(a.y+b.y)/2,'#e8edff',46,9);game.shake=Math.max(game.shake,12);updateDomainClashHud();return true;
+ burst((a.x+b.x)/2,(a.y+b.y)/2,'#e8edff',46,9);game.shake=Math.max(game.shake,12);updateDomainClashHud();return true;
 }
 function updateDomainClash(dt){
  const q=game.domainClash;if(!q)return;
+ if(q.cutin&&updateDomainClashCutin(q,dt))return;
  if(onlineMode&&q.serverAuthoritative){updateDomainClashHud();return}
  const [a,b]=q.members;
  if(a.dead&&!b.dead){resolveDomainClash(b,'KNOCKOUT');return}if(b.dead&&!a.dead){resolveDomainClash(a,'KNOCKOUT');return}if(a.dead&&b.dead){resolveDomainClash(null,'KNOCKOUT');return}
@@ -6209,11 +6213,12 @@ function releaseDomainOccupants(owner){
  // Shorten only the cast / popup windup; the active domain duration stays unchanged.
  windup=Math.max(.2,(Number(windup)||1.25)-.2);
  if(f.jump>.12){showToast('DOMAIN · LAND FIRST',700);return false}
- const other=f===player?enemy:player;
+ const other=f===player?enemy:player;let clashOpponent=null;
  if(other&&(other.domainTimer>0||other.domainWindup>0)){
   const compatible=CLASHABLE_DOMAINS.includes(type)&&CLASHABLE_DOMAINS.includes(other.domainType),started=other.domainCastStartedAt||other.domainOpenedAt||game.time;
   const close=other.domainWindup>0||other.domainTimer>0||f.domainInsideOwner===other||game.time-started<=2.7;
   if(!compatible||!close){showToast('DOMAIN BARRIER ALREADY ACTIVE',800);return false}
+  clashOpponent=other;
  }
  f.domainType=type;f.domainState='forming';f.domainTimer=0;f.domainWindup=windup;f.domainWindupStart=windup;f.domainDuration=duration;f.domainTick=tick;f.domainRadius=Math.hypot(WORLD.w,WORLD.h);f.domainVisualRadius=Math.min(radius*2,860);f.domainCenterX=f.x;f.domainCenterY=f.y;f.domainInsideOwner=null;f.domainEscapedOwner=null;f.domainHitApplied=false;f.domainPower=power;f.domainFlashTimer=0;f.domainCastStartedAt=game.time;
  f.block=false;f.vx*=.18;f.vy*=.18;
@@ -6228,7 +6233,9 @@ function releaseDomainOccupants(owner){
  }
  const pose=type==='void'?'gojoVoid':type==='shrine'?'sukunaShrine':type==='hakari'?'hakariDomain':type==='yuta'?'yutaDomain':type==='trash'?'trashManDomain':'mahitoDomain';
  setMotion(f,pose,windup,f.face,targetOf(f));damageBuildingAlongRay(f,f.face,Math.min(1100,Math.hypot(aimedAt(f).x-f.x,aimedAt(f).y-f.y)+55));
- burst(f.x,f.y,type==='void'?'#aebcff':type==='shrine'?'#f3445b':'#8bd9c7',30,5);showToast('DOMAIN EXPANSION · '+domainName(type),1500);game.shake=Math.max(game.shake,8);return true;
+ burst(f.x,f.y,type==='void'?'#aebcff':type==='shrine'?'#f3445b':'#8bd9c7',30,5);showToast('DOMAIN EXPANSION · '+domainName(type),1500);game.shake=Math.max(game.shake,8);
+ if(clashOpponent&&!onlineMode)beginDomainClash(f,clashOpponent);
+ return true;
 }
 function activateDomain(f){
  f.domainWindup=0;f.domainWindupStart=0;f.domainState='active';f.domainTimer=f.domainDuration;f.domainHitApplied=true;f.domainFlashTimer=.92;f.domainOpenedAt=game.time;
@@ -7586,6 +7593,7 @@ function useAttack(f,kind,networkReplay=false){
  if(!networkReplay&&(f.blueSuckedBy||f.blueMaxSuckedBy||f.gojoBluePull))return;
  if(!networkReplay&&f.vesselAwakenSequence)return;
  if(!networkReplay&&f.sukunaFireCast>0)return;
+ if(game.domainClash&&game.domainClash.introPlaying&&!networkReplay)return;
  if(game.domainClash){if(kind==='m1'){useDomainClashM1(f);return}if(kind!=='dash'&&!networkReplay)return}
  if(!networkReplay&&f.block)return;
  if(!networkReplay&&kind==='dash'&&(f.dashCd>0||f.rooted>0||(f.char==='ten'&&f.shadowTimer>0)))return;
@@ -8192,7 +8200,7 @@ if(f.char==='choso'){
  }finally{activeSkillScheduleOwner=previousSkillScheduleOwner}
 }
 
-function handleInput(dt){if(!game.started||game.paused||game.over||game.cutsceneTimer>0)return;if(SUKUNA_PREVIEW_MODE&&player&&!player.dead){player.attackCd=0;player.skillCd=[0,0,0,0];player.specialCd=0;player.dashCd=0;player.gojoDomain02Cd=0;}document.body.classList.toggle('mobile-driving',!!(mobileControlsEnabled&&player&&player.vehicle));if(player&&player.vehicleTransition){mouse.pending=false;mouse.buffer=0;return}if(player&&player.vehicle){if(mouse.pending){mouse.pending=false;mouse.buffer=0;useAttack(player,'m1');return}if(keys.has('q')){keys.delete('q');useAttack(player,'dash');return}mouse.pending=false;mouse.buffer=0;updateDrivenVehicle(player,dt);return}if(player&&player.vesselAwakenSequence){player.vx=0;player.vy=0;return}if(player.skillInputLocked&&!player.motion)player.skillInputLocked=false;if(player.gojoPurpleCast&&!player.gojoPurpleCast.launched){const purpleAim=aimedAt(player);if(purpleAim&&Number.isFinite(purpleAim.x)&&Number.isFinite(purpleAim.y)){player.face=Math.atan2(purpleAim.y-player.y,purpleAim.x-player.x);if(player.motion&&player.motion.name==='gojoPurpleCast')player.motion.angle=player.face}player.vx=0;player.vy=0}const gojoBlueMaxMobileControl=getGojoBlueMaxMobileProjectile(player),skillInputLocked=!!(player.skillInputLocked&&player.motion),m1InputLocked=isM1Motion(player),grabInputLocked=!!player.grabbedBy,movementLocked=skillInputLocked||grabInputLocked||player.rooted>0||!!gojoBlueMaxMobileControl,actionLocked=skillInputLocked||grabInputLocked||player.rooted>0||m1InputLocked||!!gojoBlueMaxMobileControl;if(keys.has('q')){keys.delete('q');if(!player.dead&&!m1InputLocked&&!grabInputLocked)useAttack(player,'dash')}let x=0,y=0;if(!movementLocked){if(movementKeys.has('w')||movementKeys.has('arrowup'))y--;if(movementKeys.has('s')||movementKeys.has('arrowdown'))y++;if(movementKeys.has('a')||movementKeys.has('arrowleft'))x--;if(movementKeys.has('d')||movementKeys.has('arrowright'))x++;if(mobileControlsEnabled&&mobileJoyPointer!==null){x+=mobileMove.x;y+=mobileMove.y}}let l=Math.hypot(x,y)||1;x/=l;y/=l;
+function handleInput(dt){if(!game.started||game.paused||game.over||game.cutsceneTimer>0)return;if(game.domainClash&&game.domainClash.introPlaying){if(player){player.vx=0;player.vy=0;player.block=false}return}if(SUKUNA_PREVIEW_MODE&&player&&!player.dead){player.attackCd=0;player.skillCd=[0,0,0,0];player.specialCd=0;player.dashCd=0;player.gojoDomain02Cd=0;}document.body.classList.toggle('mobile-driving',!!(mobileControlsEnabled&&player&&player.vehicle));if(player&&player.vehicleTransition){mouse.pending=false;mouse.buffer=0;return}if(player&&player.vehicle){if(mouse.pending){mouse.pending=false;mouse.buffer=0;useAttack(player,'m1');return}if(keys.has('q')){keys.delete('q');useAttack(player,'dash');return}mouse.pending=false;mouse.buffer=0;updateDrivenVehicle(player,dt);return}if(player&&player.vesselAwakenSequence){player.vx=0;player.vy=0;return}if(player.skillInputLocked&&!player.motion)player.skillInputLocked=false;if(player.gojoPurpleCast&&!player.gojoPurpleCast.launched){const purpleAim=aimedAt(player);if(purpleAim&&Number.isFinite(purpleAim.x)&&Number.isFinite(purpleAim.y)){player.face=Math.atan2(purpleAim.y-player.y,purpleAim.x-player.x);if(player.motion&&player.motion.name==='gojoPurpleCast')player.motion.angle=player.face}player.vx=0;player.vy=0}const gojoBlueMaxMobileControl=getGojoBlueMaxMobileProjectile(player),skillInputLocked=!!(player.skillInputLocked&&player.motion),m1InputLocked=isM1Motion(player),grabInputLocked=!!player.grabbedBy,movementLocked=skillInputLocked||grabInputLocked||player.rooted>0||!!gojoBlueMaxMobileControl,actionLocked=skillInputLocked||grabInputLocked||player.rooted>0||m1InputLocked||!!gojoBlueMaxMobileControl;if(keys.has('q')){keys.delete('q');if(!player.dead&&!m1InputLocked&&!grabInputLocked)useAttack(player,'dash')}let x=0,y=0;if(!movementLocked){if(movementKeys.has('w')||movementKeys.has('arrowup'))y--;if(movementKeys.has('s')||movementKeys.has('arrowdown'))y++;if(movementKeys.has('a')||movementKeys.has('arrowleft'))x--;if(movementKeys.has('d')||movementKeys.has('arrowright'))x++;if(mobileControlsEnabled&&mobileJoyPointer!==null){x+=mobileMove.x;y+=mobileMove.y}}let l=Math.hypot(x,y)||1;x/=l;y/=l;
  if(player.stun<=0&&player.rooted<=0&&!player.grabbedBy&&!player.dead&&player.sukunaFireCast<=0){
   if(!movementLocked){const moveScale=mobileControlsEnabled?1.5:1;player.vx+=x*.8*dt*60*moveScale;player.vy+=y*.8*dt*60*moveScale;}
   const wantsBlock=keys.has('f');
@@ -12883,7 +12891,7 @@ function getDomainPopupArtwork(f,stripHeight){
 
 const gojoVoidCutinWarmState=new WeakMap();
 function warmGojoVoidArenaDuringCutin(f,p){
- if(!f||f.domainType!=='void'||f.domainWindup<=0||p<.18)return;
+ if(!f||f.domainType!=='void'||(f.domainWindup<=0&&!(game.domainClash&&game.domainClash.cutin))||p<.18)return;
  const scale=isMobileDevice?.68:.82;
  const key=W+'x'+H+'@'+scale;
  let state=gojoVoidCutinWarmState.get(f);
@@ -12987,6 +12995,126 @@ function drawDomainHandsignCutin(f,p,accent){
  ctx.restore();
  ctx.restore();
 }
+function getDomainClashCutinState(f,override=null){
+ const duration=Math.max(.25,Number(override&&override.duration)||Number(f&&f.domainWindupStart)||Number(f&&f.domainWindup)||1.05);
+ const progress=override&&Number.isFinite(Number(override.progress))
+  ?clamp(Number(override.progress),0,1)
+  :f&&f.domainWindup>0?clamp(1-f.domainWindup/duration,0,1):0;
+ return {progress,duration};
+}
+function createDomainClashCutin(members,overrides=null,serverTime=0){
+ const states=members.map((fighter,index)=>getDomainClashCutinState(fighter,overrides&&overrides[index]));
+ const initial=states.map(state=>state.progress),durations=states.map(state=>state.duration);
+ const target=Math.max(0,...initial);
+ const catchupDuration=Math.max(0,...initial.map((progress,index)=>(target-progress)*durations[index]));
+ const sharedDuration=Math.max(.22,Math.min(...durations)*Math.max(0,1-target));
+ return {
+  initial,durations,target,catchupDuration,sharedDuration,
+  totalDuration:catchupDuration+sharedDuration,
+  progress:initial.slice(),elapsed:0,serverTime:Math.max(0,Number(serverTime)||0)
+ };
+}
+function updateDomainClashCutin(q,dt){
+ const cutin=q&&q.cutin;if(!cutin)return false;
+ const elapsed=cutin.serverTime>0
+  ?clamp((Date.now()-cutin.serverTime)/1000,0,cutin.totalDuration)
+  :(cutin.elapsed=Math.min(cutin.totalDuration,cutin.elapsed+Math.max(0,dt)));
+ if(elapsed<cutin.catchupDuration){
+  cutin.progress=cutin.initial.map((progress,index)=>Math.min(cutin.target,progress+elapsed/Math.max(.25,cutin.durations[index])));
+ }else{
+  const shared=clamp((elapsed-cutin.catchupDuration)/Math.max(.001,cutin.sharedDuration),0,1);
+  const progress=cutin.target+(1-cutin.target)*shared;
+  cutin.progress=[progress,progress];
+ }
+ for(const fighter of q.members){
+  if(!fighter)continue;
+  fighter.vx=0;fighter.vy=0;fighter.block=false;
+  fighter.domainWindup=0;fighter.domainTimer=0;fighter.domainState='clashing';
+ }
+ if(elapsed>=cutin.totalDuration){
+  cutin.progress=[1,1];q.cutin=null;q.introPlaying=false;
+  q.time=15;q.maxTime=15;q.startedAt=game.time;
+  for(const fighter of q.members){if(fighter){fighter.domainWindup=0;fighter.domainWindupStart=0;fighter.domainState='clashing';fighter.domainTimer=0}}
+  showToast('DOMAIN CLASH · LAND HITS TO WIN',1600);
+  updateDomainClashHud();
+  return false;
+ }
+ return true;
+}
+function drawDomainClashCutin(q){
+ if(!q||!q.cutin||!q.members||q.members.length<2)return;
+ const [a,b]=q.members,cutin=q.cutin;
+ if(!a||!b)return;
+ const progressA=clamp(cutin.progress[0]||0,0,1),progressB=clamp(cutin.progress[1]||0,1);
+ const ease=value=>{const t=clamp(value,0,1);return t*t*(3-2*t)};
+ const revealA=ease(progressA),revealB=ease(progressB);
+ const accentA=getFighterTheme(a).accent||'#69eaff',accentB=getFighterTheme(b).accent||'#ff5367';
+ const panelHeight=Math.max(180,H*.58);
+ const artA=getDomainPopupArtwork(a,panelHeight),artB=getDomainPopupArtwork(b,panelHeight);
+ const middle=H*.49,slant=H*.15;
+ ctx.save();
+ ctx.globalAlpha=.78;ctx.fillStyle='#02050c';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;
+ // Upper diagonal panel belongs to the first domain.
+ ctx.save();
+ ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(W,0);ctx.lineTo(W,middle-slant*.5);ctx.lineTo(0,middle+slant*.5);ctx.closePath();ctx.clip();
+ ctx.translate(0,H*.26);ctx.scale(1,.08+.92*revealA);ctx.translate(0,-H*.26);
+ ctx.globalAlpha=.22+.78*revealA;ctx.imageSmoothingEnabled=true;
+ ctx.drawImage(artA,0,-H*.05,W,H*.62);
+ ctx.restore();
+ // Lower diagonal panel belongs to the opposing domain.
+ ctx.save();
+ ctx.beginPath();ctx.moveTo(0,middle+slant*.5);ctx.lineTo(W,middle-slant*.5);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.clip();
+ ctx.translate(0,H*.74);ctx.scale(1,.08+.92*revealB);ctx.translate(0,-H*.74);
+ ctx.globalAlpha=.22+.78*revealB;ctx.imageSmoothingEnabled=true;
+ ctx.drawImage(artB,0,H*.40,W,H*.62);
+ ctx.restore();
+ // Dark edge shading keeps the labels readable over the domain artwork.
+ const shade=ctx.createLinearGradient(0,0,0,H);
+ shade.addColorStop(0,'rgba(0,0,0,.38)');shade.addColorStop(.18,'rgba(0,0,0,.05)');
+ shade.addColorStop(.72,'rgba(0,0,0,.02)');shade.addColorStop(1,'rgba(0,0,0,.32)');
+ ctx.fillStyle=shade;ctx.fillRect(0,0,W,H);
+ // White diagonal separators echo the reference clash cut-in.
+ ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(3,H*.008);ctx.lineCap='square';
+ ctx.beginPath();ctx.moveTo(0,middle+slant*.5);ctx.lineTo(W,middle-slant*.5);ctx.stroke();
+ ctx.lineWidth=Math.max(2,H*.005);
+ ctx.beginPath();ctx.moveTo(0,H*.12);ctx.lineTo(W,H*.02);ctx.moveTo(0,H*.94);ctx.lineTo(W,H*.84);ctx.stroke();
+ // Matchup header.
+ const nameA=String(CHARS[a.char]&&CHARS[a.char].name||a.char||'DOMAIN').toUpperCase();
+ const nameB=String(CHARS[b.char]&&CHARS[b.char].name||b.char||'DOMAIN').toUpperCase();
+ const headerSize=clamp(W*.034,17,42);
+ ctx.textBaseline='middle';ctx.font='1000 '+headerSize+'px system-ui, sans-serif';
+ ctx.textAlign='right';ctx.lineJoin='round';ctx.lineWidth=Math.max(3,headerSize*.12);ctx.strokeStyle='#05070d';
+ ctx.strokeText(nameA,W*.445,H*.075);ctx.fillStyle=accentA;ctx.fillText(nameA,W*.445,H*.075);
+ ctx.textAlign='center';ctx.font='1000 '+clamp(headerSize*.88,15,36)+'px system-ui, sans-serif';
+ ctx.strokeText('VS',W*.5,H*.075);ctx.fillStyle='#fff';ctx.fillText('VS',W*.5,H*.075);
+ ctx.textAlign='left';ctx.font='1000 '+headerSize+'px system-ui, sans-serif';
+ ctx.strokeText(nameB,W*.555,H*.075);ctx.fillStyle=accentB;ctx.fillText(nameB,W*.555,H*.075);
+ ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(3,H*.009);ctx.beginPath();ctx.moveTo(W*.14,H*.145);ctx.lineTo(W*.86,H*.145);ctx.stroke();
+ // Re-create the two round fighters over their own panels.
+ const drawFighterBadge=(fighter,x,y,progress)=>{
+  const alpha=ease(progress);if(alpha<=0)return;
+  const theme=getFighterTheme(fighter),headR=clamp(H*.105,24,76),scale=headR/14.8;
+  ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y);
+  drawAccessoryAura(fighter,0,0,scale);
+  drawPixelatedCircle(0,0,headR,theme,Math.max(2.4,headR/6));
+  drawAccessoryOverlays(fighter,0,0,scale);
+  drawCharacterDesignFaceDetails(fighter,0,0,scale);
+  drawDomainHandsignPose(fighter,0,0,headR,theme,progress);
+  ctx.restore();
+ };
+ drawFighterBadge(a,W*.36,H*.43,progressA);
+ drawFighterBadge(b,W*.64,H*.62,progressB);
+ // Large DOMAIN / EXPANSION captions sit on the two diagonal edges.
+ const labelSize=clamp(W*.045,22,52);
+ ctx.font='1000 '+labelSize+'px system-ui, sans-serif';ctx.textBaseline='middle';
+ ctx.textAlign='left';ctx.lineJoin='round';ctx.lineWidth=Math.max(3,labelSize*.12);
+ ctx.strokeStyle='#111722';ctx.fillStyle='#f2f6ff';
+ ctx.strokeText('DOMAIN',W*.13,middle+slant*.23);ctx.fillText('DOMAIN',W*.13,middle+slant*.23);
+ ctx.textAlign='right';ctx.font='1000 '+clamp(labelSize*.88,19,46)+'px system-ui, sans-serif';
+ ctx.strokeText('EXPANSION',W*.88,H*.86);ctx.fillText('EXPANSION',W*.88,H*.86);
+ ctx.restore();
+}
+
 const domainClashFrameCache={canvas:document.createElement('canvas'),last:-Infinity,width:0,height:0,scale:0,clash:null};
 function drawDomainClashArena(){
  const viewScale=cameraViewScale();
@@ -14933,8 +15061,11 @@ function draw(){
  ctx.restore();
  positionVesselAwakeningDialogue();
  positionGojoAwakeningDialogue();
- // Render the Domain Expansion cut-in in viewport space so mobile camera zoom cannot shrink it.
- if(game.started){for(const f of domainFighters()){if(f&&!f.dead&&f.domainWindup>0){const p=clamp(1-f.domainWindup/(f.domainWindupStart||f.domainWindup||1.25),0,1);const col=f.domainType==='void'?'#e7efff':f.domainType==='shrine'?'#ff5a6c':f.domainType==='hakari'?'#e2d0ff':'#a8f1df';drawDomainHandsignCutin(f,p,col)}}}
+ // Render either the synchronized two-domain clash intro or an ordinary solo domain cut-in.
+ if(game.started){
+  if(game.domainClash&&game.domainClash.cutin)drawDomainClashCutin(game.domainClash);
+  else for(const f of domainFighters()){if(f&&!f.dead&&f.domainWindup>0){const p=clamp(1-f.domainWindup/(f.domainWindupStart||f.domainWindup||1.25),0,1);const col=f.domainType==='void'?'#e7efff':f.domainType==='shrine'?'#ff5a6c':f.domainType==='hakari'?'#e2d0ff':'#a8f1df';drawDomainHandsignCutin(f,p,col)}}
+ }
  if(!game.started){camera.x=1100;camera.y=750;drawMenuBackdrop()}else if(!mobileControlsEnabled){ctx.save();ctx.translate(mouse.x,mouse.y);ctx.strokeStyle='#eaf7ffcc';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,8,0,Math.PI*2);ctx.moveTo(-14,0);ctx.lineTo(-5,0);ctx.moveTo(5,0);ctx.lineTo(14,0);ctx.moveTo(0,-14);ctx.lineTo(0,-5);ctx.moveTo(0,5);ctx.lineTo(0,14);ctx.stroke();ctx.restore()}else if(mobileControlsEnabled){drawMobileEnemyPointer()}
  if(gojoBlueMaxRenderDebug){gojoBlueMaxDebugStats.drawMs=performance.now()-gojoBlueMaxDebugStart;drawGojoBlueMaxDebugOverlay()}
  drawGojoRedMaxImpactFrameOverlay();
