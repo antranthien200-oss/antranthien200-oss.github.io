@@ -13031,7 +13031,9 @@ function getDomainPopupArtwork(f,stripHeight){
   canvas.width=artW;canvas.height=artH;
   cache=domainPopupArtworkCache[cacheKey]={canvas,context:canvas.getContext('2d'),width:artW,height:artH,last:-Infinity};
  }
- const shouldRefresh=type==='void'?cache.last===-Infinity:(game.time-cache.last>=.11||cache.last===-Infinity);
+ // Popup artwork is a prepared snapshot. Repainting complex 1280px domain scenes
+  // every 0.11s during the reveal causes visible frame pacing spikes.
+  const shouldRefresh=cache.last===-Infinity;
  if(shouldRefresh){
   const screenCtx=ctx,screenWidth=W,screenHeight=H,artCtx=cache.context;
   ctx=artCtx;W=artW;H=artH;
@@ -13058,32 +13060,38 @@ function getDomainPopupArtwork(f,stripHeight){
 
 const gojoVoidCutinWarmState=new WeakMap();
 function warmGojoVoidArenaDuringCutin(f,p){
- if(!f||f.domainType!=='void'||(f.domainWindup<=0&&!(game.domainClash&&game.domainClash.cutin))||p<.18)return;
+ if(!f||f.domainType!=='void'||f.dead||p<.18)return;
+ const clashCutin=!!(game.domainClash&&game.domainClash.cutin&&game.domainClash.members.includes(f));
+ if(f.domainWindup<=0&&f.domainTimer<=0&&!clashCutin)return;
  const scale=isMobileDevice?.68:.82;
  const key=W+'x'+H+'@'+scale;
  let state=gojoVoidCutinWarmState.get(f);
  if(!state||state.key!==key){
-  state={key,stage:0};
+  state={key,stage:0,pending:false};
   gojoVoidCutinWarmState.set(f,state);
  }
- // Spread expensive first-use work across the visible cut-in instead of
- // letting the first active-domain frame build everything at once.
+ if(state.pending||state.stage>=3)return;
+ const queueIdleTask=(stage,task)=>{
+  state.pending=true;
+  const run=()=>{
+   state.pending=false;
+   const stillRelevant=f.domainType==='void'&&!f.dead&&
+    (f.domainWindup>0||f.domainTimer>0||
+     !!(game.domainClash&&game.domainClash.cutin&&game.domainClash.members.includes(f)));
+   if(!stillRelevant)return;
+   try{task();state.stage=stage}
+   catch(error){console.warn('Gojo domain cut-in warm-up skipped:',error)}
+  };
+  if(typeof window.requestIdleCallback==='function')window.requestIdleCallback(run);
+  else setTimeout(run,80);
+ };
+ // Keep texture creation and full arena-cache generation out of the render call.
  if(state.stage<1&&p>=.18){
-  getGojoVoidWhiteInkSplashImage();
-  getGojoVoidCoreVortexTexture();
-  state.stage=1;
- }
- if(state.stage<2&&p>=.34){
-  getGojoVoidBlueSmokeTopTexture(W,H);
-  getGojoVoidOuterRingSideSmokeTexture(W,H);
-  state.stage=2;
- }
- if(state.stage<3&&p>=.52){
-  prewarmGojoVoidArenaCache(f);
-  const cache=domainFrameCache.get(f);
-  if(cache&&cache.type==='void'&&cache.width===W&&cache.height===H&&cache.scale===scale&&cache.last!==-Infinity){
-   state.stage=3;
-  }
+  queueIdleTask(1,()=>{getGojoVoidWhiteInkSplashImage();getGojoVoidCoreVortexTexture()});
+ }else if(state.stage<2&&p>=.34){
+  queueIdleTask(2,()=>{getGojoVoidBlueSmokeTopTexture(W,H);getGojoVoidOuterRingSideSmokeTexture(W,H)});
+ }else if(state.stage<3&&p>=.52){
+  queueIdleTask(3,()=>prewarmGojoVoidArenaCache(f));
  }
 }
 
@@ -14180,6 +14188,14 @@ function scheduleGojoVoidPrewarm(){
   },
   ()=>prewarmGojoVoidArenaCache(player)
  ];
+ // Prepare the other regular popup backdrops while the menu is idle too,
+ // so their first reveal never has to paint a large domain scene on demand.
+ for(const type of ['shrine','soul','hakari','yuta','trash']){
+  tasks.push(()=>{
+   const aspect=W/Math.max(1,H),popupHeight=aspect<1.15?H*.68:aspect>2?H*.32:H*.50;
+   getDomainPopupArtwork({domainType:type},popupHeight-48);
+  });
+ }
  let index=0;
  const scheduleNext=runNext=>{
   gojoVoidPrewarmUsesIdle=typeof window.requestIdleCallback==='function';
