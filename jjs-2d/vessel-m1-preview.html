@@ -12367,6 +12367,11 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
      else if(progress<.41)handB=mixPoint(idleBack,loadedBack,prepare);
      else if(progress<.72)handB=mixPoint(loadedBack,extendedBack,strike);
      else handB=mixPoint(extendedBack,idleBack,recover);
+     // Give the striking fist a shallow, aim-relative arc while preserving its exact start and end points.
+     if(progress>=.41&&progress<.72){
+      const punchArc=Math.sin(Math.PI*((progress-.41)/.31))*8;
+      handB={x:handB.x+px*punchArc,y:handB.y+py*punchArc};
+     }
      if(progress<.14)handA=idleLead;
      else if(progress<.41)handA=mixPoint(idleLead,supportForward,prepare);
      else if(progress<.72)handA=mixPoint(supportForward,supportExtended,strike);
