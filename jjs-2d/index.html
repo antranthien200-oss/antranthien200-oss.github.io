@@ -13174,7 +13174,7 @@ function createDomainClashCutin(members,overrides=null,serverTime=0){
  const initial=states.map(state=>state.progress),durations=states.map(state=>state.duration);
  const target=Math.max(0,...initial);
  const catchupDuration=Math.max(0,...initial.map((progress,index)=>(target-progress)*durations[index]));
- const sharedDuration=Math.max(.22,Math.min(...durations)*Math.max(0,1-target));
+ const sharedDuration=Math.max(.22,Math.max(...durations)*Math.max(0,1-target));
  return {
   initial,durations,target,catchupDuration,sharedDuration,
   totalDuration:catchupDuration+sharedDuration,
