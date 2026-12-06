@@ -145,7 +145,7 @@ export function domainSettings(character,domainType){
 }
 
 export function domainPulseSettings(domainType){
- if(domainType==="shrine")return{interval:.11,damage:2,stun:.04,blockedDamage:.5,damageType:"domain",ignoreInvuln:true};
+ if(domainType==="shrine")return{interval:.11,damage:2,stun:0,blockedDamage:.5,damageType:"domain",ignoreInvuln:true};
  if(domainType==="void")return{interval:.35,damage:0,stun:.42,blockedDamage:0,damageType:"domain",ignoreInvuln:true};
  return null;
 }
