@@ -351,7 +351,7 @@ combatAction(client,payload={}){
    clash.participants.push(sessionId);clash.scores.set(sessionId,0);player.domainClashId=clash.id;
    const cutinStates=snapshotCutinStates(clash.participants),introDuration=getCutinDuration(cutinStates);
    clash.introUntil=now+introDuration*1000;
-   player.domainWindup=0;player.domainTimer=0;
+   player.domainWindup=0;player.domainTimer=0;player.vx=0;player.vy=0;player.moveX=0;player.moveY=0;player.block=false;
    this.broadcast("domain:clash:start",{id:clash.id,participants:clash.participants,time:clash.time,serverTime:now,cutinStates,introDuration});
    this.broadcast("domain:clash:score",{id:clash.id,participants:clash.participants,scores:Object.fromEntries(clash.scores),time:clash.time,serverTime:now});
    return true;
@@ -372,6 +372,7 @@ combatAction(client,payload={}){
    const clash={id,participants,time:15,maxTime:15,scores:new Map([[sessionId,0],[otherId,0]]),lastHitAt:new Map(),lastBroadcast:now,introUntil:now+introDuration*1000};
    this.domainClashes.set(id,clash);player.domainClashId=id;other.domainClashId=id;
    player.domainWindup=0;other.domainWindup=0;player.domainTimer=0;other.domainTimer=0;
+   for(const fighter of [player,other]){fighter.vx=0;fighter.vy=0;fighter.moveX=0;fighter.moveY=0;fighter.block=false}
    this.broadcast("domain:clash:start",{id,participants:clash.participants,time:clash.time,serverTime:now,cutinStates,introDuration});
    this.broadcast("domain:clash:score",{id,participants:clash.participants,scores:Object.fromEntries(clash.scores),time:clash.time,serverTime:now});
    return true;
