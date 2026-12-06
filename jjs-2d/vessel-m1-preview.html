@@ -13180,7 +13180,7 @@ function drawDomainClashCutin(q){
    // Its long banner edge is aligned with the other popup's matching edge.
    layerCtx.save();
    layerCtx.translate(W*.5,H*.5);
-   layerCtx.scale(1/1.5,1/1.5);
+   layerCtx.scale(1,1);
    layerCtx.translate(-W*.5,-H*.5);
    drawDomainHandsignCutin(fighter,progress,theme.accent||'#69eaff',index,false);
    layerCtx.restore();
@@ -13200,7 +13200,7 @@ function drawDomainClashCutin(q){
   const theme=getFighterTheme(fighter);
   ctx.save();
   ctx.translate(W*.5,H*.5);
-  ctx.scale(1/1.5,1/1.5);
+  ctx.scale(1,1);
   ctx.translate(-W*.5,-H*.5);
   drawDomainHandsignCutinHeading(fighter,progress,index);
   ctx.restore();
