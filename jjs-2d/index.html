@@ -13095,13 +13095,14 @@ function drawDomainHandsignCutin(f,p,accent,stackPosition=null){
  const enter=clamp(t/.18,0,1),enterEase=enter*enter*(3-2*enter);
  const exit=clamp((t-.82)/.18,0,1),fold=exit*exit*(3-2*exit);
  const cutinAngle=-6.7*Math.PI/180;
- // Fit two full-scale popup banners edge-to-edge, accounting for their diagonal angle.
- const stackPanelW=W*1.10;
- const panelH=stackMode?Math.max(90,(H*.5+8-stackPanelW*Math.abs(Math.sin(cutinAngle)))/Math.cos(cutinAngle)):(compact?H*.68:wide?H*.32:H*.50);
+ // Keep each original popup banner at its normal full-screen height.
+ // Centering the two at 25% and 75% makes their parallel edges meet;
+ // the small extra height gives a few pixels of overlap against render seams.
+ const panelH=stackMode?H*.5+8:(compact?H*.68:wide?H*.32:H*.50);
  const nominalPanelW=compact?W*4.00:wide?W*4.32:W*4.00;
  const verticalRoom=H*.92;
- const maxPanelW=stackMode?stackPanelW:(verticalRoom-panelH*Math.cos(cutinAngle))/Math.max(.01,Math.abs(Math.sin(cutinAngle)));
- const panelW=stackMode?stackPanelW:Math.max(W*1.05,Math.min(nominalPanelW,maxPanelW));
+ const maxPanelW=(verticalRoom-panelH*Math.cos(cutinAngle))/Math.max(.01,Math.abs(Math.sin(cutinAngle)));
+ const panelW=Math.max(W*1.05,Math.min(nominalPanelW,maxPanelW));
  const panelScaleX=1;
  const panelScaleY=Math.max(.004,(.08+.92*enterEase)*(1-fold));
  ctx.save();
