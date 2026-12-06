@@ -136,12 +136,12 @@ export function domainSettings(character,domainType){
  if(!(DOMAIN_BY_CHARACTER[character]||[]).includes(domainType))return null;
  const fullMapRadius=Math.hypot(WORLD_WIDTH,WORLD_HEIGHT);
  if(domainType==="hakari")return{radius:fullMapRadius,duration:120};
- if(domainType==="void")return{radius:fullMapRadius,duration:29};
+ if(domainType==="void")return{radius:fullMapRadius,duration:14};
  if(domainType==="void02")return{radius:0,duration:.22};
- if(domainType==="shrine")return{radius:fullMapRadius,duration:33};
- if(domainType==="yuta")return{radius:fullMapRadius,duration:60};
- if(domainType==="soul")return{radius:fullMapRadius,duration:29};
- if(domainType==="trash")return{radius:fullMapRadius,duration:43};
+ if(domainType==="shrine")return{radius:fullMapRadius,duration:18};
+ if(domainType==="yuta")return{radius:fullMapRadius,duration:45};
+ if(domainType==="soul")return{radius:fullMapRadius,duration:14};
+ if(domainType==="trash")return{radius:fullMapRadius,duration:28};
  return null;
 }
 
