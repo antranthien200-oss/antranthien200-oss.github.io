@@ -9728,7 +9728,36 @@ function drawMap(){if(isFullScreenDomainActive())return;
  ctx.strokeStyle='#73a99b';ctx.lineWidth=2;ctx.beginPath();ctx.arc(1860,1190,78,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(1860,1190,58,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(1860,1190,36,0,Math.PI*2);ctx.stroke();
  ctx.fillStyle='#4f7c75';ctx.font='1000 12px system-ui';ctx.textAlign='center';ctx.fillText('TRAINING COURTYARD',1860,1370);
  // Building shells are live-rendered after the cached ground, so their damage updates without rebuilding the map cache.
- // Original blocky trees, refined with stepped square foliage and cleaner trunks.
+ // Canva slide 2 tree: overlapping rectangular canopy slabs, angled branches,
+ // a straight brown trunk, and a flat ground shadow. Geometry follows the reference.
+ const drawCanvaTree=(tx,ty,scale=1.5,baseOffset=18)=>{
+  const k=56/488,originX=910.77,originY=692.6663;
+  const slab=(left,top,width,height,color,rotation=0)=>{
+   const x=(left-originX)*k,y=(top-originY)*k,w=width*k,h=height*k;
+   ctx.save();
+   ctx.fillStyle=color;
+   if(rotation){
+    ctx.translate(x+w*.5,y+h*.5);
+    ctx.rotate(rotation*Math.PI/180);
+    ctx.fillRect(-w*.5,-h*.5,w,h);
+   }else ctx.fillRect(x,y,w,h);
+   ctx.restore();
+  };
+  ctx.save();
+  ctx.translate(tx,ty+baseOffset*scale);
+  ctx.scale(scale,scale);
+  // Ground shadow and wooden structure sit behind the foliage.
+  slab(770.2588,650.5135,281.7233,42.1532,'#545448');
+  slab(892.6556,452.2890,36.9298,226.4351,'#7a4900');
+  slab(848.8082,415.7701,20.7189,167.6636,'#7a4900',-45);
+  slab(953.5765,395.2738,33.7365,186.2844,'#7a4900',45);
+  // Four overlapping green blocks preserve the layered silhouette and subtle tilts.
+  slab(768.7151,282.4671,218.2243,171.5666,'#1e400b',1.4975);
+  slab(668.5989,252.2122,218.2243,185.6221,'#22450e',-3.7472);
+  slab(783.5434,205.6845,218.2243,171.5666,'#2e5b15',-6.2780);
+  slab(868.7392,262.7137,241.6507,171.5666,'#253f10',5.1435);
+  ctx.restore();
+ };
  const trees=[
   // Upper and lower rows centered on the widened horizontal sidewalks.
   [150,602],[390,602],[630,602],[870,602],[1560,602],[1800,602],[2040,602],[2280,602],[2520,602],[2760,602],[3000,602],
@@ -9737,19 +9766,7 @@ function drawMap(){if(isFullScreenDomainActive())return;
   [1061,150],[1061,360],[1061,1010],[1061,1230],[1061,1450],
   [1439,150],[1439,360],[1439,1010],[1439,1230],[1439,1450]
  ];
- for(const [tx,ty] of trees){
-  ctx.save();ctx.translate(tx,ty);
-  ctx.fillStyle='#202b31';ctx.fillRect(-17,10,34,8);
-  ctx.fillStyle='#80502f';ctx.fillRect(-4,2,8,17);
-  ctx.fillStyle='#31583d';ctx.fillRect(-20,-25,40,29);
-  ctx.fillStyle='#3e6b47';ctx.fillRect(-16,-33,32,12);
-  ctx.fillStyle='#4d7950';ctx.fillRect(-10,-38,20,9);
-  ctx.fillStyle='#628b56';ctx.fillRect(-7,-34,14,7);
-  ctx.fillStyle='#d94343';ctx.fillRect(-6,-37,7,4);
-  ctx.fillStyle='#294d39';ctx.fillRect(-25,-18,7,15);ctx.fillRect(18,-21,7,17);
-  ctx.fillStyle='#d94343';ctx.fillRect(-18,-20,6,5);ctx.fillRect(10,-29,5,5);ctx.fillRect(2,-12,7,5);
-  ctx.restore();
- }
+ for(const [tx,ty] of trees)drawCanvaTree(tx,ty,1.5,18);
  // Benches placed in pedestrian gaps.
  for(const [bx,by] of [[500,602],[1900,602],[500,929],[1900,929]]){ctx.fillStyle='#232d34';ctx.fillRect(bx-25,by-6,50,10);ctx.fillStyle='#b38a61';ctx.fillRect(bx-23,by-5,46,5);ctx.fillStyle='#344047';ctx.fillRect(bx-19,by+4,4,10);ctx.fillRect(bx+15,by+4,4,10)}
  // Street lamps along curb corners.
@@ -9801,19 +9818,8 @@ function drawMap(){if(isFullScreenDomainActive())return;
   ctx.fillStyle='#3d6f77';ctx.fillRect(2440,1173,5,5);ctx.fillRect(2502,1237,5,5);ctx.fillRect(2440,1237,5,5);ctx.fillRect(2502,1173,5,5);
   // Low square planting beds and chunky ornamental trees, matching the existing town trees.
   const parkTrees=[[2305,1060],[2645,1060],[2305,1350],[2645,1350],[2360,1280],[2590,1110]];
-  for(const [tx,ty] of parkTrees){
-   ctx.fillStyle='#405c45';ctx.fillRect(tx-31,ty-28,62,58);
-   ctx.fillStyle='#78916c';ctx.fillRect(tx-28,ty-25,56,52);
-   ctx.fillStyle='#496f4e';ctx.fillRect(tx-24,ty-22,48,43);
-   ctx.fillStyle='#2e513b';ctx.fillRect(tx-5,ty-1,10,24);
-   ctx.fillStyle='#294d39';ctx.fillRect(tx-24,ty-22,48,28);
-   ctx.fillStyle='#31583d';ctx.fillRect(tx-20,ty-29,40,30);
-   ctx.fillStyle='#3e6b47';ctx.fillRect(tx-16,ty-36,32,12);
-   ctx.fillStyle='#4d7950';ctx.fillRect(tx-10,ty-41,20,8);
-   ctx.fillStyle='#628b56';ctx.fillRect(tx-7,ty-36,14,6);
-   ctx.fillStyle='#294d39';ctx.fillRect(tx-27,ty-15,7,15);ctx.fillRect(tx+20,ty-18,7,16);
-   ctx.fillStyle='#d94343';ctx.fillRect(tx-17,ty-22,6,5);ctx.fillRect(tx+11,ty-31,5,5);ctx.fillRect(tx+2,ty-10,6,5);
-  }
+  // Park trees use the same Canva artwork, scaled to about 1.5x their former larger planting-bed trees.
+  for(const [tx,ty] of parkTrees)drawCanvaTree(tx,ty,1.65,20.9);
   // Neatly clipped rectangular flower beds with small pixel flowers.
   const flowerBeds=[[2350,1042,56,20],[2576,1042,56,20],[2350,1374,56,18],[2576,1374,56,18],[2280,1260,18,54],[2652,1118,18,54]];
   for(const [fx,fy,fw,fh] of flowerBeds){
