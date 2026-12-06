@@ -13073,6 +13073,66 @@ function warmGojoVoidArenaDuringCutin(f,p){
  }
 }
 
+const domainHandsignCutinBackgroundCache=Object.create(null);
+function getDomainHandsignCutinBackground(f,panelW,panelH){
+ const valid=['void','shrine','soul','hakari','yuta','trash'];
+ let type=f&&f.domainType;
+ if(type==='void02')type='void';
+ if(!valid.includes(type)){
+  const byCharacter={honored:'void',vessel:'shrine',restless:'hakari',yuta:'yuta',perfection:'soul',trashman:'trash'};
+  type=byCharacter[f&&f.char]||'void';
+ }
+ const jackpot=type==='hakari'&&f&&f.jackpot?'jackpot':'normal';
+ const cacheKey=[type,jackpot,W,H,Math.round(panelW*100),Math.round(panelH*100)].join('|');
+ let cached=domainHandsignCutinBackgroundCache[cacheKey];
+ if(cached)return cached;
+
+ // Cache the static banner fill and domain artwork once. The character and
+ // handsign remain live so their pose can continue animating over this layer.
+ const textureWidth=1280,textureHeight=Math.max(1,Math.ceil(panelH));
+ const canvas=document.createElement('canvas');
+ canvas.width=textureWidth;canvas.height=textureHeight;
+ const backgroundCtx=canvas.getContext('2d');
+ if(!backgroundCtx)return canvas;
+ const popupArt=getDomainPopupArtwork(f,panelH-48);
+ const textureScaleX=textureWidth/Math.max(1,panelW);
+
+ const gradient=backgroundCtx.createLinearGradient(0,0,textureWidth,panelH);
+ gradient.addColorStop(0,'#fbfbf5');
+ gradient.addColorStop(.55,'#f0f2ed');
+ gradient.addColorStop(1,'#dce1df');
+ backgroundCtx.fillStyle=gradient;
+ backgroundCtx.fillRect(0,0,textureWidth,panelH);
+
+ const artLeft=3*textureScaleX,artTop=23;
+ const artWidth=(panelW-6)*textureScaleX,artHeight=panelH-46;
+ backgroundCtx.save();
+ backgroundCtx.beginPath();
+ backgroundCtx.rect(artLeft,artTop,artWidth,artHeight);
+ backgroundCtx.clip();
+ backgroundCtx.globalAlpha=.96;
+ backgroundCtx.imageSmoothingEnabled=true;
+ backgroundCtx.imageSmoothingQuality='high';
+ const sourceAspect=popupArt.width/Math.max(1,popupArt.height);
+ const targetAspect=(panelW-6)/Math.max(1,artHeight);
+ let sourceX=0,sourceY=0,sourceWidth=popupArt.width,sourceHeight=popupArt.height;
+ if(sourceAspect>targetAspect){
+  sourceWidth=popupArt.height*targetAspect;
+  sourceX=(popupArt.width-sourceWidth)*.5;
+ }else{
+  sourceHeight=popupArt.width/targetAspect;
+  sourceY=(popupArt.height-sourceHeight)*.5;
+ }
+ backgroundCtx.drawImage(popupArt,sourceX,sourceY,sourceWidth,sourceHeight,artLeft,artTop,artWidth,artHeight);
+ backgroundCtx.globalAlpha=.1;
+ backgroundCtx.fillStyle='#030710';
+ backgroundCtx.fillRect(artLeft,artTop,artWidth,artHeight);
+ backgroundCtx.restore();
+
+ domainHandsignCutinBackgroundCache[cacheKey]=canvas;
+ return canvas;
+}
+
 function drawDomainHandsignCutin(f,p,accent,stackPosition=null,drawHeading=true){
  const stackMode=stackPosition===0||stackPosition===1;
  const cutinAngle=-6.7*Math.PI/180;
@@ -13099,29 +13159,8 @@ function drawDomainHandsignCutin(f,p,accent,stackPosition=null,drawHeading=true)
  ctx.rotate(cutinAngle);
  ctx.scale(panelScaleX,panelScaleY);
  const left=-panelW/2,top=-panelH/2;
- const bg=ctx.createLinearGradient(left,top,left+panelW,top+panelH);
- bg.addColorStop(0,'#fbfbf5');bg.addColorStop(.55,'#f0f2ed');bg.addColorStop(1,'#dce1df');
- ctx.fillStyle=bg;ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;ctx.fillRect(left,top,panelW,panelH);
- // Reuse this fighter's actual domain environment as the banner's inner picture.
- const popupArt=getDomainPopupArtwork(f,panelH-48);
- ctx.save();
- const artLeft=left+3,artTop=top+23,artWidth=panelW-6,artHeight=panelH-46;
- ctx.beginPath();ctx.rect(artLeft,artTop,artWidth,artHeight);ctx.clip();
- ctx.globalAlpha=.96;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
- // Cover the entire banner interior using a centered crop, keeping the source artwork's proportions.
- const sourceAspect=popupArt.width/Math.max(1,popupArt.height);
- const targetAspect=artWidth/Math.max(1,artHeight);
- let sourceX=0,sourceY=0,sourceWidth=popupArt.width,sourceHeight=popupArt.height;
- if(sourceAspect>targetAspect){
-  sourceWidth=popupArt.height*targetAspect;
-  sourceX=(popupArt.width-sourceWidth)*.5;
- }else{
-  sourceHeight=popupArt.width/targetAspect;
-  sourceY=(popupArt.height-sourceHeight)*.5;
- }
- ctx.drawImage(popupArt,sourceX,sourceY,sourceWidth,sourceHeight,artLeft,artTop,artWidth,artHeight);
- ctx.globalAlpha=.1;ctx.fillStyle='#030710';ctx.fillRect(artLeft,artTop,artWidth,artHeight);
- ctx.restore();
+ const cachedBackground=getDomainHandsignCutinBackground(f,panelW,panelH);
+ ctx.drawImage(cachedBackground,left,top,panelW,panelH);
  // Keep the rectangular frame, but leave clean gaps where each title crosses its edge.
  // Keep the two vertical frame edges, but remove the horizontal frame lines
  // that sat directly behind the DOMAIN and EXPANSION headings.
