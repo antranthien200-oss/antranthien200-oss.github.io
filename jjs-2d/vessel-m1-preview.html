@@ -5736,6 +5736,13 @@ function bindOnlineRoom(client,room){if(SUKUNA_PREVIEW_MODE)return;
   const seq=player&&player.vesselAwakenSequence;
   if(seq&&seq.target&&String(seq.target.onlineSessionId||'')===String(data&&data.targetId||''))seq.networkCaptured=true;
  });
+ room.onMessage('combat:hakari-fever-explosion',data=>{
+  if(!data)return;
+  const x=Number(data.x),y=Number(data.y),angle=Number(data.angle);
+  if(!Number.isFinite(x)||!Number.isFinite(y))return;
+  spawnHakariFeverExplosionFx(x,y-23,Number.isFinite(angle)?angle:0);
+  game.shake=Math.max(game.shake,11);game.hitStop=Math.max(game.hitStop,.09);
+ });
  room.onMessage('combat:counter-miss',data=>{
   if(!data||data.kind!=='gojoCounterMiss')return;
   const fighter=data.sessionId===onlineSessionId?player:onlineRemotePlayers.get(data.sessionId)||null;
@@ -6402,16 +6409,29 @@ function m1Feedback(f,t,angle,hit,finisher){
 }
 function popText(){/* Floating combat callouts disabled to keep the arena clear. */}
 function burst(x,y,color,n=14,power=3){if(isMobileDevice){n=Math.min(n,4);const overflow=particles.length+n-28;if(overflow>0)particles.splice(0,overflow)}for(let i=0;i<n;i++){let a=rnd(0,Math.PI*2),v=rnd(.7,power);particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(.25,.7),max:.7,size:rnd(2,7),color,shape:Math.random()<.5?'square':'circle'})}}
-function spawnHakariOrbImpactFx(x,y){
+function spawnHakariFeverExplosionFx(x,y,angle=0){
  if(!Number.isFinite(x)||!Number.isFinite(y))return;
- const count=isMobileDevice?10:18;
- for(let i=0;i<count;i++){
-  const angle=Math.PI*2*i/count+rnd(-.065,.065),speed=rnd(2.1,4.2),life=rnd(.18,.29);
+ const mobile=!!isMobileDevice,ringLife=.38;
+ particles.push({x,y,vx:0,vy:0,life:ringLife,max:ringLife,size:mobile?76:98,color:'#4dff70',shape:'hakariFeverShockwave'});
+ particles.push({x,y,vx:0,vy:0,life:.19,max:.19,size:mobile?34:46,color:'#d9ffe0',shape:'hakariFeverCore'});
+ const flameCount=mobile?10:22;
+ for(let i=0;i<flameCount;i++){
+  const direction=angle+i*Math.PI*2/flameCount+rnd(-.12,.12),speed=rnd(2.5,5.6),life=rnd(.24,.43);
   particles.push({
-   x:x+rnd(-1,1),y:y+rnd(-1,1),
-   vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
-   life,max:life,size:rnd(13.5,25.5),thickness:rnd(1.6,3.15),
-   color:i%4===0?'#c9eaff':'#f7fbff',shape:'hakariLineBurst'
+   x:x+rnd(-5,5),y:y+rnd(-5,5),
+   vx:Math.cos(direction)*speed,vy:Math.sin(direction)*speed,
+   life,max:life,size:rnd(13,23),
+   color:i%4===0?'#d9ffe0':i%3===0?'#b4ffbe':i%2===0?'#55f875':'#22d94e',
+   shape:'hakariFeverFlame',rot:direction+Math.PI/2
+  });
+ }
+ const rayCount=mobile?7:15;
+ for(let i=0;i<rayCount;i++){
+  const direction=angle+i*Math.PI*2/rayCount+rnd(-.08,.08),speed=rnd(3.1,5.8),life=rnd(.16,.28);
+  particles.push({
+   x,y,vx:Math.cos(direction)*speed,vy:Math.sin(direction)*speed,
+   life,max:life,size:rnd(10,18),thickness:rnd(1.7,3.1),
+   color:i%3===0?'#effff1':'#8bffa0',shape:'hakariLineBurst'
   });
  }
 }
@@ -6974,7 +6994,7 @@ function beginGrab(f,t,kind,duration,angle,color,finishDamage){
   const move=moveByKind[kind]||String(f.motion&&f.motion.name||f.onlineLastMove||kind).slice(0,48);
   const grabTickDamage=kind==='yujiDrag'?1.1:kind==='gojoBlueRapid'?.5:kind==='todoThrow'?1.8:kind==='mahitoTransfigure'?2*(MAHITO_MODES[f.soulMode]||MAHITO_MODES[0]).damage:kind==='gojoFaceGrater'?3.2:kind==='sukunaCleave'?2.1:kind==='sukunaFlurry'?1.6:kind==='bloodEdge'?1.9:0;
   const grabTickInterval=kind==='yujiDrag'?.25:kind==='gojoBlueRapid'?.23:kind==='sukunaCleave'?.14:kind==='sukunaFlurry'?.095:.22;
-  const grabKnockback=kind==='hakariFeverGrab'?22:kind==='yujiDrag'?17:kind==='gojoBlueRapid'?19:kind==='sukunaFlurry'?18:kind==='toadPull'?0:13;
+  const grabKnockback=kind==='hakariFeverGrab'?36:kind==='yujiDrag'?17:kind==='gojoBlueRapid'?19:kind==='sukunaFlurry'?18:kind==='toadPull'?0:13;
   if(f===player){try{onlineRoom.send('combat:hit',{targetId:t.onlineSessionId,move,damageType:'melee',grabDuration:duration,grabTickDamage,grabTickInterval,grabFinishDamage:kind==='sukunaCleave'?Math.max(10,t.hp*.4):Number(finishDamage)||0,grabKnockback,guaranteedContact:kind==='gojoBlueRapid',ignoreInvuln:true,unblockable:kind==='gojoBlueRapid'})}catch(e){}}
   f.grabTarget=t;f.onlineGrabTarget=t;f.grabKind=kind;f.grabElapsed=0;f.grabDuration=duration;f.grabTick=.08;f.grabAngle=angle;f.grabColor=color;f.grabFinishDamage=finishDamage||0;f.vx=0;f.vy=0;f.attackAnim=duration;f.attackType='grab';
   t.capturedBy=f;t.block=false;t.stun=Math.max(t.stun,duration+.2);t.vx=0;t.vy=0;t.motion={name:'captured_'+kind,t:0,duration,angle,target:f};
@@ -7084,13 +7104,19 @@ function updateGrab(f,dt){
  }
  f.vx=0;f.vy=0;
  if(f.grabElapsed>=f.grabDuration){const finish=kind==='sukunaCleave'?Math.max(10,t.hp*.4):f.grabFinishDamage,finalAngle=f.grabAngle,launch=kind!=='toadPull';releaseGrab(f,false);
-  if(finish>0&&!serverControlled)damage(t,finish,f,{stun:.8,kx:Math.cos(finalAngle)*(kind==='yujiDrag'?16:kind==='gojoBlueRapid'?20:kind==='sukunaFlurry'?17:kind==='hakariFeverGrab'?22:12),ky:Math.sin(finalAngle)*(kind==='yujiDrag'?16:kind==='gojoBlueRapid'?20:kind==='sukunaFlurry'?17:kind==='hakariFeverGrab'?22:12),unblockable:true,big:true,color,ignoreInvuln:true,grabHit:true});
-  if(launch){const launchSpeed=kind==='hakariFeverGrab'?22:kind==='yujiDrag'?17:kind==='gojoBlueRapid'?19:kind==='sukunaFlurry'?18:13;t.vx=Math.cos(finalAngle)*launchSpeed;t.vy=Math.sin(finalAngle)*launchSpeed;t.jump=Math.max(t.jump,.48);t.jumpV=Math.max(t.jumpV,kind==='hakariFeverGrab'?4.2:2.4)}else t.stun=Math.max(t.stun,.25);
-  setMotion(f,kind==='hakariFeverGrab'?'hakariFeverGrabEnd':kind==='yujiDrag'?'yujiCursedDragEnd':kind==='gojoBlueRapid'?'gojoBlueRapidEnd':kind==='todoThrow'?'todoSwiftThrow':kind==='mahitoTransfigure'?'mahitoTransfigureEnd':kind==='gojoFaceGrater'?'gojoFaceGraterEnd':kind==='sukunaCleave'?'sukunaCleaveEnd':kind==='sukunaFlurry'?'sukunaFlurryEnd':kind==='bloodEdge'?'chosoEdgeSlam':'megumiToadRelease',kind==='gojoBlueRapid'?.1:kind==='hakariFeverGrab'?.34:.42,finalAngle,t);
+  if(finish>0&&!serverControlled)damage(t,finish,f,{stun:.8,kx:Math.cos(finalAngle)*(kind==='yujiDrag'?16:kind==='gojoBlueRapid'?20:kind==='sukunaFlurry'?17:kind==='hakariFeverGrab'?30:12),ky:Math.sin(finalAngle)*(kind==='yujiDrag'?16:kind==='gojoBlueRapid'?20:kind==='sukunaFlurry'?17:kind==='hakariFeverGrab'?30:12),unblockable:true,big:true,color,ignoreInvuln:true,grabHit:true});
+  if(kind==='hakariFeverGrab'&&!serverControlled){
+   spawnHakariFeverExplosionFx(t.x,t.y-23,finalAngle);
+   t.x=clamp(t.x+Math.cos(finalAngle)*36,45,WORLD.w-45);t.y=clamp(t.y+Math.sin(finalAngle)*36,45,WORLD.h-45);
+  }
+  if(launch){const launchSpeed=kind==='hakariFeverGrab'?34:kind==='yujiDrag'?17:kind==='gojoBlueRapid'?19:kind==='sukunaFlurry'?18:13;t.vx=Math.cos(finalAngle)*launchSpeed;t.vy=Math.sin(finalAngle)*launchSpeed;t.jump=Math.max(t.jump,kind==='hakariFeverGrab'?.68:.48);t.jumpV=Math.max(t.jumpV,kind==='hakariFeverGrab'?5.8:2.4)}else t.stun=Math.max(t.stun,.25);
+  setMotion(f,kind==='hakariFeverGrab'?'hakariFeverGrabEnd':kind==='yujiDrag'?'yujiCursedDragEnd':kind==='gojoBlueRapid'?'gojoBlueRapidEnd':kind==='todoThrow'?'todoSwiftThrow':kind==='mahitoTransfigure'?'mahitoTransfigureEnd':kind==='gojoFaceGrater'?'gojoFaceGraterEnd':kind==='sukunaCleave'?'sukunaCleaveEnd':kind==='sukunaFlurry'?'sukunaFlurryEnd':kind==='bloodEdge'?'chosoEdgeSlam':'megumiToadRelease',kind==='gojoBlueRapid'?.1:kind==='hakariFeverGrab'?.42:.42,finalAngle,t);
   if(kind==='hakariFeverGrab'){
-   burst(t.x,t.y-23,'#48ee64',32,7.5);burst(t.x,t.y-23,'#cfffbd',17,5.2);burst(f.x+Math.cos(finalAngle)*74,f.y+Math.sin(finalAngle)*74-23,'#78ff85',16,4.4);
+   game.shake=Math.max(game.shake,11);game.hitStop=Math.max(game.hitStop,.09);
   }else if(kind==='gojoBlueRapid')burst(t.x,t.y-23,'#a8edff',3,2.8);
-  burst(t.x,t.y,color,5,2.8);game.shake=Math.max(game.shake,kind==='yujiDrag'||kind==='gojoBlueRapid'?7:kind==='hakariFeverGrab'?9:5);game.hitStop=Math.max(game.hitStop,kind==='gojoBlueRapid'?.055:kind==='hakariFeverGrab'?.075:.045);
+  if(kind!=='hakariFeverGrab')burst(t.x,t.y,color,5,2.8);
+  if(kind!=='hakariFeverGrab')game.shake=Math.max(game.shake,kind==='yujiDrag'||kind==='gojoBlueRapid'?7:5);
+  if(kind!=='hakariFeverGrab')game.hitStop=Math.max(game.hitStop,kind==='gojoBlueRapid'?.055:.045);
   if(kind==='hakariFeverGrab')popText(t.x,t.y-60,'FEVER BREAKER','#9affaa',15);
   else popText(t.x,t.y-60,kind==='yujiDrag'?'CURSED STRIKES':kind==='gojoBlueRapid'?'RAPID PUNCHES':kind==='todoThrow'?'SWIFT KICK':kind==='mahitoTransfigure'?'IDLE TRANSFIGURATION':kind==='sukunaCleave'?'CLEAVE':kind==='gojoFaceGrater'?'FACE GRATER':kind==='bloodEdge'?'BLOOD EDGE':'TOAD PULL',color,15);
  }
@@ -10746,7 +10772,26 @@ if(m==='gojoBlueSpin'){
   if(m==='sukunaOpen'){ctx.save();ctx.shadowBlur=isMobileDevice?0:(24);ctx.shadowColor='#ff6e2e';ctx.fillStyle='#ff7834';ctx.globalAlpha=.6+.4*pulse;for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(front+Math.cos(i*1.7+game.time*3)*7,-17+Math.sin(i*1.7+game.time*3)*7,5+i%2*2,0,Math.PI*2);ctx.fill()}ctx.restore()}
   else if(m==='sukunaShrine'){ctx.save();ctx.globalAlpha=.7;ctx.strokeStyle='#ff5269';ctx.lineWidth=3;for(let i=0;i<4;i++){ctx.rotate(Math.PI/2);ctx.beginPath();ctx.moveTo(13,-16);ctx.lineTo(47,-30+i*8);ctx.stroke()}ctx.restore()}
   else{ctx.save();ctx.globalAlpha=.45+.45*pulse;ctx.strokeStyle='#ff4c62';ctx.lineWidth=3;for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(14,-12+i*8);ctx.lineTo(48,6-i*13);ctx.stroke()}ctx.restore()}
- }else if(m.startsWith('hakari')){
+ }else if(m==='hakariFeverGrab'||m==='hakariFeverGrabEnd'){
+  const ending=m==='hakariFeverGrabEnd',progress=clamp(p,0,1),fade=ending?(1-progress)*vfxFade:vfxFade;
+  ctx.save();ctx.translate(27,-16);ctx.globalAlpha=(ending?.9:.62)*fade;ctx.lineCap='round';ctx.lineJoin='round';
+  if(ending){
+   ctx.strokeStyle='#65ff7b';ctx.lineWidth=5;
+   ctx.beginPath();ctx.moveTo(-4,5);ctx.quadraticCurveTo(20,-24,54,-13+progress*7);ctx.stroke();
+   ctx.strokeStyle='#e5ffea';ctx.lineWidth=2;
+   ctx.beginPath();ctx.moveTo(1,8);ctx.quadraticCurveTo(24,-13,62,-8+progress*5);ctx.stroke();
+   ctx.fillStyle='#58f875';ctx.beginPath();ctx.moveTo(38,-15);ctx.quadraticCurveTo(54,-31,67,-13);ctx.quadraticCurveTo(55,-5,38,-15);ctx.fill();
+  }else{
+   const pulse=.72+.28*Math.sin(game.time*24);
+   const orb=ctx.createRadialGradient(0,0,1,0,0,12*pulse);
+   orb.addColorStop(0,'#f4fff5');orb.addColorStop(.35,'#a5ffb0');orb.addColorStop(1,'rgba(49,239,82,0)');
+   ctx.fillStyle=orb;ctx.beginPath();ctx.arc(0,0,12*pulse,0,Math.PI*2);ctx.fill();
+   ctx.strokeStyle='#6eff83';ctx.lineWidth=2.2;
+   ctx.beginPath();ctx.arc(0,0,15*pulse,game.time*5,game.time*5+Math.PI*1.25);ctx.stroke();
+  }
+  ctx.restore();
+ }
+ else if(m.startsWith('hakari')){
   ctx.save();ctx.globalAlpha=.45+.35*pulse;ctx.strokeStyle=f.jackpot?'#81ffaf':'#d9adff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(front+5,-15,16+5*pulse,0,Math.PI*2);ctx.stroke();if(m==='hakariDomain'||m==='hakariRhythm'||m==='hakariVolley'){ctx.beginPath();ctx.arc(0,-5,34+4*pulse,game.time*2,game.time*2+Math.PI*1.35);ctx.stroke()}ctx.restore();
  }
  else if(m.startsWith('megumi')){ctx.save();ctx.globalAlpha=.5+.4*pulse;ctx.strokeStyle='#a8c9ff';ctx.fillStyle='#c8d9f2';ctx.lineWidth=3;if(m.includes('Rabbit')){for(let i=0;i<7;i++){ctx.beginPath();ctx.ellipse(-20+i*7,-24+Math.sin(game.time*9+i)*5,4,6,0,0,Math.PI*2);ctx.fill()}}else if(m.includes('Toad')||m.includes('Serpent')){ctx.beginPath();ctx.moveTo(18,-12);ctx.quadraticCurveTo(42,Math.sin(game.time*12)*9,62,-20);ctx.stroke()}else{for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(front+i*5,-17,7+i*3,game.time*4+i,game.time*4+i+1.6);ctx.stroke()}}ctx.restore()}
@@ -14953,6 +14998,41 @@ function drawEffects(){
    ctx.fillStyle=p.reverse?'#ffffff':'#030405';ctx.strokeStyle=p.reverse?'#030405':'#ffffff';
    ctx.lineWidth=p.reverse?2.2:2.4;ctx.shadowBlur=isMobileDevice?0:(0);
    ctx.fill();ctx.stroke();
+   ctx.restore();
+  }else if(p.shape==='hakariFeverShockwave'){
+   const life=clamp(p.life/p.max,0,1),progress=1-life,radius=9+(p.size||90)*progress;
+   ctx.save();ctx.globalAlpha*=life*.88;ctx.lineCap='round';
+   ctx.strokeStyle=p.color||'#55ff76';ctx.lineWidth=3+life*2;
+   ctx.shadowColor='#59ff77';ctx.shadowBlur=isMobileDevice?0:8;
+   ctx.beginPath();ctx.arc(px,py,radius,0,Math.PI*2);ctx.stroke();
+   ctx.globalAlpha*=.78;ctx.strokeStyle='#eaffed';ctx.lineWidth=1.5;
+   ctx.beginPath();ctx.arc(px,py,radius*.68,-.72,Math.PI*1.18);ctx.stroke();
+   ctx.restore();
+  }else if(p.shape==='hakariFeverCore'){
+   const life=clamp(p.life/p.max,0,1),radius=(p.size||42)*(.52+.58*(1-life));
+   ctx.save();ctx.globalAlpha*=life;
+   const gradient=ctx.createRadialGradient(px,py,1,px,py,radius);
+   gradient.addColorStop(0,'#ffffff');gradient.addColorStop(.24,'#d8ffe0');
+   gradient.addColorStop(.58,'#70ff86');gradient.addColorStop(1,'rgba(45,235,88,0)');
+   ctx.fillStyle=gradient;ctx.beginPath();ctx.arc(px,py,radius,0,Math.PI*2);ctx.fill();
+   ctx.restore();
+  }else if(p.shape==='hakariFeverFlame'){
+   const life=clamp(p.life/p.max,0,1),progress=1-life,length=(p.size||18)*(.62+.72*progress),width=Math.max(2,length*.34);
+   ctx.save();ctx.translate(px,py);ctx.rotate(p.rot||0);ctx.globalAlpha*=life*.94;
+   ctx.lineJoin='round';
+   const gradient=ctx.createLinearGradient(0,-length,0,length*.58);
+   gradient.addColorStop(0,'#f2fff4');gradient.addColorStop(.22,'#aaffb5');
+   gradient.addColorStop(.62,p.color||'#4dff70');gradient.addColorStop(1,'rgba(25,205,67,0)');
+   ctx.fillStyle=gradient;ctx.beginPath();
+   ctx.moveTo(0,-length);
+   ctx.bezierCurveTo(width*.38,-length*.58,width*1.04,-length*.08,width*.58,length*.22);
+   ctx.quadraticCurveTo(width*.24,length*.58,0,length*.48);
+   ctx.quadraticCurveTo(-width*.24,length*.58,-width*.58,length*.22);
+   ctx.bezierCurveTo(-width*1.04,-length*.08,-width*.38,-length*.58,0,-length);
+   ctx.closePath();ctx.fill();
+   ctx.globalAlpha*=.64;ctx.fillStyle='#effff1';ctx.beginPath();
+   ctx.moveTo(0,-length*.68);ctx.quadraticCurveTo(width*.19,-length*.1,0,length*.22);
+   ctx.quadraticCurveTo(-width*.19,-length*.1,0,-length*.68);ctx.fill();
    ctx.restore();
   }else if(p.shape==='hakariLineBurst'){
    const life=clamp(p.life/p.max,0,1),angle=Math.atan2(p.vy,p.vx);
