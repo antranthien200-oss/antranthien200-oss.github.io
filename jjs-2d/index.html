@@ -5947,8 +5947,9 @@ function leaveOnlineServer(){
 }
 
 let mapCanvas=null,mapCacheDirty=true;
+let canvaTreeSpriteCache=null;
 const hudSlots=Array.from(document.querySelectorAll('.slot'));
-function resetMatch(){mouse.down=false;mouse.pending=false;mouse.buffer=0;mobileVehicleDriftHeld=false;keys.clear();movementKeys.clear();scheduledTasks.length=0;game.cutsceneTimer=0;game.purpleMaxClash=null;if(purpleMaxWhiteOverlay)purpleMaxWhiteOverlay.style.display='none';game.combatNoticeTimer=0;game.playerDeathNotified=false;$('combatNotice').classList.remove('active','ko','death');$('awakeningCutscene').classList.remove('active');player=makeFighter('player',selected,1110,930);const opponents=Object.keys(CHARS).filter(k=>k!==selected);enemy=makeFighter('enemy',opponents[Math.floor(Math.random()*opponents.length)],1510,930);trainingDummy=makeFighter('enemy',selected,1860,1190);trainingDummy.isTrainingDummy=true;trainingDummy.aiDisabled=true;trainingDummy.passiveNpc=true;trainingDummy.hp=260;trainingDummy.maxHp=260;trainingDummy.face=Math.PI;trainingDummy.aiThink=999;game.over=false;game.domainClash=null;domainClashFrameCache.last=-Infinity;updateDomainClashHud();game.enemyRespawn=0;game.kills=0;game.playerHitStreak=0;game.playerHitTimer=0;const comboDisplay=$('comboDisplay');if(comboDisplay){comboDisplay.classList.remove('active','pop','hot');clearComboRanks(comboDisplay)};game.time=0;game.shake=0;game.hitStop=0;particles.length=0;projectiles.length=0;fireZones.length=0;debris.length=0;texts.length=0;doorTraps.length=0;trailStrokes.length=0;destructibles.forEach(o=>{o.alive=true;o.hp=3});staticBuildings.forEach(b=>{b.skillHits=0;b.damageStage=0;b.collapsed=false;b.respawnTimer=0});mapCacheDirty=true;resetTrashCans();resetCityVehicles();player.vehicle=null;camera.x=1300;camera.y=750;game.hudTimer=0;updateHud(true);scheduleGojoVoidPrewarm()}
+function resetMatch(){mouse.down=false;mouse.pending=false;mouse.buffer=0;mobileVehicleDriftHeld=false;keys.clear();movementKeys.clear();scheduledTasks.length=0;game.cutsceneTimer=0;game.purpleMaxClash=null;if(purpleMaxWhiteOverlay)purpleMaxWhiteOverlay.style.display='none';game.combatNoticeTimer=0;game.playerDeathNotified=false;$('combatNotice').classList.remove('active','ko','death');$('awakeningCutscene').classList.remove('active');player=makeFighter('player',selected,1110,930);const opponents=Object.keys(CHARS).filter(k=>k!==selected);enemy=makeFighter('enemy',opponents[Math.floor(Math.random()*opponents.length)],1510,930);trainingDummy=makeFighter('enemy',selected,1860,1190);trainingDummy.isTrainingDummy=true;trainingDummy.aiDisabled=true;trainingDummy.passiveNpc=true;trainingDummy.hp=260;trainingDummy.maxHp=260;trainingDummy.face=Math.PI;trainingDummy.aiThink=999;game.over=false;game.domainClash=null;domainClashFrameCache.last=-Infinity;updateDomainClashHud();game.enemyRespawn=0;game.kills=0;game.playerHitStreak=0;game.playerHitTimer=0;const comboDisplay=$('comboDisplay');if(comboDisplay){comboDisplay.classList.remove('active','pop','hot');clearComboRanks(comboDisplay)};game.time=0;game.shake=0;game.hitStop=0;particles.length=0;projectiles.length=0;fireZones.length=0;debris.length=0;texts.length=0;doorTraps.length=0;trailStrokes.length=0;destructibles.forEach(o=>{o.alive=true;o.hp=3});const mapHadCollapsedBuilding=staticBuildings.some(b=>b.collapsed);staticBuildings.forEach(b=>{b.skillHits=0;b.damageStage=0;b.collapsed=false;b.respawnTimer=0});if(mapHadCollapsedBuilding)mapCacheDirty=true;resetTrashCans();resetCityVehicles();player.vehicle=null;camera.x=1300;camera.y=750;game.hudTimer=0;updateHud(true);scheduleGojoVoidPrewarm()}
 function startGame(){if(!window.__jjsAssetsReady)return;stopOnlinePlayerCountPolling();stopOnlineFightAnimation();stopCharacterPreviewAnimation();stopAccessoryPreviewAnimation();updatePauseActionButton();resetMatch();cancelGojoVoidPrewarm();game.started=true;game.paused=false;document.body.classList.add('game-active');document.body.classList.remove('game-paused');$('menu').style.display='none';$('pause').style.display='none';$('hud').style.display='block';showToast('FIGHT!',900)}
 $('startBtn').onclick=startGame;
 
@@ -9730,33 +9731,41 @@ function drawMap(){if(isFullScreenDomainActive())return;
  // Building shells are live-rendered after the cached ground, so their damage updates without rebuilding the map cache.
  // Canva slide 2 tree: overlapping rectangular canopy slabs, angled branches,
  // a straight brown trunk, and a flat ground shadow. Geometry follows the reference.
- const drawCanvaTree=(tx,ty,scale=1.2,baseOffset=18)=>{
+ function getCanvaTreeSprite(){
+  if(canvaTreeSpriteCache)return canvaTreeSpriteCache;
+  const sprite=document.createElement('canvas');
+  sprite.width=64;sprite.height=64;
+  const treeCtx=sprite.getContext('2d');
+  if(!treeCtx)return null;
   const k=56/488,originX=910.77,originY=692.6663;
   const slab=(left,top,width,height,color,rotation=0)=>{
-   const x=(left-originX)*k,y=(top-originY)*k,w=width*k,h=height*k;
-   ctx.save();
-   ctx.fillStyle=color;
+   const x=(left-originX)*k+30,y=(top-originY)*k+58,w=width*k,h=height*k;
+   treeCtx.save();
+   treeCtx.fillStyle=color;
    if(rotation){
-    ctx.translate(x+w*.5,y+h*.5);
-    ctx.rotate(rotation*Math.PI/180);
-    ctx.fillRect(-w*.5,-h*.5,w,h);
-   }else ctx.fillRect(x,y,w,h);
-   ctx.restore();
+    treeCtx.translate(x+w*.5,y+h*.5);
+    treeCtx.rotate(rotation*Math.PI/180);
+    treeCtx.fillRect(-w*.5,-h*.5,w,h);
+   }else treeCtx.fillRect(x,y,w,h);
+   treeCtx.restore();
   };
-  ctx.save();
-  ctx.translate(tx,ty+baseOffset*scale);
-  ctx.scale(scale,scale);
-  // Ground shadow and wooden structure sit behind the foliage.
+  // Bake the unchanged shadow, trunk, branches and four canopy slabs once.
   slab(822.3192,647.9038,177.6025,42.1532,'#545448');
   slab(892.6556,452.2890,36.9298,226.4351,'#7a4900');
   slab(848.8082,415.7701,20.7189,167.6636,'#7a4900',-45);
   slab(953.5765,395.2738,33.7365,186.2844,'#7a4900',45);
-  // Four overlapping green blocks preserve the layered silhouette and subtle tilts.
   slab(768.7151,282.4671,218.2243,171.5666,'#1e400b',1.4975);
   slab(668.5989,252.2122,218.2243,185.6221,'#22450e',-3.7472);
   slab(783.5434,205.6845,218.2243,171.5666,'#2e5b15',-6.2780);
   slab(868.7392,262.7137,241.6507,171.5666,'#253f10',5.1435);
-  ctx.restore();
+  canvaTreeSpriteCache=sprite;
+  return sprite;
+ }
+ const drawCanvaTree=(tx,ty,scale=1.2,baseOffset=18)=>{
+  const sprite=getCanvaTreeSprite();
+  if(!sprite)return;
+  // One blit per tree instead of rebuilding all eight rotated slabs each time.
+  ctx.drawImage(sprite,tx-30*scale,ty+(baseOffset-58)*scale,64*scale,64*scale);
  };
  const trees=[
   // Upper and lower rows centered on the widened horizontal sidewalks.
