@@ -788,7 +788,7 @@ modifyProjectile(client,payload={}){
   p.awakeMode=({honored:"sixeyes",vessel:"king",restless:"gamble",ten:"insanity",perfection:"essence",todo:"memories",yuta:"trueLove",trashman:"trashstorm",choso:"brother"})[p.character]||"";
   p.hp=Math.min(p.maxHp,p.hp+(p.character==="vessel"?45:p.character==="honored"||p.character==="yuta"?25:15));
   if(p.character==="restless"){
-   p.domainType="hakari";p.domainRequestType="hakari";p.domainWindup=1.25;p.domainWindupStart=1.25;p.domainDuration=120;p.domainTimer=0;p.domainRadius=Math.hypot(WORLD_WIDTH,WORLD_HEIGHT);p.domainX=p.x;p.domainY=p.y;
+   p.domainType="hakari";p.domainRequestType="hakari";p.domainWindup=1.05;p.domainWindupStart=1.05;p.domainDuration=120;p.domainTimer=0;p.domainRadius=Math.hypot(WORLD_WIDTH,WORLD_HEIGHT);p.domainX=p.x;p.domainY=p.y;
    p.domainStunGuaranteed=Array.from(this.state.players.values()).some(q=>q!==p&&!q.dead&&distance(p,q)<600);
   }
  }
