@@ -8245,7 +8245,7 @@ if(f.char==='choso'){
    }
    f.attackAnim=.78;setMotion(f,'hakariDoors',.78,angle,t);f.skillInputLocked=true;f.attackType='skill';f.vx=0;f.vy=0;f.skillCd[idx]=15;registerGambleVisual(f);
   }
-  if(idx===2){const jumpAtCast=f.jump;f.skillCd[idx]=14;f.attackAnim=1.0;setMotion(f,jumpAtCast>.1?'hakariStomp':'hakariRough',1.05,angle,t);showToast('ROUGH ENERGY · CHARGING',450);schedule(()=>{if(f.dead)return;if(jumpAtCast>.1){const high=jumpAtCast>.75;const cx=f.x,cy=f.y+18;circleHit(cx,cy,140,f,high?16:8,{stun:.65,big:true,unblockable:high,color:'#d8a6ff',push:9});burst(cx,cy,'#d8a6ff',34,7);for(let k=0;k<14;k++){const a=k*Math.PI/7;burst(cx+Math.cos(a)*75,cy+Math.sin(a)*75,'#e5c8ff',1,2)}popText(cx,cy-45,high?'HIGH AIR STOMP':'AIR STOMP','#e3c4ff',13)}else if(targetInAim(f,t,160,.8,angle)){damage(t,12.5,f,{stun:.7,kx:Math.cos(angle)*12,ky:Math.sin(angle)*12,big:true,unblockable:true,color:'#d8a6ff'});burst(t.x,t.y,'#d8a6ff',22,6)}else{burst(f.x+Math.cos(angle)*55,f.y+Math.sin(angle)*55,'#d8a6ff',18,4);popText(f.x,f.y-48,'ROUGH ENERGY · MISS','#d8a6ff',11)}},710)}
+  if(idx===2){const jumpAtCast=f.jump;f.skillCd[idx]=14;f.attackAnim=1.0;setMotion(f,jumpAtCast>.1?'hakariStomp':'hakariRough',1.05,angle,t);showToast('ROUGH ENERGY · CHARGING',450);schedule(()=>{if(f.dead)return;if(jumpAtCast>.1){const high=jumpAtCast>.75;const cx=f.x,cy=f.y+18;circleHit(cx,cy,140,f,high?16:8,{stun:.65,big:true,unblockable:high,color:'#d8a6ff',push:9});burst(cx,cy,'#d8a6ff',34,7);for(let k=0;k<14;k++){const a=k*Math.PI/7;burst(cx+Math.cos(a)*75,cy+Math.sin(a)*75,'#e5c8ff',1,2)}popText(cx,cy-45,high?'HIGH AIR STOMP':'AIR STOMP','#e3c4ff',13)}else if(targetInAim(f,t,160,.8,angle)){damage(t,12.5,f,{stun:.7,kx:Math.cos(angle)*12,ky:Math.sin(angle)*12,big:true,unblockable:true,color:'#48df62'});burst(t.x,t.y,'#48df62',22,6)}else{burst(f.x+Math.cos(angle)*55,f.y+Math.sin(angle)*55,'#48df62',18,4);popText(f.x,f.y-48,'ROUGH ENERGY · MISS','#d8a6ff',11)}},710)}
   if(idx===3){f.skillCd[idx]=23;f.attackAnim=1.7;setMotion(f,'hakariFever',1.7,angle,t);if(targetInAim(f,t,195,.82,angle)){schedule(()=>{if(!t.dead&&dist(f,t)<205){damage(t,5,f,{stun:.3,color:'#d8a6ff'});t.vx=Math.cos(angle)*6;t.vy=Math.sin(angle)*6;doorTraps.push({x:t.x+Math.cos(angle)*35,y:t.y+Math.sin(angle)*35,life:1.25,owner:f,hit:true});burst(t.x,t.y,'#d8a6ff',18,5)}},450);f.feverWindow=1.4;schedule(()=>{if(!t.dead&&dist(f,t)<270&&f.feverWindow>0){f.invuln=.35;f.vx+=Math.cos(angle)*11;f.vy+=Math.sin(angle)*11;damage(t,10,f,{stun:.75,kx:Math.cos(angle)*13,ky:Math.sin(angle)*13,color:'#d8a6ff',ignoreInvuln:true,big:true});registerGambleVisual(f);burst(t.x,t.y,'#d8a6ff',28,7);popText(t.x,t.y-60,'FEVER BREAKER','#e3c4ff',14)}f.feverWindow=0},1320)}else popText(f.x,f.y-48,'FEVER BREAKER · MISS','#d8a6ff',11)}return;
  }
  if(f.char==='restless'&&f.jackpot){
@@ -12344,7 +12344,28 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
      handA=P(forward,spread,-2);handB=P(forward,-spread,-2);handAScale=1.18;handBScale=1.18;
     }else if(name==='hakariDoorGuard'){
      const open=Math.sin(progress*Math.PI);handA=P(25+8*open,18+19*open,-2);handB=P(25+8*open,-18-19*open,-2);handAScale=1.12;handBScale=1.12;
-    }else if(name==='hakariRough'||name==='hakariStomp'){
+    }else if(name==='hakariRough'){
+     // Compact idle-like hands first, then load the back hand behind the body
+     // while the support hand shifts slightly forward, before one clean punch.
+     const prepare=smoothstep01(clamp((progress-.14)/.27,0,1));
+     const strike=smoothstep01(clamp((progress-.41)/.24,0,1));
+     const recover=smoothstep01(clamp((progress-.72)/.28,0,1));
+     const mixPoint=(from,to,t)=>({x:lerp(from.x,to.x,t),y:lerp(from.y,to.y,t)});
+     const idleLead=P(8,13,0),idleBack=P(6,-13,4);
+     const loadedBack=P(-30,-19,-9),extendedBack=P(86,-4,-2);
+     const supportForward=P(22,15,-2),supportExtended=P(25,15,-2);
+     if(progress<.14)handB=idleBack;
+     else if(progress<.41)handB=mixPoint(idleBack,loadedBack,prepare);
+     else if(progress<.72)handB=mixPoint(loadedBack,extendedBack,strike);
+     else handB=mixPoint(extendedBack,idleBack,recover);
+     if(progress<.14)handA=idleLead;
+     else if(progress<.41)handA=mixPoint(idleLead,supportForward,prepare);
+     else if(progress<.72)handA=mixPoint(supportForward,supportExtended,strike);
+     else handA=mixPoint(supportExtended,idleLead,recover);
+     handBScale=1.27;handAScale=1.08;
+     handBAngle=progress<.41?lerp(angle,angle-.62,prepare):progress<.72?lerp(angle-.62,angle+.06,strike):lerp(angle+.06,angle,recover);
+     handAAngle=progress<.41?lerp(angle,angle+.10,prepare):angle+.06;
+    }else if(name==='hakariStomp'){
      const slam=progress>.58?(progress-.58)/.42:0,raise=progress<.58?progress/.58:1-slam;handA=P(12+20*raise,13,-20*raise+22*slam);handB=P(12+20*raise,-13,-20*raise+22*slam);handAScale=1.18;handBScale=1.18;
     }else if(name==='hakariFever'||name==='hakariRushdown'||name==='hakariOverwhelming'||name==='hakariVolley'||name==='hakariSurge'){
      const punch=beat===0?P(reach+32*pulse,15,-3):P(reach+32*pulse,-15,-3);handA=punch;handB=beat===0?P(10,-18,5):P(10,18,5);handAScale=1.16;handBScale=1.16;
@@ -12851,12 +12872,60 @@ function drawFighterMotionOverlays(f){
  drawGojoBlueSparks(f);
  // The glass shatter is a foreground layer, drawn after Gojo's body and motion effects.
 }
+function drawHakariRoughEnergyFlame(f,pose){
+ const motion=f&&f.motion;
+ if(!motion||motion.name!=='hakariRough'||!pose||!pose.b)return;
+ const duration=Math.max(.08,Number(motion.duration)||1.05);
+ const progress=clamp((Number(motion.t)||0)/duration,0,1);
+ const windup=smoothstep01(clamp((progress-.18)/.20,0,1));
+ const punch=smoothstep01(clamp((progress-.40)/.25,0,1));
+ const fade=1-smoothstep01(clamp((progress-.70)/.25,0,1));
+ const intensity=clamp(Math.max(windup*.34,punch*fade),0,1);
+ if(intensity<=.015)return;
+ const hand=pose.b,angle=Number.isFinite(motion.angle)?motion.angle:(Number(f.face)||0);
+ const length=lerp(18,82,punch)*(.94+.06*Math.sin(game.time*28));
+ const flicker=Math.sin(game.time*25)*2.2;
+ ctx.save();
+ ctx.translate(hand.x,hand.y);ctx.rotate(angle);
+ ctx.globalCompositeOperation='lighter';
+ const aura=ctx.createRadialGradient(0,0,2,0,0,30);
+ aura.addColorStop(0,'rgba(160,255,130,.72)');
+ aura.addColorStop(.38,'rgba(61,225,88,.38)');
+ aura.addColorStop(1,'rgba(18,155,60,0)');
+ ctx.globalAlpha=intensity*.82;
+ ctx.fillStyle=aura;ctx.beginPath();ctx.ellipse(0,0,29,21,0,0,Math.PI*2);ctx.fill();
+ const drawTongue=(side,scale,phase)=>{
+  const span=length*scale,width=(5.5+punch*6.5)*scale;
+  const sway=Math.sin(game.time*27+phase)*width*.42+flicker*scale;
+  const gradient=ctx.createLinearGradient(-12,side,span,side);
+  gradient.addColorStop(0,'rgba(16,132,53,.08)');
+  gradient.addColorStop(.38,'rgba(48,218,78,.78)');
+  gradient.addColorStop(.78,'rgba(134,255,111,.94)');
+  gradient.addColorStop(1,'rgba(198,255,154,.06)');
+  ctx.globalAlpha=intensity*(.72+scale*.18);
+  ctx.fillStyle=gradient;
+  ctx.beginPath();
+  ctx.moveTo(-12,side);
+  ctx.bezierCurveTo(-2,side-width,span*.20,side-width*1.18+sway,span*.53,side-width*.42+sway);
+  ctx.quadraticCurveTo(span*.82,side+sway*.35,span,side+sway*.16);
+  ctx.bezierCurveTo(span*.67,side+width*1.08+sway,span*.22,side+width*.82+sway,-12,side+width*.45);
+  ctx.closePath();ctx.fill();
+ };
+ // Uneven flame tongues curl forward from the fist; the second pass adds a bright green core.
+ drawTongue(-7,1.00,.3);
+ drawTongue(6,.82,1.8);
+ drawTongue(-15,.58,3.1);
+ ctx.globalAlpha=intensity*.58;ctx.fillStyle='#baff8a';
+ ctx.beginPath();ctx.ellipse(5,0,11+punch*7,4.2,0,0,Math.PI*2);ctx.fill();
+ ctx.restore();
+}
 function drawFighterHandsForeground(f){
  if(!f||f.dead||(!gojoBlueMaxCharacterRenderFreezeActive&&!worldRectVisible(f.x-130,f.y-150,260,220,48)))return;
  // During Blue MAX, recalculate only hand coordinates and draw the hands over the frozen body bitmap.
  if(gojoBlueMaxCharacterRenderFreezeActive)drawHeadHands(f,true,true,false);
  const pose=f.motionHandPose;if(!pose)return;
  ctx.save();
+ if(f.char==='restless'&&!f.jackpot)drawHakariRoughEnergyFlame(f,pose);
  if(f.char==='honored'&&f.awakened){const look=getFighterLook(f);ctx.shadowColor=look.accent||'#50baff';ctx.shadowBlur=isMobileDevice?7:16;}
  if(pose.sideViewBackHand)drawFloatingHand(pose.sideViewBackHand.x,pose.sideViewBackHand.y,pose.sideViewBackHand.angle,pose.theme,pose.sideViewBackHand.scale);
  else if(f.char==='trashman'&&f.trashBarrageTimer>0){const pulse=Math.sin(game.time*26)*5;drawTinyTrashCanScreen(pose.b.x+pulse,pose.b.y,1.12,pose.b.angle);drawTinyTrashCanScreen(pose.a.x-pulse,pose.a.y,1.12,pose.a.angle)}
