@@ -13099,15 +13099,14 @@ function drawDomainHandsignCutin(f,p,accent,stackPosition=null,drawHeading=true)
  const stackMode=stackPosition===0||stackPosition===1;
  const cutinAngle=-6.7*Math.PI/180;
  const t=clamp(p,0,1),cx=W*.5;
- // The two reduced banners share the exact same long edge, with no overlap.
- const stackEdgeOffset=(H*.5)*Math.cos(cutinAngle)*.5;
- const cy=stackMode?H*.5+(stackPosition===0?-stackEdgeOffset:stackEdgeOffset):H*.465;
- // Heavy Gojo arena preparation is completed during the loader/menu, not during this reveal.
- const theme=getFighterTheme(f),compact=!stackMode&&W/H<1.15,wide=!stackMode&&W/H>2;
+ // Use the exact same aspect-ratio sizing rules as a regular, non-clash popup.
+ const theme=getFighterTheme(f),compact=W/H<1.15,wide=W/H>2;
  const enter=clamp(t/.18,0,1),enterEase=enter*enter*(3-2*enter);
  const exit=clamp((t-.82)/.18,0,1),fold=exit*exit*(3-2*exit);
- // Keep the original banner dimensions; the clash caller uniformly scales each popup 1.5× smaller.
  const panelH=compact?H*.68:wide?H*.32:H*.50;
+ // Stack the matching full-size banners so their near edges meet.
+ const stackEdgeOffset=panelH*Math.cos(cutinAngle)*.5;
+ const cy=stackMode?H*.5+(stackPosition===0?-stackEdgeOffset:stackEdgeOffset):H*.465;
  const nominalPanelW=compact?W*4.00:wide?W*4.32:W*4.00;
  const verticalRoom=H*.92;
  const maxPanelW=(verticalRoom-panelH*Math.cos(cutinAngle))/Math.max(.01,Math.abs(Math.sin(cutinAngle)));
@@ -13175,12 +13174,13 @@ function drawDomainHandsignCutinHeading(f,p,stackPosition=null){
  const stackMode=stackPosition===0||stackPosition===1;
  const cutinAngle=-6.7*Math.PI/180;
  const t=clamp(p,0,1),cx=W*.5;
- const stackEdgeOffset=(H*.5)*Math.cos(cutinAngle)*.5;
- const cy=stackMode?H*.5+(stackPosition===0?-stackEdgeOffset:stackEdgeOffset):H*.465;
  const enter=clamp(t/.18,0,1),enterEase=enter*enter*(3-2*enter);
  const exit=clamp((t-.82)/.18,0,1),fold=exit*exit*(3-2*exit);
- const compact=!stackMode&&W/H<1.15,wide=!stackMode&&W/H>2;
+ // Keep foreground text registered to the same full-size popup frame.
+ const compact=W/H<1.15,wide=W/H>2;
  const panelH=compact?H*.68:wide?H*.32:H*.50;
+ const stackEdgeOffset=panelH*Math.cos(cutinAngle)*.5;
+ const cy=stackMode?H*.5+(stackPosition===0?-stackEdgeOffset:stackEdgeOffset):H*.465;
  const panelScaleY=Math.max(.004,(.08+.92*enterEase)*(1-fold));
  const top=-panelH/2;
  ctx.save();
