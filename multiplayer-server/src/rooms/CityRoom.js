@@ -214,7 +214,8 @@ combatAction(client,payload={}){
   let actionAimX=clamp(Number.isFinite(requestedAimX)?requestedAimX:(Number(p.aimX)||p.x),45,WORLD_WIDTH-45);
   let actionAimY=clamp(Number.isFinite(requestedAimY)?requestedAimY:(Number(p.aimY)||p.y),45,WORLD_HEIGHT-45);
   let flashStep=null,hakariDoorCaptureUntil=0;
-  const hakariDoorAction=kind==="2"&&p.character==="restless"&&!p.jackpot&&!(Number(p.reserveBallWindow)>0);
+  const hakariDoorAction=(kind==="2"||kind==="4")&&p.character==="restless"&&!p.jackpot&&(kind!=="2"||!(Number(p.reserveBallWindow)>0));
+  const hakariDoorCaptureMs=kind==="4"?1600:3780;
   if(hakariDoorAction){
    const aimDx=actionAimX-p.x,aimDy=actionAimY-p.y,aimLength=Math.hypot(aimDx,aimDy);
    const aimAngle=aimLength>1?Math.atan2(aimDy,aimDx):p.face;
@@ -233,12 +234,12 @@ combatAction(client,payload={}){
     actionTargetId=nearestId;actionAimX=nearestTarget.x;actionAimY=nearestTarget.y-23;
     doorCenterX=nearestTarget.x;doorCenterY=nearestTarget.y;
     nearestTarget.stun=Math.max(nearestTarget.stun,.86);nearestTarget.vx=0;nearestTarget.vy=0;nearestTarget.jump=0;nearestTarget.moveX=0;nearestTarget.moveY=0;nearestTarget.block=false;
-    hakariDoorCaptureUntil=now+3780;
+    hakariDoorCaptureUntil=now+hakariDoorCaptureMs;
     this.hakariDoorTraps.set(nearestId,{ownerId:id,expiresAt:hakariDoorCaptureUntil});
    }
    // Check the full shutter footprint exactly when the two panels meet.
    const doorAngle=Math.atan2(doorCenterY-p.y,doorCenterX-p.x);
-   this.hakariDoorClosures.push({ownerId:id,x:doorCenterX,y:doorCenterY,rotation:doorAngle+Math.PI/2,closeAt:now+780});
+   this.hakariDoorClosures.push({ownerId:id,x:doorCenterX,y:doorCenterY,rotation:doorAngle+Math.PI/2,closeAt:now+780,captureDuration:kind==="4"?1600:3000});
   }
   if(gojoFlashStepAction){
    let target=actionTargetId?this.state.players.get(actionTargetId):null;
@@ -945,7 +946,7 @@ modifyProjectile(client,payload={}){
   const kxValue=Number(payload.kx),kyValue=Number(payload.ky);
   const kx=Number.isFinite(kxValue)?clamp(kxValue,-60,60):0,ky=Number.isFinite(kyValue)?clamp(kyValue,-60,60):0;
   const ignoreInvuln=payload.ignoreInvuln===true,unblockable=payload.unblockable===true;
-  const hakariDoorCapture=a.character==="restless"&&move==="hakariDoors"&&this.hakariDoorTraps.get(id)?.ownerId===client.sessionId&&Number(this.hakariDoorTraps.get(id)?.expiresAt)>Date.now();
+  const hakariDoorCapture=a.character==="restless"&&(move==="hakariDoors"||move==="hakariFeverGrab")&&this.hakariDoorTraps.get(id)?.ownerId===client.sessionId&&Number(this.hakariDoorTraps.get(id)?.expiresAt)>Date.now();
   const blockAllSides=payload.blockAllSides===true,blockedValue=Number(payload.blockedDamage);
   let blockedDamage=Number.isFinite(blockedValue)?clamp(blockedValue,0,250):amount*.12;
   if(!guaranteedRapidGrab&&!hakariDoorCapture&&this.resolveCounter(a,target,incomingType,client.sessionId,id))return;
@@ -1141,9 +1142,9 @@ killPlayer(p,killer=null){
     const dx=target.x-closure.x,dy=target.y-closure.y;
     const localX=dx*cos+dy*sin,localY=-dx*sin+dy*cos;
     if(Math.abs(localX)>halfWidth||Math.abs(localY)>halfHeight)continue;
-    const expiresAt=now+3000;
+    const captureDuration=clamp(Number(closure.captureDuration)||3000,650,4000),expiresAt=now+captureDuration;
     this.hakariDoorTraps.set(targetId,{ownerId:closure.ownerId,expiresAt,doorX:closure.x,doorY:closure.y});
-    target.stun=Math.max(target.stun,3);target.invuln=0;target.vx=0;target.vy=0;target.jump=0;target.moveX=0;target.moveY=0;target.block=false;
+    target.stun=Math.max(target.stun,captureDuration/1000);target.invuln=0;target.vx=0;target.vy=0;target.jump=0;target.moveX=0;target.moveY=0;target.block=false;
     this.broadcast("combat:hakari-door-captured",{targetId,ownerId:closure.ownerId,x:closure.x,y:closure.y,expiresAt,serverTime:now});
    }
   }
@@ -1236,7 +1237,10 @@ killPlayer(p,killer=null){
   if(target.hp<=0){this.killPlayer(target,owner);continue}
   if(target.grabRemaining<=0){
    const finishedKind=target.grabKind,finish=finishedKind==="sukunaCleave"?Math.max(10,target.hp*.4):target.grabFinishDamage,push=target.grabKnockback;target.grabbedBy="";target.grabKind="";owner.activeGrabTarget="";owner.grabKind="";
-   if(finishedKind==="yujiDrag"||finishedKind==="gojoBlueRapid"){
+   if(finishedKind==="hakariFeverGrab"){
+    owner.motionName="hakariFeverGrabEnd";owner.motionProgress=0;owner.motionDuration=.34;owner.motionStartedAt=now;
+    owner.attackAnim=owner.motionDuration;owner.attackType="skill";
+   }else if(finishedKind==="yujiDrag"||finishedKind==="gojoBlueRapid"){
     owner.motionName=finishedKind==="yujiDrag"?"yujiCursedDragEnd":"gojoBlueRapidEnd";
     owner.motionProgress=0;owner.motionDuration=finishedKind==="yujiDrag"?.42:.1;owner.motionStartedAt=now;
     owner.attackAnim=owner.motionDuration;owner.attackType="skill";
@@ -1244,6 +1248,7 @@ killPlayer(p,killer=null){
    const hpBefore=target.hp;target.hp=Math.max(0,target.hp-finish);if(target.hp<hpBefore)target.hpRegenWait=4.5;target.stun=Math.max(target.stun,finishedKind==="sukunaHeadCarry"?1.05:.82);target.invuln=Math.max(target.invuln,.16);
    if(finishedKind==="sukunaHeadCarry"){target.motionName="captured_sukunaHeadCarryImpact";target.motionProgress=0;target.motionDuration=.42;target.motionStartedAt=now;target.jump=.5;}
    target.x=clamp(target.x+fx*push,45,WORLD_WIDTH-45);target.y=clamp(target.y+fy*push,45,WORLD_HEIGHT-45);
+   if(finishedKind==="hakariFeverGrab"){target.vx=clamp(fx*22,-60,60);target.vy=clamp(fy*22,-60,60);target.jump=.48;target.jumpV=4.2}
    if(finishedKind==="sukunaHeadCarry"){target.motionName="captured_sukunaHeadCarryImpact";target.motionProgress=0;target.motionDuration=.42;target.motionStartedAt=now}
    else if(finishedKind==="yujiDrag"||finishedKind==="gojoBlueRapid"){target.motionName="";target.motionProgress=0;target.motionDuration=1;target.motionStartedAt=now;target.attackType=""}
    else{target.motionName="grabRelease";target.motionProgress=1}target.attackAnim=0;target.grabDuration=0;target.grabTick=0;target.grabTickInterval=0;target.grabTickDamage=0;target.grabFinishDamage=0;target.grabKnockback=0;
