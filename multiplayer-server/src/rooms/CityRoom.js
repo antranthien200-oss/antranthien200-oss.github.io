@@ -327,6 +327,18 @@ combatAction(client,payload={}){
   const isInAnyClash=id=>Array.from(this.domainClashes.values()).some(clash=>Array.isArray(clash.participants)&&clash.participants.includes(id));
   if(!player||!CLASHABLE_DOMAINS.has(player.domainType)||player.domainClashId||isInAnyClash(sessionId))return false;
   const castAt=Number(player.domainCastAt)||now;
+  const snapshotCutinStates=ids=>ids.map(playerId=>{
+   const fighter=this.state.players.get(playerId);
+   const duration=Math.max(.25,Number(fighter?.domainWindupStart)||Number(fighter?.domainWindup)||1.05);
+   const progress=Number(fighter?.domainWindup)>0?clamp(1-Number(fighter.domainWindup)/duration,0,1):0;
+   return {sessionId:playerId,domainType:String(fighter?.domainType||""),progress,duration,jackpot:!!fighter?.jackpot};
+  });
+  const getCutinDuration=states=>{
+   const target=Math.max(0,...states.map(state=>state.progress));
+   const catchup=Math.max(0,...states.map(state=>(target-state.progress)*state.duration));
+   const shared=Math.max(.22,Math.min(...states.map(state=>state.duration))*(1-target));
+   return catchup+shared;
+  };
   const recentCast=other=>{
    const otherCast=Number(other.domainCastAt)||0;
    return !!otherCast&&Math.abs(castAt-otherCast)<=2700;
@@ -337,8 +349,10 @@ combatAction(client,payload={}){
    const existingId=clash.participants[0],other=this.state.players.get(existingId);
    if(!other||other.dead||!CLASHABLE_DOMAINS.has(other.domainType)||other.domainClashId!==clash.id||!recentCast(other)||distance(player,other)>Math.max(160,(player.domainRadius||600)+(other.domainRadius||600)))continue;
    clash.participants.push(sessionId);clash.scores.set(sessionId,0);player.domainClashId=clash.id;
+   const cutinStates=snapshotCutinStates(clash.participants),introDuration=getCutinDuration(cutinStates);
+   clash.introUntil=now+introDuration*1000;
    player.domainWindup=0;player.domainTimer=0;
-   this.broadcast("domain:clash:start",{id:clash.id,participants:clash.participants,time:clash.time,serverTime:now});
+   this.broadcast("domain:clash:start",{id:clash.id,participants:clash.participants,time:clash.time,serverTime:now,cutinStates,introDuration});
    this.broadcast("domain:clash:score",{id:clash.id,participants:clash.participants,scores:Object.fromEntries(clash.scores),time:clash.time,serverTime:now});
    return true;
   }
@@ -354,10 +368,11 @@ combatAction(client,payload={}){
    if(!isValidDomainClashParticipants(participants))continue;
    const id=participants.slice().sort().join("|");
    if(this.domainClashes.has(id))continue;
-   const clash={id,participants,time:15,maxTime:15,scores:new Map([[sessionId,0],[otherId,0]]),lastHitAt:new Map(),lastBroadcast:now};
+   const cutinStates=snapshotCutinStates(participants),introDuration=getCutinDuration(cutinStates);
+   const clash={id,participants,time:15,maxTime:15,scores:new Map([[sessionId,0],[otherId,0]]),lastHitAt:new Map(),lastBroadcast:now,introUntil:now+introDuration*1000};
    this.domainClashes.set(id,clash);player.domainClashId=id;other.domainClashId=id;
    player.domainWindup=0;other.domainWindup=0;player.domainTimer=0;other.domainTimer=0;
-   this.broadcast("domain:clash:start",{id,participants:clash.participants,time:clash.time,serverTime:now});
+   this.broadcast("domain:clash:start",{id,participants:clash.participants,time:clash.time,serverTime:now,cutinStates,introDuration});
    this.broadcast("domain:clash:score",{id,participants:clash.participants,scores:Object.fromEntries(clash.scores),time:clash.time,serverTime:now});
    return true;
   }
@@ -367,7 +382,8 @@ combatAction(client,payload={}){
   const id=client.sessionId,player=this.state.players.get(id),targetId=String(payload.targetId||""),target=this.state.players.get(targetId);
   const clash=player?.domainClashId?this.domainClashes.get(player.domainClashId):null;
   if(!clash||!isValidDomainClashParticipants(clash.participants)||!clash.participants.includes(id)||targetId===id||!target||!clash.participants.includes(targetId)||player.dead||target.dead||player.stun>0||target.grabbedBy)return;
-  const now=Date.now(),requestedFace=Number(payload.face);
+  const now=Date.now();if(now<(Number(clash.introUntil)||0))return;
+  const requestedFace=Number(payload.face);
   if(Number.isFinite(requestedFace))player.face=clamp(requestedFace,-Math.PI,Math.PI);
   // Do not reject clash hits using packet timing, range, or client-facing estimates.
   clash.scores.set(id,Math.min(100,(clash.scores.get(id)||0)+6.25));
@@ -396,6 +412,7 @@ finishDomainClash(clash,winnerId=null,reason="TIME"){
    const alive=clash.participants.filter(id=>{const p=this.state.players.get(id);return p&&!p.dead});
    if(alive.length===1){this.finishDomainClash(clash,alive[0],"KNOCKOUT");continue}
    if(alive.length===0){this.finishDomainClash(clash,null,"KNOCKOUT");continue}
+   if(now<(Number(clash.introUntil)||0))continue;
    clash.time=Math.max(0,clash.time-dt);
    if(now-clash.lastBroadcast>=250){
     clash.lastBroadcast=now;this.broadcast("domain:clash:score",{id:clash.id,participants:clash.participants,scores:Object.fromEntries(clash.scores),time:clash.time,serverTime:now});
