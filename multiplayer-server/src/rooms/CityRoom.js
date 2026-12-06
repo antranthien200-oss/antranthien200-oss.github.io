@@ -336,7 +336,7 @@ combatAction(client,payload={}){
   const getCutinDuration=states=>{
    const target=Math.max(0,...states.map(state=>state.progress));
    const catchup=Math.max(0,...states.map(state=>(target-state.progress)*state.duration));
-   const shared=Math.max(.22,Math.min(...states.map(state=>state.duration))*(1-target));
+   const shared=Math.max(.22,Math.max(...states.map(state=>state.duration))*(1-target));
    return catchup+shared;
   };
   const recentCast=other=>{
