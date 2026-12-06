@@ -12686,7 +12686,11 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
   if(clashing){
    // Match the overhead HP bar's 86px length, at half its 7px track thickness.
    ctx.fillStyle='#111820cc';ctx.fillRect(-43,-9,86,3.5);
-   ctx.fillStyle=isPlayer?'#00ffff':'#ff0000';ctx.fillRect(-42,-8.5,84*clashScore/100,2.5);
+   const clashColor=isPlayer?'#00ffff':'#ff0000';
+   const clashDark=isPlayer?'#008b9b':'#a80000',clashLight=isPlayer?'#b8ffff':'#ffb8b8';
+   const clashGradient=ctx.createLinearGradient(-42,-8.5,42,-6);
+   clashGradient.addColorStop(0,clashDark);clashGradient.addColorStop(.72,clashColor);clashGradient.addColorStop(1,clashLight);
+   ctx.fillStyle=clashGradient;ctx.fillRect(-42,-8.5,84*clashScore/100,2.5);
   }
   ctx.textAlign='center';ctx.font='900 9px system-ui';ctx.fillStyle='#fff';ctx.fillText(label,0,clashing?-14:-9);
   ctx.fillStyle='#111820cc';ctx.fillRect(-43,-3,86,7);
