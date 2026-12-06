@@ -31,6 +31,7 @@ export function grabSettings(character,moveName){
  if(character==="honored"&&/gojoFaceGrater/i.test(move))return{kind:"gojoFaceGrater",duration:.95,tickDamage:3.2,tickInterval:.22,finishDamage:13,knockback:13};
  if(character==="vessel"&&/sukunaHeadCarryWindup/i.test(move))return{kind:"sukunaHeadCarry",duration:1.66,tickDamage:0,tickInterval:1.66,finishDamage:38,knockback:10};
  if(character==="vessel"&&/sukunaCleave|sukunaFlurry/i.test(move)){const cleave=/sukunaCleave/i.test(move);return{kind:cleave?"sukunaCleave":"sukunaFlurry",duration:1,tickDamage:cleave?2.1:1.6,tickInterval:cleave?.14:.095,finishDamage:cleave?10:16,knockback:cleave?13:18};}
+ if(character==="restless"&&/hakariFeverGrab/i.test(move))return{kind:"hakariFeverGrab",duration:.68,tickDamage:0,tickInterval:.68,finishDamage:11,knockback:22};
  if(character==="todo"&&/todoSwiftGrab/i.test(move))return{kind:"todoThrow",duration:.82,tickDamage:1.8,tickInterval:.22,finishDamage:12,knockback:13};
  if(character==="perfection"&&/mahitoTransfigure/i.test(move))return{kind:"mahitoTransfigure",duration:1.2,tickDamage:2,tickInterval:.22,finishDamage:14,knockback:12};
  if(character==="ten"&&/megumiToad|megumiSerpent/i.test(move))return{kind:/Serpent/i.test(move)?"megumiSerpent":"toadPull",duration:.9,tickDamage:0,tickInterval:.2,finishDamage:7,knockback:0};
@@ -85,7 +86,7 @@ export function isMoveAuthorizedForAction(character,moveName,actionKind){
  const slots={
   honored:[["gojoBlue","gojoBlueMax"],["gojoRed","gojoRedMax"],["gojoRapid","gojoBlueRapid","gojoPurple"],["gojoTwofold","gojoVoid"]],
   vessel:[["yujiCursedDrag","sukunaFlurryWindup"],["yujiCrush","sukunaOpen","sukunaFireArrowCast"],["yujiDivergent","sukunaHeadCarryWindup"],["yujiManjiCounter","sukunaShrine"]],
-  restless:[["hakariBall","hakariVolley"],["hakariDoors","hakariRushdown"],["hakariRough","hakariOverwhelming"],["hakariFever","hakariSurge"]],
+  restless:[["hakariBall","hakariVolley"],["hakariDoors","hakariRushdown"],["hakariRough","hakariOverwhelming"],["hakariFever","hakariSurge","hakariFeverGrab"]],
   ten:[["megumiRabbit","megumiElephant"],["megumiNue","megumiSerpent"],["megumiToad","megumiSwarm"],["megumiDog","megumiMahoraga"]],
   perfection:[["mahitoStockpile","mahitoTransfigure"],["mahitoSoulFire","mahitoDisfigure"],["mahitoFocus","mahitoSpikes"],["mahitoRepel","mahitoDomain"]],
   todo:[["todoSwiftKick","todoIdol"],["todoBrute","todoClimax"],["todoPebble","todoDreams"],["todoElbow","todoBrothers"]],
