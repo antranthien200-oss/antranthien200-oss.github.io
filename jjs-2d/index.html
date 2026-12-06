@@ -4350,7 +4350,9 @@ function drawCharacterDomainPreviewBackdrop(charKey,accent,time,width,height,cx,
   entry={canvas,last:-Infinity,scale,fighter:{domainTimer:30,domainWindup:0,domainFlashTimer:0,domainDuration:30,domainVisualRadius:0,jackpot:false,tenKatanas:[],yutaKatanas:[],yutaDomainSwords:[],gambleVisuals:0,gambleAttempts:0}};
   characterDomainPreviewCache[cacheKey]=entry;
  }
- if(time-entry.last>=1/18||entry.last===-Infinity){
+ // Keep one prepared domain-scene image per character and preview size.
+ // The character, pose, and separate awakening glow continue animating above it.
+ if(entry.last===-Infinity){
   const previousContext=ctx,previousWidth=W,previousHeight=H,previousTime=game.time;
   const frameContext=entry.canvas.getContext('2d'),domainType=characterPreviewDomainType(charKey);
   try{
