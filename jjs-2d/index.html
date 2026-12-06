@@ -333,16 +333,6 @@ body.mobile-controls-enabled.game-active .ult-track{
   body.mobile-controls-enabled.game-active .ult-track{height:9px}
 }
 
-/* Domain-clash score bars reuse the overhead HP-bar shape at half its 86px width. */
-.domain-clash-mini-track{
- display:none;width:43px;height:7px;box-sizing:border-box;margin:0 0 4px;
- overflow:hidden;background:#111820cc;transform:none;border:0;border-radius:0;
-}
-.domain-clash-mini-fill{height:5px;margin:1px 0 1px 1px;width:0%;transition:width .12s linear}
-#pDomainClashFill{background:#0000ff;box-shadow:none}
-#eDomainClashFill{background:#ff0000;box-shadow:none}
-.fighter-card.enemy .domain-clash-mini-track{margin-left:auto}
-body.domain-clash-active .domain-clash-mini-track{display:block}
 body.domain-clash-active .toprow{display:flex!important;visibility:visible!important}
 body.domain-clash-active .fighter-card{display:block!important;visibility:visible!important}
 body.domain-clash-active .fighter-card .health-track{display:block!important;visibility:visible!important}
@@ -3486,7 +3476,6 @@ CRAZY.</div></div>
   <div class="toprow">
     <div class="fighter-card">
       <div class="fighter-name" id="pName">THE HONORED ONE</div><div class="fighter-sub">PLAYER 01 · YOU</div>
-      <div class="domain-clash-mini-track" id="pDomainClashTrack"><div class="domain-clash-mini-fill" id="pDomainClashFill"></div></div>
       <div class="health-track"><div class="health-fill" id="pHealth"></div></div>
       <div class="meter-track"><div class="meter-fill" id="pMeter"></div></div>
       <div class="stats"><span id="pHpText">150 / 150</span><span id="pState">READY</span></div>
@@ -3494,7 +3483,6 @@ CRAZY.</div></div>
     <div id="roundLabel">CITY BRAWL · 1 VS 1</div>
     <div class="fighter-card enemy">
       <div class="fighter-name" id="eName">VESSEL</div><div class="fighter-sub">CPU OPPONENT · LV. 01</div>
-      <div class="domain-clash-mini-track" id="eDomainClashTrack"><div class="domain-clash-mini-fill" id="eDomainClashFill"></div></div>
       <div class="health-track"><div class="health-fill" id="eHealth"></div></div>
       <div class="meter-track"><div class="meter-fill" id="eMeter"></div></div>
       <div class="stats"><span id="eHpText">150 / 150</span><span id="eState">FIGHTING</span></div>
@@ -6284,11 +6272,6 @@ function updateDomainClashHud(){
  const active=!!game.domainClash;
  document.body.classList.toggle('domain-clash-active',active);
  const hud=$('hud');if(hud)hud.classList.toggle('domain-clash-active',active);
- const pFill=$('pDomainClashFill'),eFill=$('eDomainClashFill');
- if(!pFill||!eFill)return;
- if(!active){pFill.style.width='0%';eFill.style.width='0%';return}
- const p=clamp(game.domainClash.scores.player||0,0,100),e=clamp(game.domainClash.scores.enemy||0,0,100);
- pFill.style.width=p+'%';eFill.style.width=e+'%';
 }
 function resolveDomainClash(winner,reason='TIME'){
  const q=game.domainClash;if(!q)return;const contestants=q.members.slice();game.domainClash=null;for(const f of contestants)releaseDomainOccupants(f);
@@ -12697,7 +12680,18 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
  if(f.transfigureMeter>0){const mw=46,bw=mw*(f.transfigureMeter/100);ctx.save();ctx.fillStyle='#061014cc';ctx.fillRect(x-mw/2,headY-47,mw,7);ctx.fillStyle='#88dfcc';ctx.fillRect(x-mw/2,headY-47,bw,7);ctx.strokeStyle='#d8fff4';ctx.strokeRect(x-mw/2,headY-47,mw,7);ctx.font='900 7px system-ui';ctx.textAlign='center';ctx.fillStyle='#d9fff4';ctx.fillText('SOUL',x,headY-51);ctx.restore();}
  if(!f.isTrainingDummy){
   const label=isPlayer?'YOU':(f.char==='vessel'&&f.awakened?'KING OF CURSES':CHARS[f.char].name);
-  ctx.save();ctx.translate(x,y-65);ctx.fillStyle='#111820cc';ctx.fillRect(-43,-3,86,7);ctx.fillStyle=isPlayer?'#55cafa':'#fa5a69';ctx.fillRect(-42,-2,84*clamp(f.hp/f.maxHp,0,1),5);ctx.textAlign='center';ctx.font='900 9px system-ui';ctx.fillStyle='#fff';ctx.fillText(label,0,-9);ctx.restore();
+  const clashQ=game.domainClash,clashing=!!(clashQ&&clashQ.members&&clashQ.members.includes(f));
+  const clashScore=clashing?clamp((f===player?clashQ.scores.player:clashQ.scores.enemy)||0,0,100):0;
+  ctx.save();ctx.translate(x,y-65);
+  if(clashing){
+   // Match the overhead HP bar's 86px length, at half its 7px track thickness.
+   ctx.fillStyle='#111820cc';ctx.fillRect(-43,-9,86,3.5);
+   ctx.fillStyle='#00ffff';ctx.fillRect(-42,-8.5,84*clashScore/100,2.5);
+  }
+  ctx.textAlign='center';ctx.font='900 9px system-ui';ctx.fillStyle='#fff';ctx.fillText(label,0,clashing?-14:-9);
+  ctx.fillStyle='#111820cc';ctx.fillRect(-43,-3,86,7);
+  ctx.fillStyle=isPlayer?'#55cafa':'#fa5a69';ctx.fillRect(-42,-2,84*clamp(f.hp/f.maxHp,0,1),5);
+  ctx.restore();
  }
 }
 function drawRikaCompanion(f){
