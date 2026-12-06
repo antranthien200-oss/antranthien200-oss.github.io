@@ -329,19 +329,22 @@ body.mobile-controls-enabled.game-active .ult-track{
   body.mobile-controls-enabled.game-active .ult-track{height:9px}
 }
 
-/* Domain clash HUD */
-#domainClashHud{display:none;position:absolute;z-index:9;left:50%;top:112px;transform:translateX(-50%);width:min(390px,calc(100vw - 28px));padding:9px 12px 10px;border:1px solid rgba(220,235,255,.38);border-radius:8px;background:linear-gradient(110deg,rgba(8,18,37,.92),rgba(31,10,23,.92));box-shadow:0 8px 28px rgba(0,0,0,.42),inset 0 0 18px rgba(255,255,255,.05);text-shadow:0 1px 4px #000}
-#domainClashHud.visible{display:block}
-.domain-clash-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;font:1000 10px/1 ui-monospace,monospace;letter-spacing:.2em;color:#f5f7ff}
-#domainClashTime{font-size:12px;color:#ffe59b;letter-spacing:.08em}
-.domain-clash-row{display:grid;grid-template-columns:58px 1fr 39px;align-items:center;gap:7px;margin-top:5px;font:900 9px/1 ui-monospace,monospace;letter-spacing:.08em;color:#dfe9f7}
-.domain-clash-track{height:9px;overflow:hidden;background:rgba(0,0,0,.64);border:1px solid rgba(255,255,255,.28);border-radius:2px}
-.domain-clash-fill{height:100%;width:0%;transition:width .12s linear}
-#pClashFill{background:linear-gradient(90deg,#55d9ff,#e9fbff);box-shadow:0 0 10px #67dcff}
-#eClashFill{background:linear-gradient(90deg,#ff6479,#ffd0a8);box-shadow:0 0 10px #ff6479}
-.domain-clash-pct{text-align:right;color:#fff;font-variant-numeric:tabular-nums}
-@media(max-width:640px){#domainClashHud{top:clamp(150px,24vh,190px);width:min(300px,calc(100vw - 22px));padding:7px 9px}.domain-clash-row{grid-template-columns:48px 1fr 34px;gap:5px}.domain-clash-head{font-size:9px}}
-
+/* Compact domain-clash score bars: half the health-bar width, shown directly above HP. */
+.domain-clash-mini-track{
+ display:none;width:50%;height:5px;margin:0 0 5px;
+ overflow:hidden;border:1px solid rgba(255,255,255,.26);border-radius:3px;
+ background:rgba(0,0,0,.68);transform:skewX(-8deg);
+}
+.domain-clash-mini-fill{height:100%;width:0%;transition:width .12s linear}
+#pDomainClashFill{background:linear-gradient(90deg,#55d9ff,#e9fbff);box-shadow:0 0 8px #67dcff}
+#eDomainClashFill{background:linear-gradient(90deg,#ff6479,#ffd0a8);box-shadow:0 0 8px #ff6479}
+.fighter-card.enemy .domain-clash-mini-track{margin-left:auto}
+body.domain-clash-active .domain-clash-mini-track{display:block}
+body.domain-clash-active .toprow{display:flex!important;visibility:visible!important}
+body.domain-clash-active .fighter-card{display:block!important;visibility:visible!important}
+body.domain-clash-active .fighter-card .health-track{display:block!important;visibility:visible!important}
+body.domain-clash-active.online-mode .fighter-card.enemy{display:block!important}
+ 
 /* BALLS SHENANIGAN: selected pixel-art title screen */
 #menu{background:#080d1c}
 #menu .menu-art{background-image:none;background-size:cover;background-position:center center;filter:none;transform:none;animation:none;image-rendering:pixelated}
@@ -3487,6 +3490,7 @@ CRAZY.</div></div>
   <div class="toprow">
     <div class="fighter-card">
       <div class="fighter-name" id="pName">THE HONORED ONE</div><div class="fighter-sub">PLAYER 01 · YOU</div>
+      <div class="domain-clash-mini-track" id="pDomainClashTrack"><div class="domain-clash-mini-fill" id="pDomainClashFill"></div></div>
       <div class="health-track"><div class="health-fill" id="pHealth"></div></div>
       <div class="meter-track"><div class="meter-fill" id="pMeter"></div></div>
       <div class="stats"><span id="pHpText">150 / 150</span><span id="pState">READY</span></div>
@@ -3494,6 +3498,7 @@ CRAZY.</div></div>
     <div id="roundLabel">CITY BRAWL · 1 VS 1</div>
     <div class="fighter-card enemy">
       <div class="fighter-name" id="eName">VESSEL</div><div class="fighter-sub">CPU OPPONENT · LV. 01</div>
+      <div class="domain-clash-mini-track" id="eDomainClashTrack"><div class="domain-clash-mini-fill" id="eDomainClashFill"></div></div>
       <div class="health-track"><div class="health-fill" id="eHealth"></div></div>
       <div class="meter-track"><div class="meter-fill" id="eMeter"></div></div>
       <div class="stats"><span id="eHpText">150 / 150</span><span id="eState">FIGHTING</span></div>
@@ -3502,11 +3507,6 @@ CRAZY.</div></div>
   <div id="comboDisplay" aria-live="polite" aria-atomic="true"><span class="combo-count" id="comboCount">2</span><span class="combo-label" id="comboLabel">HIT COMBO</span></div>
   <div id="toast"></div>
   <div id="combatNotice" class="combat-notice" aria-live="assertive"></div>
-  <div id="domainClashHud" aria-live="polite">
-    <div class="domain-clash-head"><span>DOMAIN CLASH</span><span id="domainClashTime">15.0s</span></div>
-    <div class="domain-clash-row"><span>YOU</span><div class="domain-clash-track"><div id="pClashFill" class="domain-clash-fill"></div></div><span id="pClashPct" class="domain-clash-pct">0%</span></div>
-    <div class="domain-clash-row"><span>CPU</span><div class="domain-clash-track"><div id="eClashFill" class="domain-clash-fill"></div></div><span id="eClashPct" class="domain-clash-pct">0%</span></div>
-  </div>
   <div class="controls"><b>M1</b> Punch combo · separate clicks (holding does not repeat)<br><b>1–4</b> Character skills<br><b>Q</b> Dash / escape stun<br><b>F</b> Hold directional block · face attacker<br><b>R</b> Special technique<br><b>G</b> Awaken at 100%<br><b>E</b> Pick up / throw reusable trash can<br><b>WASD</b> Move · <b>MOUSE</b> Aim / Face<br><b>SPACE / SHIFT</b> Vehicle drift · <b>ESC</b> Pause</div>
   <div class="bottom">
     <div class="awakening"><div class="awakening-label" id="ultLabel">AWAKENING · 0%</div><div class="ult-track"><div id="ultFill"></div></div></div>
@@ -6208,9 +6208,14 @@ function canDomainClash(a,b){
  return timed;
 }
 function updateDomainClashHud(){
- const panel=$('domainClashHud');if(!panel)return;const q=game.domainClash;panel.classList.toggle('visible',!!q&&!q.introPlaying);if(!q||q.introPlaying)return;
- const p=clamp(q.scores.player||0,0,100),e=clamp(q.scores.enemy||0,0,100);
- $('pClashFill').style.width=p+'%';$('eClashFill').style.width=e+'%';$('pClashPct').textContent=Math.round(p)+'%';$('eClashPct').textContent=Math.round(e)+'%';$('domainClashTime').textContent=Math.max(0,q.time).toFixed(1)+'s';
+ const active=!!game.domainClash;
+ document.body.classList.toggle('domain-clash-active',active);
+ const hud=$('hud');if(hud)hud.classList.toggle('domain-clash-active',active);
+ const pFill=$('pDomainClashFill'),eFill=$('eDomainClashFill');
+ if(!pFill||!eFill)return;
+ if(!active){pFill.style.width='0%';eFill.style.width='0%';return}
+ const p=clamp(game.domainClash.scores.player||0,0,100),e=clamp(game.domainClash.scores.enemy||0,0,100);
+ pFill.style.width=p+'%';eFill.style.width=e+'%';
 }
 function resolveDomainClash(winner,reason='TIME'){
  const q=game.domainClash;if(!q)return;const contestants=q.members.slice();game.domainClash=null;for(const f of contestants)releaseDomainOccupants(f);
@@ -13305,14 +13310,6 @@ function drawDomainClashArenaContent(){
  }
  ctx.drawImage(cache.canvas,0,0,fullW,H);
 }
-function drawDomainClashFighterMarkers(){
- const q=game.domainClash;if(!q)return;
- for(const f of q.members){if(f.dead)continue;const x=sx(f.x),y=sy(f.y),pct=clamp(q.scores[f.team]||0,0,100),color=f.team==='player'?'#72dcff':'#ff7187';
-  ctx.save();ctx.globalAlpha=.92;ctx.strokeStyle=color;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x,y,39,29,game.time*.35,0,Math.PI*2);ctx.stroke();
-  const bw=82,bh=7,bx=x-bw/2,by=y-65;ctx.fillStyle='rgba(0,0,0,.82)';ctx.fillRect(bx-2,by-2,bw+4,bh+4);ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle=color;ctx.fillRect(bx,by,bw*pct/100,bh);
-  ctx.textAlign='center';ctx.font='900 9px ui-monospace,monospace';ctx.fillStyle='#fff';ctx.fillText(Math.round(pct)+'%',x,by-5);ctx.restore();
- }
-}
 const domainFrameCache=new WeakMap();
 
 
@@ -15175,7 +15172,7 @@ function draw(){
  // Character hands are the top combat layer, above the skill VFX and the opponent.
  if(player)drawFighterHandsForeground(player);if(enemy)drawFighterHandsForeground(enemy);if(onlineMode){for(const remote of mobileRemoteRender.detailed)drawFighterHandsForeground(remote)}
  drawPurpleMaxClashWorldOrb();
- if(game.domainClash)drawDomainClashFighterMarkers();
+
  drawGojoVoidInformationEffect();
  
  ctx.restore();
