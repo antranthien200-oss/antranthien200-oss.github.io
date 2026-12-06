@@ -9322,16 +9322,20 @@ function drawHakariShutterDoorPair(d){
  const cx=sx(d.x),cy=sy(d.y),scale=Number(d.doorScale)||1.75,doorW=34.23*scale,doorH=54.45*scale;
  const sequence=d.sequence===true,age=sequence?Math.max(0,Number(d.age)||0):0;
  if(!effectsViewportContains(cx,cy,doorW*2.7+doorH))return;
- const appear=sequence?clamp(age/.16,0,1):1;
  const colorBlend=sequence?clamp((age-.16)/.30,0,1):1;
  const fadeStart=Number.isFinite(Number(d.fadeStart))?Number(d.fadeStart):3.78,fadeDuration=Number.isFinite(Number(d.fadeDuration))?Number(d.fadeDuration):.42;
  const fadeOut=sequence?1-smoothstep01((age-fadeStart)/fadeDuration):
   (Number.isFinite(d.life)&&d.life<.34?clamp(d.life/.34,0,1):1);
- const alpha=appear*fadeOut;
+ // Doors appear fully visible as solid white; only their existing end fade changes alpha.
+ const alpha=fadeOut;
  const clapAt=Number(d.clapAt)||.50,slideDuration=Number(d.slideDuration)||.28;
  const slide=sequence?smoothstep01((age-clapAt)/slideDuration):1;
  const startSep=Number(d.startSeparation)||doorW*1.32,closedSep=Number(d.closedSeparation)||doorW*.49;
- const separation=lerp(startSep,closedSep,slide);
+ const closedPosition=lerp(startSep,closedSep,slide);
+ // As the trap ends, both panels smoothly glide back outward while the old fade-out plays.
+ const slideOutDuration=Math.min(.36,Math.max(.01,fadeDuration));
+ const slideOut=sequence?smoothstep01((age-fadeStart)/slideOutDuration):0;
+ const separation=lerp(closedPosition,startSep,slideOut);
  const faceAngle=Number.isFinite(Number(d.faceAngle))?Number(d.faceAngle):(d.owner?Math.atan2(d.owner.y-d.y,d.owner.x-d.x):0);
  const rotation=faceAngle-Math.PI/2;
  if(alpha<=.001)return;
