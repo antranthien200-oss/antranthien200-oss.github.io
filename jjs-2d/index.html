@@ -13181,7 +13181,7 @@ function drawDomainHandsignCutinHeading(f,p,stackPosition=null){
  const panelH=compact?H*.68:wide?H*.32:H*.50;
  const stackEdgeOffset=panelH*Math.cos(cutinAngle)*.5;
  // The upper clash heading keeps the exact screen anchor used by a solo popup.
- const cy=stackPosition===0?H*.465:stackPosition===1?H*.5+stackEdgeOffset:H*.465;
+ const cy=stackMode?H*.5+(stackPosition===0?-stackEdgeOffset:stackEdgeOffset):H*.465;
  const panelScaleY=Math.max(.004,(.08+.92*enterEase)*(1-fold));
  const top=-panelH/2;
  ctx.save();
