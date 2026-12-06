@@ -6157,7 +6157,7 @@ function resolveDomainClash(winner,reason='TIME'){
  for(const f of contestants){const opponent=contestants.find(x=>x!==f);
   if(f!==winner){if(f.domainType==='soul'&&opponent&&opponent.transfigureSource===f){opponent.transfigureSource=null;opponent.transfigureMeter=0}
    f.domainType='';f.domainTimer=0;f.domainTick=0;f.domainWindup=0;f.domainWindupStart=0;f.domainDuration=0;f.domainState='';f.domainFlashTimer=0;f.block=false;f.stun=Math.min(f.stun||0,.12);
-  }else{f.domainState='active';f.domainTimer=Math.max(2,f.domainTimer||f.domainDuration||0);f.domainWindup=0;f.domainWindupStart=0;f.block=false;f.stun=Math.min(f.stun||0,.12)}
+  }else{if(!f.domainHitApplied)activateDomain(f,true);else{f.domainState='active';f.domainTimer=Math.max(2,f.domainDuration||f.domainTimer||0)}f.domainWindup=0;f.domainWindupStart=0;f.block=false;f.stun=Math.min(f.stun||0,.12)}
  }
  if(winner){const loser=contestants.find(x=>x!==winner);if(loser&&!loser.awakened)loser.meter=Math.max(loser.meter||0,75);
   burst(winner.x,winner.y,winner.team==='player'?'#77e7ff':'#ff8798',52,8);popText(winner.x,winner.y-82,'DOMAIN CLASH · WINNER','#fff0b8',19);showToast(onlineMode?(winner===player?'YOU WIN · DOMAIN CLASH':'OTHER PLAYER WINS · DOMAIN CLASH'):(winner.team==='player'?'YOU WIN':'CPU WINS')+' · DOMAIN CLASH',1500);game.shake=Math.max(game.shake,9);
@@ -6247,7 +6247,7 @@ function releaseDomainOccupants(owner){
  if(clashOpponent&&!onlineMode)beginDomainClash(f,clashOpponent);
  return true;
 }
-function activateDomain(f){
+function activateDomain(f,skipClashCheck=false){
  f.domainWindup=0;f.domainWindupStart=0;f.domainState='active';f.domainTimer=f.domainDuration;f.domainHitApplied=true;f.domainFlashTimer=.92;f.domainOpenedAt=game.time;
  // Reuse the arena surface warmed during the menu; the reveal mask is drawn live above it.
  if(f.domainType==='void'){
@@ -6263,7 +6263,7 @@ function activateDomain(f){
   else if(f.domainType==='soul'){t.transfigureMeter=Math.min(35,t.transfigureMeter||0);t.transfigureSource=f;t.stun=Math.max(t.stun,.45);t.invuln=0;popText(t.x,t.y-68,'SOUL EXPOSED','#a6e8d8',13)}
   else if(f.domainType==='hakari'&&f.domainStunGuaranteed){t.stun=Math.max(t.stun,.7);t.invuln=0;popText(t.x,t.y-68,'RULES TRANSMITTED','#e5d3ff',13)}
  }
- const opponent=f===player?enemy:player;if(opponent&&opponent.domainTimer>0&&canDomainClash(f,opponent))beginDomainClash(f,opponent);
+ const opponent=f===player?enemy:player;if(!skipClashCheck&&opponent&&opponent.domainTimer>0&&canDomainClash(f,opponent))beginDomainClash(f,opponent);
  showToast(domainName(f.domainType)+' · OPEN',1200);
 }
 
@@ -13055,7 +13055,7 @@ function drawDomainClashCutin(q){
  if(!q||!q.cutin||!q.members||q.members.length<2)return;
  const [a,b]=q.members,cutin=q.cutin;
  if(!a||!b)return;
- const progressA=clamp(cutin.progress[0]||0,0,1),progressB=clamp(cutin.progress[1]||0,1);
+ const progressA=clamp(cutin.progress[0]||0,0,1),progressB=clamp(cutin.progress[1]||0,0,1);
  const ease=value=>{const t=clamp(value,0,1);return t*t*(3-2*t)};
  const revealA=ease(progressA),revealB=ease(progressB);
  const accentA=getFighterTheme(a).accent||'#69eaff',accentB=getFighterTheme(b).accent||'#ff5367';
