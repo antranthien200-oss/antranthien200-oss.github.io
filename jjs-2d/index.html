@@ -3281,6 +3281,188 @@ html.manual-screen-rotated #menu #menuSub.online-menu-open .online-join{
  width:auto!important;min-height:40px!important;
 }
 
+
+/* Final submenu lock: identical desktop composition at every screen size.
+   Phone rules may change the outside scale, but never reflow the panel contents. */
+#menu #menuSub,
+html.manual-screen-rotated #menu #menuSub{
+ position:absolute!important;inset:0!important;z-index:12!important;
+ display:flex!important;flex-flow:column nowrap!important;
+ align-items:center!important;justify-content:center!important;
+ width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+ margin:0!important;padding:0!important;box-sizing:border-box!important;
+ overflow:hidden!important;overscroll-behavior:none!important;
+}
+#menu #menuSub .menu-sub-panel,
+html.manual-screen-rotated #menu #menuSub .menu-sub-panel{
+ position:relative!important;flex:0 0 auto!important;
+ max-width:none!important;max-height:none!important;min-width:0!important;
+ margin:0!important;box-sizing:border-box!important;
+ transform:scale(var(--menu-sub-fit-scale,1))!important;
+ transform-origin:center center!important;
+}
+/* Keep the desktop header, close control, and footer arrangement. */
+#menu #menuSub .menu-sub-head,
+html.manual-screen-rotated #menu #menuSub .menu-sub-head{
+ display:flex!important;flex-direction:row!important;align-items:flex-start!important;
+ justify-content:space-between!important;flex-wrap:nowrap!important;
+ gap:20px!important;margin-bottom:19px!important;
+}
+#menu #menuSub .menu-sub-head h2,
+html.manual-screen-rotated #menu #menuSub .menu-sub-head h2{
+ font-size:35px!important;line-height:1.15!important;
+}
+#menu #menuSub .menu-close,
+html.manual-screen-rotated #menu #menuSub .menu-close{
+ flex:0 0 34px!important;width:34px!important;height:34px!important;
+}
+#menu #menuSub .menu-sub-footer,
+html.manual-screen-rotated #menu #menuSub .menu-sub-footer{
+ display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+ align-items:center!important;justify-content:space-between!important;
+ gap:12px!important;margin-top:12px!important;padding-top:0!important;
+}
+#menu #menuSub .menu-sub-footer>span,
+html.manual-screen-rotated #menu #menuSub .menu-sub-footer>span{
+ min-width:0!important;overflow-wrap:normal!important;
+}
+#menu #menuSub .menu-done,
+html.manual-screen-rotated #menu #menuSub .menu-done{
+ width:auto!important;min-height:38px!important;padding:9px 14px!important;
+}
+/* Character picker: keep the PC side-by-side showcase and 3-column roster. */
+#menu #menuSub.character-select-open .menu-sub-panel,
+html.manual-screen-rotated #menu #menuSub.character-select-open .menu-sub-panel{
+ width:1040px!important;height:auto!important;padding:24px!important;
+ max-width:none!important;max-height:none!important;overflow:visible!important;
+}
+#menu #menuSub.character-select-open .character-select-layout,
+html.manual-screen-rotated #menu #menuSub.character-select-open .character-select-layout{
+ display:grid!important;grid-template-columns:minmax(270px,.88fr) minmax(0,1.12fr)!important;
+ flex-direction:initial!important;gap:20px!important;align-items:stretch!important;
+ width:100%!important;min-width:0!important;
+}
+#menu #menuSub.character-select-open .character-select-roster,
+html.manual-screen-rotated #menu #menuSub.character-select-open .character-select-roster{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;
+}
+#menu #menuSub.character-select-open .character-showcase,
+html.manual-screen-rotated #menu #menuSub.character-select-open .character-showcase{
+ order:0!important;min-width:0!important;padding:12px!important;
+}
+#menu #menuSub.character-select-open .character-showcase-canvas,
+html.manual-screen-rotated #menu #menuSub.character-select-open .character-showcase-canvas{
+ width:100%!important;height:320px!important;min-height:320px!important;max-height:none!important;
+}
+#menu #menuSub.character-select-open .character-select-card,
+html.manual-screen-rotated #menu #menuSub.character-select-open .character-select-card{
+ min-height:124px!important;padding:7px 7px 8px!important;
+}
+#menu #menuSub.character-select-open .character-card-art,
+html.manual-screen-rotated #menu #menuSub.character-select-open .character-card-art{
+ display:block!important;width:100%!important;height:auto!important;min-height:0!important;
+ max-height:none!important;aspect-ratio:8/5!important;object-fit:contain!important;
+}
+#menu #menuSub.character-select-open .character-card-name,
+html.manual-screen-rotated #menu #menuSub.character-select-open .character-card-name{
+ font-size:inherit!important;white-space:nowrap!important;overflow-wrap:normal!important;
+}
+#menu #menuSub.character-select-open #characterSelectCanvas,
+html.manual-screen-rotated #menu #menuSub.character-select-open #characterSelectCanvas{
+ display:block!important;width:min(100%,497.78px)!important;height:auto!important;
+ min-height:0!important;max-height:none!important;aspect-ratio:14/9!important;flex:0 0 auto!important;
+}
+/* Accessory editor: preserve its PC avatar/catalogue columns and square item grid. */
+#menu #menuSub.accessory-editor-open .menu-sub-panel,
+html.manual-screen-rotated #menu #menuSub.accessory-editor-open .menu-sub-panel{
+ display:flex!important;flex-direction:column!important;
+ width:1160px!important;height:920px!important;padding:30px!important;
+ max-width:none!important;max-height:none!important;min-height:0!important;overflow:hidden!important;
+}
+#menu #menuSub.accessory-editor-open .menu-sub-head,
+html.manual-screen-rotated #menu #menuSub.accessory-editor-open .menu-sub-head{
+ flex:0 0 auto!important;margin-bottom:16px!important;
+}
+#menu #menuSub.accessory-editor-open #menuSubCards,
+html.manual-screen-rotated #menu #menuSub.accessory-editor-open #menuSubCards{
+ display:flex!important;flex:1 1 auto!important;width:100%!important;
+ height:auto!important;min-height:0!important;overflow:hidden!important;
+}
+#menu #menuSub.accessory-editor-open .accessory-preview-layout,
+html.manual-screen-rotated #menu #menuSub.accessory-editor-open .accessory-preview-layout{
+ display:grid!important;grid-template-columns:minmax(340px,.92fr) minmax(0,1.42fr)!important;
+ flex-direction:initial!important;align-items:stretch!important;gap:18px!important;
+ width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+ overflow:hidden!important;container-type:inline-size!important;
+}
+#menu #menuSub.accessory-editor-open .accessory-preview-panel,
+html.manual-screen-rotated #menu #menuSub.accessory-editor-open .accessory-preview-panel{
+ display:flex!important;flex:initial!important;flex-direction:column!important;
+ align-items:stretch!important;justify-content:flex-start!important;
+ width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;
+ padding:16px!important;overflow:hidden!important;
+}
+#menu #menuSub.accessory-editor-open #accessoryPreviewCanvas,
+html.manual-screen-rotated #menu #menuSub.accessory-editor-open #accessoryPreviewCanvas{
+ display:block!important;width:100%!important;height:auto!important;max-width:100%!important;
+ max-height:none!important;aspect-ratio:8/9!important;margin:0 auto!important;
+}
+#menu #menuSub.accessory-editor-open .accessory-preview-items,
+html.manual-screen-rotated #menu #menuSub.accessory-editor-open .accessory-preview-items{
+ display:grid!important;flex:1 1 0!important;
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ grid-auto-flow:row!important;grid-auto-rows:clamp(72px,14cqi,170px)!important;
+ align-content:start!important;align-items:stretch!important;justify-items:stretch!important;
+ width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+ gap:11px!important;padding:0 6px 4px 0!important;overflow-x:hidden!important;overflow-y:auto!important;
+}
+#menu #menuSub.accessory-editor-open .accessory-preview-items .menu-option,
+#menu #menuSub.accessory-editor-open .accessory-preview-items .menu-option:hover,
+html.manual-screen-rotated #menu #menuSub.accessory-editor-open .accessory-preview-items .menu-option,
+html.manual-screen-rotated #menu #menuSub.accessory-editor-open .accessory-preview-items .menu-option:hover{
+ display:grid!important;position:relative!important;width:100%!important;height:100%!important;
+ min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+ aspect-ratio:auto!important;align-self:stretch!important;justify-self:stretch!important;
+ padding:4px!important;overflow:hidden!important;transform:none!important;
+}
+#menu #menuSub.accessory-editor-open .accessory-preview-items .accessory-art,
+html.manual-screen-rotated #menu #menuSub.accessory-editor-open .accessory-preview-items .accessory-art{
+ display:block!important;width:88%!important;height:88%!important;max-width:100%!important;
+ max-height:100%!important;object-fit:contain!important;margin:auto!important;
+}
+#menu #menuSub.accessory-editor-open .menu-sub-footer,
+html.manual-screen-rotated #menu #menuSub.accessory-editor-open .menu-sub-footer{
+ flex:0 0 auto!important;flex-direction:row!important;align-items:center!important;
+}
+/* Multiplayer: retain the PC card and its 2-column statistics/actions. */
+#menu #menuSub.online-menu-open .menu-sub-panel,
+html.manual-screen-rotated #menu #menuSub.online-menu-open .menu-sub-panel{
+ width:900px!important;height:auto!important;padding:24px!important;
+ max-width:none!important;max-height:none!important;overflow:visible!important;
+}
+#menu #menuSub.online-menu-open .menu-sub-cards,
+html.manual-screen-rotated #menu #menuSub.online-menu-open .menu-sub-cards{
+ display:block!important;
+}
+#menu #menuSub.online-menu-open .online-panel-card,
+html.manual-screen-rotated #menu #menuSub.online-menu-open .online-panel-card{
+ width:100%!important;max-width:560px!important;min-width:0!important;
+ padding:25px!important;gap:17px!important;margin:0 auto!important;
+}
+#menu #menuSub.online-menu-open .online-fight-scene,
+html.manual-screen-rotated #menu #menuSub.online-menu-open .online-fight-scene{
+ width:100%!important;height:clamp(190px,30vh,270px)!important;min-height:170px!important;
+}
+#menu #menuSub.online-menu-open .online-panel-actions,
+html.manual-screen-rotated #menu #menuSub.online-menu-open .online-panel-actions{
+ display:flex!important;flex-direction:row!important;align-items:center!important;
+ justify-content:space-between!important;gap:12px!important;
+}
+#menu #menuSub.online-menu-open .online-join,
+html.manual-screen-rotated #menu #menuSub.online-menu-open .online-join{
+ width:auto!important;min-height:40px!important;
+}
+
 </style>
 </head>
 <body>
@@ -3663,32 +3845,41 @@ function fitMenuLayouts(){
  const rotated=isManualScreenRotated();
  const availableWidth=rotated?rawHeight:rawWidth;
  const availableHeight=rotated?rawWidth:rawHeight;
- const fitWholeMenu=(element,variable,margin=18,topAnchored=false)=>{
+ const fitWholeMenu=(element,variable,widthLimit,heightLimit,margin=18,topAnchored=false)=>{
   if(!element)return;
-  // Measure the authored, unscaled panel so responsive screens only change
-  // the outside scale, never the dimensions or arrangement of its contents.
+  // Reset to the authored desktop size before measuring. Only the outer panel
+  // receives a transform; inner columns, cards, controls and typography stay fixed.
   element.style.setProperty(variable,'1');
   const bounds=element.getBoundingClientRect();
-  // Fit the panel's authored layout box, not an inner scroll area's full content.
   const width=Math.max(1,Number(element.offsetWidth)||Number(bounds.width)||1);
   const height=Math.max(1,Number(element.offsetHeight)||Number(bounds.height)||1);
   const top=topAnchored?Math.max(0,Number(element.offsetTop)||0):margin;
-  const usableHeight=Math.max(1,availableHeight-top-margin);
-  const usableWidth=Math.max(1,availableWidth-margin*2);
-  const scale=Math.max(.05,Math.min(1,usableWidth/width,usableHeight/height));
-  element.style.setProperty(variable,String(scale));
+  const usableWidth=Math.max(1,widthLimit-margin*2);
+  const usableHeight=Math.max(1,heightLimit-top-margin);
+  const scale=Math.min(1,usableWidth/width,usableHeight/height);
+  element.style.setProperty(variable,String(Math.max(.05,scale)));
  };
  const menu=document.getElementById('menu');
  const main=menu&&menu.querySelector('.menu-art-stage>.menu-main');
- if(main&&getComputedStyle(menu).display!=='none')fitWholeMenu(main,'--main-menu-fit-scale',18,true);
+ if(main&&getComputedStyle(menu).display!=='none'){
+  fitWholeMenu(main,'--main-menu-fit-scale',availableWidth,availableHeight,18,true);
+ }
  const sub=document.getElementById('menuSub');
  if(sub&&!sub.hidden){
-  // Handle every menu-sub panel, including any future nested submenu panels.
-  sub.querySelectorAll('.menu-sub-panel').forEach(panel=>fitWholeMenu(panel,'--menu-sub-fit-scale',18));
+  // Use the submenu's own logical box. This remains correct when the page is
+  // manually rotated and when mobile browser chrome changes the visual viewport.
+  const subBounds=sub.getBoundingClientRect();
+  const subWidth=Math.max(1,Number(sub.clientWidth)||Number(subBounds.width)||availableWidth);
+  const subHeight=Math.max(1,Number(sub.clientHeight)||Number(subBounds.height)||availableHeight);
+  sub.querySelectorAll('.menu-sub-panel').forEach(panel=>{
+   fitWholeMenu(panel,'--menu-sub-fit-scale',subWidth,subHeight,14,false);
+  });
  }
  const pause=document.getElementById('pause');
  if(pause&&getComputedStyle(pause).display!=='none'){
-  pause.querySelectorAll('.pausebox').forEach(panel=>fitWholeMenu(panel,'--pause-menu-fit-scale',18));
+  pause.querySelectorAll('.pausebox').forEach(panel=>{
+   fitWholeMenu(panel,'--pause-menu-fit-scale',availableWidth,availableHeight,18,false);
+  });
  }
 }
 let menuFitFrame=0;
