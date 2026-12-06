@@ -12983,7 +12983,8 @@ function drawHakariRoughEnergyFlame(f,pose){
  const intensity=clamp(Math.max(windup*.34,punch*fade),0,1);
  if(intensity<=.015)return;
  const hand=pose.b,angle=Number.isFinite(motion.angle)?motion.angle:(Number(f.face)||0);
- const length=lerp(18,112,punch)*(.94+.06*Math.sin(game.time*28));
+ const extension=smoothstep01(clamp((progress-.18)/.52,0,1));
+ const length=lerp(18,112,extension)*(.94+.06*Math.sin(game.time*28));
  const flicker=Math.sin(game.time*25)*2.2;
  ctx.save();
  ctx.translate(hand.x,hand.y);ctx.rotate(angle);ctx.scale(-1,1);
