@@ -3689,6 +3689,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)clearHeldIn
 canvas.addEventListener('pointermove',e=>{const p=screenPointToGame(e.clientX,e.clientY);mouse.x=p.x;mouse.y=p.y});
 canvas.addEventListener('mousedown',e=>{if(e.button===0){const p=screenPointToGame(e.clientX,e.clientY);mouse.x=p.x;mouse.y=p.y;mouse.down=true;mouse.pending=true;mouse.buffer=.72}});addEventListener('mouseup',e=>{if(e.button===0)mouse.down=false});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
+const AWAKEN_METER_GAIN_SCALE=2/3;
 const CHARS={
  honored:{name:'THE HONORED ONE',desc:'Satoru Gojo. Use Blue, Red, and Purple to control space, then Flash Step behind your opponent. Awakening: Six Eyes.',color:'#318bff',hair:'#d8ecff',coat:'#123c79',accent:'#50baff',skin:'#f1c7a9',hp:150,
   moves:[['LAPSE BLUE','Create a small Blue sphere that pulls a foe in before a 360° spin slap'],['REVERSAL RED','A repulsive orb that explodes on impact'],['RAPID PUNCHES','A spinning kick into a long punch barrage'],['TWOFOLD COUNTER','Counter an incoming hit with a quick yellow cursed punch, then a stronger follow-up punch']],
@@ -6208,7 +6209,7 @@ function resolveDomainClash(winner,reason='TIME'){
    f.domainType='';f.domainTimer=0;f.domainTick=0;f.domainWindup=0;f.domainWindupStart=0;f.domainDuration=0;f.domainState='';f.domainFlashTimer=0;f.block=false;f.stun=Math.min(f.stun||0,.12);
   }else{if(!f.domainHitApplied)activateDomain(f,true);else{f.domainState='active';f.domainTimer=Math.max(2,f.domainDuration||f.domainTimer||0)}f.domainWindup=0;f.domainWindupStart=0;f.block=false;f.stun=Math.min(f.stun||0,.12)}
  }
- if(winner){const loser=contestants.find(x=>x!==winner);if(loser&&!loser.awakened)loser.meter=Math.max(loser.meter||0,75);
+ if(winner){const loser=contestants.find(x=>x!==winner);if(loser&&!loser.awakened)loser.meter=Math.max(loser.meter||0,75*AWAKEN_METER_GAIN_SCALE);
   burst(winner.x,winner.y,winner.team==='player'?'#77e7ff':'#ff8798',52,8);popText(winner.x,winner.y-82,'DOMAIN CLASH · WINNER','#fff0b8',19);showToast(onlineMode?(winner===player?'YOU WIN · DOMAIN CLASH':'OTHER PLAYER WINS · DOMAIN CLASH'):(winner.team==='player'?'YOU WIN':'CPU WINS')+' · DOMAIN CLASH',1500);game.shake=Math.max(game.shake,9);
  }else{for(const f of contestants){f.domainType='';f.domainTimer=0;f.domainTick=0;f.domainState='';f.domainDuration=0;f.domainFlashTimer=0;burst(f.x,f.y,'#e5e9f4',24,5)}showToast(reason==='TIME'?'DOMAIN CLASH · BOTH DOMAINS BREAK':'DOMAIN CLASH · DRAW',1500);game.shake=Math.max(game.shake,7)}
  if(winner&&winner.domainTimer>0)captureDomainOccupants(winner);updateDomainClashHud();updateHud(true);
@@ -6831,7 +6832,7 @@ function damage(target,amount,source,opts={}){
   // builds meter, and completely suppresses hit-stun and knockback on a successful guard.
   const chip=Math.max(0,opts.blockedDamage??amount*.12);
   if(!(jackpotProtected&&target.jackpot)){const hpBefore=target.hp,hpAfter=Math.max(0,target.hp-chip);target.hp=opts.nonlethalBlock?Math.max(1,hpAfter):hpAfter;if(target.hp<hpBefore)target.hpRegenWait=4.5;}
-  if(!target.awakened)target.meter=clamp(target.meter+amount*.12,0,100);
+  if(!target.awakened)target.meter=clamp(target.meter+amount*.12*AWAKEN_METER_GAIN_SCALE,0,100);
   target.blockImpact=.16;target.flash=.08;
   burst(target.x+Math.cos(target.face)*20,target.y-12+Math.sin(target.face)*20,'#d8eeff',9,3);
   popText(target.x,target.y-39,'GUARD','#d7edff',12);
@@ -6848,8 +6849,8 @@ function damage(target,amount,source,opts={}){
  if(!(jackpotProtected&&target.jackpot)){const hpBefore=target.hp;target.hp=Math.max(0,target.hp-amount);if(target.hp<hpBefore)target.hpRegenWait=4.5;}
  if(!opts.suppressComboTracking)registerPlayerHit(target,source,amount);
  target.stun=sukunaFireArmor?0:Math.max(target.stun,opts.stun??.35);target.invuln=opts.invuln??.12;const suppressHitFeedback=opts.suppressHitFeedback===true,blueMaxFlashProtected=isGojoBlueMaxVisualSuppressed(target);target.flash=(opts.suppressHitFlash||suppressHitFeedback||blueMaxFlashProtected)?0:.16;if(!sukunaFireArmor){target.vx+=opts.kx??0;target.vy+=opts.ky??0}
- if(!target.awakened)target.meter=clamp(target.meter+amount*.42,0,100);
- if(source&&!source.awakened)source.meter=clamp(source.meter+amount*.58,0,100);
+ if(!target.awakened)target.meter=clamp(target.meter+amount*.42*AWAKEN_METER_GAIN_SCALE,0,100);
+ if(source&&!source.awakened)source.meter=clamp(source.meter+amount*.58*AWAKEN_METER_GAIN_SCALE,0,100);
  if(!suppressHitFeedback){
   if(!opts.suppressHitParticles)burst(target.x,target.y,opts.color||'#fff',opts.grabHit?2:opts.big?22:10,opts.grabHit?2.2:opts.big?6:3);
   popText(target.x,target.y-38,jackpotProtected&&target.jackpot?'RCT':`-${Math.round(amount)}`,opts.color||'#fff',opts.big?22:15);
@@ -7247,7 +7248,7 @@ function registerGambleVisual(f){
   }else showToast('NO JACKPOT · TRY AGAIN',850);
  }
 }
-function endAwakening(f){const hadJackpot=f.jackpot;if(f.char==='yuta'){f.rikaSummoned=false;f.rikaMode=false;f.yutaDomainHits=0;f.yutaJacobReady=false}if(f.char==='ten'){f.tenBase=false;f.tenDogActive=false;f.tenDogCharges=0;f.tenMahoragaRitual=0;f.tenMahoragaActive=0;f.tenMahoragaAttackTimer=0;f.tenMahoragaTarget=null;f.tenGardenTimer=0;f.tenGardenDrain=0}f.awakened=false;f.awakeMode='';f.jackpot=false;f.awakeFuel=0;f.awakeFuelDrainRate=0;if(SUKUNA_PREVIEW_MODE&&f===player)f.meter=100;f.domainType='';f.domainTimer=0;f.domainWindup=0;f.domainWindupStart=0;f.domainState='';if(hadJackpot){f.meter=Math.min(100,40+f.consecutiveJackpots*25);f.consecutiveJackpots++;f.rhythmStacks=0}else if(f.char==='restless'){f.consecutiveJackpots=0;f.rhythmStacks=0}showToast(hadJackpot?'JACKPOT ENDED · METER REFUNDED':'AWAKENING ENDED',900)}
+function endAwakening(f){const hadJackpot=f.jackpot;if(f.char==='yuta'){f.rikaSummoned=false;f.rikaMode=false;f.yutaDomainHits=0;f.yutaJacobReady=false}if(f.char==='ten'){f.tenBase=false;f.tenDogActive=false;f.tenDogCharges=0;f.tenMahoragaRitual=0;f.tenMahoragaActive=0;f.tenMahoragaAttackTimer=0;f.tenMahoragaTarget=null;f.tenGardenTimer=0;f.tenGardenDrain=0}f.awakened=false;f.awakeMode='';f.jackpot=false;f.awakeFuel=0;f.awakeFuelDrainRate=0;if(SUKUNA_PREVIEW_MODE&&f===player)f.meter=100;f.domainType='';f.domainTimer=0;f.domainWindup=0;f.domainWindupStart=0;f.domainState='';if(hadJackpot){f.meter=Math.min(100,(40+f.consecutiveJackpots*25)*AWAKEN_METER_GAIN_SCALE);f.consecutiveJackpots++;f.rhythmStacks=0}else if(f.char==='restless'){f.consecutiveJackpots=0;f.rhythmStacks=0}showToast(hadJackpot?'JACKPOT ENDED · METER REFUNDED':'AWAKENING ENDED',900)}
 function dropCarriedTrashCan(f){if(!f||!f.carryingTrashCan)return;const prop=f.carryingTrashCan;f.carryingTrashCan=null;prop.carried=false;prop.x=clamp(f.x+Math.cos(f.face)*35,60,WORLD.w-60);prop.y=clamp(f.y+Math.sin(f.face)*35,60,WORLD.h-60);prop.flash=.3}
 function spawnBloodDeathFx(f){
  if(!f||f.isTrainingDummy||f.bloodDeathFxPlayed)return;
@@ -7716,7 +7717,7 @@ function useAttack(f,kind,networkReplay=false){
     if(dNow<range&&within){
      const theme=JJS_HEAD_PALETTE[f.char]||JJS_HEAD_PALETTE.yuta,color=theme.accent||'#ffaddb';
      damage(t,10,f,{stun:.82,invuln:.1,kx:Math.cos(angle)*2.55,ky:Math.sin(angle)*2.55,color,big:true,ignoreInvuln:true});
-     m1Feedback(f,t,angle,true,true);if(!f.awakened)f.meter=clamp(f.meter+4,0,100);popText(t.x,t.y-50,'HEAVY PUNCH',brightenM1TrailColor(color),13);
+     m1Feedback(f,t,angle,true,true);if(!f.awakened)f.meter=clamp(f.meter+4*AWAKEN_METER_GAIN_SCALE,0,100);popText(t.x,t.y-50,'HEAVY PUNCH',brightenM1TrailColor(color),13);
     }else{m1Feedback(f,t,angle,false,true);damageBuildingAlongRay(f,angle,range)}
    };
    if(baseFinisher)schedule(applyYutaFinisher,330);
@@ -7730,7 +7731,7 @@ function useAttack(f,kind,networkReplay=false){
       if(!fin)advanceM1Pair(f,t,angle);
       damage(t,dmg,f,{stun:fin?.5:.28,kx:Math.cos(angle)*(fin?8:0),ky:Math.sin(angle)*(fin?8:0),color:'#f1e8ef',ignoreInvuln:true});
       m1Feedback(f,t,angle,true,fin);burstLine(f,t,'#f0e8f0',4);
-      if(fin){t.jump=Math.max(t.jump,.18);t.jumpV=Math.max(t.jumpV,1.8);if(!f.awakened)f.meter=clamp(f.meter+4,0,100)}
+      if(fin){t.jump=Math.max(t.jump,.18);t.jumpV=Math.max(t.jumpV,1.8);if(!f.awakened)f.meter=clamp(f.meter+4*AWAKEN_METER_GAIN_SCALE,0,100)}
      }else{m1Feedback(f,t,angle,false,fin);damageBuildingAlongRay(f,angle,135)}
     };
     schedule(applyYutaStrike,Math.round(m1Duration*500));
@@ -7777,7 +7778,7 @@ if(f.attackCd>0)return;
     if(!fin)advanceM1Pair(f,t,angle);
     damage(t,dmg,f,{stun:fin?.72:.38,invuln:fin?.085:.055,kx:Math.cos(angle)*(fin?9.6:0),ky:Math.sin(angle)*(fin?9.6:0),color:fin?'#ffdfba':'#fff'});
     m1Feedback(f,t,angle,true,fin);
-    if(fin){t.jump=Math.max(t.jump,.16);t.jumpV=Math.max(t.jumpV,1.4);if(!f.awakened)f.meter=clamp(f.meter+5,0,100);popText(t.x,t.y-50,'FINISHER','#ffe0ad',12)}
+    if(fin){t.jump=Math.max(t.jump,.16);t.jumpV=Math.max(t.jumpV,1.4);if(!f.awakened)f.meter=clamp(f.meter+5*AWAKEN_METER_GAIN_SCALE,0,100);popText(t.x,t.y-50,'FINISHER','#ffe0ad',12)}
    }else{m1Feedback(f,t,angle,false,fin);damageBuildingAlongRay(f,angle,range)}
   },Math.round(m1Duration*500));
   return;
@@ -7844,7 +7845,7 @@ if(f.attackCd>0)return;
    f.blackFlashWindow=0;f.blackFlashChain=0;f.counterWindow=0;f.counterKind='';
    f.manjiCounterSerial=(f.manjiCounterSerial||0)+1;
    f.motion=null;f.attackAnim=0;f.attackType='';f.vx=0;f.vy=0;
-   f.meter=clamp(f.meter+10,0,100);f.specialCd=15;
+   f.meter=clamp(f.meter+10*AWAKEN_METER_GAIN_SCALE,0,100);f.specialCd=15;
    f.yujiCancelBurstFx={x:f.x,y:f.y-23,life:.24,max:.24};
    burst(f.x,f.y-23,'#ffffff',6,2.1);
    showToast('SKILL CANCEL · AWAKEN +10',650);return;
@@ -7887,7 +7888,7 @@ if(f.attackCd>0)return;
   }
   if(f.char==='todo'){
    if(dist(f,t)>520){f.specialCd=2;return}
-   const px=f.x,py=f.y,tx=t.x,ty=t.y;f.x=tx;f.y=ty;t.x=px;t.y=py;const face=Math.atan2(t.y-f.y,t.x-f.x);f.face=face;t.face=Math.atan2(f.y-t.y,f.x-t.x);setMotion(f,'todoBoogie',.48,face,t);setMotion(t,'todoBoogieVictim',.48,t.face,f);collideWorld(f);collideWorld(t);f.specialCd=6;if(!f.awakened)f.meter=clamp(f.meter+5,0,100);burst(px,py,'#6edbff',20,5);burst(tx,ty,'#f6dd8e',20,5);game.shake=6;return;
+   const px=f.x,py=f.y,tx=t.x,ty=t.y;f.x=tx;f.y=ty;t.x=px;t.y=py;const face=Math.atan2(t.y-f.y,t.x-f.x);f.face=face;t.face=Math.atan2(f.y-t.y,f.x-t.x);setMotion(f,'todoBoogie',.48,face,t);setMotion(t,'todoBoogieVictim',.48,t.face,f);collideWorld(f);collideWorld(t);f.specialCd=6;if(!f.awakened)f.meter=clamp(f.meter+5*AWAKEN_METER_GAIN_SCALE,0,100);burst(px,py,'#6edbff',20,5);burst(tx,ty,'#f6dd8e',20,5);game.shake=6;return;
   }
   if(f.char==='choso'){
    if(f.bloodBomb){const bomb=f.bloodBomb;setMotion(f,'chosoDetonate',.42,aimedAngle(f),t);if(onlineMode&&onlineRoom&&f===player&&bomb.serverOwnedVisual)try{onlineRoom.send('combat:projectile-detonate',{id:bomb.networkId})}catch(error){}bomb.detonate=true;f.bloodBomb=null;f.specialCd=5;return}
@@ -9408,7 +9409,7 @@ function updateDestructibles(dt){
    if(f.dead||dist({x:o.x+o.w/2,y:o.y+o.h/2},f)>45)continue;
    if(f.attackAnim>0&&f.attackType==='punch'){
     o.hp-=.045*dt*60;
-    if(o.hp<=0){o.alive=false;o.respawnTimer=15;addDebris(o.x+o.w/2,o.y+o.h/2,o.color,22);burst(o.x+o.w/2,o.y+o.h/2,'#f9e6c7',15,4);if(!f.awakened)f.meter=clamp(f.meter+5,0,100)}
+    if(o.hp<=0){o.alive=false;o.respawnTimer=15;addDebris(o.x+o.w/2,o.y+o.h/2,o.color,22);burst(o.x+o.w/2,o.y+o.h/2,'#f9e6c7',15,4);if(!f.awakened)f.meter=clamp(f.meter+5*AWAKEN_METER_GAIN_SCALE,0,100)}
    }
   }
  }
