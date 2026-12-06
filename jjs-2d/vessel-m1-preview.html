@@ -329,15 +329,14 @@ body.mobile-controls-enabled.game-active .ult-track{
   body.mobile-controls-enabled.game-active .ult-track{height:9px}
 }
 
-/* Compact domain-clash score bars: half the health-bar width, shown directly above HP. */
+/* Domain-clash score bars reuse the overhead HP-bar shape at half its 86px width. */
 .domain-clash-mini-track{
- display:none;width:50%;height:5px;margin:0 0 5px;
- overflow:hidden;border:1px solid rgba(255,255,255,.26);border-radius:3px;
- background:rgba(0,0,0,.68);transform:skewX(-8deg);
+ display:none;width:43px;height:7px;box-sizing:border-box;margin:0 0 4px;
+ overflow:hidden;background:#111820cc;transform:none;border:0;border-radius:0;
 }
-.domain-clash-mini-fill{height:100%;width:0%;transition:width .12s linear}
-#pDomainClashFill{background:linear-gradient(90deg,#55d9ff,#e9fbff);box-shadow:0 0 8px #67dcff}
-#eDomainClashFill{background:linear-gradient(90deg,#ff6479,#ffd0a8);box-shadow:0 0 8px #ff6479}
+.domain-clash-mini-fill{height:5px;margin:1px 0 1px 1px;width:0%;transition:width .12s linear}
+#pDomainClashFill{background:#0000ff;box-shadow:none}
+#eDomainClashFill{background:#ff0000;box-shadow:none}
 .fighter-card.enemy .domain-clash-mini-track{margin-left:auto}
 body.domain-clash-active .domain-clash-mini-track{display:block}
 body.domain-clash-active .toprow{display:flex!important;visibility:visible!important}
@@ -6258,7 +6257,7 @@ function useDomainClashM1(f){
    burst(t.x,t.y,color,7,3);m1Feedback(f,t,angle,true,false);
   }else{
    damage(t,3.2,f,{stun:0,invuln:0,kx:0,ky:0,color,unblockable:true,ignoreInvuln:true,damageType:'domain-clash-m1'});m1Feedback(f,t,angle,true,false);
-   if(!game.domainClash)return;game.domainClash.scores[f.team]=clamp((game.domainClash.scores[f.team]||0)+6.25,0,100);burst(t.x,t.y,color,7,3);popText(t.x,t.y-48,'+6.25%','#fff2be',10);game.hitStop=Math.max(game.hitStop,.012);updateDomainClashHud();
+   if(!game.domainClash)return;game.domainClash.scores[f.team]=clamp((game.domainClash.scores[f.team]||0)+6.25,0,100);burst(t.x,t.y,color,7,3);game.hitStop=Math.max(game.hitStop,.012);updateDomainClashHud();
    if(game.domainClash.scores[f.team]>=100)resolveDomainClash(f);
   }
  }else m1Feedback(f,t,angle,false,false);
