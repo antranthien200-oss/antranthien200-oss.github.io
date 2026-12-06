@@ -9636,7 +9636,7 @@ function drawMap(){if(isFullScreenDomainActive())return;
  // Building shells are live-rendered after the cached ground, so their damage updates without rebuilding the map cache.
  // Canva slide 2 tree: overlapping rectangular canopy slabs, angled branches,
  // a straight brown trunk, and a flat ground shadow. Geometry follows the reference.
- const drawCanvaTree=(tx,ty,scale=1.5,baseOffset=18)=>{
+ const drawCanvaTree=(tx,ty,scale=1.2,baseOffset=18)=>{
   const k=56/488,originX=910.77,originY=692.6663;
   const slab=(left,top,width,height,color,rotation=0)=>{
    const x=(left-originX)*k,y=(top-originY)*k,w=width*k,h=height*k;
@@ -9672,7 +9672,7 @@ function drawMap(){if(isFullScreenDomainActive())return;
   [1061,150],[1061,360],[1061,1010],[1061,1230],[1061,1450],
   [1439,150],[1439,360],[1439,1010],[1439,1230],[1439,1450]
  ];
- for(const [tx,ty] of trees)drawCanvaTree(tx,ty,1.5,18);
+ for(const [tx,ty] of trees)drawCanvaTree(tx,ty,1.2,18);
  // Benches placed in pedestrian gaps.
  for(const [bx,by] of [[500,602],[1900,602],[500,929],[1900,929]]){ctx.fillStyle='#232d34';ctx.fillRect(bx-25,by-6,50,10);ctx.fillStyle='#b38a61';ctx.fillRect(bx-23,by-5,46,5);ctx.fillStyle='#344047';ctx.fillRect(bx-19,by+4,4,10);ctx.fillRect(bx+15,by+4,4,10)}
  // Street lamps along curb corners.
@@ -9724,8 +9724,8 @@ function drawMap(){if(isFullScreenDomainActive())return;
   ctx.fillStyle='#3d6f77';ctx.fillRect(2440,1173,5,5);ctx.fillRect(2502,1237,5,5);ctx.fillRect(2440,1237,5,5);ctx.fillRect(2502,1173,5,5);
   // Low square planting beds and chunky ornamental trees, matching the existing town trees.
   const parkTrees=[[2305,1060],[2645,1060],[2305,1350],[2645,1350],[2360,1280],[2590,1110]];
-  // Park trees use the same Canva artwork, scaled to about 1.5x their former larger planting-bed trees.
-  for(const [tx,ty] of parkTrees)drawCanvaTree(tx,ty,1.65,20.9);
+  // Park trees use the same Canva artwork, reduced proportionally with the sidewalk trees.
+  for(const [tx,ty] of parkTrees)drawCanvaTree(tx,ty,1.32,20.9);
   // Neatly clipped rectangular flower beds with small pixel flowers.
   const flowerBeds=[[2350,1042,56,20],[2576,1042,56,20],[2350,1374,56,18],[2576,1374,56,18],[2280,1260,18,54],[2652,1118,18,54]];
   for(const [fx,fy,fw,fh] of flowerBeds){
