@@ -12889,7 +12889,7 @@ function drawHakariRoughEnergyFlame(f,pose){
  const length=lerp(18,82,punch)*(.94+.06*Math.sin(game.time*28));
  const flicker=Math.sin(game.time*25)*2.2;
  ctx.save();
- ctx.translate(hand.x,hand.y);ctx.rotate(angle);
+ ctx.translate(hand.x,hand.y);ctx.rotate(angle);ctx.scale(-1,1);
  ctx.globalCompositeOperation='lighter';
  const aura=ctx.createRadialGradient(0,0,2,0,0,30);
  aura.addColorStop(0,'rgba(160,255,130,.72)');
