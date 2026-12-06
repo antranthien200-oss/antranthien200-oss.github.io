@@ -1236,9 +1236,9 @@ killPlayer(p,killer=null){
   if(target.grabTick===0&&target.grabRemaining>0){target.grabTick=target.grabTickInterval||.2;if(!this.consumeJackpotFuel(target,target.grabTickDamage)){const hpBefore=target.hp;target.hp=Math.max(0,target.hp-target.grabTickDamage);if(target.hp<hpBefore)target.hpRegenWait=4.5}target.meter=clamp(target.meter+target.grabTickDamage*.25*AWAKEN_METER_GAIN_SCALE,0,100);owner.meter=clamp(owner.meter+target.grabTickDamage*.35*AWAKEN_METER_GAIN_SCALE,0,100)}
   if(target.hp<=0){this.killPlayer(target,owner);continue}
   if(target.grabRemaining<=0){
-   const finishedKind=target.grabKind,finish=finishedKind==="sukunaCleave"?Math.max(10,target.hp*.4):target.grabFinishDamage,push=target.grabKnockback;target.grabbedBy="";target.grabKind="";owner.activeGrabTarget="";owner.grabKind="";
+   const finishedKind=target.grabKind,finish=finishedKind==="sukunaCleave"?Math.max(10,target.hp*.4):target.grabFinishDamage,push=target.grabKnockback,feverExplosionX=target.x,feverExplosionY=target.y,ownerId=target.grabbedBy;target.grabbedBy="";target.grabKind="";owner.activeGrabTarget="";owner.grabKind="";
    if(finishedKind==="hakariFeverGrab"){
-    owner.motionName="hakariFeverGrabEnd";owner.motionProgress=0;owner.motionDuration=.34;owner.motionStartedAt=now;
+    owner.motionName="hakariFeverGrabEnd";owner.motionProgress=0;owner.motionDuration=.42;owner.motionStartedAt=now;
     owner.attackAnim=owner.motionDuration;owner.attackType="skill";
    }else if(finishedKind==="yujiDrag"||finishedKind==="gojoBlueRapid"){
     owner.motionName=finishedKind==="yujiDrag"?"yujiCursedDragEnd":"gojoBlueRapidEnd";
@@ -1248,7 +1248,7 @@ killPlayer(p,killer=null){
    const hpBefore=target.hp;target.hp=Math.max(0,target.hp-finish);if(target.hp<hpBefore)target.hpRegenWait=4.5;target.stun=Math.max(target.stun,finishedKind==="sukunaHeadCarry"?1.05:.82);target.invuln=Math.max(target.invuln,.16);
    if(finishedKind==="sukunaHeadCarry"){target.motionName="captured_sukunaHeadCarryImpact";target.motionProgress=0;target.motionDuration=.42;target.motionStartedAt=now;target.jump=.5;}
    target.x=clamp(target.x+fx*push,45,WORLD_WIDTH-45);target.y=clamp(target.y+fy*push,45,WORLD_HEIGHT-45);
-   if(finishedKind==="hakariFeverGrab"){target.vx=clamp(fx*22,-60,60);target.vy=clamp(fy*22,-60,60);target.jump=.48;target.jumpV=4.2}
+   if(finishedKind==="hakariFeverGrab"){target.vx=clamp(fx*34,-60,60);target.vy=clamp(fy*34,-60,60);target.jump=.68;target.jumpV=5.8;this.broadcast("combat:hakari-fever-explosion",{ownerId,targetId,x:feverExplosionX,y:feverExplosionY,angle,serverTime:now})}
    if(finishedKind==="sukunaHeadCarry"){target.motionName="captured_sukunaHeadCarryImpact";target.motionProgress=0;target.motionDuration=.42;target.motionStartedAt=now}
    else if(finishedKind==="yujiDrag"||finishedKind==="gojoBlueRapid"){target.motionName="";target.motionProgress=0;target.motionDuration=1;target.motionStartedAt=now;target.attackType=""}
    else{target.motionName="grabRelease";target.motionProgress=1}target.attackAnim=0;target.grabDuration=0;target.grabTick=0;target.grabTickInterval=0;target.grabTickDamage=0;target.grabFinishDamage=0;target.grabKnockback=0;
