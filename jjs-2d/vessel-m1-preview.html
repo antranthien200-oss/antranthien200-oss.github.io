@@ -13000,16 +13000,17 @@ function warmGojoVoidArenaDuringCutin(f,p){
 
 function drawDomainHandsignCutin(f,p,accent,stackPosition=null){
  const stackMode=stackPosition===0||stackPosition===1;
- const t=clamp(p,0,1),cx=W*.5,cy=stackMode?H*(stackPosition===0?.25:.75):H*.465;
+ const cutinAngle=-6.7*Math.PI/180;
+ const t=clamp(p,0,1),cx=W*.5;
+ // The two reduced banners share the exact same long edge, with no overlap.
+ const stackEdgeOffset=(H*.5)*Math.cos(cutinAngle)*.5;
+ const cy=stackMode?H*.5+(stackPosition===0?-stackEdgeOffset:stackEdgeOffset):H*.465;
  // Heavy Gojo arena preparation is completed during the loader/menu, not during this reveal.
  const theme=getFighterTheme(f),compact=!stackMode&&W/H<1.15,wide=!stackMode&&W/H>2;
  const enter=clamp(t/.18,0,1),enterEase=enter*enter*(3-2*enter);
  const exit=clamp((t-.82)/.18,0,1),fold=exit*exit*(3-2*exit);
- const cutinAngle=-6.7*Math.PI/180;
- // Keep each original popup banner at its normal full-screen height.
- // Centering the two at 25% and 75% makes their parallel edges meet;
- // the small extra height gives a few pixels of overlap against render seams.
- const panelH=stackMode?H*.5+8:(compact?H*.68:wide?H*.32:H*.50);
+ // Keep the original banner dimensions; the clash caller uniformly scales each popup 1.5× smaller.
+ const panelH=compact?H*.68:wide?H*.32:H*.50;
  const nominalPanelW=compact?W*4.00:wide?W*4.32:W*4.00;
  const verticalRoom=H*.92;
  const maxPanelW=(verticalRoom-panelH*Math.cos(cutinAngle))/Math.max(.01,Math.abs(Math.sin(cutinAngle)));
@@ -13142,8 +13143,14 @@ function drawDomainClashCutin(q){
   ctx=layerCtx;
   try{
    const theme=getFighterTheme(fighter);
-   // Full-size original popup, repositioned into the upper or lower half.
+   // Scale each complete original popup down by exactly 1.5×.
+   // Its long banner edge is aligned with the other popup's matching edge.
+   layerCtx.save();
+   layerCtx.translate(W*.5,H*.5);
+   layerCtx.scale(1/1.5,1/1.5);
+   layerCtx.translate(-W*.5,-H*.5);
    drawDomainHandsignCutin(fighter,progress,theme.accent||'#69eaff',index);
+   layerCtx.restore();
   }finally{
    ctx=screenCtx;
   }
