@@ -5442,8 +5442,10 @@ function applyOnlineRoomState(state){
   const opponents=entries.filter(([id,net])=>id!==onlineSessionId&&String(net.domainClashId||'')===localClashId).map(([id])=>onlineRemotePlayers.get(id)).filter(Boolean).slice(0,1);
   if(opponents.length){
    if(!game.domainClash||game.domainClash.id!==localClashId){
-    game.domainClash={id:localClashId,members:[player,...opponents],time:15,maxTime:15,scores:{player:0,enemy:0},startedAt:game.time,serverAuthoritative:true};
-    updateDomainClashHud();showToast('DOMAIN CLASH · LAND HITS TO WIN',1300);
+    const members=[player,...opponents],cutin=createDomainClashCutin(members);
+    game.domainClash={id:localClashId,members,time:15,maxTime:15,scores:{player:0,enemy:0},startedAt:game.time,serverAuthoritative:true,cutin,introPlaying:true};
+    for(const fighter of members){fighter.domainWindup=0;fighter.domainTimer=0;fighter.domainState='clashing';fighter.vx=0;fighter.vy=0}
+    updateDomainClashHud();
    }else game.domainClash.members=[player,...opponents];
   }
  }
@@ -5795,7 +5797,15 @@ function bindOnlineRoom(client,room){if(SUKUNA_PREVIEW_MODE)return;
   room.onMessage('domain:clash:start',data=>{
   if(!data||!Array.isArray(data.participants)||data.participants.length!==2||new Set(data.participants).size!==2||!data.participants.includes(onlineSessionId))return;
   const opponents=data.participants.filter(id=>id!==onlineSessionId).map(id=>onlineRemotePlayers.get(id)).filter(Boolean).slice(0,1);
-  if(opponents.length&&player){game.domainClash={id:String(data.id),members:[player,...opponents],time:Number(data.time)||15,maxTime:15,scores:{player:0,enemy:0},startedAt:game.time,serverAuthoritative:true};updateDomainClashHud();showToast('DOMAIN CLASH · LAND HITS TO WIN',1300)}
+  if(opponents.length&&player){
+   const opponentId=data.participants.find(id=>id!==onlineSessionId);
+   const states=Array.isArray(data.cutinStates)?data.cutinStates:[];
+   const overrides=[onlineSessionId,opponentId].map(id=>states.find(state=>state&&state.sessionId===id)||null);
+   const members=[player,...opponents],cutin=createDomainClashCutin(members,overrides,Number(data.serverTime)||0);
+   game.domainClash={id:String(data.id),members,time:Number(data.time)||15,maxTime:15,scores:{player:0,enemy:0},startedAt:game.time,serverAuthoritative:true,cutin,introPlaying:true};
+   for(const fighter of members){fighter.domainWindup=0;fighter.domainTimer=0;fighter.domainState='clashing';fighter.vx=0;fighter.vy=0}
+   updateDomainClashHud();
+  }
  });
  room.onMessage('domain:clash:score',data=>{
   const q=game.domainClash;if(!q||!q.serverAuthoritative||q.id!==String(data.id))return;
