@@ -6143,8 +6143,8 @@ const CLASHABLE_DOMAINS=['void','shrine','soul','hakari','yuta','trash'];
 function canDomainClash(a,b){
  if(!a||!b||a.dead||b.dead||!CLASHABLE_DOMAINS.includes(a.domainType)||!CLASHABLE_DOMAINS.includes(b.domainType))return false;
  const at=Number.isFinite(a.domainCastStartedAt)?a.domainCastStartedAt:(a.domainOpenedAt||game.time),bt=Number.isFinite(b.domainCastStartedAt)?b.domainCastStartedAt:(b.domainOpenedAt||game.time);
- const bothDomainsOpen=a.domainTimer>0&&b.domainTimer>0;
- const timed=bothDomainsOpen||Math.abs(at-bt)<=2.7||Math.abs(game.time-(a.domainOpenedAt||0))<=2.4||Math.abs(game.time-(b.domainOpenedAt||0))<=2.4;
+ const domainAlreadyActive=a.domainTimer>0||b.domainTimer>0;
+ const timed=domainAlreadyActive||Math.abs(at-bt)<=2.7||Math.abs(game.time-(a.domainOpenedAt||0))<=2.4||Math.abs(game.time-(b.domainOpenedAt||0))<=2.4;
  return timed;
 }
 function updateDomainClashHud(){
