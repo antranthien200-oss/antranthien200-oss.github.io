@@ -13043,7 +13043,7 @@ function getDomainPopupArtwork(f,stripHeight){
    artCtx.setLineDash([]);artCtx.shadowBlur=0;
    artCtx.clearRect(0,0,artW,artH);
    artCtx.fillStyle='#090d16';artCtx.fillRect(0,0,artW,artH);
-   const cx=artW*.5,cy=artH*.5,r=Math.max(artH*.92,artW*.29);
+   const cx=artW*.5,cy=artH*.5,r=Math.max(artH*.92,artW*.45);
    if(type==='void')drawVoidDomainInterior(cx,cy,r);
    else if(type==='shrine'){drawShrineDomainInterior(cx,cy,r);drawSukunaPagoda(artW,artH,3.075,1.95,true);}
    else if(type==='soul')drawSoulDomainInterior(cx,cy,r);
@@ -13156,19 +13156,13 @@ function drawDomainHandsignCutin(f,p,accent,stackPosition=null){
  ctx.textBaseline='middle';ctx.fillStyle='#172025';ctx.textAlign='center';
  const titleSize=clamp(W*.024*1.25,27.5,38.75);
  ctx.font='1000 '+titleSize+'px system-ui';
- // Each title is centered directly on a long border, half outside and half inside.
- // White outlines keep the lettering distinct across both the pale panel and dark backdrop.
+ // Keep the complete heading on the upper edge, above the domain artwork.
+ // Its white outline and dark shadow preserve contrast across every domain theme.
  ctx.lineJoin='round';ctx.lineWidth=3;ctx.strokeStyle='#ffffff';
- ctx.shadowColor='#172025';ctx.shadowBlur=isMobileDevice?0:(3);ctx.shadowOffsetY=1;
- ctx.strokeText('DOMAIN',-W*.34,top);
- ctx.shadowBlur=isMobileDevice?0:(0);ctx.shadowOffsetY=0;
- ctx.fillText('DOMAIN',-W*.34,top);
- ctx.font='1000 '+clamp(titleSize*.9,25,35)+'px system-ui';
- ctx.lineJoin='round';ctx.lineWidth=3;ctx.strokeStyle='#ffffff';
- ctx.shadowColor='#172025';ctx.shadowBlur=isMobileDevice?0:(3);ctx.shadowOffsetY=1;
- ctx.strokeText('EXPANSION',W*.34,top+panelH);
- ctx.shadowBlur=isMobileDevice?0:(0);ctx.shadowOffsetY=0;
- ctx.fillText('EXPANSION',W*.34,top+panelH);
+ ctx.shadowColor='#172025';ctx.shadowBlur=isMobileDevice?0:3;ctx.shadowOffsetY=1;
+ ctx.strokeText('DOMAIN EXPANSION',0,top);
+ ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+ ctx.fillText('DOMAIN EXPANSION',0,top);
  ctx.restore();
  ctx.restore();
 }
