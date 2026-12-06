@@ -13219,10 +13219,7 @@ function drawDomainClashCutin(q){
  if(!cutin.popupLayers)cutin.popupLayers=[null,null];
  const renderRegularPopup=(fighter,progress,index)=>{
   let layer=cutin.popupLayers[index];
-  if(!layer){
-   layer=document.createElement('canvas');
-   cutin.popupLayers[index]=layer;
-  }
+  if(!layer){layer=document.createElement('canvas');cutin.popupLayers[index]=layer}
   if(layer.width!==layerWidth||layer.height!==layerHeight){
    layer.width=layerWidth;layer.height=layerHeight;
   }
@@ -13233,8 +13230,7 @@ function drawDomainClashCutin(q){
   ctx=layerCtx;H=halfH;
   try{
    const theme=getFighterTheme(fighter);
-   // This is the exact same popup used for a normal single-domain activation.
-   // Only its drawing viewport is half-height so two complete popups can stack.
+   // Reuse the ordinary single-domain popup without changing its animation progress.
    drawDomainHandsignCutin(fighter,progress,theme.accent||'#69eaff',true);
   }finally{
    ctx=screenCtx;H=screenHeight;
@@ -13243,25 +13239,11 @@ function drawDomainClashCutin(q){
  };
  const upper=renderRegularPopup(a,progressA,0);
  const lower=renderRegularPopup(b,progressB,1);
- const seamOffset=H*.075,seamLeft=halfH+seamOffset*.5,seamRight=halfH-seamOffset*.5;
  ctx.save();
- ctx.fillStyle='#050811';ctx.fillRect(0,0,W,H);
- // The two original popups are clipped into separate diagonal halves.
- // Their artwork, character pose, border and DOMAIN / EXPANSION typography
- // come directly from drawDomainHandsignCutin; no clash-specific redraw.
- ctx.save();
- ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(W,0);ctx.lineTo(W,seamRight);ctx.lineTo(0,seamLeft);ctx.closePath();ctx.clip();
+ // Stack the two full normal popups flush against one another: the first fills
+ // the top half, the second begins exactly where the first ends.
  ctx.drawImage(upper,0,0,W,halfH);
- ctx.restore();
- ctx.save();
- ctx.beginPath();ctx.moveTo(0,seamLeft);ctx.lineTo(W,seamRight);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.clip();
  ctx.drawImage(lower,0,halfH,W,halfH);
- ctx.restore();
- // A single shared white separator keeps the two popups distinct.
- ctx.strokeStyle='rgba(0,0,0,.9)';ctx.lineWidth=Math.max(7,H*.016);ctx.lineCap='square';
- ctx.beginPath();ctx.moveTo(0,seamLeft+2);ctx.lineTo(W,seamRight+2);ctx.stroke();
- ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(3,H*.008);
- ctx.beginPath();ctx.moveTo(0,seamLeft);ctx.lineTo(W,seamRight);ctx.stroke();
  ctx.restore();
 }
 
