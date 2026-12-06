@@ -15213,7 +15213,7 @@ function drawGojoVoidInformationEffect(){
    const startY=headY-59+row*10+Math.cos(i*1.7+seed)*2.6;
    // Each stream enters at a separate point along the top of the head.
    const endX=headX+(((i*7)%9)-4)*2.9;
-   const endY=headY-13.2+((i%3)-1)*1.6;
+   const endY=headY-15.1+((i%3)-1)*1.2;
    const phase=(game.time*.34+i/count+seed*.0013)%1;
    const controlX=(startX+endX)*.5+Math.sin(i*1.43+seed)*4.2;
    const controlY=(startY+endY)*.5-3.5-Math.cos(i*1.9+seed)*2.3;
@@ -15269,6 +15269,7 @@ function draw(){
  // The awakened Vessel's smooth smoke aura stays behind the fighter and all combat effects.
  if(player)drawVesselAwakeningSmoke(player);if(enemy)drawVesselAwakeningSmoke(enemy);if(onlineMode){for(const remote of mobileRemoteRender.detailed)drawVesselAwakeningSmoke(remote);}
  ctx.save();try{drawEffects()}finally{ctx.restore()}drawYujiCrushEffects();drawSukunaHeadCarryEffects();drawTrashManEffects();drawTrashManDomainCan();
+ drawGojoVoidInformationEffect();
  if(player)drawFighter(player);if(enemy)drawFighter(enemy);if(onlineMode){for(const remote of mobileRemoteRender.detailed)drawFighter(remote);for(const remote of mobileRemoteRender.simple)drawMobileRemoteFighter(remote);for(const remote of mobileRemoteRender.detailed)drawOnlineNameplate(remote)}
  drawYujiSkillCancelBurst();drawYujiSkillImpactEffects();
  // Foreground combat pass keeps skill effects and Gojo's hand trails visible over opponents.
@@ -15277,8 +15278,6 @@ function draw(){
  if(player)drawFighterHandsForeground(player);if(enemy)drawFighterHandsForeground(enemy);if(onlineMode){for(const remote of mobileRemoteRender.detailed)drawFighterHandsForeground(remote)}
  drawPurpleMaxClashWorldOrb();
 
- drawGojoVoidInformationEffect();
- 
  ctx.restore();
  positionVesselAwakeningDialogue();
  positionGojoAwakeningDialogue();
