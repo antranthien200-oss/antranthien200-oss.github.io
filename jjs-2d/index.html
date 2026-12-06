@@ -8380,7 +8380,7 @@ function ai(dt){if(trainingDummy)trainingDummy.aiDisabled=true;if(enemy.dead){en
  // Let committed attacks and skills finish on their authored path. Do not steer or
  // rotate the fighter during a motion: that would distort its hand pose and cast angle.
  if(enemy.motion)return;
- let dx=player.x-enemy.x,dy=player.y-enemy.y,d=Math.hypot(dx,dy)||1;let nx=dx/d,ny=dy/d;enemy.face=Math.atan2(dy,dx);if(enemy.stun>0)return;if(game.domainClash){enemy.block=false;if(d>112){enemy.vx+=nx*.85;enemy.vy+=ny*.85}if(d<140&&enemy.attackCd<=0)useAttack(enemy,'m1');else if(d>145&&enemy.dashCd<=0&&Math.random()<.22)useAttack(enemy,'dash');return}
+ let dx=player.x-enemy.x,dy=player.y-enemy.y,d=Math.hypot(dx,dy)||1;let nx=dx/d,ny=dy/d;enemy.face=Math.atan2(dy,dx);if(enemy.stun>0)return;if(game.domainClash&&game.domainClash.introPlaying){enemy.vx=0;enemy.vy=0;enemy.block=false;return}if(game.domainClash){enemy.block=false;if(d>112){enemy.vx+=nx*.85;enemy.vy+=ny*.85}if(d<140&&enemy.attackCd<=0)useAttack(enemy,'m1');else if(d>145&&enemy.dashCd<=0&&Math.random()<.22)useAttack(enemy,'dash');return}
  // Steer continuously so the opponent can walk and chase between attack decisions.
  // Keep the same approach/retreat distances while matching the player's frame-scaled acceleration.
  if(d>90){enemy.vx+=nx*.8*dt*60;enemy.vy+=ny*.8*dt*60}else if(d<65){enemy.vx-=nx*.35*dt*60;enemy.vy-=ny*.35*dt*60}
