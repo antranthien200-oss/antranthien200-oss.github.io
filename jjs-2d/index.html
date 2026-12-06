@@ -6346,7 +6346,7 @@ function releaseDomainOccupants(owner){
  function startDomain(f,type,duration,windup=1.25,tick=.2,radius=545,power=1){
  if(!f||f.dead||f.domainWindup>0||f.domainTimer>0||game.domainClash)return false;
  // Shorten only the cast / popup windup; the active domain duration stays unchanged.
- windup=Math.max(.2,(Number(windup)||1.25)-.2);
+ windup=Math.max(.2,(Number(windup)||1.25)-.1);
  if(f.jump>.12){showToast('DOMAIN · LAND FIRST',700);return false}
  const other=f===player?enemy:player;let clashOpponent=null;
  if(other&&(other.domainTimer>0||other.domainWindup>0)){
@@ -7687,7 +7687,7 @@ function yutaUseSkill(f,idx,t,angle){
   if(idx===2){f.skillCd[2]=18;setMotion(f,'yutaEnergyRipple',.9,angle,t);burst(f.x,f.y,'#f0c9ee',30,7);for(const target of tenTargets(f)){const d=dist(f,target);if(d<245){const a=Math.atan2(target.y-f.y,target.x-f.x);damage(target,19,f,{stun:.48,kx:Math.cos(a)*13,ky:Math.sin(a)*13,color:'#f1c5ec',unblockable:true,big:true,ignoreInvuln:true})}}}
   if(idx===3){
    if(f.domainType==='yuta'&&f.domainTimer>0){if(!f.yutaJacobReady||f.yutaHeldKatana||!hit(1050,.58))return;f.skillCd[3]=120;setMotion(f,'yutaJacobLadder',1.7,angle,t);f.invuln=1.7;t.invuln=0;t.stun=Math.max(t.stun,1.35);t.vx=0;t.vy=0;t.yutaLadder={life:1.15,max:1.15,owner:f,angle};burstLine(f,t,'#fff4ff',18);burst(t.x,t.y,'#fff4ff',56,10);for(let i=0;i<22;i++)schedule(()=>{if(!t.dead)burst(t.x+rnd(-24,24),t.y-30+rnd(-24,24),'#fff8ff',3,2.5)},i*48);f.domainType='';f.domainTimer=0;f.domainDuration=0;f.domainState='';releaseDomainOccupants(f);f.yutaKatanas=[];f.yutaHeldKatana=null;f.yutaDomainHits=0;f.yutaJacobReady=false;return}
-   if(f.domainType==='yuta'&&f.domainTimer>0)return;if(f.skillCd[3]>0)return;f.yutaDomainHits=0;f.yutaJacobReady=false;f.yutaHeldKatana=null;f.yutaKatanas=[];f.yutaKatanaSpawnTimer=0;if(startDomain(f,'yuta',60,1.5,.2,620,1))f.skillCd[3]=120;
+   if(f.domainType==='yuta'&&f.domainTimer>0)return;if(f.skillCd[3]>0)return;f.yutaDomainHits=0;f.yutaJacobReady=false;f.yutaHeldKatana=null;f.yutaKatanas=[];f.yutaKatanaSpawnTimer=0;if(startDomain(f,'yuta',45,1.5,.2,620,1))f.skillCd[3]=120;
   }
   return true;
  }
@@ -7728,7 +7728,7 @@ function trashManUseSkill(f,idx,t,angle){
    f.trashStinkArea={x:px,y:py,life:5,tick:.1,radius:145,owner:f};burst(px,py,'#8eb96b',26,5);popText(px,py-58,'TOXIC STENCH','#b7e68b',15);return;
   }
   if(idx===2){f.skillCd[2]=30;f.trashBodyBarrageTimer=2.2;f.trashBodyBarrageTick=.04;f.trashBodyBarrageAngle=angle;setMotion(f,'trashManEruption',2.2,angle,t);f.invuln=.2;burst(f.x,f.y,'#9acb80',28,6);popText(f.x,f.y-62,'TRASH ERUPTION','#d8f2bb',16);return}
-  if(idx===3){if(f.domainType==='trash'&&f.domainTimer>0)return;if(startDomain(f,'trash',43,1.35,.25,430,1))f.skillCd[3]=120;return}
+  if(idx===3){if(f.domainType==='trash'&&f.domainTimer>0)return;if(startDomain(f,'trash',28,1.35,.25,430,1))f.skillCd[3]=120;return}
  }
 }
 function updateTrashManEffects(f,dt){
@@ -8140,7 +8140,7 @@ if(f.skillCd[idx]>0)return;const gojoBlueMaxComboAim=gojoBlueMaxMobileComboOrb?{
      showToast('HOLLOW PURPLE · FORMING',800);
      return;
     }
-   if(idx===3){if(startDomain(f,'void',29,1.25,.35,555,1))f.skillCd[idx]=120}
+   if(idx===3){if(startDomain(f,'void',14,1.25,.35,555,1))f.skillCd[idx]=120}
   }return;
  }
  if(f.char==='vessel'){
@@ -8216,7 +8216,7 @@ if(f.skillCd[idx]>0)return;const gojoBlueMaxComboAim=gojoBlueMaxMobileComboOrb?{
     rushEmberBurst(f.x,f.y-23,angle,isMobileDevice?7:13,5.6);
     showToast('RUSH · CATCH',750);return;
    }
-   if(idx===3){if(startDomain(f,'shrine',33,1.25,.165,590,1))f.skillCd[idx]=120}
+   if(idx===3){if(startDomain(f,'shrine',18,1.25,.165,590,1))f.skillCd[idx]=120}
   }return;
  }
  if(f.char==='ten'){
@@ -8267,7 +8267,7 @@ if(f.char==='perfection'){
   if(idx===0){f.skillCd[idx]=18;if(targetInAim(f,t,170*mode.range,.9,angle)&&beginGrab(f,t,'mahitoTransfigure',.72,angle,'#72c6b5',12*mode.damage)){}else{triggerRedStunMiss(f);popText(f.x,f.y-50,'IDLE TRANSFIGURATION · MISS','#9ee5d7',11)}}
   if(idx===1){const count=f.soulMode===1?8:f.soulMode===2?4:6;f.skillCd[idx]=17;setMotion(f,'mahitoDisfigure',1.5,angle,t);if(targetInAim(f,t,175*mode.range,.85,angle))for(let i=0;i<count;i++)schedule(()=>{if(!t.dead&&dist(f,t)<190*mode.range)damage(t,2.5*mode.damage,f,{stun:.12,color:'#81cbbb',ignoreInvuln:true})},130+i*(f.soulMode===1?135:f.soulMode===2?250:180))}
   if(idx===2){f.skillCd[idx]=20;setMotion(f,'mahitoSpikes',1.2,angle,t);const px=f.x+Math.cos(angle)*115,py=f.y+Math.sin(angle)*115;for(let i=0;i<5;i++)schedule(()=>circleHit(px+Math.cos(angle+Math.PI/2)*(i-2)*25,py+Math.sin(angle+Math.PI/2)*(i-2)*25,48*mode.range,f,4.4*mode.damage,{stun:.2,color:'#81cbbb',push:6*mode.knockback}),220+i*110)}
-  if(idx===3){if(startDomain(f,'soul',29,1.5,.32,535,mode.damage))f.skillCd[idx]=120}
+  if(idx===3){if(startDomain(f,'soul',14,1.5,.32,535,mode.damage))f.skillCd[idx]=120}
  }return;
 }
 if(f.char==='todo'){
