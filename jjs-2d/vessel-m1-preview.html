@@ -13053,21 +13053,13 @@ function drawDomainHandsignCutin(f,p,accent,stackPosition=null,drawHeading=true)
  ctx.globalAlpha=.1;ctx.fillStyle='#030710';ctx.fillRect(artLeft,artTop,artWidth,artHeight);
  ctx.restore();
  // Keep the rectangular frame, but leave clean gaps where each title crosses its edge.
+ // Keep the two vertical frame edges, but remove the horizontal frame lines
+ // that sat directly behind the DOMAIN and EXPANSION headings.
  ctx.strokeStyle='#171d20';ctx.lineWidth=3;ctx.beginPath();
- const domainTitleSize=clamp(W*.024*1.25,27.5,38.75);
- ctx.font='1000 '+domainTitleSize+'px system-ui';
- const domainGap=ctx.measureText('DOMAIN').width*.5+8,domainCenter=-W*.34;
- const expansionTitleSize=clamp(domainTitleSize*.9,25,35);
- ctx.font='1000 '+expansionTitleSize+'px system-ui';
- const expansionGap=ctx.measureText('EXPANSION').width*.5+8,expansionCenter=W*.34;
- ctx.moveTo(left,top);ctx.lineTo(domainCenter-domainGap,top);
- ctx.moveTo(domainCenter+domainGap,top);ctx.lineTo(left+panelW,top);
- ctx.moveTo(left,top+panelH);ctx.lineTo(expansionCenter-expansionGap,top+panelH);
- ctx.moveTo(expansionCenter+expansionGap,top+panelH);ctx.lineTo(left+panelW,top+panelH);
  ctx.moveTo(left,top);ctx.lineTo(left,top+panelH);
  ctx.moveTo(left+panelW,top);ctx.lineTo(left+panelW,top+panelH);
  ctx.stroke();
- // Two dark parallel rails sit just inside the banner's long edges.
+ // Preserve the two dark parallel rails above and below the domain picture.
  ctx.strokeStyle='#101418';ctx.lineWidth=2.5;ctx.beginPath();
  ctx.moveTo(left+3,top+22);ctx.lineTo(left+panelW-3,top+22);
  ctx.moveTo(left+3,top+panelH-22);ctx.lineTo(left+panelW-3,top+panelH-22);
