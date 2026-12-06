@@ -2,6 +2,7 @@ import { Room } from "colyseus";
 import { schema,t } from "@colyseus/schema";
 import { performance } from "node:perf_hooks";
 import { BUILDING_LAYOUT,CAR_SPAWNS,CHARACTER_HP,CHARACTER_IDS,DOMAIN_BY_CHARACTER,MAX_PLAYERS,PLAYER_RESPAWN_POINT,PROP_SPAWNS,canAddDomainClashParticipant,isValidDomainClashParticipants,TRAIN_TRACK_Y,WORLD_HEIGHT,WORLD_WIDTH,combatProfile,counterSettings,domainPulseSettings,domainSettings,findAvailableSpawn,grabSettings,isBlockedByBuilding,isGuaranteedRapidGrabAllowed,normalizePlayerUpdate,rayHitsRect,sanitizePlayerName } from "../rules.js";
+const AWAKEN_METER_GAIN_SCALE=2/3;
 const PlayerCombatState=schema({lastKillAt:t.number().default(0),lastActionKind:t.string().default(""),lastActionAt:t.number().default(0),gojoRapidAt:t.number().default(0),counterKind:t.string().default(""),counterWindow:t.number().default(0),grabbedBy:t.string().default(""),activeGrabTarget:t.string().default(""),grabKind:t.string().default(""),grabRemaining:t.number().default(0),grabDuration:t.number().default(0),grabTick:t.number().default(0),grabTickInterval:t.number().default(0),grabTickDamage:t.number().default(0),grabFinishDamage:t.number().default(0),grabKnockback:t.number().default(0)},"PlayerCombatState");
 const PlayerAbilityState=schema({sukunaFireCast:t.number().default(0),tenDogActive:t.boolean().default(false),tenDogCharges:t.number().default(0),tenDogTimer:t.number().default(0),tenGardenTimer:t.number().default(0),soulMode:t.number().default(0),convergenceOrbs:t.number().default(0),tenBase:t.boolean().default(false),shadowTimer:t.number().default(0),rikaSummoned:t.boolean().default(false),rikaMode:t.boolean().default(false),reserveBallWindow:t.number().default(0),yutaCopyIndex:t.number().default(0)},"PlayerAbilityState");
 const PlayerState=schema({name:t.string().default("Player"),kills:t.number().default(0),character:t.string().default("vessel"),accessoryHead:t.string().default("none"),accessoryFace:t.string().default("none"),accessoryNeck:t.string().default("none"),accessoryAura:t.string().default("none"),x:t.number().default(1250),y:t.number().default(765),vx:t.number().default(0),vy:t.number().default(0),moveX:t.number().default(0),moveY:t.number().default(0),moveScale:t.number().default(1),aimX:t.number().default(1250),aimY:t.number().default(765),face:t.number().default(0),walk:t.number().default(0),jump:t.number().default(0),block:t.boolean().default(false),attackAnim:t.number().default(0),attackType:t.string().default(""),motionName:t.string().default(""),motionProgress:t.number().default(0),motionDuration:t.number().default(1),motionStartedAt:t.number().default(0),hp:t.number().default(150),maxHp:t.number().default(150),hpRegenWait:t.number().default(0),blueSuckedBy:t.string().default(""),blueMaxSuckedBy:t.string().default(""),blueSuctionX:t.number().default(0),blueSuctionY:t.number().default(0),blueSuctionRemaining:t.number().default(0),meter:t.number().default(0),stun:t.number().default(0),invuln:t.number().default(0),skillLockUntil:t.number().default(0),dead:t.boolean().default(false),respawnTimer:t.number().default(0),awakened:t.boolean().default(false),awakeMode:t.string().default(""),awakeFuel:t.number().default(0),awakeFuelDrainRate:t.number().default(0),jackpot:t.boolean().default(false),consecutiveJackpots:t.number().default(0),domainStunGuaranteed:t.boolean().default(false),connected:t.boolean().default(true),vehicleId:t.string().default(""),trashCanId:t.string().default(""),domainType:t.string().default(""),domainTimer:t.number().default(0),domainWindupStart:t.number().default(0),domainRequestType:t.string().default(""),domainRadius:t.number().default(0),domainX:t.number().default(0),domainY:t.number().default(0),domainWindup:t.number().default(0),domainDuration:t.number().default(0),domainCastAt:t.number().default(0),domainClashId:t.string().default(""),abilities:PlayerAbilityState,combat:PlayerCombatState},"PlayerState");
@@ -401,7 +402,7 @@ finishDomainClash(clash,winnerId=null,reason="TIME"){
    if(winnerId&&sessionId===winnerId){
     p.domainWindup=0;p.domainTimer=Math.max(2,p.domainDuration||8);p.domainCastAt=now;
    }else{
-    if(winnerId&&!p.awakened)p.meter=Math.max(p.meter,75);
+    if(winnerId&&!p.awakened)p.meter=Math.max(p.meter,75*AWAKEN_METER_GAIN_SCALE);
     p.domainType="";p.domainRequestType="";p.domainWindup=0;p.domainTimer=0;p.domainDuration=0;p.domainRadius=0;p.domainCastAt=0;
    }
   }
@@ -475,13 +476,13 @@ modifyProjectile(client,payload={}){
   const blocked=!unblockable&&target.block&&Math.abs(guard)<=1.18;
   if(blocked){
    const chip=Number.isFinite(Number(blockedDamage))?clamp(Number(blockedDamage),0,250):damage*.12;if(!jackpotProtected){const hpBefore=target.hp,hpAfter=Math.max(0,target.hp-chip);target.hp=nonlethalBlock?Math.max(1,hpAfter):hpAfter;if(target.hp<hpBefore)target.hpRegenWait=4.5}
-   if(!target.awakened)target.meter=clamp(target.meter+damage*.12,0,100);
+   if(!target.awakened)target.meter=clamp(target.meter+damage*.12*AWAKEN_METER_GAIN_SCALE,0,100);
    target.stun=Math.max(target.stun,.0);target.invuln=.08;
   }else{
    if(!jackpotProtected){const hpBefore=target.hp;target.hp=Math.max(0,target.hp-damage);if(target.hp<hpBefore)target.hpRegenWait=4.5}if(!fireArmor)target.stun=Math.max(target.stun,stun);target.invuln=.12;
    if(!fireArmor&&push>0){target.vx=clamp((Number(target.vx)||0)+Math.cos(angle)*push,-60,60);target.vy=clamp((Number(target.vy)||0)+Math.sin(angle)*push,-60,60)}
-   if(!target.awakened)target.meter=clamp(target.meter+damage*.42,0,100);
-   if(!owner.awakened)owner.meter=clamp(owner.meter+damage*.58,0,100);
+   if(!target.awakened)target.meter=clamp(target.meter+damage*.42*AWAKEN_METER_GAIN_SCALE,0,100);
+   if(!owner.awakened)owner.meter=clamp(owner.meter+damage*.58*AWAKEN_METER_GAIN_SCALE,0,100);
   }
   if(target.hp<=0)this.killPlayer(target,owner);
   return true;
@@ -791,7 +792,7 @@ modifyProjectile(client,payload={}){
   const hadJackpot=!!p.jackpot;
   p.awakened=false;p.awakeMode="";p.awakeFuel=0;p.awakeFuelDrainRate=0;p.jackpot=false;
   p.domainStunGuaranteed=false;p.domainType="";p.domainRequestType="";p.domainTimer=0;p.domainWindup=0;p.domainWindupStart=0;p.domainDuration=0;p.domainRadius=0;p.domainCastAt=0;
-  if(hadJackpot){p.meter=Math.min(100,40+(p.consecutiveJackpots||0)*25);p.consecutiveJackpots=(p.consecutiveJackpots||0)+1}
+  if(hadJackpot){p.meter=Math.min(100,(40+(p.consecutiveJackpots||0)*25)*AWAKEN_METER_GAIN_SCALE);p.consecutiveJackpots=(p.consecutiveJackpots||0)+1}
   else if(p.character==="restless")p.consecutiveJackpots=0;
  }
  consumeJackpotFuel(target,amount){
@@ -987,7 +988,7 @@ modifyProjectile(client,payload={}){
   const frontGuard=target.block&&Math.abs(guard)<=1.18;
   if((frontGuard||blockAllSides)&&!unblockable){
    if(!jackpotProtected){const hpBefore=target.hp;target.hp=Math.max(0,target.hp-blockedDamage);if(target.hp<hpBefore)target.hpRegenWait=4.5}
-   if(!target.awakened)target.meter=clamp(target.meter+amount*.12,0,100);
+   if(!target.awakened)target.meter=clamp(target.meter+amount*.12*AWAKEN_METER_GAIN_SCALE,0,100);
    target.invuln=.08;
    if(target.hp<=0)this.killPlayer(target,a);
    return;
@@ -1010,8 +1011,8 @@ modifyProjectile(client,payload={}){
     target.vx=clamp((Number(target.vx)||0)+kx,-60,60);target.vy=clamp((Number(target.vy)||0)+ky,-60,60);
    }
   }
-  if(!target.awakened)target.meter=clamp(target.meter+amount*.42,0,100);
-  if(!a.awakened)a.meter=clamp(a.meter+amount*.58,0,100);
+  if(!target.awakened)target.meter=clamp(target.meter+amount*.42*AWAKEN_METER_GAIN_SCALE,0,100);
+  if(!a.awakened)a.meter=clamp(a.meter+amount*.58*AWAKEN_METER_GAIN_SCALE,0,100);
   if(hakariDoorCapture&&!target.dead)this.hakariDoorTraps.set(id,{ownerId:client.sessionId,expiresAt:Date.now()+3000});
   if(target.hp<=0)this.killPlayer(target,a);
  }
@@ -1115,8 +1116,8 @@ killPlayer(p,killer=null){
     target.stun=Math.max(target.stun,.5+speedRatio*.45);target.invuln=.12;
     target.vx=clamp((Number(target.vx)||0)+hx*push,-60,60);
     target.vy=clamp((Number(target.vy)||0)+hy*push,-60,60);
-    if(!target.awakened)target.meter=clamp(target.meter+hitDamage*.42,0,100);
-    if(!p.awakened)p.meter=clamp(p.meter+hitDamage*.58,0,100);
+    if(!target.awakened)target.meter=clamp(target.meter+hitDamage*.42*AWAKEN_METER_GAIN_SCALE,0,100);
+    if(!p.awakened)p.meter=clamp(p.meter+hitDamage*.58*AWAKEN_METER_GAIN_SCALE,0,100);
     if(target.hp<=0)this.killPlayer(target,p);
    }
   }
@@ -1231,7 +1232,7 @@ killPlayer(p,killer=null){
   }
   target.face=angle+Math.PI;target.block=false;target.stun=Math.max(target.stun,.08);
   target.grabRemaining=Math.max(0,target.grabRemaining-dt);target.grabTick=Math.max(0,target.grabTick-dt);if(target.grabKind!=="sukunaHeadCarry")target.motionName="captured_"+target.grabKind;target.motionProgress=progress;
-  if(target.grabTick===0&&target.grabRemaining>0){target.grabTick=target.grabTickInterval||.2;if(!this.consumeJackpotFuel(target,target.grabTickDamage)){const hpBefore=target.hp;target.hp=Math.max(0,target.hp-target.grabTickDamage);if(target.hp<hpBefore)target.hpRegenWait=4.5}target.meter=clamp(target.meter+target.grabTickDamage*.25,0,100);owner.meter=clamp(owner.meter+target.grabTickDamage*.35,0,100)}
+  if(target.grabTick===0&&target.grabRemaining>0){target.grabTick=target.grabTickInterval||.2;if(!this.consumeJackpotFuel(target,target.grabTickDamage)){const hpBefore=target.hp;target.hp=Math.max(0,target.hp-target.grabTickDamage);if(target.hp<hpBefore)target.hpRegenWait=4.5}target.meter=clamp(target.meter+target.grabTickDamage*.25*AWAKEN_METER_GAIN_SCALE,0,100);owner.meter=clamp(owner.meter+target.grabTickDamage*.35*AWAKEN_METER_GAIN_SCALE,0,100)}
   if(target.hp<=0){this.killPlayer(target,owner);continue}
   if(target.grabRemaining<=0){
    const finishedKind=target.grabKind,finish=finishedKind==="sukunaCleave"?Math.max(10,target.hp*.4):target.grabFinishDamage,push=target.grabKnockback;target.grabbedBy="";target.grabKind="";owner.activeGrabTarget="";owner.grabKind="";
