@@ -12990,26 +12990,26 @@ function warmGojoVoidArenaDuringCutin(f,p){
  }
 }
 
-function drawDomainHandsignCutin(f,p,accent,stackHalf=false){
- const t=clamp(p,0,1),cx=W*.5,cy=H*.465;
+function drawDomainHandsignCutin(f,p,accent,stackPosition=null){
+ const stackMode=stackPosition===0||stackPosition===1;
+ const t=clamp(p,0,1),cx=W*.5,cy=stackMode?H*(stackPosition===0?.25:.75):H*.465;
  warmGojoVoidArenaDuringCutin(f,t);
- const theme=getFighterTheme(f),compact=!stackHalf&&W/H<1.15,wide=!stackHalf&&W/H>2;
+ const theme=getFighterTheme(f),compact=!stackMode&&W/H<1.15,wide=!stackMode&&W/H>2;
  const enter=clamp(t/.18,0,1),enterEase=enter*enter*(3-2*enter);
  const exit=clamp((t-.82)/.18,0,1),fold=exit*exit*(3-2*exit);
- // A compact, angled cut-in with the fighter centered in the panel.
- // Stretch the banner beyond the screen edges so its short end caps are not visible.
- const panelH=compact?H*.68:wide?H*.32:H*.50;
- const nominalPanelW=compact?W*4.00:wide?W*4.32:W*4.00;
  const cutinAngle=-6.7*Math.PI/180;
- // Fit the rotated banner's visible height to the viewport, while keeping it wider than the screen.
+ // Fit two full-scale popup banners edge-to-edge, accounting for their diagonal angle.
+ const stackPanelW=W*1.10;
+ const panelH=stackMode?Math.max(90,(H*.5+8-stackPanelW*Math.abs(Math.sin(cutinAngle)))/Math.cos(cutinAngle)):(compact?H*.68:wide?H*.32:H*.50);
+ const nominalPanelW=compact?W*4.00:wide?W*4.32:W*4.00;
  const verticalRoom=H*.92;
- const maxPanelW=(verticalRoom-panelH*Math.cos(cutinAngle))/Math.max(.01,Math.abs(Math.sin(cutinAngle)));
- const panelW=Math.max(W*1.05,Math.min(nominalPanelW,maxPanelW));
+ const maxPanelW=stackMode?stackPanelW:(verticalRoom-panelH*Math.cos(cutinAngle))/Math.max(.01,Math.abs(Math.sin(cutinAngle)));
+ const panelW=stackMode?stackPanelW:Math.max(W*1.05,Math.min(nominalPanelW,maxPanelW));
  const panelScaleX=1;
  const panelScaleY=Math.max(.004,(.08+.92*enterEase)*(1-fold));
  ctx.save();
- // Darken the arena once for the cut-in; let the background return as the panel closes.
- ctx.globalAlpha=.5*enterEase*(1-.9*fold);ctx.fillStyle='#080d14';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;
+ // Keep stacked popup layers transparent outside the actual banner artwork.
+ if(!stackMode){ctx.globalAlpha=.5*enterEase*(1-.9*fold);ctx.fillStyle='#080d14';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;}
  ctx.save();
  ctx.translate(cx,cy);
  ctx.rotate(cutinAngle);
@@ -13116,9 +13116,9 @@ function drawDomainClashCutin(q){
  const [a,b]=q.members,cutin=q.cutin;
  if(!a||!b)return;
  const progressA=clamp(cutin.progress[0]||0,0,1),progressB=clamp(cutin.progress[1]||0,0,1);
- const halfH=H*.5,pixelRatio=dpr||1;
+ const pixelRatio=dpr||1;
  const layerWidth=Math.max(1,Math.ceil(W*pixelRatio));
- const layerHeight=Math.max(1,Math.ceil(halfH*pixelRatio));
+ const layerHeight=Math.max(1,Math.ceil(H*pixelRatio));
  if(!cutin.popupLayers)cutin.popupLayers=[null,null];
  const renderRegularPopup=(fighter,progress,index)=>{
   let layer=cutin.popupLayers[index];
@@ -13128,25 +13128,24 @@ function drawDomainClashCutin(q){
   }
   const layerCtx=layer.getContext('2d');
   layerCtx.setTransform(pixelRatio,0,0,pixelRatio,0,0);
-  layerCtx.clearRect(0,0,W,halfH);
-  const screenCtx=ctx,screenHeight=H;
-  ctx=layerCtx;H=halfH;
+  layerCtx.clearRect(0,0,W,H);
+  const screenCtx=ctx;
+  ctx=layerCtx;
   try{
    const theme=getFighterTheme(fighter);
-   // Reuse the ordinary single-domain popup without changing its animation progress.
-   drawDomainHandsignCutin(fighter,progress,theme.accent||'#69eaff',true);
+   // Full-size original popup, repositioned into the upper or lower half.
+   drawDomainHandsignCutin(fighter,progress,theme.accent||'#69eaff',index);
   }finally{
-   ctx=screenCtx;H=screenHeight;
+   ctx=screenCtx;
   }
   return layer;
  };
  const upper=renderRegularPopup(a,progressA,0);
  const lower=renderRegularPopup(b,progressB,1);
  ctx.save();
- // Stack the two full normal popups flush against one another: the first fills
- // the top half, the second begins exactly where the first ends.
- ctx.drawImage(upper,0,0,W,halfH);
- ctx.drawImage(lower,0,halfH,W,halfH);
+ ctx.fillStyle='#050811';ctx.fillRect(0,0,W,H);
+ ctx.drawImage(upper,0,0,W,H);
+ ctx.drawImage(lower,0,0,W,H);
  ctx.restore();
 }
 
