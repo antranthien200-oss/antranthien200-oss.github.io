@@ -13215,72 +13215,80 @@ function drawDomainClashCutin(q){
  const progressA=clamp(cutin.progress[0]||0,0,1),progressB=clamp(cutin.progress[1]||0,0,1);
  const ease=value=>{const t=clamp(value,0,1);return t*t*(3-2*t)};
  const revealA=ease(progressA),revealB=ease(progressB);
- const accentA=getFighterTheme(a).accent||'#69eaff',accentB=getFighterTheme(b).accent||'#ff5367';
- const panelHeight=Math.max(180,H*.58);
+ warmGojoVoidArenaDuringCutin(a,progressA);
+ warmGojoVoidArenaDuringCutin(b,progressB);
+ const panelHeight=Math.max(180,H*.56);
  const artA=getDomainPopupArtwork(a,panelHeight),artB=getDomainPopupArtwork(b,panelHeight);
- const middle=H*.49,slant=H*.15;
+ const middle=H*.5,slant=H*.15;
+ const centerA=H*.25,centerB=H*.75;
+ const headR=clamp(Math.min(W*.18,H*.19),34,132);
+ const avatarX=W*.56;
  ctx.save();
- ctx.globalAlpha=.78;ctx.fillStyle='#02050c';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;
- // Upper diagonal panel belongs to the first domain.
- ctx.save();
- ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(W,0);ctx.lineTo(W,middle-slant*.5);ctx.lineTo(0,middle+slant*.5);ctx.closePath();ctx.clip();
- ctx.translate(0,H*.26);ctx.scale(1,.08+.92*revealA);ctx.translate(0,-H*.26);
- ctx.globalAlpha=.22+.78*revealA;ctx.imageSmoothingEnabled=true;
- ctx.drawImage(artA,0,-H*.05,W,H*.62);
- ctx.restore();
- // Lower diagonal panel belongs to the opposing domain.
- ctx.save();
- ctx.beginPath();ctx.moveTo(0,middle+slant*.5);ctx.lineTo(W,middle-slant*.5);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.clip();
- ctx.translate(0,H*.74);ctx.scale(1,.08+.92*revealB);ctx.translate(0,-H*.74);
- ctx.globalAlpha=.22+.78*revealB;ctx.imageSmoothingEnabled=true;
- ctx.drawImage(artB,0,H*.40,W,H*.62);
- ctx.restore();
- // Dark edge shading keeps the labels readable over the domain artwork.
- const shade=ctx.createLinearGradient(0,0,0,H);
- shade.addColorStop(0,'rgba(0,0,0,.38)');shade.addColorStop(.18,'rgba(0,0,0,.05)');
- shade.addColorStop(.72,'rgba(0,0,0,.02)');shade.addColorStop(1,'rgba(0,0,0,.32)');
- ctx.fillStyle=shade;ctx.fillRect(0,0,W,H);
- // White diagonal separators echo the reference clash cut-in.
- ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(3,H*.008);ctx.lineCap='square';
- ctx.beginPath();ctx.moveTo(0,middle+slant*.5);ctx.lineTo(W,middle-slant*.5);ctx.stroke();
- ctx.lineWidth=Math.max(2,H*.005);
- ctx.beginPath();ctx.moveTo(0,H*.12);ctx.lineTo(W,H*.02);ctx.moveTo(0,H*.94);ctx.lineTo(W,H*.84);ctx.stroke();
- // Matchup header.
- const nameA=String(CHARS[a.char]&&CHARS[a.char].name||a.char||'DOMAIN').toUpperCase();
- const nameB=String(CHARS[b.char]&&CHARS[b.char].name||b.char||'DOMAIN').toUpperCase();
- const headerSize=clamp(W*.034,17,42);
- ctx.textBaseline='middle';ctx.font='1000 '+headerSize+'px system-ui, sans-serif';
- ctx.textAlign='right';ctx.lineJoin='round';ctx.lineWidth=Math.max(3,headerSize*.12);ctx.strokeStyle='#05070d';
- ctx.strokeText(nameA,W*.445,H*.075);ctx.fillStyle=accentA;ctx.fillText(nameA,W*.445,H*.075);
- ctx.textAlign='center';ctx.font='1000 '+clamp(headerSize*.88,15,36)+'px system-ui, sans-serif';
- ctx.strokeText('VS',W*.5,H*.075);ctx.fillStyle='#fff';ctx.fillText('VS',W*.5,H*.075);
- ctx.textAlign='left';ctx.font='1000 '+headerSize+'px system-ui, sans-serif';
- ctx.strokeText(nameB,W*.555,H*.075);ctx.fillStyle=accentB;ctx.fillText(nameB,W*.555,H*.075);
- ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(3,H*.009);ctx.beginPath();ctx.moveTo(W*.14,H*.145);ctx.lineTo(W*.86,H*.145);ctx.stroke();
- // Re-create the two round fighters over their own panels.
- const drawFighterBadge=(fighter,x,y,progress)=>{
-  const alpha=ease(progress);if(alpha<=0)return;
-  const theme=getFighterTheme(fighter),headR=clamp(H*.105,24,76),scale=headR/14.8;
-  ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y);
-  drawAccessoryAura(fighter,0,0,scale);
+ ctx.globalAlpha=.9;ctx.fillStyle='#02050c';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;
+ const drawStackedPopup=(fighter,art,progress,reveal,isUpper)=>{
+  const centerY=isUpper?centerA:centerB;
+  ctx.save();
+  // Each popup owns one half of the screen. The diagonal clip keeps the two
+  // domain reveals separate, so neither popup can cover the other.
+  ctx.beginPath();
+  if(isUpper){
+   ctx.moveTo(0,0);ctx.lineTo(W,0);ctx.lineTo(W,middle-slant*.5);ctx.lineTo(0,middle+slant*.5);
+  }else{
+   ctx.moveTo(0,middle+slant*.5);ctx.lineTo(W,middle-slant*.5);ctx.lineTo(W,H);ctx.lineTo(0,H);
+  }
+  ctx.closePath();ctx.clip();
+  // Reveal each regular domain popup vertically from its own center.
+  ctx.translate(0,centerY);ctx.scale(1,.06+.94*reveal);ctx.translate(0,-centerY);
+  ctx.globalAlpha=.2+.8*reveal;
+  ctx.imageSmoothingEnabled=true;
+  ctx.drawImage(art,0,isUpper?-H*.04:H*.46,W,H*.58);
+  // Keep the domain artwork vivid while preserving enough contrast for the
+  // familiar large player portrait and handsign pose.
+  ctx.globalAlpha=.13;
+  ctx.fillStyle='#02050c';
+  ctx.fillRect(0,isUpper?0:middle-slant*.5,W,isUpper?middle+slant*.5:H-(middle-slant*.5));
+  ctx.globalAlpha=.98;
+  const theme=getFighterTheme(fighter);
+  const avatarY=isUpper?H*.255:H*.745;
+  ctx.save();
+  ctx.translate(avatarX,avatarY);
+  const avatarScale=headR/14.8;
+  drawAccessoryAura(fighter,0,0,avatarScale);
   drawPixelatedCircle(0,0,headR,theme,Math.max(2.4,headR/6));
-  drawAccessoryOverlays(fighter,0,0,scale);
-  drawCharacterDesignFaceDetails(fighter,0,0,scale);
+  drawAccessoryOverlays(fighter,0,0,avatarScale);
+  drawCharacterDesignFaceDetails(fighter,0,0,avatarScale);
   drawDomainHandsignPose(fighter,0,0,headR,theme,progress);
   ctx.restore();
+  ctx.restore();
  };
- drawFighterBadge(a,W*.36,H*.43,progressA);
- drawFighterBadge(b,W*.64,H*.62,progressB);
- // Large DOMAIN / EXPANSION captions sit on the two diagonal edges.
- const labelSize=clamp(W*.045,22,52);
- ctx.font='1000 '+labelSize+'px system-ui, sans-serif';ctx.textBaseline='middle';
- ctx.textAlign='left';ctx.lineJoin='round';ctx.lineWidth=Math.max(3,labelSize*.12);
- ctx.strokeStyle='#111722';ctx.fillStyle='#f2f6ff';
- ctx.strokeText('DOMAIN',W*.13,middle+slant*.23);ctx.fillText('DOMAIN',W*.13,middle+slant*.23);
- ctx.textAlign='right';ctx.font='1000 '+clamp(labelSize*.88,19,46)+'px system-ui, sans-serif';
- ctx.strokeText('EXPANSION',W*.88,H*.86);ctx.fillText('EXPANSION',W*.88,H*.86);
+ drawStackedPopup(a,artA,progressA,revealA,true);
+ drawStackedPopup(b,artB,progressB,revealB,false);
+ // One strong diagonal divider separates the two normal popups.
+ const seamYLeft=middle+slant*.5,seamYRight=middle-slant*.5;
+ ctx.save();
+ ctx.strokeStyle='rgba(0,0,0,.9)';ctx.lineWidth=Math.max(7,H*.015);ctx.lineCap='square';
+ ctx.beginPath();ctx.moveTo(0,seamYLeft+2);ctx.lineTo(W,seamYRight+2);ctx.stroke();
+ ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(3,H*.008);
+ ctx.beginPath();ctx.moveTo(0,seamYLeft);ctx.lineTo(W,seamYRight);ctx.stroke();
+ // The reference uses DOMAIN at the top and again on the lower popup,
+ // with EXPANSION at the bottom. No character names or versus header.
+ const labelSize=clamp(Math.min(W*.05,H*.075),19,50);
+ ctx.font='1000 '+labelSize+'px system-ui, sans-serif';
+ ctx.textBaseline='middle';ctx.textAlign='left';ctx.lineJoin='round';
+ ctx.lineWidth=Math.max(4,labelSize*.13);ctx.strokeStyle='rgba(5,8,15,.96)';
+ ctx.fillStyle='#f7f8fb';
+ ctx.globalAlpha=.98*revealA;
+ ctx.strokeText('DOMAIN',W*.22,H*.065);ctx.fillText('DOMAIN',W*.22,H*.065);
+ ctx.globalAlpha=.98*revealB;
+ ctx.strokeText('DOMAIN',W*.22,middle+slant*.5-H*.018);ctx.fillText('DOMAIN',W*.22,middle+slant*.5-H*.018);
+ ctx.textAlign='right';
+ ctx.font='1000 '+clamp(labelSize*.92,18,46)+'px system-ui, sans-serif';
+ ctx.globalAlpha=.98*revealB;
+ ctx.strokeText('EXPANSION',W*.82,H*.925);ctx.fillText('EXPANSION',W*.82,H*.925);
+ ctx.restore();
  ctx.restore();
 }
+
 
 const domainClashFrameCache={canvas:document.createElement('canvas'),last:-Infinity,width:0,height:0,scale:0,clash:null};
 function drawDomainClashArena(){
