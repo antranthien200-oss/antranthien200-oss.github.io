@@ -153,7 +153,7 @@ test("Hakari reserve ball has an expanded contact hitbox and explodes on contact
   for (const file of ["../../jjs-2d/index.html", "../../jjs-2d/vessel-m1-preview.html"]) {
     const html = readFileSync(new URL(file, import.meta.url), "utf8");
     assert.match(html, /r:7\.33,hitRadius:64,life:3\.8,maxDistance:520/);
-    assert.match(html, /damage:7\.5,blastRadius:155/);
+    assert.match(html, /damage:9\.5,blastRadius:170/);
     assert.match(html, /p\.hakariWhiteOrb&&p\.kind==='ball'/);
     assert.match(html, /function detonateHakariWhiteOrb\(/);
     assert.match(html, /p\.travelled>\=\(p\.maxDistance\|\|520\)\|\|p\.life<=0\|\|outside/);
@@ -180,7 +180,7 @@ test("Hakari shutter doors auto-acquire the nearest opponent in range without an
     const end = html.indexOf("\n}", start);
     assert.notEqual(end, -1, file + " should close the Hakari door target picker");
     const picker = html.slice(start, end + 2);
-    assert.match(picker, /distance>205/);
+    assert.match(picker, /distance>225/);
     assert.doesNotMatch(picker, /delta|aimedAngle/);
     assert.match(picker, /candidate\.vehicle/);
   }
