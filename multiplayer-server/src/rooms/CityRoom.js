@@ -234,11 +234,10 @@ combatAction(client,payload={}){
    p.face=aimAngle;
    let nearestId="",nearestTarget=null,nearestDistance=205;
    for(const [otherId,other] of this.state.players){
-    if(otherId===id||other.dead||other.grabbedBy||other.activeGrabTarget||other.blueSuckedBy||other.blueMaxSuckedBy||this.hakariDoorTraps.has(otherId))continue;
+    if(otherId===id||other.dead||other.vehicleId||other.grabbedBy||other.activeGrabTarget||other.blueSuckedBy||other.blueMaxSuckedBy||this.hakariDoorTraps.has(otherId))continue;
     const dx=other.x-p.x,dy=other.y-p.y,distance=Math.hypot(dx,dy);
+    // Match the client: acquire the nearest valid player anywhere within shutter-door range.
     if(distance>205||distance>=nearestDistance)continue;
-    const targetAngle=Math.atan2(dy,dx),delta=Math.abs(Math.atan2(Math.sin(targetAngle-aimAngle),Math.cos(targetAngle-aimAngle)));
-    if(delta>.95)continue;
     nearestDistance=distance;nearestId=otherId;nearestTarget=other;
    }
    let doorCenterX=actionAimX,doorCenterY=actionAimY;
