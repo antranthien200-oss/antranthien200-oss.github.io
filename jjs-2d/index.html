@@ -6397,7 +6397,7 @@ function activateDomain(f,skipClashCheck=false){
   if(warmed&&warmed.type==='void'&&warmed.width===W&&warmed.height===H&&warmed.scale===expectedScale)warmed.last=game.time;
  }
  captureDomainOccupants(f);
- if(f.domainType==='yuta'){const opponent=f===player?enemy:player;if(!opponent||opponent.dead){f.domainTimer=0;f.domainType='';f.domainState='';releaseDomainOccupants(f);showToast('AUTHENTIC MUTUAL LOVE · NO ENEMIES',900);return}f.yutaDomainHits=0;f.yutaJacobReady=false;f.yutaHeldKatana=null;f.yutaKatanas=[];f.yutaKatanaSpawnTimer=0;for(let i=0;i<4;i++)spawnYutaDomainKatana(f)}  if(f.domainType==='trash'){f.trashGoldenCanX=f.domainCenterX;f.trashGoldenCanY=Math.min(WORLD.h-110,f.domainCenterY+Math.min(155,(f.domainVisualRadius||860)*.18));f.trashDomainCanAvailable=true;f.trashGoldenCanCarried=false;f.trashGoldenCanInFlight=false;f.trashDomainCanCooldown=0}
+ if(f.domainType==='yuta'){const opponent=tenTargets(f)[0];if(!opponent){f.domainTimer=0;f.domainType='';f.domainState='';releaseDomainOccupants(f);showToast('AUTHENTIC MUTUAL LOVE · NO ENEMIES',900);return}f.yutaDomainHits=0;f.yutaJacobReady=false;f.yutaHeldKatana=null;f.yutaKatanas=[];f.yutaKatanaSpawnTimer=0;for(let i=0;i<4;i++)spawnYutaDomainKatana(f)}  if(f.domainType==='trash'){f.trashGoldenCanX=f.domainCenterX;f.trashGoldenCanY=Math.min(WORLD.h-110,f.domainCenterY+Math.min(155,(f.domainVisualRadius||860)*.18));f.trashDomainCanAvailable=true;f.trashGoldenCanCarried=false;f.trashGoldenCanInFlight=false;f.trashDomainCanCooldown=0}
  burst(f.x,f.y,f.domainType==='void'?'#c8d8ff':f.domainType==='shrine'?'#f34a60':'#9ce5d4',58,9);addDebris(f.x,f.y,f.domainType==='shrine'?'#8e273a':'#434b5b',10);game.shake=Math.max(game.shake,14);
  const t=f.domainType==='hakari'?(f===player?enemy:player):targetOf(f),d=t?Math.hypot(t.x-f.domainCenterX,t.y-f.domainCenterY):Infinity;
  if(t&&!t.dead&&t.domainInsideOwner===f){
@@ -7638,7 +7638,7 @@ function spawnYutaDomainKatana(f,index=null){
  f.yutaKatanas.push({x,y,fallTimer:index===null?0.55:rnd(.12,.58),technique:pool[Math.floor(Math.random()*pool.length)],angle:angle+.72,landed:false});
 }
 function updateYutaDomainArsenal(f,dt){
- const opponent=f===player?enemy:player;
+ const opponent=tenTargets(f)[0];
  if(!opponent||opponent.dead){f.domainTimer=0;f.domainType='';f.domainState='';f.yutaKatanas=[];f.yutaHeldKatana=null;releaseDomainOccupants(f);showToast('AUTHENTIC MUTUAL LOVE · NO ENEMIES',900);return}
  for(const sword of f.yutaKatanas){
   if(!sword.landed){sword.fallTimer=Math.max(0,sword.fallTimer-dt);if(sword.fallTimer===0){sword.landed=true;burst(sword.x,sword.y,'#f0c9ee',8,2.8)}}
@@ -15662,8 +15662,44 @@ function drawGojoRedMaxImpactFrameOverlay(){
  overlay.style.display='block';
 }
 function drawMenuBackdrop(){ctx.save();ctx.fillStyle='#0a111b66';ctx.fillRect(0,0,W,H);ctx.restore()}
+function showJJSRuntimeError(error){
+ try{
+  let panel=document.getElementById('jjsRuntimeErrorPanel');
+  if(!panel){
+   panel=document.createElement('section');
+   panel.id='jjsRuntimeErrorPanel';
+   panel.setAttribute('role','alertdialog');
+   panel.setAttribute('aria-live','assertive');
+   panel.style.cssText='position:fixed;inset:0;z-index:2147483647;display:none;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:rgba(2,6,14,.96);color:#eef6ff;font:600 14px system-ui,sans-serif';
+   const card=document.createElement('div');
+   card.style.cssText='width:min(460px,100%);padding:24px;border:1px solid rgba(120,190,255,.38);border-radius:14px;background:#101a2a;box-shadow:0 20px 70px rgba(0,0,0,.55)';
+   const title=document.createElement('h2');
+   title.textContent='GAME ERROR';
+   title.style.cssText='margin:0 0 10px;font-size:20px;letter-spacing:.08em';
+   const body=document.createElement('p');
+   body.textContent='The game paused because an unexpected error occurred. Reload the game to recover.';
+   body.style.cssText='margin:0 0 12px;line-height:1.5;color:#d3dfef';
+   const detail=document.createElement('pre');
+   detail.className='jjs-runtime-error-detail';
+   detail.style.cssText='max-height:110px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 18px;padding:10px;border-radius:8px;background:#050b14;color:#ffb9c2;font:12px ui-monospace,monospace';
+   const button=document.createElement('button');
+   button.type='button';
+   button.textContent='RELOAD GAME';
+   button.style.cssText='width:100%;padding:12px 16px;border:0;border-radius:8px;background:#d9ecff;color:#0a1727;font:900 13px system-ui,sans-serif;letter-spacing:.08em;cursor:pointer';
+   button.addEventListener('click',()=>window.location.reload());
+   card.append(title,body,detail,button);
+   panel.appendChild(card);
+   document.body.appendChild(panel);
+  }
+  const detail=panel.querySelector('.jjs-runtime-error-detail');
+  if(detail)detail.textContent=String(error&&error.message||error||'Unknown error').slice(0,700);
+  panel.style.display='flex';
+ }catch(displayError){
+  console.error('Could not display the JJS runtime error panel:',displayError);
+ }
+}
 let mobileAccumulator=0,wasPaused=false,frameUpdateCost=0;
-function loop(ts){requestAnimationFrame(loop);try{const rawDt=Math.min(.1,(ts-game.last)/1000||0);game.last=ts;if(gojoBlueMaxRenderDebug)gojoBlueMaxDebugStats.fps=Math.round(1/Math.max(.001,rawDt));if(game.started&&!game.paused){if(isMobileDevice){mobileAccumulator=Math.min(.05,mobileAccumulator+rawDt);let steps=0;frameUpdateCost=0;while(mobileAccumulator>=1/60&&steps<2){const updateStart=performance.now();update(1/60);frameUpdateCost+=performance.now()-updateStart;mobileAccumulator-=1/60;steps++}if(mobileAccumulator>1/60)mobileAccumulator=1/60;if(steps){const drawStart=performance.now();draw();tuneMobileRenderScale(performance.now()-drawStart,frameUpdateCost);canvasNeedsDraw=false}}else{update(Math.min(.033,rawDt));draw();canvasNeedsDraw=false}}else if(game.started&&game.paused){mobileAccumulator=0;if(!wasPaused||canvasNeedsDraw){draw();canvasNeedsDraw=false}}else{mobileAccumulator=0}wasPaused=game.paused;}catch(error){console.error('JJS2D frame error; pausing instead of stopping the render loop:',error);game.paused=true;mobileAccumulator=0;wasPaused=true;canvasNeedsDraw=false}}requestAnimationFrame(loop);
+function loop(ts){requestAnimationFrame(loop);try{const rawDt=Math.min(.1,(ts-game.last)/1000||0);game.last=ts;if(gojoBlueMaxRenderDebug)gojoBlueMaxDebugStats.fps=Math.round(1/Math.max(.001,rawDt));if(game.started&&!game.paused){if(isMobileDevice){mobileAccumulator=Math.min(.05,mobileAccumulator+rawDt);let steps=0;frameUpdateCost=0;while(mobileAccumulator>=1/60&&steps<2){const updateStart=performance.now();update(1/60);frameUpdateCost+=performance.now()-updateStart;mobileAccumulator-=1/60;steps++}if(mobileAccumulator>1/60)mobileAccumulator=1/60;if(steps){const drawStart=performance.now();draw();tuneMobileRenderScale(performance.now()-drawStart,frameUpdateCost);canvasNeedsDraw=false}}else{update(Math.min(.033,rawDt));draw();canvasNeedsDraw=false}}else if(game.started&&game.paused){mobileAccumulator=0;if(!wasPaused||canvasNeedsDraw){draw();canvasNeedsDraw=false}}else{mobileAccumulator=0}wasPaused=game.paused;}catch(error){console.error('JJS2D frame error; pausing for recovery:',error);game.paused=true;mobileAccumulator=0;wasPaused=true;canvasNeedsDraw=false;showJJSRuntimeError(error)}}requestAnimationFrame(loop);
 // Start positions are rendered behind the title screen too.
 resetMatch();camera.x=1100;camera.y=750;
 
