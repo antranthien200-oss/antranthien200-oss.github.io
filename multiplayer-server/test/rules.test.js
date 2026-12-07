@@ -129,7 +129,7 @@ test("Gojo Rapid Punches is guaranteed only after confirmed base third-skill con
 
 test("domain sure-hit pulse settings match single-player timings",()=>{
  const shrine=domainPulseSettings("shrine");
- assert.deepEqual(shrine,{interval:.11,damage:2,stun:.04,blockedDamage:.5,damageType:"domain",ignoreInvuln:true});
+ assert.deepEqual(shrine,{interval:.11,damage:2,stun:0,blockedDamage:1,damageType:"domain",ignoreInvuln:true});
  const voidPulse=domainPulseSettings("void");
  assert.deepEqual(voidPulse,{interval:.35,damage:0,stun:.42,blockedDamage:0,damageType:"domain",ignoreInvuln:true});
  assert.equal(domainPulseSettings("unknown"),null);
