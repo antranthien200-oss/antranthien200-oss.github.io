@@ -31,6 +31,10 @@ const server = defineServer({
           tickMsMax: Number(metrics.tickMsMax.toFixed(2)),
           tickOverruns: metrics.tickOverruns,
           tickSamples: metrics.tickSamples,
+          tickErrors: metrics.tickErrors,
+          consecutiveTickErrors: metrics.consecutiveTickErrors,
+          lastTickErrorAt: metrics.lastTickErrorAt,
+          lastTickError: metrics.lastTickError,
           eventLoopLagP95Ms: Number((eventLoopDelay.percentile(95)/1e6).toFixed(2)),
           eventLoopLagMaxMs: Number((eventLoopDelay.max/1e6).toFixed(2))
         },
