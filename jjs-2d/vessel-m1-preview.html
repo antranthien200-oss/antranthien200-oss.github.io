@@ -12140,10 +12140,15 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
  const hakariRoughLoad=hakariRoughMotion?smoothstep01(clamp((progress-.08)/.32,0,1)):0;
  const hakariRoughDrive=hakariRoughMotion?smoothstep01(clamp((progress-.39)/.27,0,1)):0;
  const hakariRoughRecoil=hakariRoughMotion?smoothstep01(clamp((progress-.67)/.22,0,1)):0;
- const hakariHeadForward=hakariRoughMotion?-3*hakariRoughLoad+6*hakariRoughDrive-3*hakariRoughRecoil:0;
- const hakariHeadDrop=hakariRoughMotion?1.5*hakariRoughLoad+3*Math.sin(Math.PI*hakariRoughDrive)-1.5*hakariRoughRecoil:0;
+ const hakariFeverGrabMotion=name==='hakariFeverGrab';
+ const hakariFeverGrabEndMotion=name==='hakariFeverGrabEnd';
+ const hakariFeverGrabReach=hakariFeverGrabMotion?smoothstep01(clamp(progress/.48,0,1)):0;
+ const hakariFeverThrowDrive=hakariFeverGrabEndMotion?smoothstep01(clamp(progress/.34,0,1)):0;
+ const hakariFeverThrowRecover=hakariFeverGrabEndMotion?smoothstep01(clamp((progress-.72)/.28,0,1)):0;
+ const hakariHeadForward=hakariRoughMotion?-3*hakariRoughLoad+6*hakariRoughDrive-3*hakariRoughRecoil:hakariFeverGrabMotion?5.2*hakariFeverGrabReach:hakariFeverGrabEndMotion?-4.5+11*hakariFeverThrowDrive-2*hakariFeverThrowRecover:0;
+ const hakariHeadDrop=hakariRoughMotion?1.5*hakariRoughLoad+3*Math.sin(Math.PI*hakariRoughDrive)-1.5*hakariRoughRecoil:hakariFeverGrabMotion?2.4*hakariFeverGrabReach:hakariFeverGrabEndMotion?2.2*Math.sin(Math.PI*hakariFeverThrowDrive)-1.2*hakariFeverThrowRecover:0;
  const hakariHeadShiftX=nx*hakariHeadForward,hakariHeadShiftY=ny*hakariHeadForward+hakariHeadDrop;
- const hakariHeadTilt=hakariRoughMotion?-.075*hakariRoughLoad+.16*hakariRoughDrive-.085*hakariRoughRecoil:0;
+ const hakariHeadTilt=hakariRoughMotion?-.075*hakariRoughLoad+.16*hakariRoughDrive-.085*hakariRoughRecoil:hakariFeverGrabMotion?.075*hakariFeverGrabReach:hakariFeverGrabEndMotion?-.14+.25*hakariFeverThrowDrive-.06*hakariFeverThrowRecover:0;
  const P=(forward,side,vertical=0)=>({x:x+hakariHeadShiftX+nx*forward+px*side,y:headY+hakariHeadShiftY+ny*forward+py*side+vertical});
  const gojoSpinHand=(phase,forwardRadius,sideRadius,vertical=0)=>{
   const theta=gojoSpinTurn+phase,forward=Math.cos(theta)*forwardRadius,side=Math.sin(theta)*sideRadius;
@@ -12452,7 +12457,17 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
       const windup=1-clamp(progress/.30,0,1),punch=clamp((progress-.24)/.20,0,1),eased=punch*punch*(3-2*punch),recoil=clamp((progress-.58)/.42,0,1);
       const forward=progress<.44?lerp(-16,reach+56,eased):lerp(reach+56,12,recoil*recoil*(3-2*recoil));
       handB=P(forward,-18,-4-8*windup);handA=P(8+10*eased,19,4-2*eased);handBScale=1.24;handAScale=.96;handBAngle=angle-.08*(1-recoil);
-     }else if(name==='yujiBlackFlash'){
+     }else if(name==='hakariFeverGrab'){
+    const reach=smoothstep01(clamp(progress/.48,0,1));
+    const movingBack={x:x+dir*(15+4*reach),y:headY+4-2*reach,angle:angle,scale:1.02};
+    const movingFront={x:lerp(x+dir*14,x+dir*61,reach),y:lerp(headY+7,headY-15,reach),angle:angle-.42*reach,scale:1.26};
+    handA=movingBack;handB=movingFront;sideViewBackHand=movingBack;sideViewFrontHand=movingFront;
+   }else if(name==='hakariFeverGrabEnd'){
+    const drive=smoothstep01(clamp(progress/.34,0,1)),recover=smoothstep01(clamp((progress-.72)/.28,0,1));
+    const movingBack={x:x+dir*(17+9*drive),y:headY+4-4*drive,angle:angle,scale:1.04};
+    const movingFront={x:x+dir*(61+31*drive-8*recover),y:headY-15-11*drive+5*recover,angle:angle-.34-.28*drive,scale:1.28};
+    handA=movingBack;handB=movingFront;sideViewBackHand=movingBack;sideViewFrontHand=movingFront;
+   }else if(name==='yujiBlackFlash'){
       handB=P(reach+58,-17,-3);handA=P(7,19,4);handBScale=1.32;handAScale=.92;
      }else if(name==='yujiManjiBlock'){
       handA=P(17+8*pulse,23,-10);handB=P(17+8*pulse,-23,-10);handAScale=1.12;handBScale=1.12;
@@ -12555,13 +12570,23 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
      handBAngle=progress<.40?lerp(angle,angle-.74,load):progress<.66?lerp(angle-.74,angle+.14,drive):progress<.88?lerp(angle+.14,angle-.10,recoil):lerp(angle-.10,angle,settle);
      handAAngle=progress<.40?lerp(angle,angle+.16,load):progress<.66?lerp(angle+.16,angle-.04,drive):angle-.04;
     }else if(name==='hakariFeverGrab'){
-     const catchProgress=smoothstep01(clamp(progress/.30,0,1)),pulse=Math.sin(game.time*24)*1.8;
-     handB=P(49+16*catchProgress,-16,-8+pulse);handA=P(14+5*catchProgress,18,1);
-     handBScale=1.34;handAScale=1.02;handBAngle=angle-.14;
+     // Reach all the way to the captured fighter's head, then keep the grip there.
+     const grabbed=m&&m.target&&Number.isFinite(m.target.x)&&Number.isFinite(m.target.y)?m.target:f.grabTarget;
+     const targetDx=grabbed&&Number.isFinite(grabbed.x)?grabbed.x-f.x:Math.cos(angle)*52;
+     const targetDy=grabbed&&Number.isFinite(grabbed.y)?grabbed.y-f.y:Math.sin(angle)*52;
+     const relativeX=targetDx-nx*hakariHeadForward,relativeY=targetDy-ny*hakariHeadForward-hakariHeadDrop;
+     const contactForward=relativeX*nx+relativeY*ny,contactSide=relativeX*px+relativeY*py;
+     const contact=P(contactForward,contactSide,-4),home=P(13,-18,-10);
+     const reachHand=smoothstep01(clamp((progress-.02)/.42,0,1)),gripPulse=Math.sin(game.time*17)*.7;
+     handB={x:lerp(home.x,contact.x,reachHand)+px*gripPulse,y:lerp(home.y,contact.y,reachHand)+py*gripPulse};
+     handA=P(13+4*reachHand,18,-1-2*reachHand);
+     handBScale=1.43;handAScale=1.02;handBAngle=angle-.48*reachHand;handAAngle=angle+.05;
     }else if(name==='hakariFeverGrabEnd'){
-     const release=smoothstep01(progress);
-     handB=P(78-17*release,-14,-10+5*release);handA=P(12,-18,2);
-     handBScale=1.32;handAScale=.98;handBAngle=angle-.26;
+     // Snap through the captured head and follow through as the opponent is thrown.
+     const drive=smoothstep01(clamp(progress/.34,0,1)),recover=smoothstep01(clamp((progress-.72)/.28,0,1));
+     handB=P(52+32*drive-9*recover,-2-7*drive,-4-12*drive+6*recover);
+     handA=P(17+10*drive,18,-3-5*drive);
+     handBScale=1.44;handAScale=1.04;handBAngle=angle-.32-.28*drive+.12*recover;handAAngle=angle+.06;
     }else if(name==='hakariStomp'){
      const slam=progress>.58?(progress-.58)/.42:0,raise=progress<.58?progress/.58:1-slam;handA=P(12+20*raise,13,-20*raise+22*slam);handB=P(12+20*raise,-13,-20*raise+22*slam);handAScale=1.18;handBScale=1.18;
     }else if(name==='hakariFever'||name==='hakariRushdown'||name==='hakariOverwhelming'||name==='hakariVolley'||name==='hakariSurge'){
