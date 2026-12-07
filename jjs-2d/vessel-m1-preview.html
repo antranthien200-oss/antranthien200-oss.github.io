@@ -9787,12 +9787,12 @@ function drawMap(){if(isFullScreenDomainActive())return;
  function getCanvaTreeSprite(){
   if(canvaTreeSpriteCache)return canvaTreeSpriteCache;
   const sprite=document.createElement('canvas');
-  sprite.width=64;sprite.height=64;
+  sprite.width=256;sprite.height=256;
   const treeCtx=sprite.getContext('2d');
   if(!treeCtx)return null;
-  const k=56/488,originX=910.77,originY=692.6663;
+  const k=224/488,originX=910.77,originY=692.6663;
   const slab=(left,top,width,height,color,rotation=0)=>{
-   const x=(left-originX)*k+30,y=(top-originY)*k+58,w=width*k,h=height*k;
+   const x=(left-originX)*k+120,y=(top-originY)*k+232,w=width*k,h=height*k;
    treeCtx.save();
    treeCtx.fillStyle=color;
    if(rotation){
@@ -9818,7 +9818,7 @@ function drawMap(){if(isFullScreenDomainActive())return;
   const sprite=getCanvaTreeSprite();
   if(!sprite)return;
   // One blit per tree instead of rebuilding all eight rotated slabs each time.
-  ctx.drawImage(sprite,tx-30*scale,ty+(baseOffset-58)*scale,64*scale,64*scale);
+  ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(sprite,tx-30*scale,ty+(baseOffset-58)*scale,64*scale,64*scale);ctx.restore();
  };
  const trees=[
   // Upper and lower rows centered on the widened horizontal sidewalks.
