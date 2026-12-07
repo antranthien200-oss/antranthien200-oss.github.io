@@ -164,7 +164,7 @@ test("Hakari reserve ball has an expanded contact hitbox and explodes on contact
   const server = readFileSync(new URL("../src/rooms/CityRoom.js", import.meta.url), "utf8");
   assert.match(server, /const explodeHakariBall=\(p,x=p\.x,y=p\.y\)=>/);
   assert.match(server, /move==="hakariBall"\?clamp\(Number\(payload\.blastRadius\)\|\|155,80,220\):0/);
-  assert.match(server, /if\(p\.move==="hakariBall"\)\{explodeHakariBall\(p,p\.x,p\.y\)/);
+  assert.match(server, /if\(p\.move==="hakariBall"\)\{\s*explodeHakariBall\(p,p\.x,p\.y\)/);
   assert.match(server, /else if\(p\.move==="hakariBall"\)\{p\.x=clamp\(p\.x,25,WORLD_WIDTH-25\)/);
 });
 
