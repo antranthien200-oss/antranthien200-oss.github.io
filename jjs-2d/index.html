@@ -6496,14 +6496,15 @@ function burst(x,y,color,n=14,power=3){if(isMobileDevice){n=Math.min(n,4);const 
 function spawnHakariFeverExplosionFx(x,y,angle=0){
  if(!Number.isFinite(x)||!Number.isFinite(y))return;
  const mobile=!!isMobileDevice;
- particles.push({x,y,vx:0,vy:0,life:.19,max:.19,size:mobile?34:46,color:'#d9ffe0',shape:'hakariFeverCore'});
- const flameCount=mobile?10:22;
+ particles.push({x,y,vx:0,vy:0,life:.42,max:.42,size:mobile?82:108,angle,shape:'hakariFeverBlast'});
+ particles.push({x,y,vx:0,vy:0,life:.23,max:.23,size:mobile?36:48,color:'#d9ffe0',shape:'hakariFeverCore'});
+ const flameCount=mobile?10:20;
  for(let i=0;i<flameCount;i++){
-  const direction=angle+i*Math.PI*2/flameCount+rnd(-.12,.12),speed=rnd(2.5,5.6),life=rnd(.24,.43);
+  const direction=angle+i*Math.PI*2/flameCount+rnd(-.12,.12),speed=rnd(3.1,6.2),life=rnd(.28,.46);
   particles.push({
-   x:x+rnd(-5,5),y:y+rnd(-5,5),
+   x:x+rnd(-4,4),y:y+rnd(-4,4),
    vx:Math.cos(direction)*speed,vy:Math.sin(direction)*speed,
-   life,max:life,size:rnd(13,23),
+   life,max:life,size:rnd(17,28),
    color:i%4===0?'#d9ffe0':i%3===0?'#b4ffbe':i%2===0?'#55f875':'#22d94e',
    shape:'hakariFeverFlame',rot:direction+Math.PI/2
   });
@@ -10880,25 +10881,15 @@ if(m==='gojoBlueSpin'){
   else if(m==='sukunaShrine'){ctx.save();ctx.globalAlpha=.7;ctx.strokeStyle='#ff5269';ctx.lineWidth=3;for(let i=0;i<4;i++){ctx.rotate(Math.PI/2);ctx.beginPath();ctx.moveTo(13,-16);ctx.lineTo(47,-30+i*8);ctx.stroke()}ctx.restore()}
   else{ctx.save();ctx.globalAlpha=.45+.45*pulse;ctx.strokeStyle='#ff4c62';ctx.lineWidth=3;for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(14,-12+i*8);ctx.lineTo(48,6-i*13);ctx.stroke()}ctx.restore()}
  }else if(m==='hakariFeverGrab'||m==='hakariFeverGrabEnd'){
-  const ending=m==='hakariFeverGrabEnd',progress=clamp(p,0,1),fade=ending?(1-progress)*vfxFade:vfxFade;
-  ctx.save();ctx.translate(27,-16);ctx.globalAlpha=(ending?.9:.62)*fade;ctx.lineCap='round';ctx.lineJoin='round';
-  if(ending){
-   ctx.strokeStyle='#65ff7b';ctx.lineWidth=5;
-   ctx.beginPath();ctx.moveTo(-4,5);ctx.quadraticCurveTo(20,-24,54,-13+progress*7);ctx.stroke();
-   ctx.strokeStyle='#e5ffea';ctx.lineWidth=2;
-   ctx.beginPath();ctx.moveTo(1,8);ctx.quadraticCurveTo(24,-13,62,-8+progress*5);ctx.stroke();
-   ctx.fillStyle='#58f875';ctx.beginPath();ctx.moveTo(38,-15);ctx.quadraticCurveTo(54,-31,67,-13);ctx.quadraticCurveTo(55,-5,38,-15);ctx.fill();
-  }else{
-   const pulse=.72+.28*Math.sin(game.time*24);
-   const orb=ctx.createRadialGradient(0,0,1,0,0,12*pulse);
-   orb.addColorStop(0,'#f4fff5');orb.addColorStop(.35,'#a5ffb0');orb.addColorStop(1,'rgba(49,239,82,0)');
-   ctx.fillStyle=orb;ctx.beginPath();ctx.arc(0,0,12*pulse,0,Math.PI*2);ctx.fill();
-   ctx.strokeStyle='#6eff83';ctx.lineWidth=2.2;
-   ctx.beginPath();ctx.arc(0,0,15*pulse,game.time*5,game.time*5+Math.PI*1.25);ctx.stroke();
-  }
-  ctx.restore();
- }
- else if(m.startsWith('hakari')){
+   // Keep the held orb soft; the actual release explosion is rendered at the impact point.
+   if(m!=='hakariFeverGrabEnd'){
+    ctx.save();ctx.translate(27,-16);ctx.globalAlpha=.62*vfxFade;
+    const pulse=.82+.18*Math.sin(game.time*24),orb=ctx.createRadialGradient(0,0,1,0,0,13*pulse);
+    orb.addColorStop(0,'#f4fff5');orb.addColorStop(.34,'#a5ffb0');orb.addColorStop(1,'rgba(49,239,82,0)');
+    ctx.fillStyle=orb;ctx.beginPath();ctx.arc(0,0,13*pulse,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+   }
+  }else if(m.startsWith('hakari')){
   ctx.save();ctx.globalAlpha=.45+.35*pulse;ctx.strokeStyle=f.jackpot?'#81ffaf':'#d9adff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(front+5,-15,16+5*pulse,0,Math.PI*2);ctx.stroke();if(m==='hakariDomain'||m==='hakariRhythm'||m==='hakariVolley'){ctx.beginPath();ctx.arc(0,-5,34+4*pulse,game.time*2,game.time*2+Math.PI*1.35);ctx.stroke()}ctx.restore();
  }
  else if(m.startsWith('megumi')){ctx.save();ctx.globalAlpha=.5+.4*pulse;ctx.strokeStyle='#a8c9ff';ctx.fillStyle='#c8d9f2';ctx.lineWidth=3;if(m.includes('Rabbit')){for(let i=0;i<7;i++){ctx.beginPath();ctx.ellipse(-20+i*7,-24+Math.sin(game.time*9+i)*5,4,6,0,0,Math.PI*2);ctx.fill()}}else if(m.includes('Toad')||m.includes('Serpent')){ctx.beginPath();ctx.moveTo(18,-12);ctx.quadraticCurveTo(42,Math.sin(game.time*12)*9,62,-20);ctx.stroke()}else{for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(front+i*5,-17,7+i*3,game.time*4+i,game.time*4+i+1.6);ctx.stroke()}}ctx.restore()}
@@ -13157,8 +13148,12 @@ function drawHakariRoughEnergyFlame(f,pose){
    burstGradient.addColorStop(.68,'rgba(39,213,75,.38)');
    burstGradient.addColorStop(1,'rgba(24,160,54,0)');
    ctx.globalAlpha=bloom;ctx.fillStyle=burstGradient;ctx.beginPath();ctx.arc(0,0,radius*1.8,0,Math.PI*2);ctx.fill();
-   ctx.strokeStyle='rgba(168,255,145,.96)';ctx.lineWidth=2.4;ctx.shadowColor='#48f36a';ctx.shadowBlur=isMobileDevice?4:13;
-   for(let i=0;i<10;i++){const a=i*Math.PI/5+game.time*1.4;ctx.beginPath();ctx.moveTo(Math.cos(a)*radius*.48,Math.sin(a)*radius*.48);ctx.lineTo(Math.cos(a)*(radius*1.32),Math.sin(a)*(radius*1.32));ctx.stroke()}
+   // Use filled punch-style flame tongues instead of sharp outline rays.
+   for(let i=0;i<7;i++){
+    ctx.save();ctx.rotate(i*Math.PI*2/7+game.time*.18);
+    drawTongue(-3,.46,.3+i*.73);
+    ctx.restore();
+   }
   }
  }
  ctx.restore();
@@ -15129,7 +15124,32 @@ function drawEffects(){
     ctx.closePath();ctx.fill();ctx.restore();
    }
    ctx.restore();
-  }else if(p.shape==='hakariFeverCore'){
+  }else if(p.shape==='hakariFeverBlast'){
+    const life=clamp(p.life/p.max,0,1),progress=1-life;
+    const grow=smoothstep01(clamp(progress/.62,0,1));
+    const radius=8+(p.size||100)*grow,baseAlpha=ctx.globalAlpha;
+    const count=isMobileDevice?10:16,offset=Number(p.angle)||0;
+    ctx.save();ctx.globalCompositeOperation='lighter';
+    for(let i=0;i<count;i++){
+     const a=offset+i*Math.PI*2/count+Math.sin(game.time*5+i*.9)*.035;
+     const reach=radius*(.82+.12*Math.sin(game.time*9+i*1.7));
+     const width=Math.max(3,reach*(.12+.015*Math.sin(i*2.3)));
+     const sway=Math.sin(game.time*24+i*1.6)*width*.42;
+     ctx.save();ctx.translate(px+Math.cos(a)*radius*.045,py+Math.sin(a)*radius*.045);ctx.rotate(a);
+     const gradient=ctx.createLinearGradient(-10,0,reach,0);
+     gradient.addColorStop(0,'rgba(16,132,53,.08)');
+     gradient.addColorStop(.38,'rgba(48,218,78,.78)');
+     gradient.addColorStop(.78,'rgba(134,255,111,.94)');
+     gradient.addColorStop(1,'rgba(198,255,154,.06)');
+     ctx.globalAlpha=baseAlpha*life*(.78+(i%3)*.07);
+     ctx.fillStyle=gradient;ctx.beginPath();ctx.moveTo(-10,-width*.18);
+     ctx.bezierCurveTo(reach*.16,-width*1.12,reach*.34,-width*.96+sway,reach*.55,-width*.39+sway);
+     ctx.quadraticCurveTo(reach*.84,sway*.34,reach,0);
+     ctx.bezierCurveTo(reach*.70,width*1.08+sway,reach*.24,width*.84,-10,width*.24);
+     ctx.closePath();ctx.fill();ctx.restore();
+    }
+    ctx.restore();
+   }else if(p.shape==='hakariFeverCore'){
    const life=clamp(p.life/p.max,0,1),radius=(p.size||42)*(.52+.58*(1-life));
    ctx.save();ctx.globalAlpha*=life;
    const gradient=ctx.createRadialGradient(px,py,1,px,py,radius);
