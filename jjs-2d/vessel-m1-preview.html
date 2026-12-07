@@ -5800,7 +5800,7 @@ function bindOnlineRoom(client,room){if(SUKUNA_PREVIEW_MODE)return;
   const attacker=attackerId===onlineSessionId?player:onlineRemotePlayers.get(attackerId)||null;
   if(!defender||!attacker)return;
   if(data.kind==='gojoTwofoldCounter')playGojoTwofoldCounterResponse(defender,attacker,false);
-  else if(data.kind==='hakariGreenCounter')playHakariGreenCounterResponse(defender,attacker,false);
+  else if(data.kind==='hakariGreenCounter')playHakariGreenCounterResponse(defender,attacker,false,Number(data.speedMultiplier)||1);
   else playYujiManjiCounterResponse(defender,attacker,false);
  });
  room.onMessage('combat:projectile',receiveOnlineProjectile);
@@ -6766,26 +6766,28 @@ function playGojoTwofoldCounterResponse(defender,attacker,applyDamage=true){
   }});
  }});
 }
-function spawnHakariGreenCounterDoors(defender,attacker,angle){
+function spawnHakariGreenCounterDoors(defender,attacker,angle,speedMultiplier=1){
+ const speed=Math.max(1,Math.min(1.25,Number(speedMultiplier)||1));
  const x=Number(attacker.x),y=Number(attacker.y),doorWidth=34.23*1.5;
- // Use the same full-size shutter panels and matching open/closed spacing as skills 2 and 4.
- doorTraps.push({x,y,life:.64,age:0,sequence:true,owner:defender,hit:false,hitApplied:true,endedByHit:false,fadeStart:.46,fadeDuration:.18,clapAt:.035,slideDuration:.20,startSeparation:doorWidth*1.32,closedSeparation:doorWidth*.49,doorScale:1.5,faceAngle:angle+Math.PI});
+ // Scale only the animation timeline: mobile runs this counter at 1.25× PC speed.
+ doorTraps.push({x,y,life:.64/speed,age:0,sequence:true,owner:defender,hit:false,hitApplied:true,endedByHit:false,fadeStart:.46/speed,fadeDuration:.18/speed,clapAt:.035/speed,slideDuration:.20/speed,startSeparation:doorWidth*1.32,closedSeparation:doorWidth*.49,doorScale:1.5,faceAngle:angle+Math.PI});
 }
-function playHakariGreenCounterResponse(defender,attacker,applyDamage=true){
+function playHakariGreenCounterResponse(defender,attacker,applyDamage=true,speedMultiplier=(isMobileDevice?1.25:1)){
  if(!defender||!attacker||defender.dead||attacker.dead)return;
+ const speed=Math.max(1,Math.min(1.25,Number(speedMultiplier)||1));
  const angle=Math.atan2(attacker.y-defender.y,attacker.x-defender.x);defender.face=angle;
  const serial=(defender.hakariGreenCounterSerial||0)+1;defender.hakariGreenCounterSerial=serial;
  defender.counterWindow=0;defender.counterKind='';defender.block=false;defender.stun=0;defender.invuln=Math.max(defender.invuln||0,.88);defender.vx=0;defender.vy=0;defender.rooted=0;
  attacker.counterWindow=0;attacker.counterKind='';attacker.block=false;attacker.invuln=0;attacker.stun=Math.max(attacker.stun||0,.62);attacker.rooted=Math.max(attacker.rooted||0,.62);attacker.vx=0;attacker.vy=0;attacker.attackAnim=0;attacker.attackType='';attacker.motion=null;interruptSkillCast(attacker);
  if(defender.onlineSessionId)defender.counterMotionOverrideUntil=performance.now()+1050;
- setMotion(defender,'hakariCounterDoors',.28,angle,attacker);spawnHakariGreenCounterDoors(defender,attacker,angle);
+ setMotion(defender,'hakariCounterDoors',.28/speed,angle,attacker);spawnHakariGreenCounterDoors(defender,attacker,angle,speed);
  burst(defender.x+Math.cos(angle)*24,defender.y+Math.sin(angle)*24-23,'#7dff8b',13,3.7);
- scheduledTasks.push({at:game.time+.28,fn:()=>{
+ scheduledTasks.push({at:game.time+.28/speed,fn:()=>{
   if(defender.dead||attacker.dead||defender.hakariGreenCounterSerial!==serial)return;
   const punchAngle=Math.atan2(attacker.y-defender.y,attacker.x-defender.x);defender.face=punchAngle;defender.rooted=Math.max(defender.rooted||0,.18);
   attacker.counterWindow=0;attacker.counterKind='';attacker.block=false;attacker.invuln=0;attacker.stun=Math.max(attacker.stun||0,.62);attacker.rooted=Math.max(attacker.rooted||0,.62);attacker.vx=0;attacker.vy=0;
-  setMotion(defender,'hakariGreenCounterPunch',.42,punchAngle,attacker);burst(defender.x+Math.cos(punchAngle)*35,defender.y+Math.sin(punchAngle)*35-23,'#59f875',8,3.1);
-  scheduledTasks.push({at:game.time+.16,fn:()=>{
+  setMotion(defender,'hakariGreenCounterPunch',.42/speed,punchAngle,attacker);burst(defender.x+Math.cos(punchAngle)*35,defender.y+Math.sin(punchAngle)*35-23,'#59f875',8,3.1);
+  scheduledTasks.push({at:game.time+.16/speed,fn:()=>{
    if(defender.dead||attacker.dead||defender.hakariGreenCounterSerial!==serial)return;
    const hitAngle=Math.atan2(attacker.y-defender.y,attacker.x-defender.x);
    attacker.counterWindow=0;attacker.counterKind='';attacker.block=false;attacker.invuln=0;attacker.stun=Math.max(attacker.stun||0,.78);attacker.rooted=Math.max(attacker.rooted||0,.78);attacker.vx=0;attacker.vy=0;
@@ -8011,7 +8013,7 @@ if(f.attackCd>0)return;
   }
   // Hakari: R arms a counter and can be activated during brief hit-stun.
   if(f.char==='restless'&&!f.jackpot){
-   f.stun=0;f.invuln=0;f.vx=0;f.vy=0;f.block=false;setMotion(f,'hakariCounterReady',.72,f.face,t);
+   f.stun=0;f.invuln=0;f.vx=0;f.vy=0;f.block=false;setMotion(f,'hakariCounterReady',.72/(isMobileDevice?1.25:1),f.face,t);
    f.counterWindow=.82;f.counterKind='hakariGreenCounter';f.specialCd=14.5;
    burst(f.x+Math.cos(f.face)*20,f.y+Math.sin(f.face)*20-23,'#68ff7d',9,3.2);
    popText(f.x,f.y-54,'SHUTTER COUNTER','#a5ffad',12);showToast('COUNTER READY',550);return
