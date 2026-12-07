@@ -68,11 +68,11 @@ test("Blue MAX animation skips orb regeneration and uses smooth suction in both 
     assert.match(html, /frameIndex=21\+Math\.min\(12,Math\.floor\(progress\*13\)\)/);
     assert.match(html, /p\.networkPhaseRemaining=Math\.max\(0,p\.networkPhaseRemaining-dt\)/);
     assert.match(html, /frameIndex=Math\.min\(19,Math\.floor\(progress\*20\)\)/);
-    assert.match(html, /const targetCenterY=p\.y\+23/);
+    assert.match(html, /dy=p\.y\+23-target\.y/);
     assert.match(html, /aimBlend=1-Math\.exp\(-dt\*3\.4\)/);
     assert.match(html, /function recordGojoBlueMaxTrail\(p\)/);
     assert.match(html, /ctx\.fillStyle='#ffffff'/);
-    assert.match(html, /const pullSpeed=100\+\(\(pullRadius-gap\)\/pullRadius\)\*140,step=Math\.min\(gap,pullSpeed\*dt\)/);
+    assert.match(html, /pullSpeed=190\+\(\(pullRadius-gap\)\/pullRadius\)\*260/);
     assert.doesNotMatch(html, /captureRadius=46/);
    assert.match(html, /function detonateBlueMax\(p\)/);
    assert.match(html, /phaseRemaining:\.5,phaseDuration:\.5,activeDuration:3,collapseDuration:1/);
@@ -99,6 +99,7 @@ test("Blue MAX explosion releases its captured victim and launches them away fro
   };
   room.state = { players: new Map([["gojo", owner], ["victim", victim]]) };
   room.projectiles = new Map();
+  room.hakariDoorTraps = new Map();
   room.projectileSequence = 0;
   room.broadcast = () => {};
   room.spawnProjectile(
@@ -133,10 +134,19 @@ test("multiplayer Blue MAX uses a server-owned soft capture and releases it for 
   assert.match(source, /targetCenterY=orb\.y\+23/);
   assert.match(source, /followAimX:kind==="blueMax"/);
   assert.match(source, /aimBlend=1-Math\.exp\(-dt\*3\.4\)/);
-  assert.match(source, /pullSpeed=100\+clamp\(\(pullRadius-gap\)\/pullRadius,0,1\)\*140/);
+  assert.match(source, /pullSpeed=190\+clamp\(\(pullRadius-gap\)\/pullRadius,0,1\)\*260/);
   assert.match(source, /candidate\.blueMaxSuckedBy=p\.ownerId/);
   assert.match(source, /candidate\.blueMaxSuckedBy="";candidate\.vx=0;candidate\.vy=0/);
   assert.doesNotMatch(source, /candidate\.vx\+=dx\*inv\*pull/);
+});
+
+test("Yuta domain selects a real online opponent instead of the offline placeholder",()=>{
+  for (const file of ["../../jjs-2d/index.html", "../../jjs-2d/vessel-m1-preview.html"]) {
+    const html = readFileSync(new URL(file, import.meta.url), "utf8");
+    assert.match(html, /function tenTargets\(f\)\{if\(onlineMode&&f===player\)return \[\.\.\.onlineRemotePlayers\.values\(\),trainingDummy\]/);
+    assert.match(html, /if\(f\.domainType==='yuta'\)\{const opponent=tenTargets\(f\)\[0\]/);
+    assert.match(html, /function updateYutaDomainArsenal\(f,dt\)\{\s*const opponent=tenTargets\(f\)\[0\]/);
+  }
 });
 
 test("a new domain clashes with an older already-open domain anywhere in the arena", async () => {
