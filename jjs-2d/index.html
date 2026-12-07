@@ -6547,7 +6547,7 @@ function fireBurst(x,y,n=12){
  if(isMobileDevice)n=Math.min(n,4);
  for(let i=0;i<n;i++){
   const a=rnd(0,Math.PI*2),speed=rnd(1.2,4.1),life=rnd(.22,.4);
-  particles.push({x:x+rnd(-2,2),y:y+rnd(-2,2),vx:Math.cos(a)*speed,vy:Math.sin(a)*speed-1.05,life,max:life,size:rnd(6,11),color:i%3===0?'#ff5124':'#ff8b2e',shape:'flame',rot:a+Math.PI/2});
+  particles.push({x:x+rnd(-2,2),y:y+rnd(-2,2),vx:Math.cos(a)*speed,vy:Math.sin(a)*speed-1.05,life,max:life,size:rnd(6,11),color:i%3===0?'#ff5124':'#ff8b2e',shape:'sukunaHakariFlame',rot:a+Math.PI/2});
  }
 }
 function detonateHakariWhiteOrb(p,x=p.x,y=p.y,applyDamage=true){
@@ -6805,9 +6805,43 @@ function rushEmberBurst(x,y,angle,count=8,power=4){
   });
  }
 }
+function drawSukunaHakariFlameTongue(length,width,phase=0,alpha=1){
+ const sway=Math.sin(game.time*22+phase)*width*.2;
+ const flick=Math.sin(game.time*31+phase*1.7)*width*.08;
+ ctx.save();ctx.globalAlpha*=alpha;ctx.lineJoin='round';
+ const body=ctx.createLinearGradient(0,-length,0,length*.62);
+ body.addColorStop(0,'#ffbd63');
+ body.addColorStop(.22,'#ff8c32');
+ body.addColorStop(.58,'#f34b20');
+ body.addColorStop(.86,'#c82c18');
+ body.addColorStop(1,'rgba(156,29,14,0)');
+ ctx.fillStyle=body;ctx.beginPath();
+ ctx.moveTo(0,-length);
+ ctx.bezierCurveTo(width*.36+sway*.08,-length*.62,width*1.08+sway,-length*.06,width*.58+sway*.5,length*.22);
+ ctx.quadraticCurveTo(width*.24+sway*.55,length*.62,0,length*.48);
+ ctx.quadraticCurveTo(-width*.25+sway*.35,length*.64,-width*.58+sway*.16,length*.22);
+ ctx.bezierCurveTo(-width*1.08+sway,-length*.08,-width*.34+sway*.08,-length*.62,0,-length);
+ ctx.closePath();ctx.fill();
+ const core=ctx.createLinearGradient(0,-length*.72,0,length*.32);
+ core.addColorStop(0,'rgba(255,239,173,0)');
+ core.addColorStop(.3,'rgba(255,221,130,.96)');
+ core.addColorStop(.72,'rgba(255,157,57,.76)');
+ core.addColorStop(1,'rgba(255,103,31,0)');
+ ctx.fillStyle=core;ctx.beginPath();
+ ctx.moveTo(0,-length*.72);
+ ctx.bezierCurveTo(width*.16+sway*.04,-length*.34,width*.38+sway*.22,-length*.02,width*.19+sway*.16,length*.18);
+ ctx.quadraticCurveTo(0,length*.37,-width*.18+sway*.1,length*.16);
+ ctx.bezierCurveTo(-width*.36+sway*.2,-length*.08,-width*.14-sway*.02,-length*.38,0,-length*.72);
+ ctx.closePath();ctx.fill();
+ ctx.restore();
+}
 function drawSukunaFlameArrowGlyph(x,y,scale=1,alpha=1){
  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.globalAlpha*=alpha;
  ctx.shadowColor='#ff6a25';ctx.shadowBlur=isMobileDevice?0:(30);ctx.lineJoin='round';ctx.lineCap='round';
+ // Hakari-like flame tongues trail around the same arrow body; the cast motion is unchanged.
+ ctx.save();ctx.translate(-20,-7);ctx.rotate(-Math.PI/2);drawSukunaHakariFlameTongue(27,8.5,.2,.94);ctx.restore();
+ ctx.save();ctx.translate(-16,8);ctx.rotate(-Math.PI/2);drawSukunaHakariFlameTongue(22,7,1.8,.82);ctx.restore();
+ ctx.save();ctx.translate(-32,0);ctx.rotate(-Math.PI/2);drawSukunaHakariFlameTongue(17,5.5,3.1,.72);ctx.restore();
  const shaft=ctx.createLinearGradient(-34,0,45,0);
  shaft.addColorStop(0,'#9f2117');shaft.addColorStop(.48,'#ff7830');shaft.addColorStop(1,'#fff1b0');
  ctx.strokeStyle=shaft;ctx.lineWidth=11;ctx.beginPath();ctx.moveTo(-35,0);ctx.lineTo(25,0);ctx.stroke();
@@ -10780,9 +10814,8 @@ if(m==='gojoBlueSpin'){
    for(let i=0;i<7;i++){
     const a=i/7*Math.PI*2+offset+game.time*1.8,dist=5+power*(7+(i%3)*2),len=5+power*(5+(i%2)*3);
     ctx.save();ctx.translate(cx+Math.cos(a)*dist,cy+Math.sin(a)*dist);ctx.rotate(a+Math.PI/2);
-    ctx.globalAlpha=power*vfxFade*(.75+.2*Math.sin(game.time*24+i));ctx.fillStyle=i%3===0?'#ff4c21':'#ff8b2e';
-    ctx.beginPath();ctx.moveTo(0,-len);ctx.quadraticCurveTo(len*.65,-len*.12,len*.28,len*.45);ctx.quadraticCurveTo(0,len*.8,-len*.28,len*.45);ctx.quadraticCurveTo(-len*.65,-len*.12,0,-len);ctx.closePath();ctx.fill();
-    ctx.fillStyle='rgba(255,226,135,.9)';ctx.beginPath();ctx.moveTo(0,-len*.55);ctx.quadraticCurveTo(len*.3,0,0,len*.3);ctx.quadraticCurveTo(-len*.3,0,0,-len*.55);ctx.fill();
+    ctx.globalAlpha=power*vfxFade*(.75+.2*Math.sin(game.time*24+i));
+    drawSukunaHakariFlameTongue(len*1.28,len*.56,offset+i*.83,1);
     ctx.restore();
    }
   };
@@ -10790,11 +10823,13 @@ if(m==='gojoBlueSpin'){
   if(p>.43&&p<.78){
    const form=smoothstep01((p-.43)/.35),scale=.34+.36*form;
    drawSukunaFlameArrowGlyph(28,-17,scale,vfxFade*(.82+.12*Math.sin(game.time*15)));
-   // A few short tongues cling to the forming shaft as the hands pull apart.
-   ctx.globalAlpha=vfxFade*(.58+.18*Math.sin(game.time*19));ctx.fillStyle='#ff7628';
+   // Keep the same four drifting accents, but give each one Hakari's flowing flame shape.
    for(let i=0;i<4;i++){
     const xx=5+i*17,yy=-17+Math.sin(game.time*13+i*1.7)*3;
-    ctx.beginPath();ctx.moveTo(xx,yy);ctx.quadraticCurveTo(xx+5,yy-8,xx+9,yy-13);ctx.quadraticCurveTo(xx+7,yy-2,xx+3,yy+3);ctx.closePath();ctx.fill();
+    ctx.save();ctx.translate(xx,yy);ctx.rotate(-Math.PI/2);
+    ctx.globalAlpha=vfxFade*(.58+.18*Math.sin(game.time*19));
+    drawSukunaHakariFlameTongue(13+Math.sin(game.time*13+i)*2,4.4,i*1.7,1);
+    ctx.restore();
    }
   }
   if(p>=.78&&p<.87){
@@ -15294,6 +15329,29 @@ function drawEffects(){
    ctx.beginPath();ctx.moveTo(0,-size*.76);ctx.quadraticCurveTo(size*.72,-size*.13,size*.3,size*.38);ctx.quadraticCurveTo(0,size*.66,-size*.3,size*.38);ctx.quadraticCurveTo(-size*.72,-size*.13,0,-size*.76);ctx.closePath();ctx.fill();
    ctx.fillStyle='#ffd26b';ctx.beginPath();ctx.moveTo(0,-size*.43);ctx.quadraticCurveTo(size*.28,-size*.02,0,size*.34);ctx.quadraticCurveTo(-size*.28,-size*.02,0,-size*.43);ctx.fill();
    ctx.restore();
+  }else if(p.shape==='sukunaHakariFlame'){
+   const life=clamp(p.life/p.max,0,1),progress=1-life;
+   const length=(p.size||18)*(.78+.46*progress),width=Math.max(2,length*.39);
+   const sway=Math.sin(game.time*22+(p.x+p.y)*.012)*width*.2;
+   ctx.save();ctx.translate(px,py);ctx.rotate(p.rot||0);ctx.globalAlpha*=life*.96;ctx.lineJoin='round';
+   const body=ctx.createLinearGradient(0,-length,0,length*.62);
+   body.addColorStop(0,'#ffbd63');body.addColorStop(.22,'#ff8c32');
+   body.addColorStop(.58,p.color||'#f34b20');body.addColorStop(.88,'#c82c18');
+   body.addColorStop(1,'rgba(156,29,14,0)');
+   ctx.fillStyle=body;ctx.beginPath();ctx.moveTo(0,-length);
+   ctx.bezierCurveTo(width*.36+sway*.08,-length*.62,width*1.08+sway,-length*.06,width*.58+sway*.5,length*.22);
+   ctx.quadraticCurveTo(width*.24+sway*.55,length*.62,0,length*.48);
+   ctx.quadraticCurveTo(-width*.25+sway*.35,length*.64,-width*.58+sway*.16,length*.22);
+   ctx.bezierCurveTo(-width*1.08+sway,-length*.08,-width*.34+sway*.08,-length*.62,0,-length);
+   ctx.closePath();ctx.fill();
+   const core=ctx.createLinearGradient(0,-length*.72,0,length*.32);
+   core.addColorStop(0,'rgba(255,239,173,0)');core.addColorStop(.3,'rgba(255,221,130,.96)');
+   core.addColorStop(.72,'rgba(255,157,57,.76)');core.addColorStop(1,'rgba(255,103,31,0)');
+   ctx.fillStyle=core;ctx.beginPath();ctx.moveTo(0,-length*.72);
+   ctx.bezierCurveTo(width*.16+sway*.04,-length*.34,width*.38+sway*.22,-length*.02,width*.19+sway*.16,length*.18);
+   ctx.quadraticCurveTo(0,length*.37,-width*.18+sway*.1,length*.16);
+   ctx.bezierCurveTo(-width*.36+sway*.2,-length*.08,-width*.14-sway*.02,-length*.38,0,-length*.72);
+   ctx.closePath();ctx.fill();ctx.restore();
   }else if(p.shape==='domainSlash'){
    const life=clamp(p.life/p.max,0,1),progress=1-life,length=(p.size||100)*(.88+progress*.12),thickness=p.thickness||5;
    const angle=(p.rot||0)+Math.PI/2,half=length*.5;
