@@ -12136,7 +12136,15 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
  // Blindfold movement is tied to the pull phase, not the full awakening animation.
  const gojoAwakeningProgress=f.char==='honored'?(name==='gojoAwaken'?smoothstep01(clamp((progress-.17)/.31,0,1)):(f.awakened&&!f.gojoAwakeningVisualPending?1:0)):0;
  const gojoFaceReveal=smoothstep01(clamp((gojoAwakeningProgress-.06)/.72,0,1));
- const P=(forward,side,vertical=0)=>({x:x+nx*forward+px*side,y:headY+ny*forward+py*side+vertical});
+ const hakariRoughMotion=name==='hakariRough';
+ const hakariRoughLoad=hakariRoughMotion?smoothstep01(clamp((progress-.08)/.32,0,1)):0;
+ const hakariRoughDrive=hakariRoughMotion?smoothstep01(clamp((progress-.39)/.27,0,1)):0;
+ const hakariRoughRecoil=hakariRoughMotion?smoothstep01(clamp((progress-.67)/.22,0,1)):0;
+ const hakariHeadForward=hakariRoughMotion?-3*hakariRoughLoad+6*hakariRoughDrive-3*hakariRoughRecoil:0;
+ const hakariHeadDrop=hakariRoughMotion?1.5*hakariRoughLoad+3*Math.sin(Math.PI*hakariRoughDrive)-1.5*hakariRoughRecoil:0;
+ const hakariHeadShiftX=nx*hakariHeadForward,hakariHeadShiftY=ny*hakariHeadForward+hakariHeadDrop;
+ const hakariHeadTilt=hakariRoughMotion?-.075*hakariRoughLoad+.16*hakariRoughDrive-.085*hakariRoughRecoil:0;
+ const P=(forward,side,vertical=0)=>({x:x+hakariHeadShiftX+nx*forward+px*side,y:headY+hakariHeadShiftY+ny*forward+py*side+vertical});
  const gojoSpinHand=(phase,forwardRadius,sideRadius,vertical=0)=>{
   const theta=gojoSpinTurn+phase,forward=Math.cos(theta)*forwardRadius,side=Math.sin(theta)*sideRadius;
   const tangentForward=-Math.sin(theta)*forwardRadius,tangentSide=Math.cos(theta)*sideRadius;
@@ -12519,31 +12527,33 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
     }else if(name==='hakariDoorGuard'){
      const open=Math.sin(progress*Math.PI);handA=P(25+8*open,18+19*open,-2);handB=P(25+8*open,-18-19*open,-2);handAScale=1.12;handBScale=1.12;
     }else if(name==='hakariRough'){
-     // Compact idle-like hands first, then load the back hand behind the body
-     // while the support hand shifts slightly forward, before one clean punch.
-     const prepare=smoothstep01(clamp((progress-.14)/.27,0,1));
-     const strike=smoothstep01(clamp((progress-.41)/.24,0,1));
-     const recover=smoothstep01(clamp((progress-.72)/.28,0,1));
+     // Hakari settles into guard, loads his rear fist, drives through the target,
+     // then lets the punch recoil naturally back toward his guard.
+     const load=smoothstep01(clamp((progress-.12)/.28,0,1));
+     const drive=smoothstep01(clamp((progress-.40)/.26,0,1));
+     const recoil=smoothstep01(clamp((progress-.66)/.22,0,1));
+     const settle=smoothstep01(clamp((progress-.86)/.14,0,1));
      const mixPoint=(from,to,t)=>({x:lerp(from.x,to.x,t),y:lerp(from.y,to.y,t)});
-     const idleLead=P(8,13,0),idleBack=P(6,-13,4);
-     const loadedBack=P(-30,-19,-9),extendedBack=P(86,-4,-2);
-     const supportForward=P(22,15,-2),supportExtended=P(25,15,-2);
-     if(progress<.14)handB=idleBack;
-     else if(progress<.41)handB=mixPoint(idleBack,loadedBack,prepare);
-     else if(progress<.72)handB=mixPoint(loadedBack,extendedBack,strike);
-     else handB=mixPoint(extendedBack,idleBack,recover);
-     // Give the striking fist a shallow, aim-relative arc while preserving its exact start and end points.
-     if(progress>=.41&&progress<.72){
-      const punchArc=Math.sin(Math.PI*((progress-.41)/.31))*8;
-      handB={x:handB.x-px*punchArc,y:handB.y-py*punchArc};
-     }
-     if(progress<.14)handA=idleLead;
-     else if(progress<.41)handA=mixPoint(idleLead,supportForward,prepare);
-     else if(progress<.72)handA=mixPoint(supportForward,supportExtended,strike);
-     else handA=mixPoint(supportExtended,idleLead,recover);
-     handBScale=1.27;handAScale=1.08;
-     handBAngle=progress<.41?lerp(angle,angle-.62,prepare):progress<.72?lerp(angle-.62,angle+.06,strike):lerp(angle+.06,angle,recover);
-     handAAngle=progress<.41?lerp(angle,angle+.10,prepare):angle+.06;
+     const idleLead=P(8,14,0),idleBack=P(7,-13,4);
+     const bracedLead=P(27,20,-7),recoilLead=P(10,18,1);
+     const loadedBack=P(-33,-25,-15),extendedBack=P(103,-3,-5);
+     const recoilBack=P(19,-17,-1);
+     if(progress<.12)handB=idleBack;
+     else if(progress<.40)handB=mixPoint(idleBack,loadedBack,load);
+     else if(progress<.66){
+      handB=mixPoint(loadedBack,extendedBack,drive);
+      const punchArc=Math.sin(Math.PI*drive)*9;
+      handB={x:handB.x+px*punchArc,y:handB.y+py*punchArc-3*Math.sin(Math.PI*drive)};
+     }else if(progress<.88)handB=mixPoint(extendedBack,recoilBack,recoil);
+     else handB=mixPoint(recoilBack,idleBack,settle);
+     if(progress<.12)handA=idleLead;
+     else if(progress<.40)handA=mixPoint(idleLead,bracedLead,load);
+     else if(progress<.66)handA=mixPoint(bracedLead,recoilLead,drive);
+     else if(progress<.88)handA=recoilLead;
+     else handA=mixPoint(recoilLead,idleLead,settle);
+     handBScale=1.36;handAScale=.98;
+     handBAngle=progress<.40?lerp(angle,angle-.74,load):progress<.66?lerp(angle-.74,angle+.14,drive):progress<.88?lerp(angle+.14,angle-.10,recoil):lerp(angle-.10,angle,settle);
+     handAAngle=progress<.40?lerp(angle,angle+.16,load):progress<.66?lerp(angle+.16,angle-.04,drive):angle-.04;
     }else if(name==='hakariFeverGrab'){
      const catchProgress=smoothstep01(clamp(progress/.30,0,1)),pulse=Math.sin(game.time*24)*1.8;
      handB=P(49+16*catchProgress,-16,-8+pulse);handA=P(14+5*catchProgress,18,1);
@@ -12656,6 +12666,16 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
    const movingBack={x:x+dir*(14+25*supportStrike),y:headY+2-3*supportStrike,angle:angle,scale:1.02};
    const movingFront={x:x+dir*(27+34*leadStrike),y:headY+7-2*leadStrike,angle:angle,scale:1.13};
    handA=movingBack;handB=movingFront;sideViewBackHand=movingBack;sideViewFrontHand=movingFront;
+  }else if(name==='hakariRough'){
+   const load=smoothstep01(clamp((progress-.12)/.28,0,1));
+   const drive=smoothstep01(clamp((progress-.40)/.26,0,1));
+   const recoil=smoothstep01(clamp((progress-.66)/.22,0,1));
+   const settle=smoothstep01(clamp((progress-.86)/.14,0,1));
+   const backForward=progress<.12?16:progress<.40?lerp(16,-12,load):progress<.66?lerp(-12,66,drive):progress<.88?lerp(66,25,recoil):lerp(25,16,settle);
+   const guardForward=progress<.12?14:progress<.40?lerp(14,28,load):progress<.66?lerp(28,12,drive):12;
+   const movingBack={x:x+dir*guardForward,y:headY+2-5*load+2*drive,angle:angle,scale:1.02};
+   const movingFront={x:x+dir*backForward,y:headY+7-3*drive,angle:angle,scale:1.2};
+   handA=movingBack;handB=movingFront;sideViewBackHand=movingBack;sideViewFrontHand=movingFront;
   }else if(name==='yujiBlackFlash'){
    const strike=Math.sin(Math.PI*progress),follow=Math.sin(Math.PI*clamp(progress+.22,0,1));
    const movingBack={x:x+dir*(18+24*follow),y:headY+2-2*follow,angle:angle,scale:1.04};
@@ -12760,7 +12780,7 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
   if(f.sideViewPreview&&sideViewBackHand){drawFloatingHand(sideViewBackHand.x,sideViewBackHand.y,sideViewBackHand.angle,stunTheme,sideViewBackHand.scale)}else if(f.char==='trashman'&&f.trashBarrageTimer>0){const pulse=Math.sin(game.time*26)*5;drawTinyTrashCanScreen(handB.x+pulse,handB.y,1.12,handBAngle);drawTinyTrashCanScreen(handA.x-pulse,handA.y,1.12,handAAngle)}else{drawFloatingHand(handB.x,handB.y,handBAngle,stunTheme,handBScale);drawFloatingHand(handA.x,handA.y,handAAngle,stunTheme,handAScale)}
   ctx.restore();
  }
- if(!f.isTrainingDummy)drawAccessoryAura(f,x+gojoBlueHeadShiftX,headY+gojoBlueHeadShiftY+gojoBlueHeadBob);ctx.save();ctx.translate(x+gojoBlueHeadShiftX,headY+gojoBlueHeadShiftY+awakenHeadDrop+gojoBlueHeadBob);ctx.rotate(awakenHeadTilt+gojoBlueHeadTilt);if(f.char==='honored'&&f.awakened){ctx.shadowColor=c.accent||'#50baff';ctx.shadowBlur=mobileFighterEffects?8:18;}
+ if(!f.isTrainingDummy)drawAccessoryAura(f,x+gojoBlueHeadShiftX+hakariHeadShiftX,headY+gojoBlueHeadShiftY+gojoBlueHeadBob+hakariHeadShiftY);ctx.save();ctx.translate(x+gojoBlueHeadShiftX+hakariHeadShiftX,headY+gojoBlueHeadShiftY+awakenHeadDrop+gojoBlueHeadBob+hakariHeadShiftY);ctx.rotate(awakenHeadTilt+gojoBlueHeadTilt+hakariHeadTilt);if(f.char==='honored'&&f.awakened){ctx.shadowColor=c.accent||'#50baff';ctx.shadowBlur=mobileFighterEffects?8:18;}
  if(f.flash>0&&!blueMaxFlashSuppressed)ctx.globalAlpha=.55+Math.sin(game.time*70)*.25;
  if(gojoBlueMaxRenderDebug){
   gojoBlueMaxDebugStats.headCalls++;
