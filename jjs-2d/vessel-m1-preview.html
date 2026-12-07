@@ -5778,12 +5778,13 @@ function bindOnlineRoom(client,room){if(SUKUNA_PREVIEW_MODE)return;
   setMotion(fighter,'gojoCounterMiss',.34,fighter.face,null);
  });
  room.onMessage('combat:counter',data=>{
-  if(!data||!['gojoTwofoldCounter','manji'].includes(data.kind))return;
+  if(!data||!['gojoTwofoldCounter','manji','hakariGreenCounter'].includes(data.kind))return;
   const defenderId=String(data.defenderId||''),attackerId=String(data.attackerId||'');
   const defender=defenderId===onlineSessionId?player:onlineRemotePlayers.get(defenderId)||null;
   const attacker=attackerId===onlineSessionId?player:onlineRemotePlayers.get(attackerId)||null;
   if(!defender||!attacker)return;
   if(data.kind==='gojoTwofoldCounter')playGojoTwofoldCounterResponse(defender,attacker,false);
+  else if(data.kind==='hakariGreenCounter')playHakariGreenCounterResponse(defender,attacker,false);
   else playYujiManjiCounterResponse(defender,attacker,false);
  });
  room.onMessage('combat:projectile',receiveOnlineProjectile);
@@ -6749,6 +6750,34 @@ function playGojoTwofoldCounterResponse(defender,attacker,applyDamage=true){
   }});
  }});
 }
+function spawnHakariGreenCounterDoors(defender,attacker,angle){
+ const x=Number(attacker.x),y=Number(attacker.y)-8;
+ doorTraps.push({x,y,life:.64,age:0,sequence:true,owner:defender,hit:false,hitApplied:true,endedByHit:false,fadeStart:.46,fadeDuration:.18,clapAt:.035,slideDuration:.20,startSeparation:56,closedSeparation:16,doorScale:1.45,faceAngle:angle+Math.PI});
+}
+function playHakariGreenCounterResponse(defender,attacker,applyDamage=true){
+ if(!defender||!attacker||defender.dead||attacker.dead)return;
+ const angle=Math.atan2(attacker.y-defender.y,attacker.x-defender.x);defender.face=angle;
+ const serial=(defender.hakariGreenCounterSerial||0)+1;defender.hakariGreenCounterSerial=serial;
+ defender.counterWindow=0;defender.counterKind='';defender.block=false;defender.stun=0;defender.invuln=Math.max(defender.invuln||0,.88);defender.vx=0;defender.vy=0;defender.rooted=0;
+ attacker.counterWindow=0;attacker.counterKind='';attacker.block=false;attacker.invuln=0;attacker.stun=Math.max(attacker.stun||0,.62);attacker.rooted=Math.max(attacker.rooted||0,.62);attacker.vx=0;attacker.vy=0;attacker.attackAnim=0;attacker.attackType='';attacker.motion=null;interruptSkillCast(attacker);
+ if(defender.onlineSessionId)defender.counterMotionOverrideUntil=performance.now()+1050;
+ setMotion(defender,'hakariCounterDoors',.28,angle,attacker);spawnHakariGreenCounterDoors(defender,attacker,angle);
+ burst(defender.x+Math.cos(angle)*24,defender.y+Math.sin(angle)*24-23,'#7dff8b',13,3.7);
+ scheduledTasks.push({at:game.time+.28,fn:()=>{
+  if(defender.dead||attacker.dead||defender.hakariGreenCounterSerial!==serial)return;
+  const punchAngle=Math.atan2(attacker.y-defender.y,attacker.x-defender.x);defender.face=punchAngle;defender.rooted=Math.max(defender.rooted||0,.18);
+  attacker.counterWindow=0;attacker.counterKind='';attacker.block=false;attacker.invuln=0;attacker.stun=Math.max(attacker.stun||0,.62);attacker.rooted=Math.max(attacker.rooted||0,.62);attacker.vx=0;attacker.vy=0;
+  setMotion(defender,'hakariGreenCounterPunch',.42,punchAngle,attacker);burst(defender.x+Math.cos(punchAngle)*35,defender.y+Math.sin(punchAngle)*35-23,'#59f875',8,3.1);
+  scheduledTasks.push({at:game.time+.16,fn:()=>{
+   if(defender.dead||attacker.dead||defender.hakariGreenCounterSerial!==serial)return;
+   const hitAngle=Math.atan2(attacker.y-defender.y,attacker.x-defender.x);
+   attacker.counterWindow=0;attacker.counterKind='';attacker.block=false;attacker.invuln=0;attacker.stun=Math.max(attacker.stun||0,.78);attacker.rooted=Math.max(attacker.rooted||0,.78);attacker.vx=0;attacker.vy=0;
+   if(applyDamage)damage(attacker,11,defender,{stun:.78,kx:Math.cos(hitAngle)*14,ky:Math.sin(hitAngle)*14,unblockable:true,big:true,ignoreInvuln:true,color:'#70ff83'});
+   burst(defender.x+Math.cos(hitAngle)*78,defender.y+Math.sin(hitAngle)*78-23,'#70ff83',24,5.4);burst(attacker.x,attacker.y-23,'#bdffc4',18,4.7);
+   game.hitStop=Math.max(game.hitStop,.065);game.shake=Math.max(game.shake,8);popText(attacker.x,attacker.y-60,'SHUTTER COUNTER','#a4ffac',14);
+  }});
+ }});
+}
 function playYujiManjiCounterResponse(defender,attacker,applyDamage=true){
  if(!defender||!attacker||defender.dead||attacker.dead)return;
  const angle=Math.atan2(attacker.y-defender.y,attacker.x-defender.x);
@@ -6862,6 +6891,7 @@ function damage(target,amount,source,opts={}){
   if(kind==='gojoTwofoldCounter'){
    playGojoTwofoldCounterResponse(target,source,true);return;
   }
+  if(kind==='hakariGreenCounter'){playHakariGreenCounterResponse(target,source,true);return;}
   if(kind==='manji'){playYujiManjiCounterResponse(target,source,true);return;}
   if(kind==='door'&&(opts.damageType||'melee')==='bullet'){burst(target.x,target.y,'#d9a4ff',14,4);showToast('DOORS SHATTERED',550);return}
   if(kind==='door'&&(opts.damageType||'melee')==='melee'){
@@ -7962,8 +7992,13 @@ if(f.attackCd>0)return;
    if(f.convergenceOrbs<4){f.convergenceOrbs=Math.min(4,f.convergenceOrbs+1);f.specialCd=1.05;setMotion(f,'chosoConvergence',.45,f.face,t);burst(f.x,f.y,'#d93652',12,4);popText(f.x,f.y-58,'CONVERGENCE ×'+f.convergenceOrbs,'#ff9ead',15);return}
    const a=aimedAngle(f);setMotion(f,'chosoBombPlant',.55,a,t);f.convergenceOrbs=Math.max(0,f.convergenceOrbs-1);projectiles.push({x:f.x+Math.cos(a)*95,y:f.y+Math.sin(a)*95,vx:0,vy:0,r:12,life:5,owner:f,kind:'bloodBomb',damage:12,color:'#b82e45',detonate:false});f.bloodBomb=projectiles[projectiles.length-1];f.specialCd=2;return;
   }
-  // Hakari: Door Guard counters melee; bullets break the doors without hurting him.
-  if(f.char==='restless'&&!f.jackpot){setMotion(f,'hakariDoorGuard',.65,f.face,t);f.counterWindow=.7;f.counterKind='door';f.specialCd=14.5;burst(f.x,f.y,'#d9a4ff',12,3);showToast('DOOR GUARD',500);return}
+  // Hakari: R arms a counter and can be activated during brief hit-stun.
+  if(f.char==='restless'&&!f.jackpot){
+   f.stun=0;f.invuln=0;f.vx=0;f.vy=0;f.block=false;setMotion(f,'hakariCounterReady',.72,f.face,t);
+   f.counterWindow=.82;f.counterKind='hakariGreenCounter';f.specialCd=14.5;
+   burst(f.x+Math.cos(f.face)*20,f.y+Math.sin(f.face)*20-23,'#68ff7d',9,3.2);
+   popText(f.x,f.y-54,'SHUTTER COUNTER','#a5ffad',12);showToast('COUNTER READY',550);return
+  }
   if(f.char==='restless'&&f.jackpot){setMotion(f,'hakariRhythm',.9,f.face,t);f.rhythmStacks++;f.specialCd=8;f.skillCd=f.skillCd.map(v=>Math.max(0,v-.6));f.vx*=1.05;f.vy*=1.05;burst(f.x,f.y,'#6aff9b',18,4);popText(f.x,f.y-58,'RHYTHM ×'+f.rhythmStacks,'#8affb0',16);return}
  }
  const idx=Number(kind)-1;if(idx<0||idx>3)return;const d=dist(f,t);
@@ -10848,7 +10883,11 @@ if(m==='gojoBlueSpin'){
   if(m==='sukunaOpen'){ctx.save();ctx.shadowBlur=isMobileDevice?0:(24);ctx.shadowColor='#ff6e2e';ctx.fillStyle='#ff7834';ctx.globalAlpha=.6+.4*pulse;for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(front+Math.cos(i*1.7+game.time*3)*7,-17+Math.sin(i*1.7+game.time*3)*7,5+i%2*2,0,Math.PI*2);ctx.fill()}ctx.restore()}
   else if(m==='sukunaShrine'){ctx.save();ctx.globalAlpha=.7;ctx.strokeStyle='#ff5269';ctx.lineWidth=3;for(let i=0;i<4;i++){ctx.rotate(Math.PI/2);ctx.beginPath();ctx.moveTo(13,-16);ctx.lineTo(47,-30+i*8);ctx.stroke()}ctx.restore()}
   else{ctx.save();ctx.globalAlpha=.45+.45*pulse;ctx.strokeStyle='#ff4c62';ctx.lineWidth=3;for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(14,-12+i*8);ctx.lineTo(48,6-i*13);ctx.stroke()}ctx.restore()}
- }else if(m==='hakariFeverGrab'||m==='hakariFeverGrabEnd'){
+ }else if(m==='hakariCounterDoors'||m==='hakariCounterReady'){
+   ctx.save();ctx.globalAlpha=.34+.24*pulse;ctx.strokeStyle='#70ff83';ctx.lineWidth=3;ctx.beginPath();ctx.arc(front+3,-15,17+4*pulse,-.8,.8);ctx.stroke();ctx.restore();
+  }else if(m==='hakariGreenCounterPunch'){
+   ctx.save();ctx.globalAlpha=.35+.35*pulse;ctx.strokeStyle='#72ff86';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(front-24,-18);ctx.lineTo(front+23,-8);ctx.stroke();ctx.restore();
+  }else if(m==='hakariFeverGrab'||m==='hakariFeverGrabEnd'){
    // Keep the held orb soft; the actual release explosion is rendered at the impact point.
    if(m!=='hakariFeverGrabEnd'){
     ctx.save();ctx.translate(27,-16);ctx.globalAlpha=.62*vfxFade;
@@ -12145,10 +12184,15 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
  const hakariFeverGrabReach=hakariFeverGrabMotion?smoothstep01(clamp(progress/.48,0,1)):0;
  const hakariFeverThrowDrive=hakariFeverGrabEndMotion?smoothstep01(clamp(progress/.34,0,1)):0;
  const hakariFeverThrowRecover=hakariFeverGrabEndMotion?smoothstep01(clamp((progress-.72)/.28,0,1)):0;
- const hakariHeadForward=hakariRoughMotion?-3*hakariRoughLoad+6*hakariRoughDrive-3*hakariRoughRecoil:hakariFeverGrabMotion?5.2*hakariFeverGrabReach:hakariFeverGrabEndMotion?-4.5+11*hakariFeverThrowDrive-2*hakariFeverThrowRecover:0;
- const hakariHeadDrop=hakariRoughMotion?1.5*hakariRoughLoad+3*Math.sin(Math.PI*hakariRoughDrive)-1.5*hakariRoughRecoil:hakariFeverGrabMotion?2.4*hakariFeverGrabReach:hakariFeverGrabEndMotion?2.2*Math.sin(Math.PI*hakariFeverThrowDrive)-1.2*hakariFeverThrowRecover:0;
+ const hakariDoorCounterMotion=name==='hakariCounterDoors'||name==='hakariCounterReady';
+ const hakariGreenCounterMotion=name==='hakariGreenCounterPunch';
+ const hakariCounterDoorLean=hakariDoorCounterMotion?smoothstep01(progress/.72):0;
+ const hakariCounterPunchDrive=hakariGreenCounterMotion?smoothstep01(clamp((progress-.22)/.38,0,1)):0;
+ const hakariCounterPunchRecoil=hakariGreenCounterMotion?smoothstep01(clamp((progress-.76)/.24,0,1)):0;
+ const hakariHeadForward=hakariRoughMotion?-3*hakariRoughLoad+6*hakariRoughDrive-3*hakariRoughRecoil:hakariFeverGrabMotion?5.2*hakariFeverGrabReach:hakariFeverGrabEndMotion?-4.5+11*hakariFeverThrowDrive-2*hakariFeverThrowRecover:hakariDoorCounterMotion?3.5*hakariCounterDoorLean:hakariGreenCounterMotion?-3+12*hakariCounterPunchDrive-2*hakariCounterPunchRecoil:0;
+ const hakariHeadDrop=hakariRoughMotion?1.5*hakariRoughLoad+3*Math.sin(Math.PI*hakariRoughDrive)-1.5*hakariRoughRecoil:hakariFeverGrabMotion?2.4*hakariFeverGrabReach:hakariFeverGrabEndMotion?2.2*Math.sin(Math.PI*hakariFeverThrowDrive)-1.2*hakariFeverThrowRecover:hakariDoorCounterMotion?1.8*hakariCounterDoorLean:hakariGreenCounterMotion?2.5*Math.sin(Math.PI*hakariCounterPunchDrive)-1.2*hakariCounterPunchRecoil:0;
  const hakariHeadShiftX=nx*hakariHeadForward,hakariHeadShiftY=ny*hakariHeadForward+hakariHeadDrop;
- const hakariHeadTilt=hakariRoughMotion?-.075*hakariRoughLoad+.16*hakariRoughDrive-.085*hakariRoughRecoil:hakariFeverGrabMotion?.075*hakariFeverGrabReach:hakariFeverGrabEndMotion?-.14+.25*hakariFeverThrowDrive-.06*hakariFeverThrowRecover:0;
+ const hakariHeadTilt=hakariRoughMotion?-.075*hakariRoughLoad+.16*hakariRoughDrive-.085*hakariRoughRecoil:hakariFeverGrabMotion?.075*hakariFeverGrabReach:hakariFeverGrabEndMotion?-.14+.25*hakariFeverThrowDrive-.06*hakariFeverThrowRecover:hakariDoorCounterMotion?.045*hakariCounterDoorLean:hakariGreenCounterMotion?-.12+.24*hakariCounterPunchDrive-.07*hakariCounterPunchRecoil:0;
  const P=(forward,side,vertical=0)=>({x:x+hakariHeadShiftX+nx*forward+px*side,y:headY+hakariHeadShiftY+ny*forward+py*side+vertical});
  const gojoSpinHand=(phase,forwardRadius,sideRadius,vertical=0)=>{
   const theta=gojoSpinTurn+phase,forward=Math.cos(theta)*forwardRadius,side=Math.sin(theta)*sideRadius;
@@ -12467,6 +12511,12 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
     const movingBack={x:x+dir*(17+9*drive),y:headY+4-4*drive,angle:angle,scale:1.04};
     const movingFront={x:x+dir*(61+31*drive-8*recover),y:headY-15-11*drive+5*recover,angle:angle-.34-.28*drive,scale:1.28};
     handA=movingBack;handB=movingFront;sideViewBackHand=movingBack;sideViewFrontHand=movingFront;
+   }else if(name==='hakariCounterReady'||name==='hakariCounterDoors'){
+    const reveal=smoothstep01(clamp(progress/.72,0,1)),spread=lerp(20,4,reveal),forward=lerp(17,39,reveal);
+    const movingBack={x:x+dir*forward,y:headY+2+spread*.25,angle:angle,scale:1.12},movingFront={x:x+dir*forward,y:headY+7-spread*.25,angle:angle,scale:1.12};handA=movingBack;handB=movingFront;sideViewBackHand=movingBack;sideViewFrontHand=movingFront;
+   }else if(name==='hakariGreenCounterPunch'){
+    const drive=smoothstep01(clamp((progress-.22)/.38,0,1)),recover=smoothstep01(clamp((progress-.76)/.24,0,1));
+    const movingBack={x:x+dir*(17+11*drive),y:headY+3-4*drive,angle:angle,scale:1.04},movingFront={x:x+dir*(27+78*drive-22*recover),y:headY+7-12*drive+5*recover,angle:angle-.1-.2*drive,scale:1.28};handA=movingBack;handB=movingFront;sideViewBackHand=movingBack;sideViewFrontHand=movingFront;
    }else if(name==='yujiBlackFlash'){
       handB=P(reach+58,-17,-3);handA=P(7,19,4);handBScale=1.32;handAScale=.92;
      }else if(name==='yujiManjiBlock'){
@@ -12539,8 +12589,19 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
      const spread=progress<.64?lerp(30,3.5,clap):lerp(3.5,18,recovery);
      const forward=progress<.64?lerp(18,39,clap):lerp(39,24,recovery);
      handA=P(forward,spread,-2);handB=P(forward,-spread,-2);handAScale=1.18;handBScale=1.18;
-    }else if(name==='hakariDoorGuard'){
+    }else if(name==='hakariDoorGuard'||name==='hakariCounterReady'){
      const open=Math.sin(progress*Math.PI);handA=P(25+8*open,18+19*open,-2);handB=P(25+8*open,-18-19*open,-2);handAScale=1.12;handBScale=1.12;
+    }else if(name==='hakariCounterDoors'){
+     const reveal=smoothstep01(clamp(progress/.72,0,1)),spread=lerp(34,5,reveal),forward=lerp(16,42,reveal);
+     handA=P(forward,spread,-3-2*reveal);handB=P(forward,-spread,-3-2*reveal);handAScale=1.2;handBScale=1.2;handAAngle=angle+.18*reveal;handBAngle=angle-.18*reveal;
+    }else if(name==='hakariGreenCounterPunch'){
+     const target=m&&m.target&&Number.isFinite(m.target.x)&&Number.isFinite(m.target.y)?m.target:f.onlineActionTarget;
+     const targetDx=target&&Number.isFinite(target.x)?target.x-f.x:Math.cos(angle)*76,targetDy=target&&Number.isFinite(target.y)?target.y-f.y:Math.sin(angle)*76;
+     const relX=targetDx-nx*hakariHeadForward,relY=targetDy-ny*hakariHeadForward-hakariHeadDrop;
+     const targetForward=clamp(relX*nx+relY*ny,42,112),targetSide=clamp(relX*px+relY*py,-30,30);
+     const load=smoothstep01(clamp(progress/.25,0,1)),strike=smoothstep01(clamp((progress-.22)/.38,0,1)),recoil=smoothstep01(clamp((progress-.76)/.24,0,1));
+     const loaded=P(-28,-23,-15),contact=P(targetForward,targetSide,-5),recover=P(23,-17,-3),idleBack=P(9,-15,2);const blend=(from,to,k)=>({x:lerp(from.x,to.x,k),y:lerp(from.y,to.y,k)});
+     handB=progress<.25?blend(idleBack,loaded,load):progress<.76?blend(loaded,contact,strike):blend(contact,recover,recoil);handA=P(12+13*strike,18,-2-4*strike);handBScale=1.4;handAScale=1.04;handBAngle=angle-.10-.20*strike+.08*recoil;handAAngle=angle+.06;
     }else if(name==='hakariRough'){
      // Hakari settles into guard, loads his rear fist, drives through the target,
      // then lets the punch recoil naturally back toward his guard.
@@ -13171,13 +13232,23 @@ function drawHakariRoughEnergyFlame(f,pose){
  }
  ctx.restore();
 }
+function drawHakariGreenCounterPunchFx(f,pose){
+ const motion=f&&f.motion;if(!motion||motion.name!=='hakariGreenCounterPunch'||!pose||!pose.b)return;
+ const progress=clamp((Number(motion.t)||0)/Math.max(.08,Number(motion.duration)||.42),0,1),strike=smoothstep01(clamp((progress-.20)/.40,0,1)),recover=smoothstep01(clamp((progress-.76)/.24,0,1));
+ const length=lerp(12,82,strike)*(1-.5*recover),width=5+8*strike,hand=pose.b,angle=Number.isFinite(hand.angle)?hand.angle:(Number(motion.angle)||0);if(length<2)return;
+ ctx.save();ctx.translate(hand.x,hand.y);ctx.rotate(angle);ctx.globalCompositeOperation='lighter';
+ const trail=ctx.createLinearGradient(-length,0,9,0);trail.addColorStop(0,'rgba(40,210,76,0)');trail.addColorStop(.42,'rgba(58,235,91,.36)');trail.addColorStop(.82,'rgba(125,255,137,.82)');trail.addColorStop(1,'rgba(220,255,218,.95)');
+ ctx.globalAlpha=.88*(1-.36*recover);ctx.fillStyle=trail;ctx.beginPath();ctx.moveTo(-length,-width*.28);ctx.quadraticCurveTo(-length*.42,-width*1.2,4,-width*.65);ctx.quadraticCurveTo(10,0,4,width*.65);ctx.quadraticCurveTo(-length*.42,width*1.2,-length,width*.28);ctx.closePath();ctx.fill();
+ const core=ctx.createRadialGradient(0,0,1,0,0,17);core.addColorStop(0,'rgba(235,255,229,.96)');core.addColorStop(.42,'rgba(102,255,124,.76)');core.addColorStop(1,'rgba(32,180,67,0)');
+ ctx.globalAlpha=.75*(1-.25*recover);ctx.fillStyle=core;ctx.beginPath();ctx.ellipse(0,0,17,12,0,0,Math.PI*2);ctx.fill();ctx.restore();
+}
 function drawFighterHandsForeground(f){
  if(!f||f.dead||(!gojoBlueMaxCharacterRenderFreezeActive&&!worldRectVisible(f.x-130,f.y-150,260,220,48)))return;
  // During Blue MAX, recalculate only hand coordinates and draw the hands over the frozen body bitmap.
  if(gojoBlueMaxCharacterRenderFreezeActive)drawHeadHands(f,true,true,false);
  const pose=f.motionHandPose;if(!pose)return;
  ctx.save();
- if(f.char==='restless'&&!f.jackpot)drawHakariRoughEnergyFlame(f,pose);
+ if(f.char==='restless'&&!f.jackpot){drawHakariRoughEnergyFlame(f,pose);drawHakariGreenCounterPunchFx(f,pose)}
  if(f.char==='honored'&&f.awakened){const look=getFighterLook(f);ctx.shadowColor=look.accent||'#50baff';ctx.shadowBlur=isMobileDevice?7:16;}
  if(pose.sideViewBackHand)drawFloatingHand(pose.sideViewBackHand.x,pose.sideViewBackHand.y,pose.sideViewBackHand.angle,pose.theme,pose.sideViewBackHand.scale);
  else if(f.char==='trashman'&&f.trashBarrageTimer>0){const pulse=Math.sin(game.time*26)*5;drawTinyTrashCanScreen(pose.b.x+pulse,pose.b.y,1.12,pose.b.angle);drawTinyTrashCanScreen(pose.a.x-pulse,pose.a.y,1.12,pose.a.angle)}
