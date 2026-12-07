@@ -6421,8 +6421,7 @@ function popText(){/* Floating combat callouts disabled to keep the arena clear.
 function burst(x,y,color,n=14,power=3){if(isMobileDevice){n=Math.min(n,4);const overflow=particles.length+n-28;if(overflow>0)particles.splice(0,overflow)}for(let i=0;i<n;i++){let a=rnd(0,Math.PI*2),v=rnd(.7,power);particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(.25,.7),max:.7,size:rnd(2,7),color,shape:Math.random()<.5?'square':'circle'})}}
 function spawnHakariFeverExplosionFx(x,y,angle=0){
  if(!Number.isFinite(x)||!Number.isFinite(y))return;
- const mobile=!!isMobileDevice,ringLife=.38;
- particles.push({x,y,vx:0,vy:0,life:ringLife,max:ringLife,size:mobile?76:98,color:'#4dff70',shape:'hakariFeverShockwave'});
+ const mobile=!!isMobileDevice;
  particles.push({x,y,vx:0,vy:0,life:.19,max:.19,size:mobile?34:46,color:'#d9ffe0',shape:'hakariFeverCore'});
  const flameCount=mobile?10:22;
  for(let i=0;i<flameCount;i++){
@@ -6433,15 +6432,6 @@ function spawnHakariFeverExplosionFx(x,y,angle=0){
    life,max:life,size:rnd(13,23),
    color:i%4===0?'#d9ffe0':i%3===0?'#b4ffbe':i%2===0?'#55f875':'#22d94e',
    shape:'hakariFeverFlame',rot:direction+Math.PI/2
-  });
- }
- const rayCount=mobile?7:15;
- for(let i=0;i<rayCount;i++){
-  const direction=angle+i*Math.PI*2/rayCount+rnd(-.08,.08),speed=rnd(3.1,5.8),life=rnd(.16,.28);
-  particles.push({
-   x,y,vx:Math.cos(direction)*speed,vy:Math.sin(direction)*speed,
-   life,max:life,size:rnd(10,18),thickness:rnd(1.7,3.1),
-   color:i%3===0?'#effff1':'#8bffa0',shape:'hakariLineBurst'
   });
  }
 }
