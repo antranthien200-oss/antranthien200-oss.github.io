@@ -5800,7 +5800,7 @@ function bindOnlineRoom(client,room){if(SUKUNA_PREVIEW_MODE)return;
   const attacker=attackerId===onlineSessionId?player:onlineRemotePlayers.get(attackerId)||null;
   if(!defender||!attacker)return;
   if(data.kind==='gojoTwofoldCounter')playGojoTwofoldCounterResponse(defender,attacker,false);
-  else if(data.kind==='hakariGreenCounter')playHakariGreenCounterResponse(defender,attacker,false,Number(data.speedMultiplier)||1);
+  else if(data.kind==='hakariGreenCounter')playHakariGreenCounterResponse(defender,attacker,false,Number(data.speedMultiplier)||(isMobileDevice?1.25:1));
   else playYujiManjiCounterResponse(defender,attacker,false);
  });
  room.onMessage('combat:projectile',receiveOnlineProjectile);
