@@ -6766,11 +6766,10 @@ function playGojoTwofoldCounterResponse(defender,attacker,applyDamage=true){
   }});
  }});
 }
-function spawnHakariGreenCounterDoors(defender,attacker,angle,speedMultiplier=1){
- const speed=Math.max(1,Math.min(1.25,Number(speedMultiplier)||1));
+function spawnHakariGreenCounterDoors(defender,attacker,angle){
  const x=Number(attacker.x),y=Number(attacker.y),doorWidth=34.23*1.5;
- // Scale only the animation timeline: mobile runs this counter at 1.25× PC speed.
- doorTraps.push({x,y,life:.64/speed,age:0,sequence:true,owner:defender,hit:false,hitApplied:true,endedByHit:false,fadeStart:.46/speed,fadeDuration:.18/speed,clapAt:.035/speed,slideDuration:.20/speed,startSeparation:doorWidth*1.32,closedSeparation:doorWidth*.49,doorScale:1.5,faceAngle:angle+Math.PI});
+ // Use the same full-size shutter panels and matching open/closed spacing as skills 2 and 4.
+ doorTraps.push({x,y,life:.64,age:0,sequence:true,owner:defender,hit:false,hitApplied:true,endedByHit:false,fadeStart:.46,fadeDuration:.18,clapAt:.035,slideDuration:.20,startSeparation:doorWidth*1.32,closedSeparation:doorWidth*.49,doorScale:1.5,faceAngle:angle+Math.PI});
 }
 function playHakariGreenCounterResponse(defender,attacker,applyDamage=true){
  if(!defender||!attacker||defender.dead||attacker.dead)return;
