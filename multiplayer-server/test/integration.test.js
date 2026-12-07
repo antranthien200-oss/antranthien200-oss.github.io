@@ -75,7 +75,7 @@ test("Blue MAX animation skips orb regeneration and uses smooth suction in both 
     assert.match(html, /pullSpeed=190\+\(\(pullRadius-gap\)\/pullRadius\)\*260/);
     assert.doesNotMatch(html, /captureRadius=46/);
    assert.match(html, /function detonateBlueMax\(p\)/);
-   assert.match(html, /phaseRemaining:\.5,phaseDuration:\.5,activeDuration:3,collapseDuration:1/);
+   assert.match(html, /phaseRemaining:\.5,phaseDuration:\.5,\s*activeDuration:3,collapseDuration:1/);
    assert.match(html, /collapseDuration:1[,}]/);
    assert.match(html, /target\.vx=nx\*push;target\.vy=ny\*push/);
     assert.doesNotMatch(html, /frameIndex=21\+Math\.min\(13,Math\.floor\(progress\*14\)\)/);
