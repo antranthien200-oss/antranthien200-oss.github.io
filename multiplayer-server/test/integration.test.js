@@ -149,6 +149,24 @@ test("Yuta domain selects a real online opponent instead of the offline placehol
   }
 });
 
+test("Hakari reserve ball has an expanded contact hitbox and explodes on contact or expiry", () => {
+  for (const file of ["../../jjs-2d/index.html", "../../jjs-2d/vessel-m1-preview.html"]) {
+    const html = readFileSync(new URL(file, import.meta.url), "utf8");
+    assert.match(html, /r:7\.33,hitRadius:64,life:3\.8,maxDistance:520/);
+    assert.match(html, /damage:7\.5,blastRadius:155/);
+    assert.match(html, /function detonateHakariWhiteOrb\(/);
+    assert.match(html, /p\.travelled>\=\(p\.maxDistance\|\|520\)\|\|p\.life<=0\|\|outside/);
+    assert.match(html, /function spawnHakariBallExplosionFx\(/);
+    assert.doesNotMatch(html, /spawnHakariOrbImpactFx/);
+  }
+
+  const server = readFileSync(new URL("../src/rooms/CityRoom.js", import.meta.url), "utf8");
+  assert.match(server, /const explodeHakariBall=\(p,x=p\.x,y=p\.y\)=>/);
+  assert.match(server, /move==="hakariBall"\?clamp\(Number\(payload\.blastRadius\)\|\|155,80,220\):0/);
+  assert.match(server, /if\(p\.move==="hakariBall"\)\{explodeHakariBall\(p,p\.x,p\.y\)/);
+  assert.match(server, /else if\(p\.move==="hakariBall"\)\{p\.x=clamp\(p\.x,25,WORLD_WIDTH-25\)/);
+});
+
 test("Hakari shutter doors auto-acquire the nearest opponent in range without an aim-cone restriction", () => {
   const gameFiles = [
     "../../jjs-2d/index.html",
