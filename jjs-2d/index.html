@@ -7033,7 +7033,7 @@ function aimedAt(f){if(f&&f.onlineActionAim&&Number(f.onlineActionAimUntil)>perf
 
 function aimedAngle(f){const a=aimedAt(f);return Math.atan2(a.y-f.y,a.x-f.x)}
 function targetInAim(f,t,range,halfAngle=.8,angle=aimedAngle(f)){const mobileBoost=mobileControlsEnabled&&f===player;if(!t||t.dead||dist(f,t)>range*(mobileBoost?1.22:1))return false;const da=Math.atan2(t.y-f.y,t.x-f.x);return Math.abs(Math.atan2(Math.sin(da-angle),Math.cos(da-angle)))<=halfAngle+(mobileBoost?.16:0)}
-function findHakariDoorSightTarget(f,preferred,angle=aimedAngle(f)){
+function findHakariDoorSightTarget(f,preferred){
  const candidates=[];
  const add=target=>{if(target&&target!==f&&!candidates.includes(target))candidates.push(target)};
  add(preferred);
@@ -7048,12 +7048,10 @@ function findHakariDoorSightTarget(f,preferred,angle=aimedAngle(f)){
  }else add(player);
  let best=null,bestDistance=205;
  for(const candidate of candidates){
-  if(!candidate||candidate.dead||candidate.capturedBy)continue;
+  if(!candidate||candidate.dead||candidate.vehicle||candidate.capturedBy)continue;
   const distance=dist(f,candidate);
+  // Shutter doors auto-acquire the closest valid opponent in range, even outside the aim cone.
   if(distance>205)continue;
-  const targetAngle=Math.atan2(candidate.y-f.y,candidate.x-f.x);
-  const delta=Math.abs(Math.atan2(Math.sin(targetAngle-angle),Math.cos(targetAngle-angle)));
-  if(delta>.95)continue;
   if(distance<bestDistance){best=candidate;bestDistance=distance}
  }
  return best;
