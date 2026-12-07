@@ -201,7 +201,9 @@ combatAction(client,payload={}){
   const id=client.sessionId,p=this.state.players.get(id),kind=String(payload.kind||"");
   const flameArrowAction=!!p&&kind==="2"&&p.character==="vessel"&&p.awakened&&p.stun<=.16;
   const gojoFlashStepAction=!!p&&kind==="special"&&p.character==="honored";
-  if(!p||p.dead||p.vehicleId||(p.stun>0&&kind!=="dash"&&!flameArrowAction)||p.grabbedBy||p.activeGrabTarget||p.blueSuckedBy||p.blueMaxSuckedBy)return;
+  const hakariCounterAction=!!p&&kind==="special"&&p.character==="restless"&&!p.jackpot;
+  if(!p||p.dead||p.vehicleId||(p.stun>0&&kind!=="dash"&&!flameArrowAction&&!hakariCounterAction)||p.grabbedBy||p.activeGrabTarget||p.blueSuckedBy||p.blueMaxSuckedBy)return;
+  if(hakariCounterAction){p.stun=0;p.invuln=0;p.vx=0;p.vy=0;p.block=false;}
   const gojoBlueMaxAbilityLock=Array.from(this.projectiles.values()).some(projectile=>projectile&&projectile.ownerId===id&&projectile.kind==="blueMax"&&projectile.life>0);
   if(gojoBlueMaxAbilityLock&&["1","3","4","special","awaken","domain02"].includes(kind))return;
   if(!["m1","dash","special","awaken","domain02","1","2","3","4"].includes(kind))return;
@@ -474,6 +476,7 @@ modifyProjectile(client,payload={}){
  }
  applyProjectileDamage(owner,target,damage,stun,push,angle,unblockable=false,ignoreInvuln=false,incomingType="projectile",blockedDamage=null,nonlethalBlock=false){
   if(!owner||!target||target.dead)return false;
+  if(target.counterKind==="hakariGreenCounter"&&target.counterWindow>0&&this.resolveCounter(owner,target,incomingType))return false;
   if(!ignoreInvuln&&target.invuln>0)return false;
   if(this.resolveCounter(owner,target,incomingType))return false;
   if(this.breakHakariDoorTrap(target,"",Date.now())){
@@ -845,7 +848,7 @@ modifyProjectile(client,payload={}){
   const kind=defender.counterKind;
   if(!kind||defender.counterWindow<=0)return false;
   const incomingAngle=Math.atan2(attacker.y-defender.y,attacker.x-defender.x),facing=Math.atan2(Math.sin(incomingAngle-defender.face),Math.cos(incomingAngle-defender.face));
-  if(Math.abs(facing)>(kind==="gojoTwofoldCounter"?1.42:1.18))return false;
+  if(kind!=="hakariGreenCounter"&&Math.abs(facing)>(kind==="gojoTwofoldCounter"?1.42:1.18))return false;
   const projectile=["bullet","projectile"].includes(incomingType),dx=attacker.x-defender.x,dy=attacker.y-defender.y,d=Math.hypot(dx,dy)||1,nx=dx/d,ny=dy/d;
   const hurt=(target,amount,stun,push,directionX=nx,directionY=ny)=>{if(!this.consumeJackpotFuel(target,amount)){const hpBefore=target.hp;target.hp=Math.max(0,target.hp-amount);if(target.hp<hpBefore)target.hpRegenWait=4.5}target.stun=Math.max(target.stun,stun);target.invuln=Math.max(target.invuln,.12);target.vx=clamp((Number(target.vx)||0)+directionX*push,-60,60);target.vy=clamp((Number(target.vy)||0)+directionY*push,-60,60);if(target.hp<=0)this.killPlayer(target,defender)};
   defender.counterKind="";defender.counterWindow=0;
@@ -858,6 +861,25 @@ modifyProjectile(client,payload={}){
    defender.x=clamp(defender.x+nx*step,45,WORLD_WIDTH-45);defender.y=clamp(defender.y+ny*step,45,WORLD_HEIGHT-45);
    attacker.grabbedBy=defenderId;attacker.grabKind="sukunaFlurry";attacker.grabRemaining=1;attacker.grabDuration=1;attacker.grabTick=.095;attacker.grabTickInterval=.095;attacker.grabTickDamage=1.6;attacker.grabFinishDamage=8;attacker.grabKnockback=18;attacker.motionName="captured_sukunaFlurry";attacker.motionProgress=0;attacker.motionDuration=1;attacker.attackAnim=1;attacker.attackType="grab";attacker.block=false;attacker.invuln=0;attacker.stun=1.2;
    defender.activeGrabTarget=attackerId;defender.grabKind="sukunaFlurry";defender.motionName="sukunaFlurry";defender.motionProgress=0;defender.motionDuration=1;defender.attackAnim=1;defender.attackType="grab";return true;
+  }
+  if(kind==="hakariGreenCounter"){
+   defender.invuln=Math.max(defender.invuln,.88);defender.stun=0;defender.block=false;defender.vx=0;defender.vy=0;defender.rooted=0;
+   attacker.counterKind="";attacker.counterWindow=0;attacker.block=false;attacker.invuln=0;attacker.stun=Math.max(attacker.stun,.62);attacker.rooted=Math.max(attacker.rooted||0,.62);attacker.vx=0;attacker.vy=0;attacker.motionName="";attacker.motionProgress=0;attacker.motionDuration=1;attacker.attackAnim=0;attacker.attackType="";
+   let resolvedAttackerId=attackerId,resolvedDefenderId=defenderId;if(!resolvedAttackerId||!resolvedDefenderId){for(const [playerId,player] of this.state.players){if(player===attacker)resolvedAttackerId=playerId;if(player===defender)resolvedDefenderId=playerId}}
+   if(resolvedAttackerId&&resolvedDefenderId){
+    const started=Date.now();defender.motionName="hakariCounterDoors";defender.motionProgress=0;defender.motionDuration=.28;defender.motionStartedAt=started;defender.attackAnim=.28;defender.attackType="skill";
+    this.broadcast("combat:counter",{kind:"hakariGreenCounter",attackerId:resolvedAttackerId,defenderId:resolvedDefenderId,serverTime:started});
+    setTimeout(()=>{
+     const doorDefender=this.state.players.get(resolvedDefenderId),doorAttacker=this.state.players.get(resolvedAttackerId);if(!doorDefender||!doorAttacker||doorDefender.dead||doorAttacker.dead)return;
+     const punchAngle=Math.atan2(doorAttacker.y-doorDefender.y,doorAttacker.x-doorDefender.x);doorDefender.face=punchAngle;doorDefender.motionName="hakariGreenCounterPunch";doorDefender.motionProgress=0;doorDefender.motionDuration=.42;doorDefender.motionStartedAt=Date.now();doorDefender.attackAnim=.42;doorDefender.attackType="skill";doorAttacker.stun=Math.max(doorAttacker.stun,.62);doorAttacker.rooted=Math.max(doorAttacker.rooted||0,.62);doorAttacker.vx=0;doorAttacker.vy=0;
+     setTimeout(()=>{
+      const finishDefender=this.state.players.get(resolvedDefenderId),finishAttacker=this.state.players.get(resolvedAttackerId);if(!finishDefender||!finishAttacker||finishDefender.dead||finishAttacker.dead)return;
+      const finalDx=finishAttacker.x-finishDefender.x,finalDy=finishAttacker.y-finishDefender.y,finalLength=Math.hypot(finalDx,finalDy)||1;finishAttacker.counterKind="";finishAttacker.counterWindow=0;finishAttacker.block=false;finishAttacker.invuln=0;finishAttacker.rooted=Math.max(finishAttacker.rooted||0,.78);
+      hurt(finishAttacker,11,.78,14,finalDx/finalLength,finalDy/finalLength);
+     },160);
+    },280);
+   }
+   return true;
   }
   if(kind==="door"){if(incomingType!=="melee")return projectile;hurt(attacker,6.5,.6,8.5);return true}
   if(kind==="manji"){
