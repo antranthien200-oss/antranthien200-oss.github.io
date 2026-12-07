@@ -154,6 +154,7 @@ test("Hakari reserve ball has an expanded contact hitbox and explodes on contact
     const html = readFileSync(new URL(file, import.meta.url), "utf8");
     assert.match(html, /r:7\.33,hitRadius:64,life:3\.8,maxDistance:520/);
     assert.match(html, /damage:7\.5,blastRadius:155/);
+    assert.match(html, /p\.hakariWhiteOrb&&p\.kind==='ball'/);
     assert.match(html, /function detonateHakariWhiteOrb\(/);
     assert.match(html, /p\.travelled>\=\(p\.maxDistance\|\|520\)\|\|p\.life<=0\|\|outside/);
     assert.match(html, /function spawnHakariBallExplosionFx\(/);
