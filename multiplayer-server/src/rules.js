@@ -44,7 +44,7 @@ export function counterSettings(character,action,awakened=false){
  if(character==="yuta"&&action==="3")return{kind:"yutaOutburst",window:.25,cooldown:16};
  if(character==="trashman"&&action==="special")return{kind:"trashSwap",window:.42,cooldown:9.5};
  if(character==="vessel"&&action==="special"&&awakened)return{kind:"sukunaCleaveCounter",window:.65,cooldown:15};
- if(character==="restless"&&action==="special"&&!awakened)return{kind:"door",window:.7,cooldown:14.5};
+ if(character==="restless"&&action==="special"&&!awakened)return{kind:"hakariGreenCounter",window:.82,cooldown:14.5};
  if(character==="honored"&&action==="4"&&!awakened)return{kind:"gojoTwofoldCounter",window:.9,cooldown:20};
  if(character==="vessel"&&action==="4"&&!awakened)return{kind:"manji",window:.9,cooldown:20};
  if(character==="todo"&&action==="3")return{kind:"todoDream",window:.7,cooldown:18};
