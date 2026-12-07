@@ -13588,6 +13588,7 @@ function drawDomainHandsignCutin(f,p,accent,stackPosition=null,drawHeading=true)
  const panelH=compact?H*.68:wide?H*.32:H*.50;
  // Stack the matching full-size banners so their near edges meet.
  const stackEdgeOffset=panelH*Math.cos(cutinAngle)*.5;
+ const popupOffsetY=(1-enterEase)*7;
  const cy=(stackMode?H*.5+(stackPosition===0?-stackEdgeOffset:stackEdgeOffset):H*.465)+popupOffsetY;
  const nominalPanelW=compact?W*4.00:wide?W*4.32:W*4.00;
  const verticalRoom=H*.92;
@@ -13595,7 +13596,6 @@ function drawDomainHandsignCutin(f,p,accent,stackPosition=null,drawHeading=true)
  const panelW=Math.max(W*1.05,Math.min(nominalPanelW,maxPanelW));
  const panelScaleX=1;
  const settleBounce=Math.sin(enter*Math.PI)*(1-enter)*.012;
- const popupOffsetY=(1-enterEase)*7;
  const panelScaleY=Math.max(.004,(.08+.92*enterEase+settleBounce)*(1-fold));
  ctx.save();
  // Keep stacked popup layers transparent outside the actual banner artwork.
@@ -13649,10 +13649,10 @@ function drawDomainHandsignCutinHeading(f,p,stackPosition=null){
  const compact=W/H<1.15,wide=W/H>2;
  const panelH=compact?H*.68:wide?H*.32:H*.50;
  const stackEdgeOffset=panelH*Math.cos(cutinAngle)*.5;
+ const popupOffsetY=(1-enterEase)*7;
  // The upper clash heading keeps the exact screen anchor used by a solo popup.
  const cy=(stackMode?H*.5+(stackPosition===0?-stackEdgeOffset:stackEdgeOffset):H*.465)+popupOffsetY;
  const settleBounce=Math.sin(enter*Math.PI)*(1-enter)*.012;
- const popupOffsetY=(1-enterEase)*7;
  const panelScaleY=Math.max(.004,(.08+.92*enterEase+settleBounce)*(1-fold));
  const top=-panelH/2;
  ctx.save();
