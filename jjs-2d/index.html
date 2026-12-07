@@ -6963,7 +6963,7 @@ function damage(target,amount,source,opts={}){
   if(kind==='door'&&(opts.damageType||'melee')==='melee'){
    setMotion(target,'hakariDoorCounter',.62,Math.atan2(source.y-target.y,source.x-target.x),source);
    const a=Math.atan2(source.y-target.y,source.x-target.x);
-   damage(source,5,target,{stun:.5,kx:Math.cos(a)*7,ky:Math.sin(a)*7,unblockable:true,color:'#d9a4ff'});
+   damage(source,6.5,target,{stun:.6,kx:Math.cos(a)*8.5,ky:Math.sin(a)*8.5,unblockable:true,color:'#d9a4ff'});
    registerGambleVisual(target);showToast('DOOR GUARD',650);return;
   }
  }
@@ -7082,12 +7082,12 @@ function findHakariDoorSightTarget(f,preferred){
    add(enemy);add(trainingDummy);
   }
  }else add(player);
- let best=null,bestDistance=205;
+ let best=null,bestDistance=225;
  for(const candidate of candidates){
   if(!candidate||candidate.dead||candidate.vehicle||candidate.capturedBy)continue;
   const distance=dist(f,candidate);
   // Shutter doors auto-acquire the closest valid opponent in range, even outside the aim cone.
-  if(distance>205)continue;
+  if(distance>225)continue;
   if(distance<bestDistance){best=candidate;bestDistance=distance}
  }
  return best;
@@ -8057,14 +8057,14 @@ if(f.attackCd>0)return;
    const a=aimedAngle(f);setMotion(f,'chosoBombPlant',.55,a,t);f.convergenceOrbs=Math.max(0,f.convergenceOrbs-1);projectiles.push({x:f.x+Math.cos(a)*95,y:f.y+Math.sin(a)*95,vx:0,vy:0,r:12,life:5,owner:f,kind:'bloodBomb',damage:12,color:'#b82e45',detonate:false});f.bloodBomb=projectiles[projectiles.length-1];f.specialCd=2;return;
   }
   // Hakari: Door Guard counters melee; bullets break the doors without hurting him.
-  if(f.char==='restless'&&!f.jackpot){setMotion(f,'hakariDoorGuard',.65,f.face,t);f.counterWindow=.6;f.counterKind='door';f.specialCd=16;burst(f.x,f.y,'#d9a4ff',12,3);showToast('DOOR GUARD',500);return}
+  if(f.char==='restless'&&!f.jackpot){setMotion(f,'hakariDoorGuard',.65,f.face,t);f.counterWindow=.7;f.counterKind='door';f.specialCd=14.5;burst(f.x,f.y,'#d9a4ff',12,3);showToast('DOOR GUARD',500);return}
   if(f.char==='restless'&&f.jackpot){setMotion(f,'hakariRhythm',.9,f.face,t);f.rhythmStacks++;f.specialCd=8;f.skillCd=f.skillCd.map(v=>Math.max(0,v-.6));f.vx*=1.05;f.vy*=1.05;burst(f.x,f.y,'#6aff9b',18,4);popText(f.x,f.y-58,'RHYTHM ×'+f.rhythmStacks,'#8affb0',16);return}
  }
  const idx=Number(kind)-1;if(idx<0||idx>3)return;const d=dist(f,t);
  if(f.char==='yuta'){yutaUseSkill(f,idx,t,aimedAngle(f));return;}
  if(f.char==='trashman'){trashManUseSkill(f,idx,t,aimedAngle(f));return;}
  // Hakari can combine Shutter Doors with Fever Breaker's windup for Fever Crush.
- if(f.char==='restless'&&!f.jackpot&&idx===1&&f.feverWindow>0){if(d<190){damage(t,8,f,{stun:.22,color:'#d8a6ff'});schedule(()=>{if(!t.dead&&dist(f,t)<160)damage(t,12,f,{stun:.75,kx:Math.cos(f.face)*11,ky:Math.sin(f.face)*11,big:true,unblockable:true,color:'#d8a6ff'})},180);popText(t.x,t.y-58,'FEVER CRUSH','#e9c7ff',17)}f.feverWindow=0;f.skillCd[1]=15;f.skillCd[3]=23;registerGambleVisual(f);return}
+ if(f.char==='restless'&&!f.jackpot&&idx===1&&f.feverWindow>0){if(d<190){damage(t,8,f,{stun:.22,color:'#d8a6ff'});schedule(()=>{if(!t.dead&&dist(f,t)<160)damage(t,12,f,{stun:.75,kx:Math.cos(f.face)*11,ky:Math.sin(f.face)*11,big:true,unblockable:true,color:'#d8a6ff'})},180);popText(t.x,t.y-58,'FEVER CRUSH','#e9c7ff',17)}f.feverWindow=0;f.skillCd[1]=14;f.skillCd[3]=20;registerGambleVisual(f);return}
  // Black Flash only activates when the player presses the skill again during Divergent Fist's midpoint flash.
  if(f.char==='vessel'&&!f.awakened&&idx===2&&f.blackFlashWindow>0&&f.yujiDivergentAttack&&!f.yujiDivergentAttack.resolved){
   const attack=f.yujiDivergentAttack,angle=attack.angle??aimedAngle(f),hit=targetInAim(f,t,165,.95,angle);f.face=angle;attack.resolved=true;f.blackFlashWindow=0;f.blackFlashChain=0;f.yujiEnergyStrike=null;f.attackAnim=.38;setMotion(f,'yujiBlackFlash',.38,angle,t);
@@ -8361,7 +8361,7 @@ if(f.char==='choso'){
 // Restless Gambler: Hakari's base techniques and Jackpot moves.
  if(f.char==='restless'&&!f.jackpot){
   if(idx===0){
-   f.attackAnim=.72;f.reserveBallWindow=0;f.skillCd[idx]=12;
+   f.attackAnim=.72;f.reserveBallWindow=0;f.skillCd[idx]=10.5;
    const cursor=aimedAt(f);
         const idleDistance=Math.hypot(cursor.x-f.x,cursor.y-(f.y-23))||1;
         const idleBase=clamp(idleDistance*.56,23,76)+Math.sin(game.time*4.2+(f.team==='player'?0:1.5))*1.4;
@@ -8380,7 +8380,7 @@ if(f.char==='choso'){
     projectiles.push({
      x:spawnX,y:spawnY,vx:Math.cos(shotAngle)*26,vy:Math.sin(shotAngle)*26,
      r:7.33,hitRadius:64,life:3.8,maxDistance:520,travelled:0,owner:f,kind:'ball',
-     damage:7.5,blastRadius:155,color:'#f7fbff',hakariWhiteOrb:true,hakariCreateElapsed:0,hakariCreateScale:.16,
+     damage:9.5,blastRadius:170,color:'#f7fbff',hakariWhiteOrb:true,hakariCreateElapsed:0,hakariCreateScale:.16,
      ringX:spawnX,ringY:spawnY,ringLife:.42,ringMax:.42
     });
     spawnHakariBallChargeFx(spawnX,spawnY);
@@ -8407,9 +8407,9 @@ if(f.char==='choso'){
     if(hit){f.combo=2;f.comboTimer=1.1}
     showToast('SHUTTER DOORS',550);
    }
-   f.attackAnim=.78;setMotion(f,'hakariDoors',.78,angle,t);f.skillInputLocked=true;f.attackType='skill';f.vx=0;f.vy=0;f.skillCd[idx]=15;registerGambleVisual(f);
+   f.attackAnim=.78;setMotion(f,'hakariDoors',.78,angle,t);f.skillInputLocked=true;f.attackType='skill';f.vx=0;f.vy=0;f.skillCd[idx]=14;registerGambleVisual(f);
   }
-  if(idx===2){const jumpAtCast=f.jump;f.skillCd[idx]=14;f.attackAnim=.9;setMotion(f,jumpAtCast>.1?'hakariStomp':'hakariRough',.95,angle,t);showToast('ROUGH ENERGY · CHARGING',450);schedule(()=>{if(f.dead)return;if(jumpAtCast>.1){const high=jumpAtCast>.75;const cx=f.x,cy=f.y+18;circleHit(cx,cy,140,f,high?16:8,{stun:.65,big:true,unblockable:high,color:'#d8a6ff',push:9});burst(cx,cy,'#d8a6ff',34,7);for(let k=0;k<14;k++){const a=k*Math.PI/7;burst(cx+Math.cos(a)*75,cy+Math.sin(a)*75,'#e5c8ff',1,2)}popText(cx,cy-45,high?'HIGH AIR STOMP':'AIR STOMP','#e3c4ff',13)}else if(targetInAim(f,t,220,1.0,angle)){damage(t,12.5,f,{stun:.7,kx:Math.cos(angle)*12,ky:Math.sin(angle)*12,big:true,unblockable:true,color:'#48df62'});burst(t.x,t.y,'#48df62',22,6)}else{burst(f.x+Math.cos(angle)*55,f.y+Math.sin(angle)*55,'#48df62',18,4);popText(f.x,f.y-48,'ROUGH ENERGY · MISS','#d8a6ff',11)}},610)}
+  if(idx===2){const jumpAtCast=f.jump;f.skillCd[idx]=12.5;f.attackAnim=.9;setMotion(f,jumpAtCast>.1?'hakariStomp':'hakariRough',.95,angle,t);showToast('ROUGH ENERGY · CHARGING',450);schedule(()=>{if(f.dead)return;if(jumpAtCast>.1){const high=jumpAtCast>.75;const cx=f.x,cy=f.y+18;circleHit(cx,cy,155,f,high?18:9.5,{stun:.65,big:true,unblockable:high,color:'#d8a6ff',push:9});burst(cx,cy,'#d8a6ff',34,7);for(let k=0;k<14;k++){const a=k*Math.PI/7;burst(cx+Math.cos(a)*75,cy+Math.sin(a)*75,'#e5c8ff',1,2)}popText(cx,cy-45,high?'HIGH AIR STOMP':'AIR STOMP','#e3c4ff',13)}else if(targetInAim(f,t,240,1.0,angle)){damage(t,14.5,f,{stun:.7,kx:Math.cos(angle)*12,ky:Math.sin(angle)*12,big:true,unblockable:true,color:'#48df62'});burst(t.x,t.y,'#48df62',22,6)}else{burst(f.x+Math.cos(angle)*55,f.y+Math.sin(angle)*55,'#48df62',18,4);popText(f.x,f.y-48,'ROUGH ENERGY · MISS','#d8a6ff',11)}},610)}
   if(idx===3){
    const hitTarget=findHakariDoorSightTarget(f,t,angle),hit=!!hitTarget;
    const doorX=hit?hitTarget.x:clamp(aim.x,f.x-360,f.x+360),doorY=hit?hitTarget.y:clamp(aim.y,f.y-360,f.y+360);
@@ -8425,7 +8425,7 @@ if(f.char==='choso'){
    f.hakariFeverPending=hit;
    if(hit){f.combo=2;f.comboTimer=1.1;showToast('FEVER BREAKER · SHUTTER DOORS',650)}
    else{showToast('FEVER BREAKER · MISS',650)}
-   f.attackAnim=1.45;setMotion(f,'hakariDoors',.78,angle,t);f.skillInputLocked=true;f.attackType='skill';f.vx=0;f.vy=0;f.skillCd[idx]=23;registerGambleVisual(f);
+   f.attackAnim=1.45;setMotion(f,'hakariDoors',.78,angle,t);f.skillInputLocked=true;f.attackType='skill';f.vx=0;f.vy=0;f.skillCd[idx]=20;registerGambleVisual(f);
   }return;
  }
  if(f.char==='restless'&&f.jackpot){
@@ -9458,7 +9458,7 @@ function captureHakariDoorTarget(d,target){
  target.invuln=0;target.vx=0;target.vy=0;target.jump=0;target.jumpV=0;
  target.face=Math.atan2(owner.y-target.y,owner.x-target.x);
  owner.onlineLastMove='hakariDoors';
- damage(target,8,owner,{stun:hold,kx:0,ky:0,unblockable:true,ignoreInvuln:true,color:'#c4ccdc',hakariDoorCapture:true});
+ damage(target,d.hakariFever?9:8,owner,{stun:hold,kx:0,ky:0,unblockable:true,ignoreInvuln:true,color:'#c4ccdc',hakariDoorCapture:true});
  burst(target.x,target.y-23,'#e8edf4',20,4.6);
  burst(target.x,target.y-23,'#c4ccdc',13,3.4);
  game.shake=Math.max(game.shake,4);
@@ -9478,7 +9478,7 @@ function startHakariFeverGrab(d,target){
    owner.hakariFeverPending=false;owner.skillInputLocked=false;owner.attackType='';
    return;
   }
-  if(beginGrab(owner,target,'hakariFeverGrab',.68,angle,'#50f06b',11)){
+  if(beginGrab(owner,target,'hakariFeverGrab',.68,angle,'#50f06b',13)){
    owner.skillInputLocked=true;owner.attackType='grab';owner.hakariFeverPending=true;
    game.shake=Math.max(game.shake,3.8);game.hitStop=Math.max(game.hitStop,.035);
    popText(target.x,target.y-58,'FEVER BREAKER','#9affaa',14);
