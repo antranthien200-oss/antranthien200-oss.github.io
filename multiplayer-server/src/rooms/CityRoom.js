@@ -21,7 +21,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),distance=(a,b)=>Math.hypot(a.x-b.
 const pointSegmentDistance=(point,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,length=dx*dx+dy*dy||1,t=clamp(((point.x-a.x)*dx+(point.y-a.y)*dy)/length,0,1);return Math.hypot(point.x-(a.x+dx*t),point.y-(a.y+dy*t))};
 const CLASHABLE_DOMAINS=new Set(["void","shrine","hakari","soul","yuta","trash"]);
 export class CityRoom extends Room{
- static performanceMetrics={tickMsAverage:0,tickMsMax:0,tickOverruns:0,tickSamples:0,windowStartedAt:Date.now()};
+ static performanceMetrics={tickMsAverage:0,tickMsMax:0,tickOverruns:0,tickSamples:0,tickErrors:0,consecutiveTickErrors:0,lastTickErrorAt:0,lastTickError:"",lastTickLogAt:0,windowStartedAt:Date.now()};
  maxClients=MAX_PLAYERS;autoDispose=false;patchRate=1000/20;maxMessagesPerSecond=180;
  onCreate(){
   this.maxClients=MAX_PLAYERS;
@@ -32,12 +32,23 @@ export class CityRoom extends Room{
   PROP_SPAWNS.forEach(p=>this.state.world.props.set(String(p.id),new PropState()));
   this.onMessage("player:update",(c,p)=>this.updatePlayer(c,p));this.onMessage("player:activity",c=>{if(this.state.players.has(c.sessionId))this.lastActivityAt.set(c.sessionId,Date.now())});this.onMessage("player:reset",c=>this.resetCharacter(c));this.onMessage("combat:hit",(c,p)=>this.combatHit(c,p));this.onMessage("combat:grab-start",(c,p)=>this.startSukunaHeadCarry(c,p));this.onMessage("combat:action",(c,p)=>this.combatAction(c,p));this.onMessage("combat:projectile",(c,p)=>this.spawnProjectile(c,p));this.onMessage("combat:projectile-modify",(c,p)=>this.modifyProjectile(c,p));this.onMessage("combat:projectile-detonate",(c,p)=>this.detonateProjectile(c,p));this.onMessage("domain:clash-hit",(c,p)=>this.domainClashHit(c,p));this.onMessage("domain:request",(c,p)=>this.requestDomain(c,p));this.onMessage("combat:awaken",c=>this.awakenPlayer(c));this.onMessage("world:building-hit",(c,p)=>this.hitBuilding(c,p));this.onMessage("world:prop-hit",(c,p)=>this.hitProp(c,p));this.onMessage("car:enter",(c,p)=>this.enterCar(c,p));this.onMessage("car:exit",c=>this.exitCar(c));this.onMessage("car:control",(c,p)=>this.driveCar(c,p));
   this.onMessage("network:ping",(client,payload={})=>{const sentAt=Number(payload.sentAt);if(Number.isFinite(sentAt))client.send("network:pong",{sentAt})});
-  CityRoom.performanceMetrics={tickMsAverage:0,tickMsMax:0,tickOverruns:0,tickSamples:0,windowStartedAt:Date.now()};
+  CityRoom.performanceMetrics={tickMsAverage:0,tickMsMax:0,tickOverruns:0,tickSamples:0,tickErrors:0,consecutiveTickErrors:0,lastTickErrorAt:0,lastTickError:"",lastTickLogAt:0,windowStartedAt:Date.now()};
   this.setSimulationInterval(ms=>{
-   const started=performance.now();
-   try{this.tick(ms/1000)}
+   const started=performance.now(),metrics=CityRoom.performanceMetrics;
+   try{this.tick(ms/1000);metrics.consecutiveTickErrors=0}
+   catch(error){
+    const now=Date.now();
+    metrics.tickErrors=(metrics.tickErrors||0)+1;
+    metrics.consecutiveTickErrors=(metrics.consecutiveTickErrors||0)+1;
+    metrics.lastTickErrorAt=now;
+    metrics.lastTickError=String(error&&error.message||error||"Unknown tick error").slice(0,500);
+    if(now-(metrics.lastTickLogAt||0)>=2000){
+     metrics.lastTickLogAt=now;
+     console.error("[city] simulation tick failed; keeping the room loop alive:",error);
+    }
+   }
    finally{
-    const elapsed=performance.now()-started,now=Date.now(),metrics=CityRoom.performanceMetrics;
+    const elapsed=performance.now()-started,now=Date.now();
     if(now-metrics.windowStartedAt>=10000){
      metrics.tickMsMax=0;metrics.tickOverruns=0;metrics.tickSamples=0;metrics.windowStartedAt=now;
     }
@@ -927,6 +938,7 @@ modifyProjectile(client,payload={}){
    for(const [candidateId,candidate] of this.state.players){if(candidate===target){id=candidateId;break}}
   }
   if(!id)return false;
+  if(!(this.hakariDoorTraps instanceof Map))this.hakariDoorTraps=new Map();
   const trap=this.hakariDoorTraps.get(id);
   if(!trap)return false;
   if(Number(trap.expiresAt)<=now){this.hakariDoorTraps.delete(id);return false}
