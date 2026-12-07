@@ -867,7 +867,7 @@ modifyProjectile(client,payload={}){
    attacker.counterKind="";attacker.counterWindow=0;attacker.block=false;attacker.invuln=0;attacker.stun=Math.max(attacker.stun,.62);attacker.rooted=Math.max(attacker.rooted||0,.62);attacker.vx=0;attacker.vy=0;attacker.motionName="";attacker.motionProgress=0;attacker.motionDuration=1;attacker.attackAnim=0;attacker.attackType="";
    let resolvedAttackerId=attackerId,resolvedDefenderId=defenderId;if(!resolvedAttackerId||!resolvedDefenderId){for(const [playerId,player] of this.state.players){if(player===attacker)resolvedAttackerId=playerId;if(player===defender)resolvedDefenderId=playerId}}
    if(resolvedAttackerId&&resolvedDefenderId){
-    const started=Date.now();defender.motionName="hakariCounterDoors";defender.motionProgress=0;defender.motionDuration=.38;defender.motionStartedAt=started;defender.attackAnim=.38;defender.attackType="skill";
+    const started=Date.now();defender.motionName="hakariCounterDoors";defender.motionProgress=0;defender.motionDuration=.28;defender.motionStartedAt=started;defender.attackAnim=.28;defender.attackType="skill";
     this.broadcast("combat:counter",{kind:"hakariGreenCounter",attackerId:resolvedAttackerId,defenderId:resolvedDefenderId,serverTime:started});
     setTimeout(()=>{
      const doorDefender=this.state.players.get(resolvedDefenderId),doorAttacker=this.state.players.get(resolvedAttackerId);if(!doorDefender||!doorAttacker||doorDefender.dead||doorAttacker.dead)return;
@@ -877,7 +877,7 @@ modifyProjectile(client,payload={}){
       const finalDx=finishAttacker.x-finishDefender.x,finalDy=finishAttacker.y-finishDefender.y,finalLength=Math.hypot(finalDx,finalDy)||1;finishAttacker.counterKind="";finishAttacker.counterWindow=0;finishAttacker.block=false;finishAttacker.invuln=0;finishAttacker.rooted=Math.max(finishAttacker.rooted||0,.78);
       hurt(finishAttacker,11,.78,14,finalDx/finalLength,finalDy/finalLength);
      },160);
-    },380);
+    },280);
    }
    return true;
   }
