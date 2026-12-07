@@ -9326,7 +9326,7 @@ function updateProjectiles(dt){
    }else{
     damage(t,p.damage,p.owner,{stun:p.kind==='slash'?.55:p.kind==='ball'?.38:.38,kx:p.vx*.7*(p.knockback||1),ky:p.vy*.7*(p.knockback||1),color:p.color,big:p.kind==='slash',damageType:'bullet'});if(p.kind==='ball'&&p.attachDoors){doorTraps.push({x:t.x,y:t.y,life:1.25,owner:p.doorOwner||p.owner,hit:true});damage(t,3,p.doorOwner||p.owner,{stun:.45,color:'#c4ccdc',ignoreInvuln:true});t.vy-=3;burst(t.x,t.y,'#e4e8f5',18,5);popText(t.x,t.y-46,'RESERVE DOORS','#e4e8f5',12)}
     if(p.kind==='blue'){t.vx-=p.vx*.3;t.vy-=p.vy*.3}
-    if(p.hakariWhiteOrb)spawnHakariOrbImpactFx(p.x,p.y);
+    if(p.hakariWhiteOrb)spawnHakariBallExplosionFx(p.x,p.y);
     else burst(p.x,p.y,p.color,p.kind==='slash'?28:18,5);
     p.life=0;
    }
