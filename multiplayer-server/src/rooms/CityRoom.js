@@ -232,12 +232,12 @@ combatAction(client,payload={}){
    const aimDx=actionAimX-p.x,aimDy=actionAimY-p.y,aimLength=Math.hypot(aimDx,aimDy);
    const aimAngle=aimLength>1?Math.atan2(aimDy,aimDx):p.face;
    p.face=aimAngle;
-   let nearestId="",nearestTarget=null,nearestDistance=205;
+   let nearestId="",nearestTarget=null,nearestDistance=225;
    for(const [otherId,other] of this.state.players){
     if(otherId===id||other.dead||other.vehicleId||other.grabbedBy||other.activeGrabTarget||other.blueSuckedBy||other.blueMaxSuckedBy||this.hakariDoorTraps.has(otherId))continue;
     const dx=other.x-p.x,dy=other.y-p.y,distance=Math.hypot(dx,dy);
     // Match the client: acquire the nearest valid player anywhere within shutter-door range.
-    if(distance>205||distance>=nearestDistance)continue;
+    if(distance>225||distance>=nearestDistance)continue;
     nearestDistance=distance;nearestId=otherId;nearestTarget=other;
    }
    let doorCenterX=actionAimX,doorCenterY=actionAimY;
@@ -606,13 +606,13 @@ modifyProjectile(client,payload={}){
   const hurt=(owner,target,damage,stun,push,angle,unblockable=false,ignoreInvuln=false,incomingType="projectile",blockedDamage=null)=>this.applyProjectileDamage(owner,target,damage,stun,push,angle,unblockable,ignoreInvuln,incomingType,blockedDamage);
   const explodeHakariBall=(p,x=p.x,y=p.y)=>{
    const owner=this.state.players.get(p.ownerId);if(!owner)return;
-   const radius=clamp(Number(p.blastRadius)||155,80,220);
+   const radius=clamp(Number(p.blastRadius)||170,80,220);
    for(const [targetId,target] of this.state.players){
     if(targetId===p.ownerId||target.dead||target.vehicleId)continue;
     const distance=Math.hypot(target.x-x,target.y-y);
     if(distance>radius+23)continue;
     const angle=Math.atan2(target.y-y,target.x-x),falloff=clamp(1-distance/radius*.28,.72,1);
-    hurt(owner,target,(Number(p.damage)||7.5)*falloff,.45,13,angle,false,false,"explosion",p.blockedDamage);
+    hurt(owner,target,(Number(p.damage)||9.5)*falloff,.45,13,angle,false,false,"explosion",p.blockedDamage);
    }
   };
   const explodeRed=(p,x=p.x,y=p.y)=>{
@@ -859,7 +859,7 @@ modifyProjectile(client,payload={}){
    attacker.grabbedBy=defenderId;attacker.grabKind="sukunaFlurry";attacker.grabRemaining=1;attacker.grabDuration=1;attacker.grabTick=.095;attacker.grabTickInterval=.095;attacker.grabTickDamage=1.6;attacker.grabFinishDamage=8;attacker.grabKnockback=18;attacker.motionName="captured_sukunaFlurry";attacker.motionProgress=0;attacker.motionDuration=1;attacker.attackAnim=1;attacker.attackType="grab";attacker.block=false;attacker.invuln=0;attacker.stun=1.2;
    defender.activeGrabTarget=attackerId;defender.grabKind="sukunaFlurry";defender.motionName="sukunaFlurry";defender.motionProgress=0;defender.motionDuration=1;defender.attackAnim=1;defender.attackType="grab";return true;
   }
-  if(kind==="door"){if(incomingType!=="melee")return projectile;hurt(attacker,5,.5,7);return true}
+  if(kind==="door"){if(incomingType!=="melee")return projectile;hurt(attacker,6.5,.6,8.5);return true}
   if(kind==="manji"){
    defender.invuln=Math.max(defender.invuln,.72);defender.stun=0;defender.block=false;defender.vx=0;defender.vy=0;
    attacker.counterKind="";attacker.counterWindow=0;attacker.block=false;attacker.invuln=0;
