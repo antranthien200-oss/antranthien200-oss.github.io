@@ -149,6 +149,35 @@ test("Yuta domain selects a real online opponent instead of the offline placehol
   }
 });
 
+test("Hakari shutter doors auto-acquire the nearest opponent in range without an aim-cone restriction", () => {
+  const gameFiles = [
+    "../../jjs-2d/index.html",
+    "../../jjs-2d/vessel-m1-preview.html"
+  ];
+  for (const file of gameFiles) {
+    const html = readFileSync(new URL(file, import.meta.url), "utf8");
+    const start = html.indexOf("function findHakariDoorSightTarget(");
+    assert.notEqual(start, -1, file + " should define the Hakari door target picker");
+    const end = html.indexOf("\n}", start);
+    assert.notEqual(end, -1, file + " should close the Hakari door target picker");
+    const picker = html.slice(start, end + 2);
+    assert.match(picker, /distance>205/);
+    assert.doesNotMatch(picker, /delta|aimedAngle/);
+    assert.match(picker, /candidate\.vehicle/);
+  }
+
+  const server = readFileSync(new URL("../src/rooms/CityRoom.js", import.meta.url), "utf8");
+  const actionStart = server.indexOf("const hakariDoorAction=");
+  const actionEnd = server.indexOf("if(gojoFlashStepAction)", actionStart);
+  assert.notEqual(actionStart, -1);
+  assert.notEqual(actionEnd, -1);
+  const doorAction = server.slice(actionStart, actionEnd);
+  assert.match(doorAction, /other\.vehicleId/);
+  assert.match(doorAction, /distance>205\|\|distance>=nearestDistance/);
+  assert.doesNotMatch(doorAction, /delta>\.95/);
+  assert.match(server, /tickHakariDoorClosures\(now=Date\.now\(\)\)/);
+});
+
 test("a new domain clashes with an older already-open domain anywhere in the arena", async () => {
   const { CityRoom } = await import("../src/rooms/CityRoom.js");
   const room = new CityRoom();
