@@ -5820,9 +5820,19 @@ function bindOnlineRoom(client,room){
  });
  room.onMessage('combat:hakari-fever-explosion',data=>{
   if(!data)return;
-  const x=Number(data.x),y=Number(data.y),angle=Number(data.angle);
-  if(!Number.isFinite(x)||!Number.isFinite(y))return;
-  spawnHakariFeverExplosionFx(x,y-23,Number.isFinite(angle)?angle:0);
+  const impactX=Number(data.impactX),impactY=Number(data.impactY),angle=Number(data.angle);
+  if(Number.isFinite(impactX)&&Number.isFinite(impactY))spawnHakariFeverExplosionFx(impactX,impactY-23,Number.isFinite(angle)?angle:0);
+  const targetId=String(data.targetId||''),target=targetId===onlineSessionId?player:onlineRemotePlayers.get(targetId)||null;
+  const x=Number(data.x),y=Number(data.y),vx=Number(data.vx),vy=Number(data.vy);
+  if(target&&[x,y,vx,vy].every(Number.isFinite)){
+   target.x=x;target.y=y;target.vx=vx;target.vy=vy;target.jump=Number(data.jump)||.68;target.jumpV=5.8;
+   target.stun=Math.max(Number(target.stun)||0,.58);target.capturedBy=null;target.grabbedBy='';target.grabKind='';target.grabRemaining=0;target.grabDuration=0;
+   target.hakariFeverThrow={angle:Number.isFinite(angle)?angle:target.face,speed:Math.hypot(vx,vy),remaining:Math.max(.05,Number(data.throwRemaining)||.58)};
+   if(target!==player){
+    target.networkX=x;target.networkY=y;target.networkFace=Number.isFinite(angle)?angle+Math.PI:target.face;
+    target.networkSnapshots=[{time:performance.now(),x,y,face:target.networkFace}];
+   }
+  }
   game.shake=Math.max(game.shake,11);game.hitStop=Math.max(game.hitStop,.09);
  });
  room.onMessage('combat:counter-miss',data=>{
@@ -7204,6 +7214,7 @@ function updateGrab(f,dt){
   if(kind==='hakariFeverGrab'&&!serverControlled){
    spawnHakariFeverExplosionFx(t.x,t.y-23,finalAngle);
    t.x=clamp(t.x+Math.cos(finalAngle)*36,45,WORLD.w-45);t.y=clamp(t.y+Math.sin(finalAngle)*36,45,WORLD.h-45);
+   t.hakariFeverThrow={angle:finalAngle,speed:34,remaining:.58};
   }
   if(launch){const launchSpeed=kind==='hakariFeverGrab'?34:kind==='yujiDrag'?17:kind==='gojoBlueRapid'?19:kind==='sukunaFlurry'?18:13;t.vx=Math.cos(finalAngle)*launchSpeed;t.vy=Math.sin(finalAngle)*launchSpeed;t.jump=Math.max(t.jump,kind==='hakariFeverGrab'?.68:.48);t.jumpV=Math.max(t.jumpV,kind==='hakariFeverGrab'?5.8:2.4)}else t.stun=Math.max(t.stun,.25);
   setMotion(f,kind==='hakariFeverGrab'?'hakariFeverGrabEnd':kind==='yujiDrag'?'yujiCursedDragEnd':kind==='gojoBlueRapid'?'gojoBlueRapidEnd':kind==='todoThrow'?'todoSwiftThrow':kind==='mahitoTransfigure'?'mahitoTransfigureEnd':kind==='gojoFaceGrater'?'gojoFaceGraterEnd':kind==='sukunaCleave'?'sukunaCleaveEnd':kind==='sukunaFlurry'?'sukunaFlurryEnd':kind==='bloodEdge'?'chosoEdgeSlam':'megumiToadRelease',kind==='gojoBlueRapid'?.1:kind==='hakariFeverGrab'?.42:.42,finalAngle,t);
@@ -8681,7 +8692,16 @@ function updateFighter(f,dt){if(f.dead)return;
  }
  if(onlineMode&&(f.blueSuckedBy||f.blueMaxSuckedBy)){f.vx=0;f.vy=0;return}
  if(f.gojoBlueOrb){f.gojoBlueOrb.life=Math.max(0,f.gojoBlueOrb.life-dt);if(f.gojoBlueOrb.life<=0)f.gojoBlueOrb=null}
- if(!onlineMode){f.hpRegenWait=Math.max(0,(f.hpRegenWait||0)-dt);if(!f.jackpot&&f.hp<f.maxHp&&f.hpRegenWait<=0&&!(game.domainClash&&game.domainClash.members.includes(f)))f.hp=Math.min(f.maxHp,f.hp+f.maxHp*.012*dt)}if(f.char==='vessel'&&f.awakened)f.sukunaAwakeningVisualTime=(f.sukunaAwakeningVisualTime??game.time)+dt;if(f.sukunaFireCast>0){f.sukunaFireCast=Math.max(0,f.sukunaFireCast-dt);if(f.sukunaFireCast>0){f.stun=0;f.rooted=0;f.vx=0;f.vy=0;f.jump=0;f.jumpV=0;f.block=false}}if(f.cursedWhiteFlash>0)f.cursedWhiteFlash=Math.max(0,f.cursedWhiteFlash-dt);if(f.yujiCancelBurstFx){f.yujiCancelBurstFx.life-=dt;if(f.yujiCancelBurstFx.life<=0)f.yujiCancelBurstFx=null}for(const key of ['yujiEnergyStrike','yujiBlackFlashFx']){const fx=f[key];if(fx){fx.life-=dt;if(fx.life<=0)f[key]=null}}if(f.yujiCrushSlam){f.yujiCrushSlam.life-=dt;if(f.yujiCrushSlam.life<=0)f.yujiCrushSlam=null}if(f.capturedBy){const h=f.capturedBy;if(h&&!h.dead&&(h.grabTarget===f||(h.vesselAwakenSequence&&h.vesselAwakenSequence.target===f))){f.vx=0;f.vy=0;return}f.capturedBy=null}f.stun=Math.max(0,f.stun-dt);f.ragdollTimer=Math.max(0,(f.ragdollTimer||0)-dt);f.invuln=Math.max(0,f.invuln-dt);f.blockImpact=Math.max(0,(f.blockImpact||0)-dt);updateDomainState(f,dt);updateTenEffects(f,dt);updateTrashManEffects(f,dt);if(f.dead)return;f.attackCd=Math.max(0,f.attackCd-dt);f.pullTimer=Math.max(0,(f.pullTimer||0)-dt);if(f.pullTimer>0&&f.pullSource&&!f.pullSource.dead){const ps=f.pullSource,dx=ps.x-f.x,dy=ps.y-f.y,dd=Math.hypot(dx,dy)||1;if(dd>58){const strength=f.pullStrength||4.5;f.vx=lerp(f.vx,dx/dd*strength,clamp(dt*7,0,1));f.vy=lerp(f.vy,dy/dd*strength,clamp(dt*7,0,1))}}else if(f.pullTimer<=0){f.pullSource=null;f.pullStrength=0}f.comboTimer=Math.max(0,f.comboTimer-dt);f.attackAnim=Math.max(0,f.attackAnim-dt);if(f.motion){
+ if(!onlineMode){f.hpRegenWait=Math.max(0,(f.hpRegenWait||0)-dt);if(!f.jackpot&&f.hp<f.maxHp&&f.hpRegenWait<=0&&!(game.domainClash&&game.domainClash.members.includes(f)))f.hp=Math.min(f.maxHp,f.hp+f.maxHp*.012*dt)}if(f.char==='vessel'&&f.awakened)f.sukunaAwakeningVisualTime=(f.sukunaAwakeningVisualTime??game.time)+dt;if(f.sukunaFireCast>0){f.sukunaFireCast=Math.max(0,f.sukunaFireCast-dt);if(f.sukunaFireCast>0){f.stun=0;f.rooted=0;f.vx=0;f.vy=0;f.jump=0;f.jumpV=0;f.block=false}}if(f.cursedWhiteFlash>0)f.cursedWhiteFlash=Math.max(0,f.cursedWhiteFlash-dt);if(f.yujiCancelBurstFx){f.yujiCancelBurstFx.life-=dt;if(f.yujiCancelBurstFx.life<=0)f.yujiCancelBurstFx=null}for(const key of ['yujiEnergyStrike','yujiBlackFlashFx']){const fx=f[key];if(fx){fx.life-=dt;if(fx.life<=0)f[key]=null}}if(f.yujiCrushSlam){f.yujiCrushSlam.life-=dt;if(f.yujiCrushSlam.life<=0)f.yujiCrushSlam=null}if(f.capturedBy){const h=f.capturedBy;if(h&&!h.dead&&(h.grabTarget===f||(h.vesselAwakenSequence&&h.vesselAwakenSequence.target===f))){f.vx=0;f.vy=0;return}f.capturedBy=null}if(f.hakariFeverThrow){
+  const launch=f.hakariFeverThrow,step=Math.min(dt,Math.max(0,Number(launch.remaining)||0));
+  const speed=Math.max(0,Number(launch.speed)||0),angle=Number.isFinite(launch.angle)?launch.angle:f.face;
+  f.x=clamp(f.x+Math.cos(angle)*speed*60*step,45,WORLD.w-45);
+  f.y=clamp(f.y+Math.sin(angle)*speed*60*step,45,WORLD.h-45);
+  collideWorld(f);
+  launch.speed*=Math.pow(.94,step*60);launch.remaining=Math.max(0,launch.remaining-step);
+  f.vx=0;f.vy=0;f.stun=Math.max(f.stun,launch.remaining);
+  if(launch.remaining<=0){f.hakariFeverThrow=null;f.vx=0;f.vy=0}
+ }f.stun=Math.max(0,f.stun-dt);f.ragdollTimer=Math.max(0,(f.ragdollTimer||0)-dt);f.invuln=Math.max(0,f.invuln-dt);f.blockImpact=Math.max(0,(f.blockImpact||0)-dt);updateDomainState(f,dt);updateTenEffects(f,dt);updateTrashManEffects(f,dt);if(f.dead)return;f.attackCd=Math.max(0,f.attackCd-dt);f.pullTimer=Math.max(0,(f.pullTimer||0)-dt);if(f.pullTimer>0&&f.pullSource&&!f.pullSource.dead){const ps=f.pullSource,dx=ps.x-f.x,dy=ps.y-f.y,dd=Math.hypot(dx,dy)||1;if(dd>58){const strength=f.pullStrength||4.5;f.vx=lerp(f.vx,dx/dd*strength,clamp(dt*7,0,1));f.vy=lerp(f.vy,dy/dd*strength,clamp(dt*7,0,1))}}else if(f.pullTimer<=0){f.pullSource=null;f.pullStrength=0}f.comboTimer=Math.max(0,f.comboTimer-dt);f.attackAnim=Math.max(0,f.attackAnim-dt);if(f.motion){
   f.motion.t+=dt;
   if(f.motion.name==='hakariDoors'&&f.skillInputLocked&&!f.hakariFeverPending&&f.motion.t>=.50){f.skillInputLocked=false;f.attackType=''}
   if(f.motion.name==='gojoPurpleCast'&&f.gojoPurpleCast){
@@ -15097,13 +15117,27 @@ function drawEffects(){
    ctx.fill();ctx.stroke();
    ctx.restore();
   }else if(p.shape==='hakariFeverShockwave'){
-   const life=clamp(p.life/p.max,0,1),progress=1-life,radius=9+(p.size||90)*progress;
-   ctx.save();ctx.globalAlpha*=life*.88;ctx.lineCap='round';
-   ctx.strokeStyle=p.color||'#55ff76';ctx.lineWidth=3+life*2;
-   ctx.shadowColor='#59ff77';ctx.shadowBlur=isMobileDevice?0:8;
-   ctx.beginPath();ctx.arc(px,py,radius,0,Math.PI*2);ctx.stroke();
-   ctx.globalAlpha*=.78;ctx.strokeStyle='#eaffed';ctx.lineWidth=1.5;
-   ctx.beginPath();ctx.arc(px,py,radius*.68,-.72,Math.PI*1.18);ctx.stroke();
+   const life=clamp(p.life/p.max,0,1),progress=1-life,radius=8+(p.size||90)*progress;
+   const count=isMobileDevice?10:18,baseAlpha=ctx.globalAlpha;
+   ctx.save();ctx.globalAlpha=baseAlpha*life*.92;
+   for(let i=0;i<count;i++){
+    const angle=i*Math.PI*2/count+Math.sin(game.time*7+i*.8)*.035;
+    const reach=radius*.66*(.9+.1*Math.sin(i*2.1+game.time*8));
+    const width=reach*.19,baseRadius=radius*.23;
+    const side=Math.sin(game.time*25+i*1.7)*width*.32;
+    ctx.save();ctx.translate(px+Math.cos(angle)*baseRadius,py+Math.sin(angle)*baseRadius);ctx.rotate(angle);
+    const gradient=ctx.createLinearGradient(-12,side,reach,side);
+    gradient.addColorStop(0,'rgba(16,132,53,.08)');
+    gradient.addColorStop(.38,'rgba(48,218,78,.78)');
+    gradient.addColorStop(.78,'rgba(134,255,111,.94)');
+    gradient.addColorStop(1,'rgba(198,255,154,.06)');
+    ctx.fillStyle=gradient;ctx.globalAlpha=baseAlpha*life*(.72+(i%3)*.07);
+    ctx.beginPath();ctx.moveTo(-12,side);
+    ctx.bezierCurveTo(-2,side-width,reach*.20,side-width*1.18,reach*.53,side-width*.42+side);
+    ctx.quadraticCurveTo(reach*.82,side*.35,reach,side*.16);
+    ctx.bezierCurveTo(reach*.67,side+width*1.08,reach*.22,side+width*.82,-12,side+width*.45);
+    ctx.closePath();ctx.fill();ctx.restore();
+   }
    ctx.restore();
   }else if(p.shape==='hakariFeverCore'){
    const life=clamp(p.life/p.max,0,1),radius=(p.size||42)*(.52+.58*(1-life));
