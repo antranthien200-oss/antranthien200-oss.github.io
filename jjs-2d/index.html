@@ -13234,7 +13234,7 @@ function drawYutaDomainKatanas(){
   for(const sword of owner.yutaKatanas||[]){
    const x=sx(sword.x),y=sy(sword.y)-(sword.fallTimer>0?sword.fallTimer*240:0);
    if(x<-90||x>W+90||y<-100||y>H+100)continue;
-   ctx.save();ctx.translate(x,y);ctx.rotate(sword.angle||-.7);ctx.globalAlpha=sword.landed?1:.85;ctx.shadowBlur=mobileFighterEffects?0:(13);ctx.shadowColor='#e8c4f0';
+   ctx.save();ctx.translate(x,y);ctx.rotate(sword.angle||-.7);ctx.globalAlpha=sword.landed?1:.85;ctx.shadowBlur=isMobileDevice?0:(13);ctx.shadowColor='#e8c4f0';
    ctx.fillStyle='#241a2d';ctx.fillRect(-5,-7,13,14);ctx.fillStyle='#d9c6a2';ctx.fillRect(-3,-5,9,10);
    ctx.fillStyle='#171827';ctx.fillRect(2,-3,54,6);ctx.fillStyle='#f2e9f4';ctx.fillRect(4,-2,50,4);ctx.fillStyle='#fff';ctx.fillRect(8,-1,40,1);
    ctx.fillStyle='#b99bbd';ctx.fillRect(-7,-2,18,4);ctx.strokeStyle='#fbecff';ctx.lineWidth=1;ctx.strokeRect(1,-3,56,6);ctx.restore();
@@ -13243,7 +13243,7 @@ function drawYutaDomainKatanas(){
  }
 } function drawGoldenTrashCanScreen(x,y,scale=1,angle=0){
  ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale);
- ctx.globalAlpha=.36;ctx.fillStyle='#ffd957';ctx.shadowBlur=mobileFighterEffects?0:(25);ctx.shadowColor='#ffe27d';ctx.beginPath();ctx.arc(0,0,34,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+ ctx.globalAlpha=.36;ctx.fillStyle='#ffd957';ctx.shadowBlur=isMobileDevice?0:(25);ctx.shadowColor='#ffe27d';ctx.beginPath();ctx.arc(0,0,34,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
  ctx.fillStyle='#573f16';ctx.fillRect(-17,15,34,7);ctx.fillStyle='#b8791d';ctx.fillRect(-15,-13,30,29);ctx.fillStyle='#f3c64d';ctx.fillRect(-13,-11,26,24);ctx.fillStyle='#ffe88d';ctx.fillRect(-7,-8,4,19);ctx.fillRect(5,-8,4,19);ctx.fillStyle='#8c5c19';ctx.fillRect(-16,-17,32,5);ctx.fillStyle='#ffe18a';ctx.fillRect(-14,-19,28,4);ctx.fillStyle='#805316';ctx.fillRect(-18,-23,36,5);ctx.fillStyle='#f6d35b';ctx.fillRect(-16,-25,32,4);ctx.fillStyle='#fff1ad';ctx.fillRect(-9,-22,18,2);ctx.strokeStyle='#7e581b';ctx.lineWidth=1;ctx.strokeRect(-15,-13,30,29);ctx.restore();
 }
 function drawTrashManDomainCan(){
@@ -13267,14 +13267,14 @@ function drawTrashManEffects(){
    const g=f.trashGiantCan,x=sx(g.x),y=sy(g.y);ctx.save();ctx.globalAlpha=.15;ctx.fillStyle='#a3bb84';ctx.beginPath();ctx.arc(x,y,g.radius,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.8;ctx.strokeStyle='#a4b68d';ctx.lineWidth=2;ctx.setLineDash([8,6]);ctx.beginPath();ctx.arc(x,y,g.radius,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.restore();const fallOffset=(g.dropTimer||0)>0?(g.dropTimer||0)*330:0;drawTrashCan(g.x,g.y-fallOffset,1.9+Math.max(0,g.dropTimer||0)*.7,Math.sin(game.time*1.8)*.035,0);
   }
   if(f.trashStinkArea){
-   const a=f.trashStinkArea,x=sx(a.x),y=sy(a.y),r=a.radius,cellSize=18,gridRows=mobileFighterEffects?3:4,gridCols=mobileFighterEffects?4:5;
+   const a=f.trashStinkArea,x=sx(a.x),y=sy(a.y),r=a.radius,cellSize=18,gridRows=isMobileDevice?3:4,gridCols=isMobileDevice?4:5;
    ctx.save();ctx.globalAlpha=.32;
    for(let gy=-gridRows;gy<=gridRows;gy++)for(let gx=-gridCols;gx<=gridCols;gx++){
     const wobble=Math.sin(game.time*4+gx*1.7+gy)*5,px=x+gx*cellSize,py=y+gy*cellSize*.78+wobble;
     if(Math.hypot(gx/5,gy/4)<.94){ctx.fillStyle=(gx+gy)%3===0?'#718e50':(gx%2?'#9ab86a':'#536e45');ctx.fillRect(Math.round(px/cellSize)*cellSize,Math.round(py/cellSize)*cellSize,cellSize-3,cellSize-3)}
    }
    ctx.globalAlpha=.9;
-   for(let i=0;i<(mobileFighterEffects?7:12);i++){const gx=((i*7)%11)-5,gy=((i*5)%9)-4,px=x+gx*cellSize,py=y+gy*cellSize*.78+Math.sin(game.time*5+i)*6;ctx.fillStyle=i%3===0?'#d9eaa0':'#a9c77c';ctx.fillRect(Math.round(px/6)*6,Math.round(py/6)*6,6+(i%2)*3,6+(i%3)*2)}
+   for(let i=0;i<(isMobileDevice?7:12);i++){const gx=((i*7)%11)-5,gy=((i*5)%9)-4,px=x+gx*cellSize,py=y+gy*cellSize*.78+Math.sin(game.time*5+i)*6;ctx.fillStyle=i%3===0?'#d9eaa0':'#a9c77c';ctx.fillRect(Math.round(px/6)*6,Math.round(py/6)*6,6+(i%2)*3,6+(i%3)*2)}
    ctx.globalAlpha=.65;ctx.strokeStyle='#9ec66e';ctx.lineWidth=2;ctx.setLineDash([9,6]);ctx.beginPath();ctx.arc(x,y,r*.82+Math.sin(game.time*4)*5,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.restore();
   }
  }
