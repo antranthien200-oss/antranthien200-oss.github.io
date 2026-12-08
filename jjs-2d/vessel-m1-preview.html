@@ -12549,7 +12549,7 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
   sideViewBackHand=null;sideViewFrontHand=null;
  }
  // Small idle drift, but active attacks own the hand positions for their complete animation.
- if(!name&&!f.sideViewPreview){handA.x+=px*idle;handA.y+=py*idle;handB.x-=px*idle;handB.y-=py*idle}
+ if(!name&&!f.sideViewPreview){handA.x+=px*idle;handA.y+=py*idle;handB.x-=px*idle;handB.y-=py*idle;if(mobileControlsEnabled){const originX=x+hakariHeadShiftX,originY=headY+hakariHeadShiftY;handA.x=originX+(handA.x-originX)*.5;handA.y=originY+(handA.y-originY)*.5;handB.x=originX+(handB.x-originX)*.5;handB.y=originY+(handB.y-originY)*.5}}
  if(renderHandsOnly){
   f.motionHandPose={a:{x:handA.x,y:handA.y,angle:handAAngle,scale:handAScale},b:{x:handB.x,y:handB.y,angle:handBAngle,scale:handBScale},theme:stunTheme,sideViewBackHand,sideViewFrontHand};
   return;
