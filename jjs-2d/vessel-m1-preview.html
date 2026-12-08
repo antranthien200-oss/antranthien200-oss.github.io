@@ -6472,7 +6472,7 @@ function m1Feedback(f,t,angle,hit,finisher){
  }
 }
 function popText(){/* Floating combat callouts disabled to keep the arena clear. */}
-function burst(x,y,color,n=14,power=3){if(isMobileDevice){n=Math.min(n,4);const overflow=particles.length+n-28;if(overflow>0)particles.splice(0,overflow)}for(let i=0;i<n;i++){let a=rnd(0,Math.PI*2),v=rnd(.7,power);particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(.25,.7),max:.7,size:rnd(2,7),color,shape:Math.random()<.5?'square':'circle'})}}
+function burst(x,y,color,n=14,power=3,mobileLimit=4){if(isMobileDevice){n=Math.min(n,mobileLimit);const overflow=particles.length+n-28;if(overflow>0)particles.splice(0,overflow)}for(let i=0;i<n;i++){let a=rnd(0,Math.PI*2),v=rnd(.7,power);particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(.25,.7),max:.7,size:rnd(2,7),color,shape:Math.random()<.5?'square':'circle'})}}
 function spawnHakariFeverExplosionFx(x,y,angle=0){
  if(!Number.isFinite(x)||!Number.isFinite(y))return;
  const mobile=!!isMobileDevice;
@@ -9521,7 +9521,7 @@ function updateProjectiles(dt){
   if(p.domainBound)bounceGoldenBinInsideDomain(p);
   const hit=!t.dead&&Math.hypot(p.x-t.x,p.y-t.y)<(p.hakariWhiteOrb?(p.hitRadius||p.r):p.r)+18;
   if(hit){
-   if(p.kind==='trashCan'){damage(t,p.damage,p.owner,{stun:.78,kx:p.vx*.78,ky:p.vy*.78,color:'#c5d0d9',big:true,unblockable:true,damageType:'projectile'});burst(p.x,p.y,'#c8d4df',30,7);addDebris(p.x,p.y,'#7a8792',8);game.shake=Math.max(game.shake,8);popText(t.x,t.y-62,'TRASHED!','#e0ebf2',15);p.life=0;
+   if(p.kind==='trashCan'){damage(t,p.damage,p.owner,{stun:.78,kx:p.vx*.78,ky:p.vy*.78,color:'#c5d0d9',big:true,unblockable:true,damageType:'projectile'});burst(p.x,p.y,'#c8d4df',14,4.6,2);addDebris(p.x,p.y,'#7a8792',4);game.shake=Math.max(game.shake,5);popText(t.x,t.y-62,'TRASHED!','#e0ebf2',15);p.life=0;
    }else if(p.kind==='red'){
     damage(t,p.damage,p.owner,{stun:.48,kx:p.vx*.55,ky:p.vy*.55,color:p.color,damageType:'bullet',blockedDamage:p.blockedDamage});
     burst(p.x,p.y,p.color,28,7);for(let n=0;n<22;n++){const a=n/22*Math.PI*2;burst(p.x+Math.cos(a)*(p.blastRadius||95),p.y+Math.sin(a)*(p.blastRadius||95),p.color,1,2)}p.life=0;
