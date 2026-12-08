@@ -13608,13 +13608,8 @@ function drawFighterHandsForeground(f){
 }
 
 function drawDomainSignHand(x,y,angle,theme,scale){
- ctx.save();
- ctx.translate(x,y);
- ctx.rotate(angle);
- ctx.scale(scale,scale);
- // Domain-popup hands stay as simple round fists with no visible finger shapes.
- drawPixelatedCircle(0,0,7.6,theme,2);
- ctx.restore();
+ // Reuse the exact same round-fist renderer used by the normal character.
+ drawFloatingHand(x,y,angle,theme,scale);
 }
 function drawDomainHandsignPose(f,cx,headY,headR,theme,p){
  const t=clamp(p,0,1),smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
@@ -13817,7 +13812,11 @@ function drawDomainHandsignCutin(f,p,accent,stackPosition=null,drawHeading=true)
  headGlow.addColorStop(0,accent+'30');headGlow.addColorStop(1,accent+'00');
  ctx.fillStyle=headGlow;ctx.beginPath();ctx.arc(avatarX,avatarY,headR*1.85,0,Math.PI*2);ctx.fill();
  drawAccessoryAura(f,avatarX,avatarY,headScale);
- drawPixelatedCircle(avatarX,avatarY,headR*spring,theme,Math.max(2.4,headR/6));
+ // Render the popup head through the exact same character-head renderer as gameplay.
+ // Scaling the native 14.8px head keeps its silhouette and pixel grid consistent.
+ ctx.save();ctx.translate(avatarX,avatarY);ctx.scale(headScale,headScale);
+ drawCuteHead(f,theme);
+ ctx.restore();
  drawAccessoryOverlays(f,avatarX,avatarY,headScale);
  drawCharacterDesignFaceDetails(f,avatarX,avatarY,headScale);
  drawDomainHandsignPose(f,avatarX,avatarY,headR*spring,theme,poseProgress);
