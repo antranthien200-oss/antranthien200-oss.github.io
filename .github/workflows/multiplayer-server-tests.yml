@@ -4,11 +4,13 @@ on:
   push:
     paths:
       - "jjs-2d/index.html"
+      - "jjs-2d/vessel-m1-preview.html"
       - "multiplayer-server/**"
       - ".github/workflows/multiplayer-server-tests.yml"
   pull_request:
     paths:
       - "jjs-2d/index.html"
+      - "jjs-2d/vessel-m1-preview.html"
       - "multiplayer-server/**"
       - ".github/workflows/multiplayer-server-tests.yml"
 
