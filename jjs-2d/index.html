@@ -13632,13 +13632,13 @@ function drawDomainHandsignPose(f,cx,headY,headR,theme,p){
   leftEnd={x:cx-headR*.22,y:headY+headR*.28};rightEnd={x:cx+headR*.22,y:headY+headR*.28};
   leftAngle=-.23;rightAngle=.23;leftStyle='interlock';rightStyle='interlock';
  }else if(domain==='hakari'){
-  // Hakari's new popup motion follows the two parallel vector paths on Canva slide 2.
-  // Both hands sweep up-right together while keeping the same spacing.
-  leftStart={x:cx-headR*1.472,y:headY+headR*1.00};
+  // Hakari's popup hand paths follow the two arrows attached to the hands on Canva slide 2.
+  // Left hand travels inward to the upper-right; right hand travels inward to the lower-left.
+  leftStart={x:cx-headR*1.617,y:headY+headR*.879};
+  leftEnd={x:cx+headR*.631,y:headY+headR*.580};
   rightStart={x:cx+headR*1.620,y:headY-headR*.188};
-  leftEnd={x:cx+headR*.299,y:headY+headR*.701};
-  rightEnd={x:cx-headR*.151,y:headY+headR*.112};
-  leftAngle=-Math.PI/2;rightAngle=Math.PI/2;leftStyle='hakariLower';rightStyle='hakariUpper';
+  rightEnd={x:cx-headR*.627,y:headY+headR*.112};
+  leftAngle=-.132;rightAngle=3.009;leftStyle='hakariLower';rightStyle='hakariUpper';
  }else if(domain==='yuta'){
   // Yuta: palms align at the chest for the vow with Rika.
   leftEnd={x:cx-headR*.18,y:headY+headR*.36};rightEnd={x:cx+headR*.18,y:headY+headR*.36};
