@@ -13619,7 +13619,7 @@ function drawDomainSignHand(x,y,angle,theme,scale){
 function drawDomainHandsignPose(f,cx,headY,headR,theme,p){
  const t=clamp(p,0,1),smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
  const raise=smooth(t/.46),pulse=Math.sin(game.time*8)*.8;
- const leftStart={x:cx-headR*1.7,y:headY+headR*1.15},rightStart={x:cx+headR*1.7,y:headY+headR*1.15};
+ let leftStart={x:cx-headR*1.7,y:headY+headR*1.15},rightStart={x:cx+headR*1.7,y:headY+headR*1.15};
  const mix=(a,b,k)=>a+(b-a)*k;
  const domain=f.domainType||'void';
  let leftEnd,rightEnd,leftAngle=-.4,rightAngle=.4,leftStyle='clasp',rightStyle='clasp';
@@ -13632,9 +13632,12 @@ function drawDomainHandsignPose(f,cx,headY,headR,theme,p){
   leftEnd={x:cx-headR*.22,y:headY+headR*.28};rightEnd={x:cx+headR*.22,y:headY+headR*.28};
   leftAngle=-.23;rightAngle=.23;leftStyle='interlock';rightStyle='interlock';
  }else if(domain==='hakari'){
-  // Hakari's Benzaiten seal: two compact, horizontal hands overlap in a layered mudra.
-  // Draw the lower/right hand first, then the upper/left hand in front.
-  leftEnd={x:cx+headR*.27,y:headY+headR*.17};rightEnd={x:cx-headR*.27,y:headY-headR*.17};
+  // Hakari's new popup motion follows the two parallel vector paths on Canva slide 2.
+  // Both hands sweep up-right together while keeping the same spacing.
+  leftStart={x:cx-headR*1.472,y:headY+headR*1.00};
+  rightStart={x:cx-headR*.151,y:headY+headR*.112};
+  leftEnd={x:cx+headR*.299,y:headY+headR*.701};
+  rightEnd={x:cx+headR*1.620,y:headY-headR*.188};
   leftAngle=-Math.PI/2;rightAngle=Math.PI/2;leftStyle='hakariLower';rightStyle='hakariUpper';
  }else if(domain==='yuta'){
   // Yuta: palms align at the chest for the vow with Rika.
