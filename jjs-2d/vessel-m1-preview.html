@@ -5293,190 +5293,7 @@ function drawOnlineFightScene(now){
   mouse.buffer=oldMouse.buffer;mouse.pending=oldMouse.pending;
  }
 }
-function applyOnlineRoomState(state){
- if(!state||!state.players)return;
- const stateArrivalNow=performance.now();
- if(onlineStateArrivalAt>0){
-  const arrivalInterval=stateArrivalNow-onlineStateArrivalAt;
-  if(arrivalInterval>=8&&arrivalInterval<=160){
-   const timingDeviation=Math.abs(arrivalInterval-ONLINE_STATE_INTERVAL_MS);
-   onlineStateJitterMs+=(timingDeviation-onlineStateJitterMs)*.12;
-   onlineRemoteInterpolationDelayMs=clamp(ONLINE_REMOTE_INTERPOLATION_MIN_MS+onlineStateJitterMs*1.7,ONLINE_REMOTE_INTERPOLATION_MIN_MS,ONLINE_REMOTE_INTERPOLATION_MAX_MS);
-  }
- }
- onlineStateArrivalAt=stateArrivalNow;
- const world=state.world;
- if(world){
-  if(world.buildings)world.buildings.forEach((net,id)=>{const b=staticBuildings[Number(id)];if(b){
-   const previousStage=b.damageStage||0,nextStage=Number(net.stage)||0,wasCollapsed=!!b.collapsed,nextCollapsed=!!net.collapsed;
-   b.skillHits=nextStage;b.damageStage=nextStage;b.collapsed=nextCollapsed;
-   if(nextStage>previousStage)showVehicleBuildingDamage(b,nextStage,nextCollapsed&&!wasCollapsed);
-  }});
-  if(world.cars)world.cars.forEach((net,id)=>{const car=parkedCars.find(c=>String(c.id)===String(id));if(car){car.x=Number(net.x)||car.x;car.y=Number(net.y)||car.y;car.angle=Number(net.angle)||0;car.vx=Number(net.vx)||0;car.vy=Number(net.vy)||0;car.speed=Number(net.speed)||0;car.occupied=!!net.occupiedBy;car.destroyed=!!net.destroyed;car.serverOccupiedBy=String(net.occupiedBy||'')}});
-  if(world.props)world.props.forEach((net,id)=>{const prop=destructibles.find(p=>String(p.id)===String(id));if(prop){
-   const wasAlive=prop.alive;prop.hp=Number(net.hp)||0;prop.alive=!!net.alive;
-   if(wasAlive&&!prop.alive){const cx=prop.x+prop.w/2,cy=prop.y+prop.h/2;addDebris(cx,cy,prop.color,26);burst(cx,cy,'#f9e6c7',22,6);game.shake=Math.max(game.shake,4);popText(cx,cy-38,'CRATE SMASHED','#f4e2bc',13)}
-  }});
-  onlineTrainX=Number(world.trainX)>-9000?Number(world.trainX):null;
-  onlineTrainWarning=!!world.trainWarning;
- }
- const entries=[];state.players.forEach((v,k)=>entries.push([k,v]));
- const local=state.players.get(onlineSessionId);
- if(local&&player){
-  const wasDead=player.dead,oldLocalHp=Number(player.hp)||0;player.hp=Number(local.hp)||0;player.maxHp=Number(local.maxHp)||player.maxHp;
-   if(player.hp<oldLocalHp-.05&&!local.dead){
-   const loss=oldLocalHp-player.hp,grabImpact=String(local.attackType||'')==='grab';
-   const blueMaxFlashProtected=isGojoBlueMaxVisualSuppressed(player)||!!local.blueMaxSuckedBy;
-   if(!blueMaxFlashProtected){
-    player.flash=.16;
-    if(player.block){player.blockImpact=.16;popText(player.x,player.y-39,'GUARD','#d7edff',12)}
-    else{burst(player.x,player.y,'#ff8293',grabImpact?2:12,grabImpact?2.1:4);popText(player.x,player.y-43,'-'+Math.round(loss),'#ffe1ac',13);game.shake=Math.max(game.shake,grabImpact?.8:2.5);if(!grabImpact)game.hitStop=Math.max(game.hitStop,.018)}
-   }
-  }
-  player.meter=clamp(Number(local.meter)||0,0,100);player.awakeMode=String(local.awakeMode||"");player.awakeFuel=Number(local.awakeFuel)||0;player.awakeFuelDrainRate=Number(local.awakeFuelDrainRate)||0;player.jackpot=!!local.jackpot;player.consecutiveJackpots=Number(local.consecutiveJackpots)||0;player.domainStunGuaranteed=!!local.domainStunGuaranteed;player.stun=Number(local.stun)||0;player.invuln=Number(local.invuln)||0;player.skillLockUntil=Number(local.skillLockUntil)||0;player.blueSuckedBy=String(local.blueSuckedBy||'');player.blueMaxSuckedBy=String(local.blueMaxSuckedBy||'');player.blueSuctionX=Number(local.blueSuctionX)||0;player.blueSuctionY=Number(local.blueSuctionY)||0;player.blueSuctionRemaining=Number(local.blueSuctionRemaining)||0;if(!(player.onlineDashPredictionUntil>stateArrivalNow)){player.vx=Number(local.vx)||0;player.vy=Number(local.vy)||0;}
-  player.dead=!!local.dead;if(!wasDead&&player.dead)spawnBloodDeathFx(player);else if(wasDead&&!player.dead)player.bloodDeathFxPlayed=false;player.respawn=Number(local.respawnTimer)||0;player.awakened=!!local.awakened;const localAbilities=local.abilities||{};
-  const pendingDomain=player.onlineDomainRequestPending,serverDomainType=String(local.domainType||'');
-  if(!pendingDomain||serverDomainType===pendingDomain.type){
-   if(pendingDomain)player.onlineDomainRequestPending=null;
-   player.domainType=serverDomainType;player.domainTimer=Number(local.domainTimer)||0;player.domainWindupStart=Number(local.domainWindupStart)||player.domainWindupStart||0;player.domainRadius=Number(local.domainRadius)||0;
-   player.domainCenterX=Number(local.domainX)||player.x;player.domainCenterY=Number(local.domainY)||player.y;player.domainWindup=Number(local.domainWindup)||0;player.domainDuration=Number(local.domainDuration)||0;
-  }player.counterKind=String(local.combat.counterKind||'');player.counterWindow=Number(local.combat.counterWindow)||0;player.grabbedBy=String(local.combat.grabbedBy||'');player.activeGrabTarget=String(local.combat.activeGrabTarget||'');player.grabKind=String(local.combat.grabKind||'');player.grabRemaining=Number(local.combat.grabRemaining)||0;player.grabDuration=Number(local.combat.grabDuration)||0;player.motionName=String(local.motionName||'');player.motionProgress=Number(local.motionProgress)||0;player.motionDuration=Number(local.motionDuration)||player.motionDuration||1;player.motionStartedAt=Number(local.motionStartedAt)||0;player.domainClashId=String(local.domainClashId||'');player.sukunaFireCast=Number(localAbilities.sukunaFireCast)||0;player.tenDogActive=!!localAbilities.tenDogActive;player.tenDogCharges=Number(localAbilities.tenDogCharges)||0;player.tenDogTimer=Number(localAbilities.tenDogTimer)||0;player.tenGardenTimer=Number(localAbilities.tenGardenTimer)||0;player.soulMode=Number(localAbilities.soulMode)||0;player.convergenceOrbs=Number(localAbilities.convergenceOrbs)||0;player.tenBase=!!localAbilities.tenBase;player.shadowTimer=Number(localAbilities.shadowTimer)||0;player.rikaSummoned=!!localAbilities.rikaSummoned;player.rikaMode=!!localAbilities.rikaMode;player.reserveBallWindow=Number(localAbilities.reserveBallWindow)||0;player.yutaCopyIndex=Number(localAbilities.yutaCopyIndex)||0;player.attackAnim=Number(local.attackAnim)||0;player.attackType=String(local.attackType||'');if(player.skillInputLocked&&player.stun>0&&player.attackType!=='skill')interruptSkillCast(player);
-  const previousVehicle=player.vehicle||null,nextVehicle=local.vehicleId?parkedCars.find(c=>String(c.id)===String(local.vehicleId))||null:null;
-  if(previousVehicle!==nextVehicle){
-   if(nextVehicle)startVehicleTransition(player,'enter',nextVehicle,player.x,player.y);
-   else if(previousVehicle)startVehicleTransition(player,'exit',previousVehicle,previousVehicle.x,previousVehicle.y,Number(local.x),Number(local.y));
-  }
-  player.vehicle=nextVehicle;
-  if(player.vehicle){player.x=player.vehicle.x;player.y=player.vehicle.y}
-  else if(Number.isFinite(Number(local.x))&&Number.isFinite(Number(local.y))){
-   // Keep local movement predicted; gently correct only real drift instead of pulling
-   // the player back toward every slightly older server snapshot.
-   const dx=Number(local.x)-player.x,dy=Number(local.y)-player.y,d=Math.hypot(dx,dy);
-   if(d>480){player.x=Number(local.x);player.y=Number(local.y)}
-   else if(d>1){
-    const correction=d>100?.025:.006;
-    player.x+=dx*correction;player.y+=dy*correction;
-   }
-  }
-  if(!wasDead&&player.dead&&!game.playerDeathNotified){game.playerDeathNotified=true;showCombatAnnouncement('YOU DIED','death')}
-  if(wasDead&&!player.dead){player.x=Number(local.x)||player.x;player.y=Number(local.y)||player.y;game.playerDeathNotified=false;showToast('YOU RESPAWNED',900)}
- }
- const seen=new Set();
- for(const [sessionId,net] of entries){
-  if(sessionId===onlineSessionId)continue;seen.add(sessionId);
-  const char=Object.prototype.hasOwnProperty.call(CHARS,String(net.character))?String(net.character):'vessel';
-  let remote=onlineRemotePlayers.get(sessionId);
-  if(!remote){remote=makeFighter('enemy',char,Number(net.x)||1250,Number(net.y)||760);remote.team='enemy';remote.onlineSessionId=sessionId;remote.networkX=remote.x;remote.networkY=remote.y;remote.networkSnapshots=[];remote.wasDead=false;onlineRemotePlayers.set(sessionId,remote)}
-  if(remote.char!==char){remote.char=char;remote.motion=null}
-  const oldHp=Number(remote.hp)||0;
-  remote.onlineName=String(net.name||'Player').slice(0,18);remote.accessoryLoadout={head:'none',face:'none',neck:'none',aura:'none'};for(const slot of ['head','face','neck','aura']){const item=String(net['accessory'+slot[0].toUpperCase()+slot.slice(1)]||'none');remote.accessoryLoadout[slot]=item==='none'||findAccessory(slot,item)?item:'none'}
-  const snapshotX=Number(net.x),snapshotY=Number(net.y),snapshotFace=Number.isFinite(Number(net.face))?Number(net.face):remote.networkFace||remote.face,snapshotTime=performance.now();
-  if(Number.isFinite(snapshotX)&&Number.isFinite(snapshotY)){
-   if(!remote.networkSnapshots)remote.networkSnapshots=[];
-   const history=remote.networkSnapshots,last=history[history.length-1],jumpDistance=last?Math.hypot(snapshotX-last.x,snapshotY-last.y):0,faceDelta=last?Math.atan2(Math.sin(snapshotFace-last.face),Math.cos(snapshotFace-last.face)):Infinity;
-   if(!last||jumpDistance>260||jumpDistance>.15||Math.abs(faceDelta)>.002){
-    // Respawns and explicit teleports should start a fresh buffer, not interpolate
-    // across the entire map as though the player moved there normally.
-    if(last&&jumpDistance>260)history.length=0;
-    const previous=history[history.length-1];
-    history.push({time:previous?Math.max(snapshotTime,previous.time+.01):snapshotTime,x:snapshotX,y:snapshotY,face:snapshotFace});
-    while(history.length>8)history.shift();
-   }
-   remote.networkX=snapshotX;remote.networkY=snapshotY;remote.networkFace=snapshotFace;
-  }
-  remote.walk=Number(net.walk)||0;remote.jump=Number(net.jump)||0;remote.block=!!net.block;remote.awakened=!!net.awakened;remote.awakeMode=String(net.awakeMode||"");remote.awakeFuel=Number(net.awakeFuel)||0;remote.awakeFuelDrainRate=Number(net.awakeFuelDrainRate)||0;remote.jackpot=!!net.jackpot;remote.consecutiveJackpots=Number(net.consecutiveJackpots)||0;remote.domainStunGuaranteed=!!net.domainStunGuaranteed;remote.dead=!!net.dead;
-  remote.hp=Number(net.hp)||0;remote.maxHp=Number(net.maxHp)||remote.maxHp;remote.meter=Number(net.meter)||0;
-  remote.stun=Number(net.stun)||0;remote.invuln=Number(net.invuln)||0;remote.skillLockUntil=Number(net.skillLockUntil)||0;remote.vx=Number(net.vx)||0;remote.vy=Number(net.vy)||0;remote.blueSuckedBy=String(net.blueSuckedBy||'');remote.blueMaxSuckedBy=String(net.blueMaxSuckedBy||'');remote.blueSuctionX=Number(net.blueSuctionX)||0;remote.blueSuctionY=Number(net.blueSuctionY)||0;remote.blueSuctionRemaining=Number(net.blueSuctionRemaining)||0;
-  const remoteAbilities=net.abilities||{};remote.domainType=String(net.domainType||'');remote.domainTimer=Number(net.domainTimer)||0;remote.domainWindupStart=Number(net.domainWindupStart)||remote.domainWindupStart||0;remote.domainRadius=Number(net.domainRadius)||0;
-  remote.domainCenterX=Number(net.domainX)||remote.networkX;remote.domainCenterY=Number(net.domainY)||remote.networkY;remote.domainWindup=Number(net.domainWindup)||0;remote.domainDuration=Number(net.domainDuration)||0;remote.counterKind=String(net.combat.counterKind||'');remote.counterWindow=Number(net.combat.counterWindow)||0;remote.grabbedBy=String(net.combat.grabbedBy||'');remote.activeGrabTarget=String(net.combat.activeGrabTarget||'');remote.grabKind=String(net.combat.grabKind||'');remote.grabRemaining=Number(net.combat.grabRemaining)||0;remote.grabDuration=Number(net.combat.grabDuration)||0;remote.motionName=String(net.motionName||'');remote.motionProgress=Number(net.motionProgress)||0;remote.motionDuration=clamp(Number(net.motionDuration)||1,.08,12);remote.motionStartedAt=Number(net.motionStartedAt)||0;remote.domainClashId=String(net.domainClashId||'');remote.sukunaFireCast=Number(remoteAbilities.sukunaFireCast)||0;remote.tenDogActive=!!remoteAbilities.tenDogActive;remote.tenDogCharges=Number(remoteAbilities.tenDogCharges)||0;remote.tenDogTimer=Number(remoteAbilities.tenDogTimer)||0;remote.tenGardenTimer=Number(remoteAbilities.tenGardenTimer)||0;remote.soulMode=Number(remoteAbilities.soulMode)||0;remote.convergenceOrbs=Number(remoteAbilities.convergenceOrbs)||0;remote.tenBase=!!remoteAbilities.tenBase;remote.shadowTimer=Number(remoteAbilities.shadowTimer)||0;remote.rikaSummoned=!!remoteAbilities.rikaSummoned;remote.rikaMode=!!remoteAbilities.rikaMode;remote.reserveBallWindow=Number(remoteAbilities.reserveBallWindow)||0;remote.yutaCopyIndex=Number(remoteAbilities.yutaCopyIndex)||0;
-  const previousVehicle=remote.vehicle||null,nextVehicle=net.vehicleId?parkedCars.find(c=>String(c.id)===String(net.vehicleId))||null:null;
-  if(previousVehicle!==nextVehicle){
-   if(nextVehicle)startVehicleTransition(remote,'enter',nextVehicle,remote.x,remote.y);
-   else if(previousVehicle)startVehicleTransition(remote,'exit',previousVehicle,previousVehicle.x,previousVehicle.y,remote.networkX,remote.networkY);
-  }
-  remote.vehicle=nextVehicle;
-  const heldCanId=String(net.trashCanId||''),previousHeldCanId=String(remote.trashCanId||'');
-  if(heldCanId){
-   const heldProp=trashCans.find(p=>String(p.id)===heldCanId);
-   if(heldProp){if(previousHeldCanId!==heldCanId){remote.trashCanPickupFromX=heldProp.homeX;remote.trashCanPickupFromY=heldProp.homeY}heldProp.carried='remote';remote.carryingTrashCan=heldProp}
-   else remote.carryingTrashCan={id:heldCanId,carried:'remote'};
-  }else{
-   if(previousHeldCanId){const releasedProp=trashCans.find(p=>String(p.id)===previousHeldCanId);if(releasedProp&&releasedProp.carried==='remote'){releasedProp.carried='cooldown';releasedProp.respawnTimer=15}}
-   remote.carryingTrashCan=null;remote.trashCanPickupFromX=null;remote.trashCanPickupFromY=null;
-  }
-  remote.trashCanId=heldCanId;
-  remote.attackAnim=Number(net.attackAnim)||0;remote.attackType=String(net.attackType||'');
-  if(!(remote.counterMotionOverrideUntil>performance.now())){
-   if(net.motionName){
-    const duration=remote.motionDuration,reported=clamp(Number(net.motionProgress)||0,0,1)*duration,serverAge=remote.motionStartedAt?Math.max(0,(Date.now()-remote.motionStartedAt)/1000):reported;
-    remote.motion={name:String(net.motionName),t:clamp(Math.max(reported,serverAge),0,duration),duration,activeDuration:duration,angle:remote.networkFace,target:null};
-   }else remote.motion=null;
-  }
-  if(remote.hp<oldHp&&!remote.dead){
-   const loss=oldHp-remote.hp,grabImpact=remote.attackType==='grab';
-   const blueMaxFlashProtected=isGojoBlueMaxVisualSuppressed(remote)||!!remote.blueMaxSuckedBy;
-   if(!blueMaxFlashProtected){
-    remote.flash=.16;burst(remote.x,remote.y,'#ffe1ac',grabImpact?2:10,grabImpact?2.1:3);popText(remote.x,remote.y-43,'-'+Math.round(loss),'#ffe1ac',13);game.shake=Math.max(game.shake,1.2)
-   }
-  }
-  if(remote.dead&&!remote.wasDead){spawnBloodDeathFx(remote);popText(remote.x,remote.y-65,'K.O','#ffcf75',25);remote.wasDead=true}
-  if(!remote.dead){remote.wasDead=false;remote.bloodDeathFxPlayed=false}
- }
- for(const [id,remote] of onlineRemotePlayers)if(!seen.has(id)){if(remote.trashCanId){const prop=trashCans.find(p=>String(p.id)===String(remote.trashCanId));if(prop&&prop.carried==='remote'){prop.carried=false;prop.respawnTimer=0}}onlineRemotePlayers.delete(id)}
- const bindReplicatedGrab=(owner,target)=>{
-  if(!owner)return;
-  if(!target){owner.grabTarget=null;owner.grabKind='';owner.grabRemaining=0;owner.grabDuration=0;owner.grabElapsed=0;owner.onlineGrabTrailPos=null;owner.onlineGrabTrailTimer=0;return}
-  owner.grabTarget=target;
-  owner.grabKind=String(target.grabKind||owner.grabKind||'');
-  owner.grabDuration=Math.max(.08,Number(target.grabDuration)||owner.grabDuration||.8);
-  owner.grabRemaining=Math.max(0,Number(target.grabRemaining)||0);
-  owner.grabElapsed=clamp(owner.grabDuration-owner.grabRemaining,0,owner.grabDuration);
-  owner.grabTick=.08;
-  owner.grabAngle=Number.isFinite(owner.face)?owner.face:0;
-  // Match the exact single-player colors; the old generic cyan fallback made Yuji
-  // Drag red effects cyan and Gojo's brighter blue effects pale/washed out.
-  owner.grabColor=owner.grabKind==='yujiDrag'?'#e3344e':
-   owner.grabKind==='gojoBlueRapid'?'#39bfff':
-   owner.grabKind==='sukunaFlurry'?'#f34d67':
-   owner.grabKind==='bloodEdge'?'#d73555':'#a9d8ff';
-  target.capturedBy=owner;
- };
- if(player){
-  const captor=player.grabbedBy?onlineRemotePlayers.get(player.grabbedBy)||null:null;
-  player.capturedBy=captor;
-  if(captor&&String(player.motionName||'').startsWith('captured_')){
-   const captureDuration=Math.max(.08,Number(player.grabDuration)||.8);
-   const captureElapsed=clamp(captureDuration-Number(player.grabRemaining),0,captureDuration);
-   player.motion={name:String(player.motionName),t:captureElapsed,duration:captureDuration,activeDuration:captureDuration,angle:captor.face,target:captor};
-   player.attackAnim=Number(player.attackAnim)||0;
-   player.attackType=String(player.attackType||'grab');
-  }else if(!captor&&player.motion&&String(player.motion.name||'').startsWith('captured_')){
-   // A completed server grab has released this player; don't keep replaying
-   // the old captured pose after the server clears grabbedBy.
-   player.motion=null;player.motionHandPose=null;
-  }
-  const held=player.activeGrabTarget?onlineRemotePlayers.get(player.activeGrabTarget):null;
-  bindReplicatedGrab(player,held||null);
- }
- for(const remote of onlineRemotePlayers.values()){
-  remote.capturedBy=remote.grabbedBy?(remote.grabbedBy===onlineSessionId?player:onlineRemotePlayers.get(remote.grabbedBy)||null):null;
-  const held=remote.activeGrabTarget?(remote.activeGrabTarget===onlineSessionId?player:onlineRemotePlayers.get(remote.activeGrabTarget)):null;
-  bindReplicatedGrab(remote,held||null);
- }
- const localClashId=String(local&&local.domainClashId||'');
- if(localClashId&&player){
-  const opponents=entries.filter(([id,net])=>id!==onlineSessionId&&String(net.domainClashId||'')===localClashId).map(([id])=>onlineRemotePlayers.get(id)).filter(Boolean).slice(0,1);
-  if(opponents.length){
-   if(!game.domainClash||game.domainClash.id!==localClashId){
-    const members=[player,...opponents],cutin=createDomainClashCutin(members);
-    game.domainClash={id:localClashId,members,time:15,maxTime:15,scores:{player:0,enemy:0},startedAt:game.time,serverAuthoritative:true,cutin,introPlaying:true};
-    for(const fighter of members){fighter.domainWindup=0;fighter.domainTimer=0;fighter.domainState='clashing';fighter.vx=0;fighter.vy=0}
-    updateDomainClashHud();
-   }else game.domainClash.members=[player,...opponents];
-  }
- }
- const label=$('onlinePlayersCount');if(label)label.textContent=entries.length+' / 16 PLAYERS';
-}
+
 function updateOnlineRemotePlayers(dt){
  const now=performance.now(),renderTime=now-onlineRemoteInterpolationDelayMs;
  for(const remote of onlineRemotePlayers.values()){
@@ -5597,17 +5414,7 @@ function drawOnlineNameplate(remote){
  ctx.fillStyle='#e7faff';ctx.fillText(name,x,y+.5);ctx.restore();
 }
 
-function handleOnlineDisconnect(code){
- if(!onlineMode)return;
- try{sessionStorage.removeItem('ballsShenaniganReconnect')}catch(e){}
- onlineMode=false;onlineRoom=null;onlineClient=null;onlineSessionId=null;onlineRemotePlayers.clear();
- game.started=false;game.paused=false;
- document.body.classList.remove('game-active','game-paused','online-mode');
- $('menu').style.display='flex';$('hud').style.display='none';
- const onlineHud=$('onlinePlayersHud');if(onlineHud)onlineHud.style.display='none';
- setOnlineStatus(Number(code)===4008?'REMOVED · INACTIVE FOR 5 MINUTES':Number(code)===4003?'RECONNECTION FAILED · TRY AGAIN':'CONNECTION LOST · TRY AGAIN');
- showMenuSub('online');
-}
+
 function findOnlineProjectileIndex(sessionId,id){
  return projectiles.findIndex(p=>p&&p.serverOwnedVisual&&p.networkSessionId===sessionId&&String(p.networkId)===String(id));
 }
@@ -5636,46 +5443,9 @@ function syncGojoBlueMaxNetworkPhase(projectile,phase,remaining,duration){
  if(Number.isFinite(nextDuration))projectile.networkPhaseDuration=nextDuration;
  return {phase:nextPhase,remaining:Number.isFinite(Number(projectile.networkPhaseRemaining))?Number(projectile.networkPhaseRemaining):projectile.phaseRemaining,duration:Number.isFinite(Number(projectile.networkPhaseDuration))?Number(projectile.networkPhaseDuration):projectile.phaseDuration};
 }
-function receiveOnlineProjectile(data){
- if(!data||!data.sessionId||!data.id)return;
- const index=findOnlineProjectileIndex(data.sessionId,data.id);
- if(index>=0){
-  const existing=projectiles[index],phaseSync=existing.kind==='blueMax'?syncGojoBlueMaxNetworkPhase(existing,data.phase,data.phaseRemaining,data.phaseDuration):null;
-  Object.assign(existing,{x:Number(data.x)||existing.x,y:Number(data.y)||existing.y,networkX:Number(data.x)||existing.x,networkY:Number(data.y)||existing.y,phase:phaseSync?phaseSync.phase:String(data.phase||existing.phase||'active'),phaseRemaining:phaseSync?phaseSync.remaining:(Number.isFinite(Number(data.phaseRemaining))?Number(data.phaseRemaining):existing.phaseRemaining),phaseDuration:phaseSync?phaseSync.duration:(Number.isFinite(Number(data.phaseDuration))?Number(data.phaseDuration):existing.phaseDuration),networkPhase:phaseSync?phaseSync.phase:String(data.phase||existing.phase||'active'),networkPhaseRemaining:phaseSync?phaseSync.remaining:(Number.isFinite(Number(data.phaseRemaining))?Number(data.phaseRemaining):existing.phaseRemaining),networkPhaseDuration:phaseSync?phaseSync.duration:(Number.isFinite(Number(data.phaseDuration))?Number(data.phaseDuration):existing.phaseDuration),serverOwnedVisual:true,golden:!!data.golden,domainBound:!!data.domainBound,rideVariant:!!data.rideVariant});
-  return;
- }
- if(data.sessionId===onlineSessionId){
-  if(String(data.kind||'')!=='sukunaFireArrow')return;
-  const x=Number(data.x)||0,y=Number(data.y)||0;
-  nativeProjectilePush({x,y,networkX:x,networkY:y,vx:Number(data.vx)||0,vy:Number(data.vy)||0,r:Number(data.r)||19,life:Number(data.life)||2.2,maxDistance:Number(data.maxDistance)||980,travelled:0,owner:player,targetRef:null,kind:'sukunaFireArrow',color:String(data.color||'#ff8b37'),networkId:String(data.id),networkSessionId:String(data.sessionId),serverOwnedVisual:true,networkReplayPlaceholder:false});
-  return;
- }
- const owner=onlineRemotePlayers.get(data.sessionId)||Object.assign(makeFighter('enemy','vessel',Number(data.x)||0,Number(data.y)||0),{onlineSessionId:data.sessionId});
- const x=Number(data.x)||0,y=Number(data.y)||0,kind=String(data.kind||'projectile');
- const targetId=String(data.targetId||''),targetRef=targetId===onlineSessionId?player:onlineRemotePlayers.get(targetId)||player;
- let predictedIndex=-1,predictedDistance=520;
- for(let i=0;i<projectiles.length;i++){
-  const candidate=projectiles[i];
-  if(!candidate||!candidate.networkReplayPlaceholder||candidate.owner!==owner||String(candidate.kind||'')!==kind)continue;
-  const d=Math.hypot((Number(candidate.x)||0)-x,(Number(candidate.y)||0)-y);
-  if(d<=predictedDistance){predictedDistance=d;predictedIndex=i}
- }
- const authoritative={x,y,networkX:x,networkY:y,vx:Number(data.vx)||0,vy:Number(data.vy)||0,r:Number(data.r)||18,life:Number(data.life)||1.2,maxDistance:Number(data.maxDistance)||700,owner,targetRef,kind,color:String(data.color||'#b8e8ff'),phase:String(data.phase||'active'),phaseRemaining:Number.isFinite(Number(data.phaseRemaining))?Number(data.phaseRemaining):0,phaseDuration:Number.isFinite(Number(data.phaseDuration))?Number(data.phaseDuration):0,networkPhase:String(data.phase||'active'),networkPhaseRemaining:Number.isFinite(Number(data.phaseRemaining))?Number(data.phaseRemaining):0,networkPhaseDuration:Number.isFinite(Number(data.phaseDuration))?Number(data.phaseDuration):0,golden:!!data.golden,domainBound:!!data.domainBound,rideVariant:!!data.rideVariant,networkId:String(data.id),networkSessionId:String(data.sessionId),serverOwnedVisual:true,networkReplayPlaceholder:false,hakariWhiteOrb:kind==='ball'&&(String(data.move||'')==='hakariBall'||owner.char==='restless'),ringX:x,ringY:y,ringLife:kind==='ball'&&(String(data.move||'')==='hakariBall'||owner.char==='restless')?.42:0,ringMax:.42,rotation:0,spin:15,phase:'active',hitTargets:new Set(),hitRadius:Number(data.hitRadius)||Number(data.r)||18};
- if(predictedIndex>=0){Object.assign(projectiles[predictedIndex],authoritative);return}
- if(authoritative.hakariWhiteOrb)spawnHakariBallChargeFx(x,y);
- nativeProjectilePush({...authoritative,travelled:0,rotation:0,spin:22});
-}
-function spawnOnlineSukunaFireZone(data){
- if(!data||!data.id||!data.sessionId||fireZones.some(z=>z.onlineId===String(data.id)))return;
- const owner=data.sessionId===onlineSessionId?player:onlineRemotePlayers.get(data.sessionId);
- if(!owner)return;
- const zone={x:Number(data.x)||0,y:Number(data.y)||0,life:clamp(Number(data.life)||5.8,.1,5.8),max:clamp(Number(data.life)||5.8,.1,5.8),radius:clamp(Number(data.radius)||270,80,400),tick:.36,owner,angle:Number(data.angle)||0,seed:Number(data.seed)||.37,serverOwned:true,onlineId:String(data.id)};
- fireZones.push(zone);fireBurst(zone.x,zone.y,28);game.shake=Math.max(game.shake,6);
-}
-function removeOnlineFireZone(data){
- if(!data||!data.id)return;
- for(let i=fireZones.length-1;i>=0;i--)if(fireZones[i].onlineId===String(data.id))fireZones.splice(i,1);
-}
+
+
+
 function spawnHakariBallChargeFx(x,y){
  if(!Number.isFinite(x)||!Number.isFinite(y))return;
  // Keep Hakari's original white shard language during the orb wind-up.
@@ -5726,21 +5496,7 @@ function spawnGojoRedExplosionFx(x,y,isMax=false){
  burst(x,y,'#ff405f',34,9);burst(x,y,'#ff9eae',18,6);burst(x,y,'#fff0f3',8,4);
  game.shake=Math.max(game.shake,10);game.hitStop=Math.max(game.hitStop,.025);
 }
-function removeOnlineProjectile(data,hit=false){
- if(!data||!data.sessionId||!data.id)return;
- const index=findOnlineProjectileIndex(data.sessionId,data.id);
- if(index>=0){
-  const p=projectiles[index],x=Number.isFinite(Number(data.x))?Number(data.x):p.x,y=Number.isFinite(Number(data.y))?Number(data.y):p.y;
-  if(hit&&p.kind==='gojoPurple')applyOnlineGojoPurpleDummyHit(p,x,y);
-  if(hit&&p.kind==='redmax')applyOnlineGojoRedMaxDummyBlast(p,x,y);
-  if(p.kind==='gojoPurple'&&!hit){
-   p.x=x;p.y=y;p.networkX=x;p.networkY=y;p.phase='collapse';p.phaseElapsed=0;p.phaseDuration=.5;p.phaseRemaining=.5;p.life=.5;p.vx=0;p.vy=0;
-   return;
-  }
-  projectiles.splice(index,1);
-  if(hit){if(p.kind==='red'||p.kind==='redmax')spawnGojoRedExplosionFx(x,y,p.kind==='redmax');else if(p.hakariWhiteOrb)spawnHakariBallExplosionFx(x,y);else if(p.kind!=='gojoPurple')burst(x,y,p.color||'#b8e8ff',14,4);if(data.sessionId!==onlineSessionId)game.shake=Math.max(game.shake,1.5)}
- }
-}
+
 
 
 function leaveOnlineServer(){
@@ -6787,20 +6543,7 @@ function endHakariDoorTrapOnHit(target){
  if(ended){target.rooted=0;target.stun=0}
  return ended;
 }
-function fadeHakariDoorTrapForOnlineTarget(targetId,ownerId=''){
- const id=String(targetId||""),sourceId=String(ownerId||"");if(!id)return;
- const capturedTarget=id===onlineSessionId?player:onlineRemotePlayers.get(id)||null;
- if(capturedTarget){capturedTarget.rooted=0;capturedTarget.stun=0}
- for(const d of doorTraps){
-  if(!d||!d.sequence||!d.hit||d.endedByHit)continue;
-  const capturedByRef=d.targetRef&&String(d.targetRef.onlineSessionId||"")===id;
-  const capturedById=d.capturedTargetIds instanceof Set&&d.capturedTargetIds.has(id);
-  const ownerMatches=sourceId&&d.owner&&String(d.owner.onlineSessionId||"")===sourceId;
-  if(!capturedByRef&&!capturedById&&!(ownerMatches&&capturedTarget&&hakariDoorContainsFighter(d,capturedTarget)))continue;
-  d.endedByHit=true;d.fadeStart=Math.max(0,Number(d.age)||0);d.fadeDuration=.42;
-  if(capturedByRef){d.targetRef.rooted=0;d.targetRef.stun=0}
- }
-}
+
 function damage(target,amount,source,opts={}){
  if(target.dead)return;
  if(onlineMode){
