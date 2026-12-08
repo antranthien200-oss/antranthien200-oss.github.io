@@ -12532,8 +12532,8 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
   }else if(name==='dashGesture'){
    const drive=dashBodyDrive;
    const dashDir=Math.cos(m.angle)>=0?1:-1,bodyX=x+dashBodyShiftX,bodyY=headY+dashBodyShiftY;
-   const movingBack={x:bodyX+dashDir*(14-2*drive),y:bodyY+2-2*drive,angle:angle-.05,scale:1.02};
-   const movingFront={x:bodyX+dashDir*(19-3*drive),y:bodyY+7-2.5*drive,angle:angle+.05,scale:1.04};
+   const movingBack={x:bodyX+dashDir*(14-2*drive),y:bodyY+2-2*drive,angle:angle-.05,scale:1.06};
+   const movingFront={x:bodyX+dashDir*(19-3*drive),y:bodyY+7-2.5*drive,angle:angle+.05,scale:1.06};
    handA=movingFront;handB=movingBack;sideViewFrontHand=movingFront;sideViewBackHand=movingBack;
   }else if(name==='hakariRough'){
    const load=smoothstep01(clamp((progress-.12)/.28,0,1));
