@@ -13395,6 +13395,14 @@ function drawDomainSignHand(x,y,angle,theme,scale,style){
   ctx.fillRect(-7,-13,3,10);ctx.fillRect(-2,-15,3,12);ctx.fillRect(3,-14,3,11);ctx.fillRect(-8,-9,16,2);ctx.fillRect(-5,-4,11,2);
  }else if(style==='fan'){
   ctx.fillRect(-8,-12,3,9);ctx.fillRect(-3,-16,3,13);ctx.fillRect(2,-16,3,13);ctx.fillRect(7,-12,3,9);ctx.fillRect(-8,-5,16,2);
+ }else if(style==='hakariUpper'){
+  // Upper palm: four close-set fingers extend toward the opposite hand, with the thumb folded across the base.
+  ctx.fillRect(-7,-17,3,12);ctx.fillRect(-3,-18,3,13);ctx.fillRect(1,-18,3,13);ctx.fillRect(5,-16,3,11);
+  ctx.fillRect(-8,-6,16,5);ctx.fillRect(-11,-4,5,3);ctx.fillRect(-5,-2,10,3);
+ }else if(style==='hakariLower'){
+  // Lower palm: fingers curl upward to meet the upper hand, while the thumb closes the lower edge of the seal.
+  ctx.fillRect(-7,-14,3,9);ctx.fillRect(-3,-15,3,10);ctx.fillRect(1,-14,3,9);ctx.fillRect(5,-12,3,7);
+  ctx.fillRect(-8,-5,16,5);ctx.fillRect(6,-2,6,3);ctx.fillRect(-4,0,9,3);
  }else{ctx.fillRect(-3,-13,6,9)}
  ctx.restore();
 }
@@ -13414,9 +13422,10 @@ function drawDomainHandsignPose(f,cx,headY,headR,theme,p){
   leftEnd={x:cx-headR*.22,y:headY+headR*.28};rightEnd={x:cx+headR*.22,y:headY+headR*.28};
   leftAngle=-.23;rightAngle=.23;leftStyle='interlock';rightStyle='interlock';
  }else if(domain==='hakari'){
-  // Hakari uses the same raised crossed-finger pose as Gojo in the domain popup.
-  leftEnd={x:cx+headR*.52,y:headY-headR*.55};rightEnd={x:cx-headR*.52,y:headY+headR*.13};
-  leftAngle=-.12;rightAngle=-1.12;leftStyle='crossed';rightStyle='fist';
+  // Hakari's Benzaiten seal: two compact, horizontal hands overlap in a layered mudra.
+  // Draw the lower/right hand first, then the upper/left hand in front.
+  leftEnd={x:cx+headR*.27,y:headY+headR*.17};rightEnd={x:cx-headR*.27,y:headY-headR*.17};
+  leftAngle=-Math.PI/2;rightAngle=Math.PI/2;leftStyle='hakariLower';rightStyle='hakariUpper';
  }else if(domain==='yuta'){
   // Yuta: palms align at the chest for the vow with Rika.
   leftEnd={x:cx-headR*.18,y:headY+headR*.36};rightEnd={x:cx+headR*.18,y:headY+headR*.36};
