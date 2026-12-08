@@ -12260,8 +12260,30 @@ function drawTrashManHead(){
  // The head is the same squat, lidded metal bin silhouette used by the map props.
  ctx.save();ctx.fillStyle='#1b2428';ctx.fillRect(-14,-8,28,23);ctx.fillStyle='#65727b';ctx.fillRect(-12,-10,24,24);ctx.fillStyle='#aeb9c4';ctx.fillRect(-14,-14,28,5);ctx.fillStyle='#48545e';ctx.fillRect(-16,-18,32,4);ctx.fillStyle='#d2dbe2';ctx.fillRect(-8,-7,3,16);ctx.fillRect(5,-7,3,16);ctx.fillStyle='#303a43';ctx.fillRect(-11,13,5,4);ctx.fillRect(6,13,5,4);ctx.fillStyle='#d9e1e5';ctx.fillRect(-5,-12,10,2);ctx.restore();
 }
+let tinyTrashCanSprite=null;
+function getTinyTrashCanSprite(){
+ if(tinyTrashCanSprite)return tinyTrashCanSprite;
+ const sprite=document.createElement('canvas');
+ sprite.width=28;sprite.height=28;
+ const g=sprite.getContext('2d');
+ if(!g)return null;
+ g.save();g.translate(14,14);
+ g.fillStyle='#11191c';g.fillRect(-10,5,20,5);
+ g.fillStyle='#596771';g.fillRect(-9,-8,18,15);
+ g.fillStyle='#9ba9b2';g.fillRect(-10,-11,20,4);
+ g.fillStyle='#303b43';g.fillRect(-12,-14,24,3);
+ g.fillStyle='#c7d1d8';g.fillRect(-6,-6,2,10);g.fillRect(4,-6,2,10);
+ g.strokeStyle='#253039';g.lineWidth=1;g.strokeRect(-9,-8,18,15);
+ g.restore();
+ tinyTrashCanSprite=sprite;
+ return sprite;
+}
 function drawTinyTrashCanScreen(x,y,scale=1,angle=0){
- ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale);ctx.fillStyle='#11191c';ctx.fillRect(-10,5,20,5);ctx.fillStyle='#596771';ctx.fillRect(-9,-8,18,15);ctx.fillStyle='#9ba9b2';ctx.fillRect(-10,-11,20,4);ctx.fillStyle='#303b43';ctx.fillRect(-12,-14,24,3);ctx.fillStyle='#c7d1d8';ctx.fillRect(-6,-6,2,10);ctx.fillRect(4,-6,2,10);ctx.strokeStyle='#253039';ctx.lineWidth=1;ctx.strokeRect(-9,-8,18,15);ctx.restore();
+ const sprite=getTinyTrashCanSprite();
+ if(!sprite)return;
+ ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale);
+ ctx.drawImage(sprite,-14,-14,28,28);
+ ctx.restore();
 }
 function brightenM1TrailColor(color){
  const match=/^#([0-9a-f]{6})$/i.exec(color||'');
@@ -13254,10 +13276,37 @@ function drawYutaDomainKatanas(){
    if(sword.landed&&Math.hypot(owner.x-sword.x,owner.y-sword.y)<125){ctx.save();ctx.globalAlpha=.85;ctx.font='1000 9px system-ui';ctx.textAlign='center';ctx.fillStyle='#080812';ctx.fillRect(x-48,y-35,96,16);ctx.fillStyle='#f7e8ff';ctx.fillText('PICK UP',x,y-24);ctx.restore()}
   }
  }
-} function drawGoldenTrashCanScreen(x,y,scale=1,angle=0){
+} let goldenTrashCanSpriteCache=Object.create(null);
+function getGoldenTrashCanSprite(){
+ const key=isMobileDevice?'mobile':'desktop';
+ if(goldenTrashCanSpriteCache[key])return goldenTrashCanSpriteCache[key];
+ const sprite=document.createElement('canvas');
+ sprite.width=128;sprite.height=128;
+ const g=sprite.getContext('2d');
+ if(!g)return null;
+ g.save();g.translate(64,64);
+ g.globalAlpha=.36;g.fillStyle='#ffd957';g.shadowBlur=isMobileDevice?0:25;g.shadowColor='#ffe27d';
+ g.beginPath();g.arc(0,0,34,0,Math.PI*2);g.fill();g.globalAlpha=1;g.shadowBlur=0;
+ g.fillStyle='#573f16';g.fillRect(-17,15,34,7);
+ g.fillStyle='#b8791d';g.fillRect(-15,-13,30,29);
+ g.fillStyle='#f3c64d';g.fillRect(-13,-11,26,24);
+ g.fillStyle='#ffe88d';g.fillRect(-7,-8,4,19);g.fillRect(5,-8,4,19);
+ g.fillStyle='#8c5c19';g.fillRect(-16,-17,32,5);
+ g.fillStyle='#ffe18a';g.fillRect(-14,-19,28,4);
+ g.fillStyle='#805316';g.fillRect(-18,-23,36,5);
+ g.fillStyle='#f6d35b';g.fillRect(-16,-25,32,4);
+ g.fillStyle='#fff1ad';g.fillRect(-9,-22,18,2);
+ g.strokeStyle='#7e581b';g.lineWidth=1;g.strokeRect(-15,-13,30,29);
+ g.restore();
+ goldenTrashCanSpriteCache[key]=sprite;
+ return sprite;
+}
+function drawGoldenTrashCanScreen(x,y,scale=1,angle=0){
+ const sprite=getGoldenTrashCanSprite();
+ if(!sprite)return;
  ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale);
- ctx.globalAlpha=.36;ctx.fillStyle='#ffd957';ctx.shadowBlur=isMobileDevice?0:(25);ctx.shadowColor='#ffe27d';ctx.beginPath();ctx.arc(0,0,34,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
- ctx.fillStyle='#573f16';ctx.fillRect(-17,15,34,7);ctx.fillStyle='#b8791d';ctx.fillRect(-15,-13,30,29);ctx.fillStyle='#f3c64d';ctx.fillRect(-13,-11,26,24);ctx.fillStyle='#ffe88d';ctx.fillRect(-7,-8,4,19);ctx.fillRect(5,-8,4,19);ctx.fillStyle='#8c5c19';ctx.fillRect(-16,-17,32,5);ctx.fillStyle='#ffe18a';ctx.fillRect(-14,-19,28,4);ctx.fillStyle='#805316';ctx.fillRect(-18,-23,36,5);ctx.fillStyle='#f6d35b';ctx.fillRect(-16,-25,32,4);ctx.fillStyle='#fff1ad';ctx.fillRect(-9,-22,18,2);ctx.strokeStyle='#7e581b';ctx.lineWidth=1;ctx.strokeRect(-15,-13,30,29);ctx.restore();
+ ctx.drawImage(sprite,-64,-64,128,128);
+ ctx.restore();
 }
 function drawTrashManDomainCan(){
  const owner=[player,enemy].find(f=>f&&f.char==='trashman'&&f.domainType==='trash'&&f.domainTimer>0);
