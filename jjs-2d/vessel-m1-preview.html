@@ -13225,9 +13225,13 @@ function drawTrashManDomainCan(){
  }
 }
 function drawTrashManEffects(){
- for(const f of [player,enemy]){
+ let activeDomain=null,domainChecked=false;
+ const firstFighter=player,secondFighter=enemy;
+ for(let fighterIndex=0;fighterIndex<2;fighterIndex++){
+  const f=fighterIndex===0?firstFighter:secondFighter;
   if(!f||f.dead||f.char!=='trashman')continue;
-  const activeDomain=domainFighters().find(domainIsActive);if(activeDomain&&!domainViewMatches(f,activeDomain))continue;
+  if(!domainChecked){activeDomain=domainFighters().find(domainIsActive);domainChecked=true}
+  if(activeDomain&&!domainViewMatches(f,activeDomain))continue;
   if(f.trashGiantCan){
    const g=f.trashGiantCan,x=sx(g.x),y=sy(g.y);ctx.save();ctx.globalAlpha=.15;ctx.fillStyle='#a3bb84';ctx.beginPath();ctx.arc(x,y,g.radius,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.8;ctx.strokeStyle='#a4b68d';ctx.lineWidth=2;ctx.setLineDash([8,6]);ctx.beginPath();ctx.arc(x,y,g.radius,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.restore();const fallOffset=(g.dropTimer||0)>0?(g.dropTimer||0)*330:0;drawTrashCan(g.x,g.y-fallOffset,1.9+Math.max(0,g.dropTimer||0)*.7,Math.sin(game.time*1.8)*.035,0);
   }
