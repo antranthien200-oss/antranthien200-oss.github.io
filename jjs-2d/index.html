@@ -9613,7 +9613,7 @@ function updateProjectiles(dt){
   if(p.domainBound)bounceGoldenBinInsideDomain(p);
   const hit=!t.dead&&Math.hypot(p.x-t.x,p.y-t.y)<(p.hakariWhiteOrb?(p.hitRadius||p.r):p.r)+18;
   if(hit){
-   if(p.kind==='trashCan'){damage(t,p.damage,p.owner,{stun:.78,kx:p.vx*.78,ky:p.vy*.78,color:'#c5d0d9',big:true,unblockable:true,damageType:'projectile'});burst(p.x,p.y,'#c8d4df',14,4.6,2);addDebris(p.x,p.y,'#7a8792',4);game.shake=Math.max(game.shake,5);popText(t.x,t.y-62,'TRASHED!','#e0ebf2',15);p.life=0;
+   if(p.kind==='trashCan'){damage(t,p.damage,p.owner,{stun:.78,kx:p.vx*.78,ky:p.vy*.78,color:'#c5d0d9',big:true,unblockable:true,damageType:'projectile'});burst(p.x,p.y,'#c8d4df',14,4.6,4);addDebris(p.x,p.y,'#7a8792',4);game.shake=Math.max(game.shake,5);popText(t.x,t.y-62,'TRASHED!','#e0ebf2',15);p.life=0;
    }else if(p.kind==='red'){
     damage(t,p.damage,p.owner,{stun:.48,kx:p.vx*.55,ky:p.vy*.55,color:p.color,damageType:'bullet',blockedDamage:p.blockedDamage});
     burst(p.x,p.y,p.color,28,7);for(let n=0;n<22;n++){const a=n/22*Math.PI*2;burst(p.x+Math.cos(a)*(p.blastRadius||95),p.y+Math.sin(a)*(p.blastRadius||95),p.color,1,2)}p.life=0;
