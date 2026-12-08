@@ -7524,7 +7524,7 @@ function useAttack(f,kind,networkReplay=false){
   onlineRoom.send('combat:action',{kind:String(kind),blackFlashFollowUp:!!yujiBlackFlashFollowUp,face:Number(f.face)||0,targetId:actionTarget&&actionTarget.onlineSessionId||'',aimX:Number(actionAim.x)||0,aimY:Number(actionAim.y)||0,awakened:!!f.awakened,jackpot:!!f.jackpot,awakeMode:String(f.awakeMode||''),awakeFuel:Number(f.awakeFuel)||0,tenBase:!!f.tenBase,rikaMode:!!f.rikaMode,rikaSummoned:!!f.rikaSummoned,soulMode:Number(f.soulMode)||0,yutaCopyIndex:Number(f.yutaCopyIndex)||0,convergenceOrbs:Number(f.convergenceOrbs)||0,reserveBallWindow:Number(f.reserveBallWindow)||0,tenDogActive:!!f.tenDogActive,tenDogCharges:Number(f.tenDogCharges)||0,tenDogTimer:Number(f.tenDogTimer)||0,tenGardenTimer:Number(f.tenGardenTimer)||0,shadowTimer:Number(f.shadowTimer)||0,sukunaFireCast:Number(f.sukunaFireCast)||0});
  }catch(e){}}
  const c=CHARS[f.char],t=(kind==='special'&&f.char==='honored')?(gojoFlashStepTargetRef||gojoFlashStepTarget(f)):(gojoBlueMaxAutoTarget||targetOf(f));
- if(kind==='dash'){if(f.char==='honored'&&f.awakened&&f.motion&&f.motion.name==='gojoPurple'){f.skillInputLocked=false;f.attackType=''}if(f.rooted>0)return;if(f.char==='ten'&&f.shadowTimer>0)return;if(f.dashCd>0)return;const dashAim=onlineMode&&f!==player?{x:f.x+Math.cos(f.face)*1000,y:f.y+Math.sin(f.face)*1000}:aimedAt(f),dx=dashAim.x-f.x,dy=dashAim.y-f.y,l=Math.hypot(dx,dy)||1,da=Math.atan2(dy,dx);if(f.stun>0){f.stun=0;f.invuln=.24}setMotion(f,'dashGesture',.28,da,t);f.vx+=dx/l*13;f.vy+=dy/l*13;if(onlineMode&&f===player)f.onlineDashPredictionUntil=performance.now()+145;f.dashCd=1.1;f.invuln=.22;burst(f.x,f.y,'#d7e8fa',7,3);return}
+ if(kind==='dash'){if(f.char==='honored'&&f.awakened&&f.motion&&f.motion.name==='gojoPurple'){f.skillInputLocked=false;f.attackType=''}if(f.rooted>0)return;if(f.char==='ten'&&f.shadowTimer>0)return;if(f.dashCd>0)return;const dashAim=onlineMode&&f!==player?{x:f.x+Math.cos(f.face)*1000,y:f.y+Math.sin(f.face)*1000}:aimedAt(f),dx=dashAim.x-f.x,dy=dashAim.y-f.y,l=Math.hypot(dx,dy)||1,da=Math.atan2(dy,dx);if(f.stun>0){f.stun=0;f.invuln=.24}setMotion(f,'dashGesture',.28,da,t);f.vx+=dx/l*26;f.vy+=dy/l*26;f.dashVelocityCapUntil=game.time+.35;if(onlineMode&&f===player)f.onlineDashPredictionUntil=performance.now()+145;f.dashCd=1.1;f.invuln=.22;burst(f.x,f.y,'#d7e8fa',7,3);return}
  if(f.stun>0&&!networkReplay)return;
  if(!networkReplay&&f.char==='ten'&&f.shadowTimer>0&&kind==='dash')return;
  if(!networkReplay&&f.char==='ten'&&f.shadowTimer>0&&kind!=='special'&&kind!=='m1'&&kind!=='1'&&kind!=='4')return;
@@ -8448,7 +8448,7 @@ function updateFighter(f,dt){if(f.dead)return;
   if(crushDashActive){f.vx=Math.cos(crushDash.angle)*crushDash.speed;f.vy=Math.sin(crushDash.angle)*crushDash.speed;f.jump=0;f.jumpV=0}
   let spd=f.block?.55:1;if(f.shadowTimer>0)spd*=1.7;if(f.char==='restless'&&f.jackpot&&f.rhythmStacks>0)spd*=1+Math.min(.5,f.rhythmStacks*.08);if(crushDashActive)spd=1;
   const crushStartX=f.x,crushStartY=f.y;
-  f.x+=f.vx*60*dt*spd;f.y+=f.vy*60*dt*spd;f.vx=clamp(f.vx,-15,15);f.vy=clamp(f.vy,-15,15);collideWorld(f);
+  const velocityLimit=game.time<(f.dashVelocityCapUntil||0)?42:15;f.x+=f.vx*60*dt*spd;f.y+=f.vy*60*dt*spd;f.vx=clamp(f.vx,-velocityLimit,velocityLimit);f.vy=clamp(f.vy,-velocityLimit,velocityLimit);collideWorld(f);
   if(crushDashActive){
    const segX=f.x-crushStartX,segY=f.y-crushStartY,segLenSq=segX*segX+segY*segY||1;
    for(const target of tenTargets(f)){
