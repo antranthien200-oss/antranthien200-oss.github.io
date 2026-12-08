@@ -7675,41 +7675,42 @@ function updateTrainingDummy(dt){
  trainingDummy.y=clamp(trainingDummy.y+trainingDummy.vy*60*dt,1000,1380);
  collideWorld(trainingDummy);
 }
-let trashCanSpriteNormal=null,trashCanSpriteFlash=null;
-function getTrashCanSprite(flash=false){
- if(flash&&trashCanSpriteFlash)return trashCanSpriteFlash;
- if(!flash&&trashCanSpriteNormal)return trashCanSpriteNormal;
+let trashCanSpriteCache=Object.create(null);
+function getTrashCanSprite(flash=false,showGroundShadow=true){
+ const key=(flash?'flash':'normal')+(showGroundShadow?'Ground':'Air');
+ if(trashCanSpriteCache[key])return trashCanSpriteCache[key];
  const sprite=document.createElement('canvas');
- sprite.width=36;sprite.height=50;
+ sprite.width=40;sprite.height=52;
  const g=sprite.getContext('2d');
  if(!g)return null;
- g.save();g.translate(18,34);g.translate(0,14);g.scale(.19,.19);
- g.fillStyle='#525256';
- g.fillRect(-50.3117,-185.4338,10.5504,36.9298);
- g.fillRect(37.4332,-187.7484,11.5504,36.9298);
- g.fillStyle=flash?'#f5fdff':'#64656b';
- g.fillRect(-68.1207,-157.189,136.2406,157.189);
- g.fillStyle='#5c5d62';
- g.fillRect(-62.1203,-193.1188,13.6539,36.9298);
- g.fillStyle='#5d5e63';
- g.fillRect(46.9836,-193.1188,13.6539,36.9298);
- g.fillStyle='#646168';
- g.fillRect(-71.3496,-202.4184,142.6992,18.5992);
+ g.save();
+ g.translate(20,50);g.scale(.19,.19);g.translate(-835.170,-648.809);
+ // Back-side dark details from the latest Canva slide 2 bin.
+ g.fillStyle='#515159';
+ g.fillRect(784.8587,449.1803,10.5504,36.9298);
+ g.fillRect(872.6036,446.8657,11.5504,36.9298);
+ // The wide bottom rectangle is the bin's own ground shadow, behind the body.
+ if(showGroundShadow){
+  g.save();g.globalAlpha=.38;g.fillStyle='#454547';
+  g.fillRect(749.4501,620.4196,171.4406,28.3890);
+  g.restore();
+ }
+ g.fillStyle=flash?'#f5fdff':'#6f6f76';
+ g.fillRect(767.0501,477.4252,136.2406,157.1890);
+ // Side ribs and lid follow the front layer order from Canva.
+ g.fillStyle='#6f6f76';
+ g.fillRect(773.0501,441.4953,13.6539,36.9298);
+ g.fillRect(882.1540,441.4953,13.6539,36.9298);
+ g.fillRect(763.8208,432.1957,142.6992,18.5992);
  g.restore();
- if(flash)trashCanSpriteFlash=sprite;
- else trashCanSpriteNormal=sprite;
+ trashCanSpriteCache[key]=sprite;
  return sprite;
 }
-function drawTrashCanScreen(x,y,scale=1,angle=0,flash=0){
- const sprite=getTrashCanSprite(flash>0);
+function drawTrashCanScreen(x,y,scale=1,angle=0,flash=0,showGroundShadow=true){
+ const sprite=getTrashCanSprite(flash>0,showGroundShadow);
  if(!sprite)return;
  ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale);
- ctx.drawImage(sprite,-18,-34,36,50);
- ctx.restore();
-}
-function drawTrashCanGroundShadow(x,y){
- ctx.save();ctx.globalAlpha*=.26;ctx.fillStyle='#000000';
- ctx.beginPath();ctx.ellipse(x,y+15.5,11.5,2.6,0,0,Math.PI*2);ctx.fill();
+ ctx.drawImage(sprite,-20,-34,40,52);
  ctx.restore();
 }
 function drawTrashCan(x,y,scale=1,angle=0,flash=0){drawTrashCanScreen(sx(x),sy(y),scale,angle,flash)}
@@ -7717,8 +7718,7 @@ function drawTrashCan(x,y,scale=1,angle=0,flash=0){drawTrashCanScreen(sx(x),sy(y
   for(const prop of trashCans){
    if(prop.destroyed||prop.carried||!worldRectVisible(prop.x-32,prop.y-36,64,72,20))continue;
    const screenX=sx(prop.x),screenY=sy(prop.y);
-   drawTrashCanGroundShadow(screenX,screenY);
-   drawTrashCanScreen(screenX,screenY,1,0,prop.flash||0);
+   drawTrashCanScreen(screenX,screenY,1,0,prop.flash||0,true);
    if(prop.flash>0)prop.flash=Math.max(0,prop.flash-.016);
    if(player&&!player.dead&&dist(player,prop)<112){
     ctx.save();ctx.fillStyle='#f2f7ff';ctx.font='900 10px system-ui';ctx.textAlign='center';
@@ -13121,7 +13121,7 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
   if(name==='trashCanPickup'&&Number.isFinite(f.trashCanPickupFromX)&&Number.isFinite(f.trashCanPickupFromY)){
    const grab=smoothstep01(progress/.82);canX=lerp(sx(f.trashCanPickupFromX),hold.x,grab);canY=lerp(sy(f.trashCanPickupFromY)-f.jump*3,hold.y,grab)-Math.sin(grab*Math.PI)*7;
   }
-  drawTrashCanScreen(canX,canY,.9,angle,0);
+  drawTrashCanScreen(canX,canY,.9,angle,0,false);
  }
  const deferHands=!!(suppressHands||(deferMotionVfx&&m&&name&&name!=='carEnter'&&name!=='carExit'&&!m.skipMotionVfx));
  if(deferHands)f.motionHandPose={a:{x:handA.x,y:handA.y,angle:handAAngle,scale:handAScale},b:{x:handB.x,y:handB.y,angle:handBAngle,scale:handBScale},theme:stunTheme,sideViewBackHand,sideViewFrontHand};
@@ -15397,7 +15397,7 @@ function drawEffects(){
     ctx.translate(x,y);ctx.rotate(Number.isFinite(p.rotation)?p.rotation:Math.atan2(p.vy,p.vx));
     ctx.fillStyle='#825b18';ctx.fillRect(-18,-14,36,28);ctx.fillStyle='#e9b839';ctx.fillRect(-15,-12,30,24);ctx.fillStyle='#fff0a0';ctx.fillRect(-10,-9,4,19);ctx.fillRect(6,-9,4,19);ctx.fillStyle='#8d6118';ctx.fillRect(-20,-18,40,5);ctx.fillStyle='#ffdc70';ctx.fillRect(-18,-20,36,4);ctx.strokeStyle='#fff1ad';ctx.lineWidth=2;ctx.strokeRect(-15,-12,30,24)
   }else{
-    drawTrashCanScreen(x,y,1,Number.isFinite(p.rotation)?p.rotation:Math.atan2(p.vy,p.vx),0);
+    drawTrashCanScreen(x,y,1,Number.isFinite(p.rotation)?p.rotation:Math.atan2(p.vy,p.vx),0,false);
   }
   }else if(p.kind==='trashJunk'){ctx.translate(x,y);ctx.rotate(Math.atan2(p.vy,p.vx));ctx.fillStyle=p.color;ctx.fillRect(-8,-5,16,10);ctx.fillStyle='#596653';ctx.fillRect(-5,-8,7,5);ctx.fillStyle='#c5d0ab';ctx.fillRect(2,-3,4,3);ctx.strokeStyle='#293229';ctx.lineWidth=1;ctx.strokeRect(-8,-5,16,10)}else if(p.kind==='bloodBomb'||p.kind==='bloodBombProjectile'){drawPixelSpriteGrid(['...BBB...','..BMMMB..','.BMMMMMB.','BMMHHHMMB','BMMHHHMMB','.BMMMMMB.','..BMMMB..','...BBB...'],x,y,4,{B:'#641c35',M:'#d93459',H:'#ffb3c0'});ctx.fillStyle='#ff9eaf';ctx.fillRect(x-3,y-22,6,6)}else if(p.kind==='bloodBeam'){ctx.translate(x,y);ctx.rotate(Math.atan2(p.vy,p.vx));ctx.fillStyle='#e63d5b';ctx.globalAlpha=.9;ctx.fillRect(-28,-7,56,14);ctx.fillStyle='#ffc2cc';ctx.fillRect(-23,-2,46,4)}else if(p.kind==='red'){
    ctx.save();ctx.translate(x,y);drawRedGradientSphere(0,0,13,.96);ctx.restore();
