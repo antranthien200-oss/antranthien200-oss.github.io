@@ -5741,7 +5741,7 @@ function removeOnlineProjectile(data,hit=false){
   if(hit){if(p.kind==='red'||p.kind==='redmax')spawnGojoRedExplosionFx(x,y,p.kind==='redmax');else if(p.hakariWhiteOrb)spawnHakariBallExplosionFx(x,y);else if(p.kind!=='gojoPurple')burst(x,y,p.color||'#b8e8ff',14,4);if(data.sessionId!==onlineSessionId)game.shake=Math.max(game.shake,1.5)}
  }
 }
-function bindOnlineRoom(client,room)turn false;}
+
 
 function leaveOnlineServer(){
  const room=onlineRoom;
