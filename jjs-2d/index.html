@@ -12456,6 +12456,14 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
  const dx=target.x-f.x,dy=target.y-(f.y-23),distance=Math.hypot(dx,dy)||1;
  const nx=dx/distance,ny=dy/distance,px=-ny,py=nx,angle=Math.atan2(ny,nx);
  const reach=lockShrineM1&&Number.isFinite(m.shrineReach)?m.shrineReach:clamp(distance*.56,23,76),idle=Math.sin(game.time*4.2+(isPlayer?0:1.5))*1.4,headY=y-23;
+ const dashGestureActive=!!(m&&name==='dashGesture'&&Number.isFinite(m.angle));
+ const dashBodyDrive=dashGestureActive?Math.sin(Math.PI*progress):0;
+ const dashBodyLoad=dashGestureActive?1-smoothstep01(clamp(progress/.22,0,1)):0;
+ const dashBodyShiftForward=dashBodyDrive*6;
+ const dashBodyDrop=2.6*dashBodyLoad-1.5*dashBodyDrive;
+ const dashBodyShiftX=nx*dashBodyShiftForward,dashBodyShiftY=ny*dashBodyShiftForward+dashBodyDrop;
+ const dashBodyTilt=dashGestureActive?Math.cos(m.angle)*.13*dashBodyDrive:0;
+ const dashBodyStretch=.045*dashBodyDrive;
  const awakenCollapse=name==='sukunaAwaken'?smoothstep01(clamp(progress/.34,0,1)):0;
  const awakenSurge=name==='sukunaAwaken'?smoothstep01(clamp((progress-.48)/.30,0,1)):0;
  const awakenHeadDrop=name==='sukunaAwaken'?awakenCollapse*(1-awakenSurge)*10-awakenSurge*2:0;
@@ -12494,7 +12502,7 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
  const hakariHeadDrop=hakariRoughMotion?1.5*hakariRoughLoad+3*Math.sin(Math.PI*hakariRoughDrive)-1.5*hakariRoughRecoil:hakariFeverGrabMotion?2.4*hakariFeverGrabReach:hakariFeverGrabEndMotion?2.2*Math.sin(Math.PI*hakariFeverThrowDrive)-1.2*hakariFeverThrowRecover:hakariDoorCounterMotion?1.8*hakariCounterDoorLean:hakariGreenCounterMotion?2.5*Math.sin(Math.PI*hakariCounterPunchDrive)-1.2*hakariCounterPunchRecoil:0;
  const hakariHeadShiftX=nx*hakariHeadForward,hakariHeadShiftY=ny*hakariHeadForward+hakariHeadDrop;
  const hakariHeadTilt=hakariRoughMotion?-.075*hakariRoughLoad+.16*hakariRoughDrive-.085*hakariRoughRecoil:hakariFeverGrabMotion?.075*hakariFeverGrabReach:hakariFeverGrabEndMotion?-.14+.25*hakariFeverThrowDrive-.06*hakariFeverThrowRecover:hakariDoorCounterMotion?.045*hakariCounterDoorLean:hakariGreenCounterMotion?-.12+.24*hakariCounterPunchDrive-.07*hakariCounterPunchRecoil:0;
- const P=(forward,side,vertical=0)=>({x:x+hakariHeadShiftX+nx*forward+px*side,y:headY+hakariHeadShiftY+ny*forward+py*side+vertical});
+ const P=(forward,side,vertical=0)=>({x:x+hakariHeadShiftX+dashBodyShiftX+nx*forward+px*side,y:headY+hakariHeadShiftY+dashBodyShiftY+ny*forward+py*side+vertical});
  const gojoSpinHand=(phase,forwardRadius,sideRadius,vertical=0)=>{
   const theta=gojoSpinTurn+phase,forward=Math.cos(theta)*forwardRadius,side=Math.sin(theta)*sideRadius;
   const tangentForward=-Math.sin(theta)*forwardRadius,tangentSide=Math.cos(theta)*sideRadius;
@@ -12515,7 +12523,11 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
  }else if(name==='blockGesture'){
   const brace=0.5+0.5*Math.sin(game.time*7);handA=P(13+brace*4,22,-10-brace*3);handB=P(13+brace*4,-22,-10-brace*3);handAScale=1.16;handBScale=1.16;
  }else if(name==='dashGesture'){
-  const tuck=Math.sin(Math.PI*progress);handA=P(9+18*tuck,18,-6-8*tuck);handB=P(9+18*tuck,-18,-6-8*tuck);handAScale=1.17;handBScale=1.17;
+  const pump=Math.sin(progress*Math.PI*2),drive=dashBodyDrive;
+  handA=P(-7+8*drive+4*pump,17,-5-5*drive);
+  handB=P(-7+8*drive-4*pump,-17,-5-5*drive);
+  handAScale=1.08+drive*.04;handBScale=1.08+drive*.04;
+  handAAngle=angle+.12+.12*pump;handBAngle=angle-.12-.12*pump;
  }else if(name==='gojoAwakenIntroPose'){
   // During the first camera zoom, hold the exact relaxed two-hand layout
   // used by the accessory preview: hands level with each other beside the head.
@@ -13053,6 +13065,12 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
    const movingBack={x:x+dir*(14+25*supportStrike),y:headY+2-3*supportStrike,angle:angle,scale:1.02};
    const movingFront={x:x+dir*(27+34*leadStrike),y:headY+7-2*leadStrike,angle:angle,scale:1.13};
    handA=movingBack;handB=movingFront;sideViewBackHand=movingBack;sideViewFrontHand=movingFront;
+  }else if(name==='dashGesture'){
+   const pump=Math.sin(progress*Math.PI*2),drive=dashBodyDrive;
+   const dashDir=Math.cos(m.angle)>=0?1:-1,bodyX=x+dashBodyShiftX,bodyY=headY+dashBodyShiftY;
+   const movingBack={x:bodyX+dashDir*(14-4*drive-3*pump),y:bodyY+2-3*drive,angle:angle-.12-.1*pump,scale:1.04};
+   const movingFront={x:bodyX+dashDir*(19-7*drive+3*pump),y:bodyY+7-4*drive,angle:angle+.12+.1*pump,scale:1.08};
+   handA=movingFront;handB=movingBack;sideViewFrontHand=movingFront;sideViewBackHand=movingBack;
   }else if(name==='hakariRough'){
    const load=smoothstep01(clamp((progress-.12)/.28,0,1));
    const drive=smoothstep01(clamp((progress-.40)/.26,0,1));
@@ -13167,7 +13185,7 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
   if(f.sideViewPreview&&sideViewBackHand){drawFloatingHand(sideViewBackHand.x,sideViewBackHand.y,sideViewBackHand.angle,stunTheme,sideViewBackHand.scale)}else if(f.char==='trashman'&&f.trashBarrageTimer>0){const pulse=Math.sin(game.time*26)*5;drawTinyTrashCanScreen(handB.x+pulse,handB.y,1.12,handBAngle);drawTinyTrashCanScreen(handA.x-pulse,handA.y,1.12,handAAngle)}else{drawFloatingHand(handB.x,handB.y,handBAngle,stunTheme,handBScale);drawFloatingHand(handA.x,handA.y,handAAngle,stunTheme,handAScale)}
   ctx.restore();
  }
- if(!f.isTrainingDummy)drawAccessoryAura(f,x+gojoBlueHeadShiftX+hakariHeadShiftX,headY+gojoBlueHeadShiftY+gojoBlueHeadBob+hakariHeadShiftY);ctx.save();ctx.translate(x+gojoBlueHeadShiftX+hakariHeadShiftX,headY+gojoBlueHeadShiftY+awakenHeadDrop+gojoBlueHeadBob+hakariHeadShiftY);ctx.rotate(awakenHeadTilt+gojoBlueHeadTilt+hakariHeadTilt);if(f.char==='honored'&&f.awakened){ctx.shadowColor=c.accent||'#50baff';ctx.shadowBlur=mobileFighterEffects?8:18;}
+ if(!f.isTrainingDummy)drawAccessoryAura(f,x+gojoBlueHeadShiftX+hakariHeadShiftX+dashBodyShiftX,headY+gojoBlueHeadShiftY+gojoBlueHeadBob+hakariHeadShiftY+dashBodyShiftY);ctx.save();ctx.translate(x+gojoBlueHeadShiftX+hakariHeadShiftX+dashBodyShiftX,headY+gojoBlueHeadShiftY+awakenHeadDrop+gojoBlueHeadBob+hakariHeadShiftY+dashBodyShiftY);ctx.rotate(awakenHeadTilt+gojoBlueHeadTilt+hakariHeadTilt+dashBodyTilt);if(dashBodyStretch>0){ctx.rotate(m.angle);ctx.scale(1+dashBodyStretch,1-dashBodyStretch*.72);ctx.rotate(-m.angle)}if(f.char==='honored'&&f.awakened){ctx.shadowColor=c.accent||'#50baff';ctx.shadowBlur=mobileFighterEffects?8:18;}
  if(f.flash>0&&!blueMaxFlashSuppressed)ctx.globalAlpha=.55+Math.sin(game.time*70)*.25;
  if(gojoBlueMaxRenderDebug){
   gojoBlueMaxDebugStats.headCalls++;
