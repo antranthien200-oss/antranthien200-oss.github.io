@@ -13635,9 +13635,9 @@ function drawDomainHandsignPose(f,cx,headY,headR,theme,p){
   // Hakari's new popup motion follows the two parallel vector paths on Canva slide 2.
   // Both hands sweep up-right together while keeping the same spacing.
   leftStart={x:cx-headR*1.472,y:headY+headR*1.00};
-  rightStart={x:cx-headR*.151,y:headY+headR*.112};
+  rightStart={x:cx+headR*1.620,y:headY-headR*.188};
   leftEnd={x:cx+headR*.299,y:headY+headR*.701};
-  rightEnd={x:cx+headR*1.620,y:headY-headR*.188};
+  rightEnd={x:cx-headR*.151,y:headY+headR*.112};
   leftAngle=-Math.PI/2;rightAngle=Math.PI/2;leftStyle='hakariLower';rightStyle='hakariUpper';
  }else if(domain==='yuta'){
   // Yuta: palms align at the chest for the vow with Rika.
