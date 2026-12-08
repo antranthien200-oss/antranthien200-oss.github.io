@@ -13488,10 +13488,6 @@ function drawFighterHandsForeground(f){
  if(pose.sideViewFrontHand)drawFloatingHand(pose.sideViewFrontHand.x,pose.sideViewFrontHand.y,pose.sideViewFrontHand.angle,pose.theme,pose.sideViewFrontHand.scale);
  ctx.restore();
 }
-function drawBlockLink(x1,y1,x2,y2,width,color,edge='#111820'){
- const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy)||1;
- ctx.save();ctx.translate(x1,y1);ctx.rotate(Math.atan2(dy,dx));ctx.fillStyle=edge;ctx.fillRect(-1,-width/2-1,len+2,width+2);ctx.fillStyle=color;ctx.fillRect(0,-width/2,len,width);ctx.restore();
-}
 
 function drawDomainSignHand(x,y,angle,theme,scale,style){
  ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale);
@@ -13600,42 +13596,7 @@ function getDomainPopupArtwork(f,stripHeight){
  return cache.canvas;
 }
 
-const gojoVoidCutinWarmState=new WeakMap();
-function warmGojoVoidArenaDuringCutin(f,p){
- if(!f||f.domainType!=='void'||f.dead||p<.18)return;
- const clashCutin=!!(game.domainClash&&game.domainClash.cutin&&game.domainClash.members.includes(f));
- if(f.domainWindup<=0&&f.domainTimer<=0&&!clashCutin)return;
- const scale=isMobileDevice?.68:.82;
- const key=W+'x'+H+'@'+scale;
- let state=gojoVoidCutinWarmState.get(f);
- if(!state||state.key!==key){
-  state={key,stage:0,pending:false};
-  gojoVoidCutinWarmState.set(f,state);
- }
- if(state.pending||state.stage>=3)return;
- const queueIdleTask=(stage,task)=>{
-  state.pending=true;
-  const run=()=>{
-   state.pending=false;
-   const stillRelevant=f.domainType==='void'&&!f.dead&&
-    (f.domainWindup>0||f.domainTimer>0||
-     !!(game.domainClash&&game.domainClash.cutin&&game.domainClash.members.includes(f)));
-   if(!stillRelevant)return;
-   try{task();state.stage=stage}
-   catch(error){console.warn('Gojo domain cut-in warm-up skipped:',error)}
-  };
-  if(typeof window.requestIdleCallback==='function')window.requestIdleCallback(run);
-  else setTimeout(run,80);
- };
- // Keep texture creation and full arena-cache generation out of the render call.
- if(state.stage<1&&p>=.18){
-  queueIdleTask(1,()=>{getGojoVoidWhiteInkSplashImage();getGojoVoidCoreVortexTexture()});
- }else if(state.stage<2&&p>=.34){
-  queueIdleTask(2,()=>{getGojoVoidBlueSmokeTopTexture(W,H);getGojoVoidOuterRingSideSmokeTexture(W,H)});
- }else if(state.stage<3&&p>=.52){
-  queueIdleTask(3,()=>prewarmGojoVoidArenaCache(f));
- }
-}
+
 
 const domainHandsignCutinBackgroundCache=Object.create(null);
 function getDomainHandsignCutinBackground(f,panelW,panelH){
