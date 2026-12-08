@@ -192,7 +192,7 @@ test("Hakari shutter doors auto-acquire the nearest opponent in range without an
   assert.notEqual(actionEnd, -1);
   const doorAction = server.slice(actionStart, actionEnd);
   assert.match(doorAction, /other\.vehicleId/);
-  assert.match(doorAction, /distance>205\|\|distance>=nearestDistance/);
+  assert.match(doorAction, /distance>225\|\|distance>=nearestDistance/);
   assert.doesNotMatch(doorAction, /delta>\.95/);
   assert.match(server, /tickHakariDoorClosures\(now=Date\.now\(\)\)/);
 });
