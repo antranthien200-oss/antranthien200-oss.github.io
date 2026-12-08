@@ -5415,34 +5415,8 @@ function drawOnlineNameplate(remote){
 }
 
 
-function findOnlineProjectileIndex(sessionId,id){
- return projectiles.findIndex(p=>p&&p.serverOwnedVisual&&p.networkSessionId===sessionId&&String(p.networkId)===String(id));
-}
-function syncGojoBlueMaxNetworkPhase(projectile,phase,remaining,duration){
- if(!projectile)return null;
- const phaseOrder={forming:0,active:1,collapse:2};
- const currentPhase=String(projectile.networkPhase||projectile.phase||'forming');
- const incomingPhase=String(phase||currentPhase);
- const currentOrder=Object.prototype.hasOwnProperty.call(phaseOrder,currentPhase)?phaseOrder[currentPhase]:0;
- const incomingOrder=Object.prototype.hasOwnProperty.call(phaseOrder,incomingPhase)?phaseOrder[incomingPhase]:currentOrder;
- // Network snapshots can arrive late. Never let an older packet rewind the orb's phase.
- const nextPhase=incomingOrder>currentOrder?incomingPhase:currentPhase;
- const phaseChanged=nextPhase!==currentPhase,stalePhase=incomingOrder<currentOrder;
- const incomingRemaining=Number(remaining);
- let nextRemaining=Number(projectile.networkPhaseRemaining);
- if(!stalePhase&&Number.isFinite(incomingRemaining)){
-  const received=Math.max(0,incomingRemaining);
-  // Within one phase, accept only forward progress. A new phase gets its own fresh timer.
-  nextRemaining=phaseChanged||!Number.isFinite(nextRemaining)?received:Math.min(Math.max(0,nextRemaining),received);
- }
- const incomingDuration=Number(duration);
- let nextDuration=Number(projectile.networkPhaseDuration);
- if(!stalePhase&&Number.isFinite(incomingDuration)&&incomingDuration>0&&(!Number.isFinite(nextDuration)||phaseChanged))nextDuration=incomingDuration;
- projectile.networkPhase=nextPhase;
- if(Number.isFinite(nextRemaining))projectile.networkPhaseRemaining=nextRemaining;
- if(Number.isFinite(nextDuration))projectile.networkPhaseDuration=nextDuration;
- return {phase:nextPhase,remaining:Number.isFinite(Number(projectile.networkPhaseRemaining))?Number(projectile.networkPhaseRemaining):projectile.phaseRemaining,duration:Number.isFinite(Number(projectile.networkPhaseDuration))?Number(projectile.networkPhaseDuration):projectile.phaseDuration};
-}
+
+
 
 
 
