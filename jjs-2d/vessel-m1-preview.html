@@ -3819,9 +3819,30 @@ const ACCESSORY_SLOTS=[
   {id:'storm-ring',name:'STORM RING',icon:'ϟ',desc:'A rotating ring of sharp electric-blue arcs.'},
   {id:'void-shards',name:'VOID SHARDS',icon:'◆',desc:'Small violet crystal fragments circling the head.'}
  ]}
-];const EMPTY_ACCESSORY_LOADOUT={head:'none',face:'none',neck:'none',aura:'none'};const accessoryLoadouts=Object.fromEntries(Object.keys(CHARS).map(k=>[k,{...EMPTY_ACCESSORY_LOADOUT}]));
-try{const saved=JSON.parse(localStorage.getItem('ballsShenaniganAccessoryLoadouts')||'null');if(saved&&typeof saved==='object'){for(const charKey of Object.keys(CHARS)){const stored=saved[charKey];if(!stored||typeof stored!=='object')continue;for(const slot of ACCESSORY_SLOTS){const itemId=String(stored[slot.id]??'none');accessoryLoadouts[charKey][slot.id]=itemId==='none'||findAccessory(slot.id,itemId)?itemId:'none'}}}}catch(e){}
-function saveAccessoryLoadouts(){try{localStorage.setItem('ballsShenaniganAccessoryLoadouts',JSON.stringify(accessoryLoadouts))}catch(e){}}
+];const EMPTY_ACCESSORY_LOADOUT={head:'none',face:'none',neck:'none',aura:'none'};
+const sharedAccessoryLoadout={...EMPTY_ACCESSORY_LOADOUT};
+const accessoryLoadouts=Object.fromEntries(Object.keys(CHARS).map(k=>[k,sharedAccessoryLoadout]));
+try{
+ const saved=JSON.parse(localStorage.getItem('ballsShenaniganSharedAccessoryLoadout')||localStorage.getItem('ballsShenaniganAccessoryLoadouts')||'null');
+ if(saved&&typeof saved==='object'){
+  // Migrate the previous per-character save by keeping the selected character's
+  // equipped items; if that character was empty, preserve the first non-empty set.
+  let stored=saved.shared&&typeof saved.shared==='object'?saved.shared:
+   (Object.prototype.hasOwnProperty.call(saved,'head')?saved:(saved[selected]&&typeof saved[selected]==='object'?saved[selected]:null));
+  const hasEquipped=loadout=>!!loadout&&ACCESSORY_SLOTS.some(slot=>String(loadout[slot.id]??'none')!=='none');
+  if(!hasEquipped(stored)){
+   const previous=Object.keys(CHARS).map(charKey=>saved[charKey]).find(hasEquipped);
+   if(previous)stored=previous;
+  }
+  if(stored&&typeof stored==='object'){
+   for(const slot of ACCESSORY_SLOTS){
+    const itemId=String(stored[slot.id]??'none');
+    sharedAccessoryLoadout[slot.id]=itemId==='none'||findAccessory(slot.id,itemId)?itemId:'none';
+   }
+  }
+ }
+}catch(e){}
+function saveAccessoryLoadouts(){try{localStorage.setItem('ballsShenaniganSharedAccessoryLoadout',JSON.stringify(sharedAccessoryLoadout))}catch(e){}}
 let accessorySlot='head',menuView='',accessoryPreviewHoverId=null,accessoryPreviewFrame=0;
 function getFighterLook(f){return CHARS[f.char]||CHARS.honored}
 function getFighterAccessories(f){if(f&&f.accessoryPreview)return f.accessoryPreview;if(f&&f.accessoryLoadout&&typeof f.accessoryLoadout==='object')return f.accessoryLoadout;return f&&f.team==='player'?(accessoryLoadouts[f.char]||EMPTY_ACCESSORY_LOADOUT):EMPTY_ACCESSORY_LOADOUT}
