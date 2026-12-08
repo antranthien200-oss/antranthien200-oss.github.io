@@ -12303,24 +12303,25 @@ function drawM1HandTrail(f,hand,side,baseX,baseY,active,color){
  if(points.length<2)return;
  const age=now-points[points.length-1].time;
  if(age>.12)return;
- ctx.save();
- ctx.globalAlpha=.94*clamp(1-age/.12,0,1);
- ctx.strokeStyle=color;
- ctx.lineWidth=10;
- ctx.lineCap='round';
- ctx.lineJoin='round';
- ctx.shadowColor=color;
- ctx.shadowBlur=isMobileDevice?0:(15);
- ctx.beginPath();
- ctx.moveTo(baseX+points[0].x,baseY+points[0].y);
- for(let i=1;i<points.length-1;i++){
-  const a=points[i],b=points[i+1];
-  ctx.quadraticCurveTo(baseX+a.x,baseY+a.y,baseX+(a.x+b.x)*.5,baseY+(a.y+b.y)*.5);
+ const fade=clamp(1-age/.12,0,1),left=[],right=[];
+ for(let i=0;i<points.length;i++){
+  const before=points[Math.max(0,i-1)],after=points[Math.min(points.length-1,i+1)];
+  const tx=after.x-before.x,ty=after.y-before.y,len=Math.hypot(tx,ty)||1;
+  const nx=-ty/len,ny=tx/len,u=i/(points.length-1),width=1.1+7.1*Math.pow(u,1.45);
+  left.push([baseX+points[i].x+nx*width,baseY+points[i].y+ny*width]);
+  right.push([baseX+points[i].x-nx*width,baseY+points[i].y-ny*width]);
  }
- const lastPoint=points[points.length-1];
- ctx.lineTo(baseX+lastPoint.x,baseY+lastPoint.y);
- ctx.stroke();
- ctx.restore();
+ ctx.save();ctx.globalAlpha=.78*fade;ctx.fillStyle=color;
+ ctx.shadowColor=color;ctx.shadowBlur=isMobileDevice?0:9;
+ ctx.beginPath();ctx.moveTo(left[0][0],left[0][1]);
+ for(let i=1;i<left.length;i++)ctx.lineTo(left[i][0],left[i][1]);
+ for(let i=right.length-1;i>=0;i--)ctx.lineTo(right[i][0],right[i][1]);
+ ctx.closePath();ctx.fill();
+ ctx.shadowBlur=0;ctx.globalAlpha=.64*fade;ctx.strokeStyle='rgba(255,255,255,.88)';
+ ctx.lineWidth=2.1;ctx.lineCap='round';ctx.beginPath();
+ ctx.moveTo(baseX+points[0].x,baseY+points[0].y);
+ for(let i=1;i<points.length;i++)ctx.lineTo(baseX+points[i].x,baseY+points[i].y);
+ ctx.stroke();ctx.restore();
 }
 function drawGojoBlueHandTrail(f,hand,side,baseX,baseY){
  let state=f.gojoBlueSharpTrailState;
@@ -12636,25 +12637,57 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
   handA=P(forward,leftSide,-6+arc*19);
   handAScale=1.24;handBScale=1.24;
   handBAngle=angle-.62*arc;handAAngle=angle+.62*arc;
- }else if(combo===1||combo===3){
-  const strike=Math.sin(Math.PI*progress),forward=reach+10+30*strike;
-  handB=P(forward,-15,0);handA=P(reach-13+idle,18,0);handBScale=1.12;handBAngle=angle-.08;
- }else if(combo===2){
-  const strike=Math.sin(Math.PI*progress),forward=reach+10+30*strike;
-  handA=P(forward,15,0);handB=P(reach-13+idle,-18,0);handAScale=1.14;handAAngle=angle+.08;
+ }else if(combo===1||combo===2||combo===3){
+  // Each hit has a visible load, accelerating drive, brief follow-through and clean guard recovery.
+  const leadSide=combo===2?1:-1,guardForward=clamp(reach-12,10,48);
+  const mixPoint=(a,b,t)=>({x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t)});
+  const wind=smoothstep01(clamp(progress/.22,0,1)),drive=smoothstep01(clamp((progress-.22)/.44,0,1));
+  const follow=smoothstep01(clamp((progress-.66)/.15,0,1)),recover=smoothstep01(clamp((progress-.81)/.19,0,1));
+  const start=P(guardForward+2,leadSide*17,1);
+  const loaded=combo===3?P(guardForward-18,leadSide*31,-16):P(guardForward-23,-leadSide*30,-12);
+  const contact=combo===3?P(reach+48,leadSide*10,-5):P(reach+50,leadSide*5,-3);
+  const followThrough=combo===3?P(reach+57,leadSide*5,1):P(reach+58,leadSide*4,2);
+  const home=P(guardForward+3,leadSide*17,1);
+  const supportStart=P(guardForward+3,-leadSide*18,3),supportBrace=P(guardForward+13,-leadSide*20,-3),supportHome=P(guardForward+2,-leadSide*18,2);
+  let lead,support;
+  if(progress<.22){lead=mixPoint(start,loaded,wind);support=mixPoint(supportStart,supportBrace,wind)}
+  else if(progress<.66){
+   lead=mixPoint(loaded,contact,drive);support=supportBrace;
+   const arc=Math.sin(Math.PI*drive);
+   lead.x+=px*(combo===3?leadSide*17*arc:leadSide*4*arc);
+   lead.y+=py*(combo===3?leadSide*17*arc:leadSide*4*arc)-(combo===3?9:4)*arc;
+  }else if(progress<.81){lead=mixPoint(contact,followThrough,follow);support=mixPoint(supportBrace,supportHome,follow)}
+  else{lead=mixPoint(followThrough,home,recover);support=mixPoint(supportHome,supportStart,recover)}
+  const leadAngle=progress<.22?lerp(angle+leadSide*(combo===3?1.02:.72),angle+leadSide*.05,wind)
+   :progress<.66?lerp(angle+leadSide*.05,angle+leadSide*(combo===3?.30:.16),drive)
+   :progress<.81?lerp(angle+leadSide*(combo===3?.30:.16),angle+leadSide*.08,follow)
+   :lerp(angle+leadSide*.08,angle,recover);
+  if(combo===2){handA=lead;handB=support;handAScale=1.28;handBScale=.94;handAAngle=leadAngle;handBAngle=angle-.08}
+  else{handB=lead;handA=support;handBScale=combo===3?1.32:1.28;handAScale=.94;handBAngle=leadAngle;handAAngle=angle+.08}
  }else if(combo===4){
   if(f.char==='vessel'&&f.awakened){
-   // Final swing crosses both fists through each other, matching the crossed slash VFX.
-   const strike=Math.sin(Math.PI*progress),cross=clamp(strike*1.22,0,1);
-   const forward=reach+8+35*strike-10*(1-clamp(progress/.2,0,1));
-   handB=P(forward,-17+34*cross,-4-4*strike);
-   handA=P(forward,17-34*cross,-4-4*strike);
-   handAScale=1.17;handBScale=1.17;
-   handBAngle=angle-.34*strike;handAAngle=angle+.34*strike;
+   // Preserve the existing awakened Vessel cross-slash hand path.
+   const strike=Math.sin(Math.PI*progress),cross=clamp(strike*1.22,0,1),forward=reach+8+35*strike-10*(1-clamp(progress/.2,0,1));
+   handB=P(forward,-17+34*cross,-4-4*strike);handA=P(forward,17-34*cross,-4-4*strike);
+   handAScale=1.17;handBScale=1.17;handBAngle=angle-.34*strike;handAAngle=angle+.34*strike;
   }else{
-   const drop=clamp((progress-.28)/.72,0,1),windup=1-drop,forward=18+(reach+31)*drop,vertical=-23*windup+37*drop,spread=17-9*drop;
-   handB=P(forward,-spread,vertical);handA=P(forward,spread,vertical);handAScale=1.1;handBScale=1.1;
-  } }else{
+   // Heavy overhand finisher: pull high behind the shoulder, then drive down through the line.
+   const guardForward=clamp(reach-12,10,48),mixPoint=(a,b,t)=>({x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t)});
+   const wind=smoothstep01(clamp(progress/.28,0,1)),drive=smoothstep01(clamp((progress-.28)/.37,0,1));
+   const follow=smoothstep01(clamp((progress-.65)/.16,0,1)),recover=smoothstep01(clamp((progress-.81)/.19,0,1));
+   const start=P(guardForward+4,-16,0),loaded=P(guardForward-28,-34,-29);
+   const contact=P(reach+58,-4,13),followThrough=P(reach+66,1,17),home=P(guardForward+4,-16,1);
+   const supportStart=P(guardForward+5,18,3),supportBrace=P(26,22,-9),supportFollow=P(32,16,-2),supportHome=P(guardForward+5,18,3);
+   let lead,support;
+   if(progress<.28){lead=mixPoint(start,loaded,wind);support=mixPoint(supportStart,supportBrace,wind)}
+   else if(progress<.65){lead=mixPoint(loaded,contact,drive);support=supportBrace;lead.y+=Math.sin(Math.PI*drive)*5}
+   else if(progress<.81){lead=mixPoint(contact,followThrough,follow);support=mixPoint(supportBrace,supportFollow,follow)}
+   else{lead=mixPoint(followThrough,home,recover);support=mixPoint(supportFollow,supportHome,recover)}
+   handB=lead;handA=support;handBScale=1.4;handAScale=.98;
+   handBAngle=progress<.28?lerp(angle-.92,angle-.38,wind):progress<.65?lerp(angle-.38,angle+.42,drive):progress<.81?lerp(angle+.42,angle+.16,follow):lerp(angle+.16,angle,recover);
+   handAAngle=angle+.10;
+  }
+ }else{
   const base=reach+idle;handA=P(base,15,0);handB=P(base-3,-15,0);
   if(name){
    const pulse=Math.sin(Math.PI*progress),smooth=progress*progress*(3-2*progress),beat=Math.floor(progress*6)%2;
@@ -13052,18 +13085,33 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
   handAAngle=angle+.28;handBAngle=angle-.28;
  }
  if(f.sideViewPreview){
-  // Keep the far fist behind the head and the near fist in front, but let both
-  // fists drive forward during every preview strike instead of leaving one idle.
+  // Side-view previews keep a clear front/back silhouette but use the gameplay punch rhythm.
   const dir=Math.cos(f.face||0)>=0?1:-1;
   const idlePulse=.5+.5*Math.sin(game.time*4.2+(isPlayer?0:1.5));
   const back={x:x+dir*(14+2*idlePulse),y:headY+2,angle:angle,scale:.98};
   const front={x:x+dir*(19+2*idlePulse),y:headY+7,angle:angle,scale:1.04};
   if(combo){
-   const leadStrike=Math.sin(Math.PI*progress);
-   const supportStrike=Math.sin(Math.PI*clamp(progress+.24,0,1));
-   const movingBack={x:x+dir*(14+25*supportStrike),y:headY+2-3*supportStrike,angle:angle,scale:1.02};
-   const movingFront={x:x+dir*(27+34*leadStrike),y:headY+7-2*leadStrike,angle:angle,scale:1.13};
-   handA=movingBack;handB=movingFront;sideViewBackHand=movingBack;sideViewFrontHand=movingFront;
+   const mixPoint=(a,b,t)=>({x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t)});
+   const windEnd=combo===4?.28:.22,driveEnd=combo===4?.65:.66,followEnd=.81;
+   const wind=smoothstep01(clamp(progress/windEnd,0,1)),drive=smoothstep01(clamp((progress-windEnd)/(driveEnd-windEnd),0,1));
+   const follow=smoothstep01(clamp((progress-driveEnd)/(followEnd-driveEnd),0,1)),recover=smoothstep01(clamp((progress-followEnd)/(1-followEnd),0,1));
+   const activeBack=combo===2,hook=combo===3,heavy=combo===4;
+   const home={x:x+dir*(activeBack?24:27),y:headY+(activeBack?2:7)};
+   const loaded=heavy?{x:x-dir*13,y:headY-24}:hook?{x:x-dir*7,y:headY-16}:{x:x-dir*9,y:headY-11};
+   const contact=heavy?{x:x+dir*84,y:headY+17}:hook?{x:x+dir*70,y:headY-6}:{x:x+dir*76,y:headY+1};
+   const through=heavy?{x:x+dir*91,y:headY+20}:hook?{x:x+dir*78,y:headY-3}:{x:x+dir*83,y:headY+3};
+   const brace={x:x+dir*25,y:headY+1},supportHome={x:x+dir*15,y:headY+3};
+   let lead,support;
+   if(progress<windEnd){lead=mixPoint(home,loaded,wind);support=mixPoint(back,brace,wind)}
+   else if(progress<driveEnd){lead=mixPoint(loaded,contact,drive);support=brace;lead.y-=(heavy?10:hook?13:5)*Math.sin(Math.PI*drive)}
+   else if(progress<followEnd){lead=mixPoint(contact,through,follow);support=mixPoint(brace,supportHome,follow)}
+   else{lead=mixPoint(through,home,recover);support=mixPoint(supportHome,back,recover)}
+   const leadAngle=heavy?(progress<windEnd?lerp(angle-.9,angle-.36,wind):progress<driveEnd?lerp(angle-.36,angle+.4,drive):progress<followEnd?lerp(angle+.4,angle+.14,follow):lerp(angle+.14,angle,recover))
+    :progress<windEnd?lerp(angle+(activeBack?-.62:.62),angle,wind):progress<driveEnd?lerp(angle,angle+(hook?-.28:.12),drive):progress<followEnd?lerp(angle+(hook?-.28:.12),angle+.08,follow):lerp(angle+.08,angle,recover);
+   const leadHand={x:lead.x,y:lead.y,angle:leadAngle,scale:heavy?1.36:hook?1.29:1.25};
+   const supportHand={x:support.x,y:support.y,angle:angle,scale:heavy?.96:.98};
+   if(activeBack){handA=leadHand;handB=supportHand;sideViewBackHand=leadHand;sideViewFrontHand=supportHand}
+   else{handA=supportHand;handB=leadHand;sideViewBackHand=supportHand;sideViewFrontHand=leadHand}
   }else if(name==='dashGesture'){
    const drive=dashBodyDrive;
    const dashDir=Math.cos(m.angle)>=0?1:-1,bodyX=x+dashBodyShiftX,bodyY=headY+dashBodyShiftY;
@@ -13145,18 +13193,19 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
    }
   }
  }else if(f.sideViewPreview&&(combo||name==='yujiBlackFlash')){
-  // Both preview fists leave their own trail as they punch in alternating rhythm.
-  drawM1HandTrail(f,handA,'a',x,headY,true,trailColor);
-  drawM1HandTrail(f,handB,'b',x,headY,true,trailColor);
- }else if(combo&&!(f.char==='vessel'&&f.awakened)){
-  if(combo===4){
+  const trailActive=progress>=.20&&progress<=.86;
+  if(combo){
+   const leadIsA=combo===2;
+   drawM1HandTrail(f,leadIsA?handA:handB,leadIsA?'a':'b',x,headY,trailActive,trailColor);
+   drawM1HandTrail(f,leadIsA?handB:handA,leadIsA?'b':'a',x,headY,false,trailColor);
+  }else{
    drawM1HandTrail(f,handA,'a',x,headY,true,trailColor);
    drawM1HandTrail(f,handB,'b',x,headY,true,trailColor);
-  }else{
-   const leftHandActive=combo===2;
-   drawM1HandTrail(f,leftHandActive?handA:handB,leftHandActive?'a':'b',x,headY,true,trailColor);
-   drawM1HandTrail(f,leftHandActive?handB:handA,leftHandActive?'b':'a',x,headY,false,trailColor);
   }
+ }else if(combo&&!(f.char==='vessel'&&f.awakened)){
+  const trailActive=progress>=.20&&progress<=.86,leadIsA=combo===2;
+  drawM1HandTrail(f,leadIsA?handA:handB,leadIsA?'a':'b',x,headY,trailActive,trailColor);
+  drawM1HandTrail(f,leadIsA?handB:handA,leadIsA?'b':'a',x,headY,false,trailColor);
  }else if(yutaCombo){
   drawM1HandTrail(f,yutaCombo===4?handA:handB,yutaCombo===4?'a':'b',x,headY,true,trailColor);
   drawM1HandTrail(f,yutaCombo===4?handB:handA,yutaCombo===4?'b':'a',x,headY,false,trailColor);
