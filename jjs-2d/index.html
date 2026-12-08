@@ -7685,23 +7685,36 @@ function getTrashCanSprite(flash=false,showGroundShadow=true){
  if(!g)return null;
  g.save();
  g.translate(20,50);g.scale(.19,.19);g.translate(-835.170,-648.809);
- // Back-side dark details from the latest Canva slide 2 bin.
+ // Outline each metal piece separately so the inside edges around the open gaps stay visible too.
+ g.lineWidth=3;
+ g.strokeStyle='#3d3e43';
+ g.lineJoin='miter';
+ // Rear tabs.
  g.fillStyle='#515159';
  g.fillRect(784.8587,449.1803,10.5504,36.9298);
+ g.strokeRect(784.8587,449.1803,10.5504,36.9298);
  g.fillRect(872.6036,446.8657,11.5504,36.9298);
- // The wide bottom rectangle is the bin's own ground shadow, behind the body.
+ g.strokeRect(872.6036,446.8657,11.5504,36.9298);
+ // The wide bottom rectangle is the bin's semi-transparent ground shadow.
  if(showGroundShadow){
   g.save();g.globalAlpha=.38;g.fillStyle='#454547';
   g.fillRect(749.4501,620.4196,171.4406,28.3890);
+  g.strokeStyle='rgba(55,55,61,.38)';g.strokeRect(749.4501,620.4196,171.4406,28.3890);
   g.restore();
  }
+ // Main bin body, with a fine outline on all four edges.
  g.fillStyle=flash?'#f5fdff':'#6f6f76';
  g.fillRect(767.0501,477.4252,136.2406,157.1890);
- // Side ribs and lid follow the front layer order from Canva.
+ g.strokeStyle='#3d3e43';g.strokeRect(767.0501,477.4252,136.2406,157.1890);
+ // Front side pieces: their inner edges border the see-through gaps.
  g.fillStyle='#6f6f76';
  g.fillRect(773.0501,441.4953,13.6539,36.9298);
+ g.strokeRect(773.0501,441.4953,13.6539,36.9298);
  g.fillRect(882.1540,441.4953,13.6539,36.9298);
+ g.strokeRect(882.1540,441.4953,13.6539,36.9298);
+ // Lid.
  g.fillRect(763.8208,432.1957,142.6992,18.5992);
+ g.strokeRect(763.8208,432.1957,142.6992,18.5992);
  g.restore();
  trashCanSpriteCache[key]=sprite;
  return sprite;
