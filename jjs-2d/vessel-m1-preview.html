@@ -12140,17 +12140,18 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
    const guardForward=clamp(reach-12,10,48),mixPoint=(a,b,t)=>({x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t)});
    const wind=smoothstep01(clamp(progress/.28,0,1)),drive=smoothstep01(clamp((progress-.28)/.37,0,1));
    const follow=smoothstep01(clamp((progress-.65)/.16,0,1)),recover=smoothstep01(clamp((progress-.81)/.19,0,1));
-   const start=P(guardForward+4,-16,0),loaded=P(guardForward-28,-34,-29);
-   const contact=P(reach+58,-4,13),followThrough=P(reach+66,1,17),home=P(guardForward+4,-16,1);
-   const supportStart=P(guardForward+5,18,3),supportBrace=P(26,22,-9),supportFollow=P(32,16,-2),supportHome=P(guardForward+5,18,3);
+   // M1 4 alternates to the opposite hand from M1 3; mirror the overhand arc.
+   const start=P(guardForward+4,16,0),loaded=P(guardForward-28,34,-29);
+   const contact=P(reach+58,4,13),followThrough=P(reach+66,-1,17),home=P(guardForward+4,16,1);
+   const supportStart=P(guardForward+5,-18,3),supportBrace=P(26,-22,-9),supportFollow=P(32,-16,-2),supportHome=P(guardForward+5,-18,3);
    let lead,support;
    if(progress<.28){lead=mixPoint(start,loaded,wind);support=mixPoint(supportStart,supportBrace,wind)}
    else if(progress<.65){lead=mixPoint(loaded,contact,drive);support=supportBrace;lead.y+=Math.sin(Math.PI*drive)*5}
    else if(progress<.81){lead=mixPoint(contact,followThrough,follow);support=mixPoint(supportBrace,supportFollow,follow)}
    else{lead=mixPoint(followThrough,home,recover);support=mixPoint(supportFollow,supportHome,recover)}
-   handB=lead;handA=support;handBScale=1.4;handAScale=.98;
-   handBAngle=progress<.28?lerp(angle-.92,angle-.38,wind):progress<.65?lerp(angle-.38,angle+.42,drive):progress<.81?lerp(angle+.42,angle+.16,follow):lerp(angle+.16,angle,recover);
-   handAAngle=angle+.10;
+   handA=lead;handB=support;handAScale=1.4;handBScale=.98;
+   handAAngle=progress<.28?lerp(angle+.92,angle+.38,wind):progress<.65?lerp(angle+.38,angle-.42,drive):progress<.81?lerp(angle-.42,angle-.16,follow):lerp(angle-.16,angle,recover);
+   handBAngle=angle-.10;
   }
  }else{
   const base=reach+idle;handA=P(base,15,0);handB=P(base-3,-15,0);
@@ -12560,7 +12561,7 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
    const windEnd=combo===4?.28:.22,driveEnd=combo===4?.65:.66,followEnd=.81;
    const wind=smoothstep01(clamp(progress/windEnd,0,1)),drive=smoothstep01(clamp((progress-windEnd)/(driveEnd-windEnd),0,1));
    const follow=smoothstep01(clamp((progress-driveEnd)/(followEnd-driveEnd),0,1)),recover=smoothstep01(clamp((progress-followEnd)/(1-followEnd),0,1));
-   const activeBack=combo===2,hook=combo===3,heavy=combo===4;
+   const activeBack=combo===2||combo===4,hook=combo===3,heavy=combo===4;
    const home={x:x+dir*(activeBack?24:27),y:headY+(activeBack?2:7)};
    const loaded=heavy?{x:x-dir*13,y:headY-24}:hook?{x:x-dir*7,y:headY-16}:{x:x-dir*9,y:headY-11};
    const contact=heavy?{x:x+dir*84,y:headY+17}:hook?{x:x+dir*70,y:headY-6}:{x:x+dir*76,y:headY+1};
@@ -12660,7 +12661,7 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
  }else if(f.sideViewPreview&&(combo||name==='yujiBlackFlash')){
   const trailActive=progress>=.20&&progress<=.86;
   if(combo){
-   const leadIsA=combo===2;
+   const leadIsA=combo===2||combo===4;
    drawM1HandTrail(f,leadIsA?handA:handB,leadIsA?'a':'b',x,headY,trailActive,trailColor);
    drawM1HandTrail(f,leadIsA?handB:handA,leadIsA?'b':'a',x,headY,false,trailColor);
   }else{
@@ -12668,7 +12669,7 @@ function drawHeadHands(f,deferMotionVfx=false,renderHandsOnly=false,suppressHand
    drawM1HandTrail(f,handB,'b',x,headY,true,trailColor);
   }
  }else if(combo&&!(f.char==='vessel'&&f.awakened)){
-  const trailActive=progress>=.20&&progress<=.86,leadIsA=combo===2;
+  const trailActive=progress>=.20&&progress<=.86,leadIsA=combo===2||combo===4;
   drawM1HandTrail(f,leadIsA?handA:handB,leadIsA?'a':'b',x,headY,trailActive,trailColor);
   drawM1HandTrail(f,leadIsA?handB:handA,leadIsA?'b':'a',x,headY,false,trailColor);
  }else if(yutaCombo){
