@@ -13675,7 +13675,8 @@ function drawDomainHandsignPose(f,cx,headY,headR,theme,p){
   const leftX=cx-headR*.76,leftY=headY+headR*.93;
   const rightX=cx+headR*(.750+(.587-.750)*move);
   const rightY=headY+headR*(1.671+(.427-1.671)*move);
-  const handScale=headR/14.8*.98;
+  const popupHandScale50=(14.8*0.5)/7.6;
+  const handScale=headR/14.8*popupHandScale50;
   drawDomainSignHand(leftX-tremor*.10,leftY,-.12,theme,handScale);
   drawDomainSignHand(rightX+tremor*.08,rightY,-1.12,theme,handScale);
   if(t>.62){
@@ -13689,7 +13690,8 @@ function drawDomainHandsignPose(f,cx,headY,headR,theme,p){
  const raise=smooth(t/(awakenedSukunaPopup?.62:.46));
  let leftStart={x:cx-headR*1.7,y:headY+headR*1.15},rightStart={x:cx+headR*1.7,y:headY+headR*1.15};
  let leftEnd,rightEnd,leftAngle=-.4,rightAngle=.4,leftStyle='clasp',rightStyle='clasp';
- let leftHandScale=.98,rightHandScale=.98;
+ const popupHandScale50=(14.8*0.5)/7.6;
+ let leftHandScale=popupHandScale50,rightHandScale=popupHandScale50;
  if(awakenedSukunaPopup){
   // Awakened Sukuna follows both diagonal inward/upward vectors from the latest Canva slide 2.
   // The hands start wide and low, then settle just beneath the face without changing the fighter renderer.
@@ -13700,7 +13702,7 @@ function drawDomainHandsignPose(f,cx,headY,headR,theme,p){
   leftAngle=-.52;rightAngle=-2.61;
   leftStyle='sukunaSlide';rightStyle='sukunaSlide';
   // Match the hand-to-head ratio of the Canva sprite.
-  leftHandScale=.88;rightHandScale=.88;
+  leftHandScale=popupHandScale50;rightHandScale=popupHandScale50;
  }else if(domain==='shrine'){
   // Non-awakened Vessel retains the existing Enmaten popup pose.
   leftEnd={x:cx-headR*.22,y:headY+headR*.28};rightEnd={x:cx+headR*.22,y:headY+headR*.28};
