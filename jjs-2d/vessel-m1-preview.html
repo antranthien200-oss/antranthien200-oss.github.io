@@ -13150,11 +13150,24 @@ function drawDomainHandsignPose(f,cx,headY,headR,theme,p){
   }
   return;
  }
- const raise=smooth(t/.46);
+ const awakenedSukunaPopup=domain==='shrine'&&f.char==='vessel'&&!!f.awakened;
+ const raise=smooth(t/(awakenedSukunaPopup?.62:.46));
  let leftStart={x:cx-headR*1.7,y:headY+headR*1.15},rightStart={x:cx+headR*1.7,y:headY+headR*1.15};
  let leftEnd,rightEnd,leftAngle=-.4,rightAngle=.4,leftStyle='clasp',rightStyle='clasp';
- if(domain==='shrine'){
-  // Sukuna: both hands lock together in the Enmaten seal.
+ let leftHandScale=.98,rightHandScale=.98;
+ if(awakenedSukunaPopup){
+  // Awakened Sukuna follows both diagonal inward/upward vectors from the latest Canva slide 2.
+  // The hands start wide and low, then settle just beneath the face without changing the fighter renderer.
+  leftStart={x:cx-headR*1.441,y:headY+headR*1.598};
+  leftEnd={x:cx-headR*.347,y:headY+headR*.951};
+  rightStart={x:cx+headR*1.451,y:headY+headR*1.610};
+  rightEnd={x:cx+headR*.369,y:headY+headR*.951};
+  leftAngle=-.52;rightAngle=-2.61;
+  leftStyle='sukunaSlide';rightStyle='sukunaSlide';
+  // Match the hand-to-head ratio of the Canva sprite.
+  leftHandScale=.88;rightHandScale=.88;
+ }else if(domain==='shrine'){
+  // Non-awakened Vessel retains the existing Enmaten popup pose.
   leftEnd={x:cx-headR*.22,y:headY+headR*.28};rightEnd={x:cx+headR*.22,y:headY+headR*.28};
   leftAngle=-.23;rightAngle=.23;leftStyle='interlock';rightStyle='interlock';
  }else if(domain==='hakari'){
@@ -13177,8 +13190,8 @@ function drawDomainHandsignPose(f,cx,headY,headR,theme,p){
  const lx=mix(leftStart.x,leftEnd.x,raise),ly=mix(leftStart.y,leftEnd.y,raise);
  const rx=mix(rightStart.x,rightEnd.x,raise),ry=mix(rightStart.y,rightEnd.y,raise);
  const settle=clamp((t-.63)/.25,0,1),tremor=(1-settle)*pulse*.5;
- drawDomainSignHand(lx-tremor,ly,leftAngle,theme,headR/14.8*.98,leftStyle);
- drawDomainSignHand(rx+tremor,ry,rightAngle,theme,headR/14.8*.98,rightStyle);
+ drawDomainSignHand(lx-tremor,ly,leftAngle,theme,headR/14.8*leftHandScale,leftStyle);
+ drawDomainSignHand(rx+tremor,ry,rightAngle,theme,headR/14.8*rightHandScale,rightStyle);
  if(t>.62){const flash=clamp((t-.62)/.12,0,1)*(1-clamp((t-.9)/.1,0,1));ctx.save();ctx.globalAlpha=flash*.5;ctx.strokeStyle=theme.accent;ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,headY+headR*.1,headR*.52+Math.sin(game.time*14)*2,0,Math.PI*2);ctx.stroke();ctx.restore()}
 }
 const domainPopupArtworkCache=Object.create(null);
