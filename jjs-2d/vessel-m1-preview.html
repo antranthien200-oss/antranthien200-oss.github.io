@@ -13138,8 +13138,8 @@ function drawDomainHandsignPose(f,cx,headY,headR,theme,p){
   const move=smooth(t/.62);
   const settle=clamp((t-.63)/.25,0,1),tremor=(1-settle)*pulse*.5;
   const leftX=cx-headR*.76,leftY=headY+headR*.93;
-  const rightX=cx+headR*(.673+(.545-.673)*move);
-  const rightY=headY+headR*(1.53+(.29-1.53)*move);
+  const rightX=cx+headR*(.750+(.587-.750)*move);
+  const rightY=headY+headR*(1.671+(.427-1.671)*move);
   const handScale=headR/14.8*.98;
   drawDomainSignHand(leftX-tremor*.10,leftY,-.12,theme,handScale);
   drawDomainSignHand(rightX+tremor*.08,rightY,-1.12,theme,handScale);
