@@ -13663,16 +13663,32 @@ function drawDomainSignHand(x,y,angle,theme,scale){
 }
 function drawDomainHandsignPose(f,cx,headY,headR,theme,p){
  const t=clamp(p,0,1),smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
- const raise=smooth(t/.46),pulse=Math.sin(game.time*8)*.8;
- let leftStart={x:cx-headR*1.7,y:headY+headR*1.15},rightStart={x:cx+headR*1.7,y:headY+headR*1.15};
+ const pulse=Math.sin(game.time*8)*.8;
  const mix=(a,b,k)=>a+(b-a)*k;
  const domain=f.domainType||'void';
+ if(domain==='void'||domain==='void02'){
+  // Gojo's popup follows the pose and movement vector from Canva slide 2:
+  // the left hand stays low as the wrist support while the right hand rises
+  // diagonally from the lower-right to the upper-right side of the head.
+  const move=smooth(t/.62);
+  const settle=clamp((t-.63)/.25,0,1),tremor=(1-settle)*pulse*.5;
+  const leftX=cx-headR*.76,leftY=headY+headR*.93;
+  const rightX=cx+headR*(.673+(.545-.673)*move);
+  const rightY=headY+headR*(1.53+(.29-1.53)*move);
+  const handScale=headR/14.8*.98;
+  drawDomainSignHand(leftX-tremor*.10,leftY,-.12,theme,handScale);
+  drawDomainSignHand(rightX+tremor*.08,rightY,-1.12,theme,handScale);
+  if(t>.62){
+   const flash=clamp((t-.62)/.12,0,1)*(1-clamp((t-.9)/.1,0,1));
+   ctx.save();ctx.globalAlpha=flash*.5;ctx.strokeStyle=theme.accent;ctx.lineWidth=2;
+   ctx.beginPath();ctx.arc(cx,headY+headR*.1,headR*.52+Math.sin(game.time*14)*2,0,Math.PI*2);ctx.stroke();ctx.restore();
+  }
+  return;
+ }
+ const raise=smooth(t/.46);
+ let leftStart={x:cx-headR*1.7,y:headY+headR*1.15},rightStart={x:cx+headR*1.7,y:headY+headR*1.15};
  let leftEnd,rightEnd,leftAngle=-.4,rightAngle=.4,leftStyle='clasp',rightStyle='clasp';
- if(domain==='void'){
-  // Gojo: crossed index/middle fingers raised beside the head; the other fist supports the wrist.
-  leftEnd={x:cx+headR*.52,y:headY-headR*.55};rightEnd={x:cx-headR*.52,y:headY+headR*.13};
-  leftAngle=-.12;rightAngle=-1.12;leftStyle='crossed';rightStyle='fist';
- }else if(domain==='shrine'){
+ if(domain==='shrine'){
   // Sukuna: both hands lock together in the Enmaten seal.
   leftEnd={x:cx-headR*.22,y:headY+headR*.28};rightEnd={x:cx+headR*.22,y:headY+headR*.28};
   leftAngle=-.23;rightAngle=.23;leftStyle='interlock';rightStyle='interlock';
