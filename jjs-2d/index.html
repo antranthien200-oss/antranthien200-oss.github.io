@@ -13666,12 +13666,15 @@ function drawDomainHandsignPose(f,cx,headY,headR,theme,p){
  const pulse=Math.sin(game.time*8)*.8;
  const mix=(a,b,k)=>a+(b-a)*k;
  const domain=f.domainType||'void';
+ // Accelerate only the hand-pose choreography for Gojo, Hakari, and Sukuna.
+ // The popup's own entrance, exit, and lifetime continue using the original progress.
+ const poseMotionT=(domain==='void'||domain==='void02'||domain==='hakari'||domain==='shrine')?clamp(t*1.8,0,1):t;
  if(domain==='void'||domain==='void02'){
   // Gojo's popup follows the pose and movement vector from Canva slide 2:
   // the left hand stays low as the wrist support while the right hand rises
   // diagonally from the lower-right to the upper-right side of the head.
-  const move=smooth(t/.62);
-  const settle=clamp((t-.63)/.25,0,1),tremor=(1-settle)*pulse*.5;
+  const move=smooth(poseMotionT/.62);
+  const settle=clamp((poseMotionT-.63)/.25,0,1),tremor=(1-settle)*pulse*.5;
   const leftX=cx-headR*.76,leftY=headY+headR*.93;
   const rightX=cx+headR*(.750+(.587-.750)*move);
   const rightY=headY+headR*(1.671+(.427-1.671)*move);
@@ -13687,7 +13690,7 @@ function drawDomainHandsignPose(f,cx,headY,headR,theme,p){
   return;
  }
  const awakenedSukunaPopup=domain==='shrine'&&f.char==='vessel'&&!!f.awakened;
- const raise=smooth(t/(awakenedSukunaPopup?.62:.46));
+ const raise=smooth(poseMotionT/(awakenedSukunaPopup?.62:.46));
  let leftStart={x:cx-headR*1.7,y:headY+headR*1.15},rightStart={x:cx+headR*1.7,y:headY+headR*1.15};
  let leftEnd,rightEnd,leftAngle=-.4,rightAngle=.4,leftStyle='clasp',rightStyle='clasp';
  const popupHandScale50=(14.8*0.5)/7.6;
@@ -13726,7 +13729,7 @@ function drawDomainHandsignPose(f,cx,headY,headR,theme,p){
  }
  const lx=mix(leftStart.x,leftEnd.x,raise),ly=mix(leftStart.y,leftEnd.y,raise);
  const rx=mix(rightStart.x,rightEnd.x,raise),ry=mix(rightStart.y,rightEnd.y,raise);
- const settle=clamp((t-.63)/.25,0,1),tremor=(1-settle)*pulse*.5;
+ const settle=clamp((poseMotionT-.63)/.25,0,1),tremor=(1-settle)*pulse*.5;
  drawDomainSignHand(lx-tremor,ly,leftAngle,theme,headR/14.8*leftHandScale,leftStyle);
  drawDomainSignHand(rx+tremor,ry,rightAngle,theme,headR/14.8*rightHandScale,rightStyle);
  if(t>.62){const flash=clamp((t-.62)/.12,0,1)*(1-clamp((t-.9)/.1,0,1));ctx.save();ctx.globalAlpha=flash*.5;ctx.strokeStyle=theme.accent;ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,headY+headR*.1,headR*.52+Math.sin(game.time*14)*2,0,Math.PI*2);ctx.stroke();ctx.restore()}
