@@ -3456,6 +3456,44 @@ html.manual-screen-rotated #menu #menuSub.online-menu-open .online-join{
 }
 
 </style>
+<style id="mobile-comfort-tune">
+/* Mobile comfort pass: keep the same control groups, with larger tap targets. */
+#mobileControls .mobile-action-grid{width:196px;height:136px}
+#mobileControls .mobile-btn[data-mobile-action="dash"]{left:6px;top:10px;width:40px;height:40px}
+#mobileControls .mobile-btn[data-mobile-action="4"]{left:154px;top:16px;width:40px;height:40px}
+#mobileControls .mobile-btn[data-mobile-action="1"]{left:40px;top:82px;width:40px;height:40px}
+#mobileControls .mobile-btn[data-mobile-action="2"]{left:85px;top:93px;width:40px;height:40px}
+#mobileControls .mobile-btn[data-mobile-action="3"]{left:130px;top:82px;width:40px;height:40px}
+#mobileControls .mobile-btn.block{left:0;top:52px;width:36px;height:36px}
+#mobileControls .mobile-btn[data-mobile-action="trash"]{left:0;top:92px;width:36px;height:36px}
+#mobileControls .mobile-btn.special,#mobileControls .mobile-btn.awaken{width:40px;height:40px}
+#mobileControls .mobile-left-actions{gap:8px}
+@media(max-width:360px){
+ #mobileControls .mobile-action-grid{width:190px;height:132px}
+ #mobileControls .mobile-btn[data-mobile-action="dash"]{left:7px;top:10px;width:36px;height:36px}
+ #mobileControls .mobile-btn[data-mobile-action="4"]{left:152px;top:17px;width:36px;height:36px}
+ #mobileControls .mobile-btn[data-mobile-action="1"]{left:39px;top:82px;width:36px;height:36px}
+ #mobileControls .mobile-btn[data-mobile-action="2"]{left:85px;top:94px;width:36px;height:36px}
+ #mobileControls .mobile-btn[data-mobile-action="3"]{left:131px;top:82px;width:36px;height:36px}
+ #mobileControls .mobile-btn.block{left:0;top:52px;width:34px;height:34px}
+ #mobileControls .mobile-btn[data-mobile-action="trash"]{left:0;top:91px;width:34px;height:34px}
+ #mobileControls .mobile-btn.special,#mobileControls .mobile-btn.awaken{width:36px;height:36px}
+ #mobileControls .mobile-left-actions{gap:6px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #mobileControls .mobile-action-grid{width:184px;height:128px}
+ #mobileControls .mobile-btn.m1{left:64px;top:6px;width:70px;height:70px}
+ #mobileControls .mobile-btn[data-mobile-action="dash"]{left:5px;top:8px;width:38px;height:38px}
+ #mobileControls .mobile-btn[data-mobile-action="4"]{left:146px;top:15px;width:34px;height:34px}
+ #mobileControls .mobile-btn[data-mobile-action="1"]{left:31px;top:78px;width:36px;height:36px}
+ #mobileControls .mobile-btn[data-mobile-action="2"]{left:74px;top:88px;width:36px;height:36px}
+ #mobileControls .mobile-btn[data-mobile-action="3"]{left:117px;top:78px;width:36px;height:36px}
+ #mobileControls .mobile-btn.block{left:0;top:47px;width:34px;height:34px}
+ #mobileControls .mobile-btn[data-mobile-action="trash"]{left:0;top:84px;width:34px;height:34px}
+ #mobileControls .mobile-btn.special,#mobileControls .mobile-btn.awaken{width:34px;height:34px}
+ #mobileControls .mobile-left-actions{gap:5px}
+}
+</style>
 </head>
 <body>
 <div id="startupLoader" role="status" aria-label="Loading Balls Shenanigan">
@@ -5593,7 +5631,7 @@ function updateOnlineNetwork(dt){
  if(!skillInputLocked&&(movementKeys.has('a')||movementKeys.has('arrowleft')))moveX--;
  if(!skillInputLocked&&(movementKeys.has('d')||movementKeys.has('arrowright')))moveX++;
  if(!skillInputLocked&&mobileControlsEnabled&&mobileJoyPointer!==null){moveX+=mobileMove.x;moveY+=mobileMove.y}
- const moveLength=Math.hypot(moveX,moveY)||1;moveX/=moveLength;moveY/=moveLength;
+ const moveLength=Math.hypot(moveX,moveY);if(mobileControlsEnabled&&mobileJoyPointer!==null){if(moveLength>1){moveX/=moveLength;moveY/=moveLength}}else if(moveLength>0){moveX/=moveLength;moveY/=moveLength}
  const aim=aimedAt(player),activeAccessories=accessoryLoadouts[player.char]||EMPTY_ACCESSORY_LOADOUT;
  const snapshot={x:player.x,y:player.y,vx:player.vx||0,vy:player.vy||0,moveX,moveY,moveScale:isMobileDevice?1.25:1,aimX:aim.x,aimY:aim.y,accessoryHead:activeAccessories.head||'none',accessoryFace:activeAccessories.face||'none',accessoryNeck:activeAccessories.neck||'none',accessoryAura:activeAccessories.aura||'none',meter:player.meter,awakened:!!player.awakened,awakeMode:String(player.awakeMode||""),awakeFuel:Number(player.awakeFuel)||0,awakeFuelDrainRate:Number(player.awakeFuelDrainRate)||0,jackpot:!!player.jackpot,consecutiveJackpots:Number(player.consecutiveJackpots)||0,domainStunGuaranteed:!!player.domainStunGuaranteed,face:player.face,walk:player.walk||0,jump:player.jump||0,block:!!player.block,attackAnim:player.attackAnim||0,attackType:String(player.attackType||'').slice(0,32),motionName:motion?String(motion.name||'').slice(0,48):'',motionProgress:motion&&motion.duration>0?clamp(motion.t/motion.duration,0,1):0,motionDuration:motion&&motion.duration?motion.duration:1,trashCanId:player.carryingTrashCan?String(player.carryingTrashCan.id??''):'',domainType:String(player.domainType||''),domainTimer:Number(player.domainTimer)||0,domainWindup:Number(player.domainWindup)||0,domainWindupStart:Number(player.domainWindupStart)||0,domainRadius:Number(player.domainRadius)||0,sukunaFireCast:Number(player.sukunaFireCast)||0,tenDogActive:!!player.tenDogActive,tenDogCharges:Number(player.tenDogCharges)||0,tenDogTimer:Number(player.tenDogTimer)||0,tenGardenTimer:Number(player.tenGardenTimer)||0,soulMode:Number(player.soulMode)||0,convergenceOrbs:Number(player.convergenceOrbs)||0,tenBase:!!player.tenBase,shadowTimer:Number(player.shadowTimer)||0,rikaSummoned:!!player.rikaSummoned,rikaMode:!!player.rikaMode,reserveBallWindow:Number(player.reserveBallWindow)||0,yutaCopyIndex:Number(player.yutaCopyIndex)||0};
  try{onlineRoom.send('player:update',snapshot)}catch(e){console.warn('Online state send failed',e)}
@@ -6076,35 +6114,31 @@ function clearMobileJoyKeys(){['w','a','s','d'].forEach(k=>keys.delete(k));mobil
 function moveMobileJoystick(e){
  const rect=mobileJoystick.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2,delta=screenDeltaToGame(e.clientX-cx,e.clientY-cy);
  let dx=delta.x,dy=delta.y,max=rect.width*.31,len=Math.hypot(dx,dy)||0;
- if(len>max){dx=dx/len*max;dy=dy/len*max}
+ if(len>max){dx=dx/len*max;dy=dy/len*max;len=max}
  mobileJoyKnob.style.transform='translate(-50%,-50%) translate('+dx+'px,'+dy+'px)';
  ['w','a','s','d'].forEach(k=>keys.delete(k));
- const threshold=rect.width*.12;
+ // Small dead zone, then a smooth analogue ramp from a gentle walk to full speed.
+ const deadZone=rect.width*.035,inputMagnitude=len>deadZone?clamp((len-deadZone)/(max-deadZone),0,1):0;
  const blueMaxControl=getGojoBlueMaxMobileProjectile(player);
  if(blueMaxControl){
-  // Reuse the existing two-axis stick while Blue MAX has temporary control.
   mobileCarMove.x=0;mobileCarMove.y=0;
-  mobileMove.x=len>threshold?dx/max:0;
-  mobileMove.y=len>threshold?dy/max:0;
-  
+  mobileMove.x=inputMagnitude>0?dx/(len||1)*inputMagnitude:0;
+  mobileMove.y=inputMagnitude>0?dy/(len||1)*inputMagnitude:0;
  }else if(player&&player.vehicle){
-  // In a car, the stick points toward the direction the driver wants to travel.
-  // Vehicle steering then turns toward that heading automatically.
-  mobileCarMove.x=len>threshold?dx/max:0;
-  mobileCarMove.y=len>threshold?dy/max:0;
+  // Vehicle steering retains its existing directional behavior but follows analogue stick strength.
+  mobileCarMove.x=inputMagnitude>0?dx/(len||1)*inputMagnitude:0;
+  mobileCarMove.y=inputMagnitude>0?dy/(len||1)*inputMagnitude:0;
   mobileMove.x=0;mobileMove.y=0;
  }else{
   mobileCarMove.x=0;mobileCarMove.y=0;
-  if(len>threshold){
-   const directionLength=Math.hypot(dx,dy)||1;
-   mobileFacing.x=dx/directionLength;
-   mobileFacing.y=dy/directionLength;
-   mobileMove.x=dx/max;mobileMove.y=dy/max;
+  if(inputMagnitude>0){
+   mobileFacing.x=dx/(len||1);
+   mobileFacing.y=dy/(len||1);
+   mobileMove.x=mobileFacing.x*inputMagnitude;
+   mobileMove.y=mobileFacing.y*inputMagnitude;
    updateMobileAimPointer();
   }else{mobileMove.x=0;mobileMove.y=0}
  }
- if(!blueMaxControl&&Math.abs(dx)>threshold)keys.add(dx<0?'a':'d');
- if(!blueMaxControl&&Math.abs(dy)>threshold)keys.add(dy<0?'w':'s');
 }
 function stopMobileJoystick(){
  mobileJoyPointer=null;clearMobileJoyKeys();
@@ -8647,7 +8681,7 @@ if(f.char==='choso'){
  }finally{activeSkillScheduleOwner=previousSkillScheduleOwner}
 }
 
-function handleInput(dt){if(!game.started||game.paused||game.over||game.cutsceneTimer>0)return;if(game.domainClash&&game.domainClash.introPlaying){if(player){player.vx=0;player.vy=0;player.block=false}return}document.body.classList.toggle('mobile-driving',!!(mobileControlsEnabled&&player&&player.vehicle));syncMobileVehicleButton();if(player&&player.vehicleTransition){mouse.pending=false;mouse.buffer=0;return}if(player&&player.vehicle){if(mouse.pending){mouse.pending=false;mouse.buffer=0;useAttack(player,'m1');return}if(keys.has('q')){keys.delete('q');useAttack(player,'dash');return}mouse.pending=false;mouse.buffer=0;updateDrivenVehicle(player,dt);return}if(player&&player.vesselAwakenSequence){player.vx=0;player.vy=0;return}if(player.skillInputLocked&&!player.motion)player.skillInputLocked=false;if(player.gojoPurpleCast&&!player.gojoPurpleCast.launched){const purpleAim=aimedAt(player);if(purpleAim&&Number.isFinite(purpleAim.x)&&Number.isFinite(purpleAim.y)){player.face=Math.atan2(purpleAim.y-player.y,purpleAim.x-player.x);if(player.motion&&player.motion.name==='gojoPurpleCast')player.motion.angle=player.face}player.vx=0;player.vy=0}const gojoBlueMaxMobileControl=getGojoBlueMaxMobileProjectile(player),skillInputLocked=!!(player.skillInputLocked&&player.motion),m1InputLocked=isM1Motion(player),grabInputLocked=!!player.grabbedBy,movementLocked=skillInputLocked||grabInputLocked||player.rooted>0||!!gojoBlueMaxMobileControl,actionLocked=skillInputLocked||grabInputLocked||player.rooted>0||m1InputLocked||!!gojoBlueMaxMobileControl;if(keys.has('q')){keys.delete('q');if(!player.dead&&!m1InputLocked&&!grabInputLocked)useAttack(player,'dash')}let x=0,y=0;if(!movementLocked){if(movementKeys.has('w')||movementKeys.has('arrowup'))y--;if(movementKeys.has('s')||movementKeys.has('arrowdown'))y++;if(movementKeys.has('a')||movementKeys.has('arrowleft'))x--;if(movementKeys.has('d')||movementKeys.has('arrowright'))x++;if(mobileControlsEnabled&&mobileJoyPointer!==null){x+=mobileMove.x;y+=mobileMove.y}}let l=Math.hypot(x,y)||1;x/=l;y/=l;
+function handleInput(dt){if(!game.started||game.paused||game.over||game.cutsceneTimer>0)return;if(game.domainClash&&game.domainClash.introPlaying){if(player){player.vx=0;player.vy=0;player.block=false}return}document.body.classList.toggle('mobile-driving',!!(mobileControlsEnabled&&player&&player.vehicle));syncMobileVehicleButton();if(player&&player.vehicleTransition){mouse.pending=false;mouse.buffer=0;return}if(player&&player.vehicle){if(mouse.pending){mouse.pending=false;mouse.buffer=0;useAttack(player,'m1');return}if(keys.has('q')){keys.delete('q');useAttack(player,'dash');return}mouse.pending=false;mouse.buffer=0;updateDrivenVehicle(player,dt);return}if(player&&player.vesselAwakenSequence){player.vx=0;player.vy=0;return}if(player.skillInputLocked&&!player.motion)player.skillInputLocked=false;if(player.gojoPurpleCast&&!player.gojoPurpleCast.launched){const purpleAim=aimedAt(player);if(purpleAim&&Number.isFinite(purpleAim.x)&&Number.isFinite(purpleAim.y)){player.face=Math.atan2(purpleAim.y-player.y,purpleAim.x-player.x);if(player.motion&&player.motion.name==='gojoPurpleCast')player.motion.angle=player.face}player.vx=0;player.vy=0}const gojoBlueMaxMobileControl=getGojoBlueMaxMobileProjectile(player),skillInputLocked=!!(player.skillInputLocked&&player.motion),m1InputLocked=isM1Motion(player),grabInputLocked=!!player.grabbedBy,movementLocked=skillInputLocked||grabInputLocked||player.rooted>0||!!gojoBlueMaxMobileControl,actionLocked=skillInputLocked||grabInputLocked||player.rooted>0||m1InputLocked||!!gojoBlueMaxMobileControl;if(keys.has('q')){keys.delete('q');if(!player.dead&&!m1InputLocked&&!grabInputLocked)useAttack(player,'dash')}let x=0,y=0;if(!movementLocked){if(movementKeys.has('w')||movementKeys.has('arrowup'))y--;if(movementKeys.has('s')||movementKeys.has('arrowdown'))y++;if(movementKeys.has('a')||movementKeys.has('arrowleft'))x--;if(movementKeys.has('d')||movementKeys.has('arrowright'))x++;if(mobileControlsEnabled&&mobileJoyPointer!==null){x+=mobileMove.x;y+=mobileMove.y}}let l=Math.hypot(x,y);if(mobileControlsEnabled&&mobileJoyPointer!==null){if(l>1){x/=l;y/=l}}else if(l>0){x/=l;y/=l}
  if(player.stun<=0&&player.rooted<=0&&!player.grabbedBy&&!player.dead&&player.sukunaFireCast<=0){
   if(!movementLocked){const moveScale=isMobileDevice?1.25:1;player.vx+=x*.8*dt*60*moveScale;player.vy+=y*.8*dt*60*moveScale;}
   const wantsBlock=keys.has('f');
