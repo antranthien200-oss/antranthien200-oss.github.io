@@ -13756,8 +13756,16 @@ function drawDomainHandsignPose(f,cx,headY,headR,theme,p){
   // Yuta: palms align at the chest for the vow with Rika.
   leftEnd={x:cx-headR*.18,y:headY+headR*.36};rightEnd={x:cx+headR*.18,y:headY+headR*.36};
   leftAngle=-.12;rightAngle=.12;leftStyle='interlock';rightStyle='interlock';
+ }else if(domain==='soul'){
+  // Mahito follows the hand centers and outward/downward motion arrows on Canva slide 2.
+  // Coordinates are normalized to the 300px head diameter; hands stay at half-head size.
+  leftStart={x:cx-headR*.500,y:headY+headR*.652};
+  rightStart={x:cx+headR*.548,y:headY+headR*.652};
+  leftEnd={x:cx-headR*1.399,y:headY+headR*1.662};
+  rightEnd={x:cx+headR*1.415,y:headY+headR*1.662};
+  leftAngle=-.7;rightAngle=.7;leftStyle='fan';rightStyle='fan';
  }else{
-  // Mahito: hands lift beside the head and open into a flower-like seal.
+  // Keep the existing non-Mahito fallback pose unchanged.
   leftEnd={x:cx-headR*.7,y:headY-headR*.47};rightEnd={x:cx+headR*.7,y:headY-headR*.47};
   leftAngle=-.7;rightAngle=.7;leftStyle='fan';rightStyle='fan';
  }
