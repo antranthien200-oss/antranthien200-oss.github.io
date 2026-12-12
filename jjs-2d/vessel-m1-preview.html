@@ -6092,7 +6092,7 @@ function advanceM1Pair(f,t,angle){
  if(!f||!t||t.dead||f===t)return;
  // Both fighters share the same short eased step, so contact feels like a glide
  // instead of an 8-unit teleport. M1 4 never calls this helper and stays planted.
- const glide={angle:Number.isFinite(angle)?angle:f.face,elapsed:0,duration:.14,distance:8};
+ const glide={angle:Number.isFinite(angle)?angle:f.face,elapsed:0,duration:.14,distance:14};
  f.vx=0;f.vy=0;t.vx=0;t.vy=0;
  f.m1Glide={...glide};t.m1Glide={...glide};
 }
