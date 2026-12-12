@@ -3493,6 +3493,32 @@ html.manual-screen-rotated #menu #menuSub.online-menu-open .online-join{
  #mobileControls .mobile-btn.special,#mobileControls .mobile-btn.awaken{width:34px;height:34px}
  #mobileControls .mobile-left-actions{gap:5px}
 }
+
+/* Main menu action buttons: solid, double-pointed blocks. Geometry stays unchanged. */
+#menu .menu-button,
+#menu .mobile-setup-button{
+ background:#2d5275!important;
+ border:0!important;
+ border-radius:0!important;
+ box-shadow:none!important;
+ backdrop-filter:none!important;
+ clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%);
+ filter:drop-shadow(0 4px 0 rgba(0,0,0,.32));
+ transition:transform .16s,filter .16s;
+}
+#menu .menu-button.play{background:#b83252!important}
+#menu .menu-button.online{background:#176487!important}
+#menu .mobile-setup-button[aria-pressed="true"]{background:#277650!important}
+#menu .menu-button:hover,
+#menu .mobile-setup-button:hover{
+ filter:brightness(1.12) drop-shadow(0 5px 0 rgba(0,0,0,.32));
+}
+#menu .menu-button:focus-visible,
+#menu .mobile-setup-button:focus-visible{
+ outline:2px solid #ffffff!important;
+ outline-offset:3px;
+}
+
 </style>
 </head>
 <body>
