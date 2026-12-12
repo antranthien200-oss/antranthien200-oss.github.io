@@ -3687,8 +3687,7 @@ function screenPointToGame(x,y){return isManualScreenRotated()?{x:y,y:viewportWi
 function screenDeltaToGame(dx,dy){return isManualScreenRotated()?{x:dy,y:-dx}:{x:dx,y:dy}}
 addEventListener('resize',resize);if(window.visualViewport)visualViewport.addEventListener('resize',resize);resize();
 const WORLD={w:3300,h:2000};
-// Keep the four-way intersection exactly at the geometric center of the map.
-const CITY_TRAIN_TRACK_Y=1810,CITY_MAIN_ROAD_X=1500,CITY_MAIN_ROAD_W=300;
+const CITY_TRAIN_TRACK_Y=1810,CITY_MAIN_ROAD_X=1100,CITY_MAIN_ROAD_W=300;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -4868,25 +4867,25 @@ const staticBuildings=[
  {x:590,y:55,w:365,h:215,c:'#d7c39e',name:'CAFE'},
  {x:115,y:315,w:365,h:190,c:'#b5c3c7',name:'APARTMENTS'},
  {x:620,y:315,w:365,h:190,c:'#c6b5cc',name:'BOOKSTORE'},
- {x:1000,y:50,w:410,h:215,c:'#a9c2c3',name:'OFFICE'},
+ {x:1535,y:50,w:410,h:215,c:'#a9c2c3',name:'OFFICE'},
  {x:2220,y:45,w:505,h:215,c:'#c8b5ab',name:'HOTEL'},
- {x:1000,y:315,w:410,h:190,c:'#c0bda9',name:'STATION'},
+ {x:1555,y:315,w:410,h:190,c:'#c0bda9',name:'STATION'},
  {x:2250,y:315,w:505,h:190,c:'#b8c7ba',name:'DEPOT'},
- {x:95,y:1140,w:365,h:210,c:'#c6b896',name:'MARKET'},
- {x:610,y:1150,w:365,h:210,c:'#c5a9a9',name:'STORE'},
+ {x:95,y:1020,w:365,h:210,c:'#c6b896',name:'MARKET'},
+ {x:610,y:1030,w:365,h:210,c:'#c5a9a9',name:'STORE'},
  {x:130,y:1365,w:365,h:190,c:'#b6c7c3',name:'GARAGE'},
  {x:625,y:1375,w:365,h:190,c:'#c8b7a2',name:'CLINIC'},
- {x:1050,y:1300,w:330,h:390,c:'#b9c6b6',name:'GYM'}
+ {x:2740,y:1035,w:330,h:390,c:'#b9c6b6',name:'GYM'}
 ];
 staticBuildings.forEach(b=>{b.skillHits=0;b.damageStage=0;b.collapsed=false;b.respawnTimer=0});
 const destructibles=[
- {x:1015,y:607,w:58,h:58,hp:3,color:'#a58b68'},
- {x:1090,y:607,w:58,h:58,hp:3,color:'#a58b68'},
- {x:1165,y:607,w:58,h:58,hp:3,color:'#b8a27c'},
- {x:1240,y:607,w:58,h:58,hp:3,color:'#a58b68'},
- {x:1315,y:607,w:58,h:58,hp:3,color:'#b8a27c'}
+ {x:2785,y:1595,w:58,h:58,hp:3,color:'#a58b68'},
+ {x:2860,y:1595,w:58,h:58,hp:3,color:'#a58b68'},
+ {x:2935,y:1595,w:58,h:58,hp:3,color:'#b8a27c'},
+ {x:3010,y:1595,w:58,h:58,hp:3,color:'#a58b68'},
+ {x:3085,y:1595,w:58,h:58,hp:3,color:'#b8a27c'}
 ].map((o,i)=>({...o,id:i,alive:true}));
-const parkedCars=Array.from({length:11},(_,i)=>({id:i,x:1911+i*108,y:647,homeX:1911+i*108,homeY:647,angle:0,vx:0,vy:0,speed:0,maxSpeed:680,maxReverse:210,color:['#b86e61','#7895aa','#c1a66e','#7c9c84','#a58ab1','#b7bfc1'][i%6],highlight:['#d99c8d','#a8c3d0','#dfc891','#a7c7a9','#c0acd0','#e1e5e4'][i%6],occupied:false,destroyed:false,respawnTimer:0,skidTimer:0,hitEnemyCooldown:0,hitDummyCooldown:0,skidMarks:[]}));
+const parkedCars=Array.from({length:11},(_,i)=>({id:i,x:1601+i*108,y:1635,homeX:1601+i*108,homeY:1635,angle:0,vx:0,vy:0,speed:0,maxSpeed:680,maxReverse:210,color:['#b86e61','#7895aa','#c1a66e','#7c9c84','#a58ab1','#b7bfc1'][i%6],highlight:['#d99c8d','#a8c3d0','#dfc891','#a7c7a9','#c0acd0','#e1e5e4'][i%6],occupied:false,destroyed:false,respawnTimer:0,skidTimer:0,hitEnemyCooldown:0,hitDummyCooldown:0,skidMarks:[]}));
 const particles=[],projectiles=[],debris=[],texts=[],doorTraps=[],trailStrokes=[],fireZones=[];
 const nativeProjectilePush=projectiles.push.bind(projectiles);
 let onlineProjectileCounter=0;
@@ -9543,7 +9542,7 @@ function drawMap(){if(isFullScreenDomainActive())return;
  // Grass verge and outer curb.
  ctx.fillStyle='#526d58';ctx.fillRect(0,0,WORLD.w,23);ctx.fillRect(0,WORLD.h-23,WORLD.w,23);ctx.fillRect(0,0,23,WORLD.h);ctx.fillRect(WORLD.w-23,0,23,WORLD.h);
  // Two broad avenues meet at a clean, clearly marked intersection.
- const roadX=1500,roadW=300,roadY=875,roadH=250;
+ const roadX=1100,roadW=300,roadY=640,roadH=250;
  // Shared zebra dimensions: every bar is 84 x 13 world units, rotated for the other two sides.
  const zebraCount=10,zebraBarLength=84,zebraBarThickness=13,zebraGap=8;
  const zebraSpan=zebraCount*zebraBarThickness+(zebraCount-1)*zebraGap;
@@ -9589,7 +9588,7 @@ function drawMap(){if(isFullScreenDomainActive())return;
  }
  // Original lane arrows and stop lines.
  ctx.fillStyle='#d4d8d0';ctx.fillRect(roadX+24,roadY+roadH-34,roadW-48,4);ctx.fillRect(roadX+24,roadY+30,roadW-48,4);
- ctx.strokeStyle='#d8d6c8';ctx.lineWidth=3;for(const [ax,ay,dir] of [[1390,1000,1],[1910,1000,-1],[1650,735,1],[1650,1265,-1]]){ctx.beginPath();if(dir===1){ctx.moveTo(ax-12,ay+9);ctx.lineTo(ax,ay-9);ctx.lineTo(ax+12,ay+9)}else{ctx.moveTo(ax-12,ay-9);ctx.lineTo(ax,ay+9);ctx.lineTo(ax+12,ay-9)}ctx.stroke()}
+ ctx.strokeStyle='#d8d6c8';ctx.lineWidth=3;for(const [ax,ay,dir] of [[990,765,1],[1510,765,-1],[1250,500,1],[1250,1030,-1]]){ctx.beginPath();if(dir===1){ctx.moveTo(ax-12,ay+9);ctx.lineTo(ax,ay-9);ctx.lineTo(ax+12,ay+9)}else{ctx.moveTo(ax-12,ay-9);ctx.lineTo(ax,ay+9);ctx.lineTo(ax+12,ay-9)}ctx.stroke()}
  // Sidewalks meet the road edges directly; the former 17px gap is now covered by pavement.
  // Non-overlapping 77px strips keep the paving aligned while preserving the original road layout.
  const sidewalkStrips=[
@@ -9623,7 +9622,6 @@ function drawMap(){if(isFullScreenDomainActive())return;
  }
  ctx.stroke();
  // Dedicated southeast training courtyard: no roadway or house overlaps.
- ctx.save();ctx.translate(330,270);
  ctx.fillStyle='#778a89';ctx.fillRect(1510,990,700,430);
  ctx.fillStyle='#aab6b1';ctx.fillRect(1520,1000,680,410);
  for(let y=1012;y<1400;y+=44){for(let x=1532;x<2188;x+=44){ctx.fillStyle=((x/44+y/44)%2===0)?'#b3beb8':'#a4b1ac';ctx.fillRect(x,y,41,41);ctx.strokeStyle='#8b9995';ctx.lineWidth=1;ctx.strokeRect(x,y,41,41)}}
@@ -9631,7 +9629,6 @@ function drawMap(){if(isFullScreenDomainActive())return;
  ctx.fillStyle='#638d83';ctx.fillRect(1795,1190,130,3);ctx.fillRect(1858,1128,3,124);
  ctx.strokeStyle='#73a99b';ctx.lineWidth=2;ctx.beginPath();ctx.arc(1860,1190,78,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(1860,1190,58,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(1860,1190,36,0,Math.PI*2);ctx.stroke();
  ctx.fillStyle='#4f7c75';ctx.font='1000 12px system-ui';ctx.textAlign='center';ctx.fillText('TRAINING COURTYARD',1860,1370);
- ctx.restore();
  // Building shells are live-rendered after the cached ground, so their damage updates without rebuilding the map cache.
  // Canva slide 2 tree: overlapping rectangular canopy slabs, angled branches,
  // a straight brown trunk, and a flat ground shadow. Geometry follows the reference.
@@ -9680,21 +9677,21 @@ function drawMap(){if(isFullScreenDomainActive())return;
  };
  const trees=[
   // Upper and lower rows centered on the widened horizontal sidewalks.
-  [150,837],[390,837],[630,837],[870,837],[1950,837],[2190,837],[2430,837],[2670,837],[2910,837],[3150,837],
-  [150,1164],[390,1164],[630,1164],[870,1164],[1950,1164],[2190,1164],[2430,1164],[2670,1164],[2910,1164],[3150,1164],
+  [150,602],[390,602],[630,602],[870,602],[1560,602],[1800,602],[2040,602],[2280,602],[2520,602],[2760,602],[3000,602],
+  [150,929],[390,929],[630,929],[870,929],[1560,929],[1800,929],[2040,929],[2280,929],[2520,929],[2760,929],[3000,929],
   // Avenue-side trees centered in the widened vertical sidewalks.
-  [1461,150],[1461,360],[1461,1280],[1461,1500],[1461,1710],
-  [1839,150],[1839,360],[1839,1280],[1839,1500],[1839,1710]
+  [1061,150],[1061,360],[1061,1010],[1061,1230],[1061,1450],
+  [1439,150],[1439,360],[1439,1010],[1439,1230],[1439,1450]
  ];
  for(const [tx,ty] of trees)drawCanvaTree(tx,ty,1.5,18);
  // Benches placed in pedestrian gaps.
- for(const [bx,by] of [[500,837],[2200,837],[500,1164],[2200,1164]]){ctx.fillStyle='#232d34';ctx.fillRect(bx-25,by-6,50,10);ctx.fillStyle='#b38a61';ctx.fillRect(bx-23,by-5,46,5);ctx.fillStyle='#344047';ctx.fillRect(bx-19,by+4,4,10);ctx.fillRect(bx+15,by+4,4,10)}
+ for(const [bx,by] of [[500,602],[1900,602],[500,929],[1900,929]]){ctx.fillStyle='#232d34';ctx.fillRect(bx-25,by-6,50,10);ctx.fillStyle='#b38a61';ctx.fillRect(bx-23,by-5,46,5);ctx.fillStyle='#344047';ctx.fillRect(bx-19,by+4,4,10);ctx.fillRect(bx+15,by+4,4,10)}
  // Street lamps along curb corners.
- for(const [lx,ly] of [[1480,837],[1820,837],[1480,1164],[1820,1164]]){ctx.fillStyle='#27333b';ctx.fillRect(lx-3,ly-4,6,31);ctx.fillStyle='#e1edcf';ctx.fillRect(lx-8,ly-12,16,8);ctx.fillStyle='#f2d99a24';ctx.beginPath();ctx.arc(lx,ly-8,25,0,Math.PI*2);ctx.fill()}
+ for(const [lx,ly] of [[1080,602],[1420,602],[1080,929],[1420,929]]){ctx.fillStyle='#27333b';ctx.fillRect(lx-3,ly-4,6,31);ctx.fillStyle='#e1edcf';ctx.fillRect(lx-8,ly-12,16,8);ctx.fillStyle='#f2d99a24';ctx.beginPath();ctx.arc(lx,ly-8,25,0,Math.PI*2);ctx.fill()}
  // Manholes and drains only on asphalt.
- for(const [mx,my] of [[700,1000],[1650,280],[2500,1000],[1650,1500],[2700,1000]]){ctx.fillStyle='#26313a';ctx.beginPath();ctx.arc(mx,my,18,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#87949a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(mx,my,14,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#64727a';ctx.lineWidth=1;for(let k=-9;k<=9;k+=6){ctx.beginPath();ctx.moveTo(mx-9,my+k);ctx.lineTo(mx+9,my+k);ctx.stroke()}}
+ for(const [mx,my] of [[700,765],[1250,280],[1900,765],[1250,1220],[2600,765]]){ctx.fillStyle='#26313a';ctx.beginPath();ctx.arc(mx,my,18,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#87949a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(mx,my,14,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#64727a';ctx.lineWidth=1;for(let k=-9;k<=9;k+=6){ctx.beginPath();ctx.moveTo(mx-9,my+k);ctx.lineTo(mx+9,my+k);ctx.stroke()}}
  // Original traffic-light design, with a red lamp added above the original yellow and green lamps.
- for(const [sx0,sy0] of [[1380,821],[1808,821],[1380,1148],[1808,1148]]){
+ for(const [sx0,sy0] of [[980,586],[1508,586],[980,913],[1508,913]]){
   ctx.fillStyle='#25313a';ctx.fillRect(sx0,sy0,12,31);
   ctx.fillStyle='#ef4650';ctx.fillRect(sx0+3,sy0+2,6,6);
   ctx.fillStyle='#e6ca75';ctx.fillRect(sx0+3,sy0+12,6,6);
@@ -9702,8 +9699,7 @@ function drawMap(){if(isFullScreenDomainActive())return;
  }
 
   // Neighbourhood park: detailed block-built landscaping matching the town's top-down pixel geometry.
-  // Moved as one intact set piece to keep it clear of the centered avenues.
-  ctx.save();ctx.translate(356,276);
+  // The original 450 x 430 footprint and location remain unchanged.
   ctx.fillStyle='#27343a';ctx.fillRect(2244,984,462,442);
   ctx.fillStyle='#8b998b';ctx.fillRect(2250,990,450,430);
   ctx.fillStyle='#d0d0b9';ctx.fillRect(2257,997,436,416);
@@ -9776,21 +9772,16 @@ function drawMap(){if(isFullScreenDomainActive())return;
   ctx.strokeStyle='#829087';ctx.lineWidth=2;ctx.strokeRect(2264,1004,422,402);
   ctx.fillStyle='#34483e';ctx.fillRect(2399,1380,152,18);
   ctx.fillStyle='#dbe2ca';ctx.font='900 10px system-ui';ctx.textAlign='center';ctx.fillText('NEIGHBOURHOOD PARK',2475,1393);
- ctx.restore();
  // Car park retained, including its perpendicular parking bays and painted vehicles.
- ctx.save();ctx.translate(320,-988);
  ctx.fillStyle='#303b42';ctx.fillRect(1530,1548,1220,175);ctx.fillStyle='#5a6667';ctx.fillRect(1540,1558,1200,155);
  ctx.strokeStyle='#d1d5c9';ctx.lineWidth=3;ctx.strokeRect(1540,1558,1200,155);
  for(let i=0;i<11;i++){
   const bx=1548+i*108;
   ctx.strokeStyle='#d7d8c9';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(bx,1565);ctx.lineTo(bx,1707);ctx.stroke();
  }
- ctx.restore();
- // Box park / freight bay retained in the northwest quarter.
- ctx.save();ctx.translate(-1770,-988);
+ // Box park / freight bay retained beside the car park.
  ctx.fillStyle='#3b484b';ctx.fillRect(2770,1548,420,175);ctx.strokeStyle='#d6d5c8';ctx.lineWidth=3;ctx.strokeRect(2778,1556,404,159);
  for(let i=0;i<5;i++){const bx=2784+i*78;ctx.strokeStyle='#d0d5ca';ctx.lineWidth=1;ctx.setLineDash([4,4]);ctx.strokeRect(bx,1580,66,90);ctx.setLineDash([])}
- ctx.restore();
  // Railway corridor on the south edge, beyond every building and the training courtyard.
  // The north-south avenue crosses the line at a marked level crossing.
  const railTop=CITY_TRAIN_TRACK_Y-64;
