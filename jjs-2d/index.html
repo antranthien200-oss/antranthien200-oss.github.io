@@ -3497,31 +3497,14 @@ html.manual-screen-rotated #menu #menuSub.online-menu-open .online-join{
 </style>
 
 <style id="mobile-interaction-reach">
-/* Keep Guard and E beside the right thumb, clear of the main skill arc. */
-#mobileControls .mobile-btn.block,
-#mobileControls .mobile-btn[data-mobile-action="trash"]{
- left:auto!important;
- right:0!important;
- width:40px!important;
- height:40px!important;
-}
-#mobileControls .mobile-btn.block{top:-91px!important}
-#mobileControls .mobile-btn[data-mobile-action="trash"]{top:-45px!important}
+/* Only reposition Guard and E; retain their original responsive sizes and styling. */
+#mobileControls .mobile-btn.block{left:auto!important;right:0!important;top:-91px!important}
+#mobileControls .mobile-btn[data-mobile-action="trash"]{left:auto!important;right:0!important;top:-45px!important}
 @media(max-width:360px){
- #mobileControls .mobile-btn.block,
- #mobileControls .mobile-btn[data-mobile-action="trash"]{
-  width:36px!important;
-  height:36px!important;
- }
  #mobileControls .mobile-btn.block{top:-86px!important}
  #mobileControls .mobile-btn[data-mobile-action="trash"]{top:-42px!important}
 }
 @media(orientation:landscape) and (max-height:520px){
- #mobileControls .mobile-btn.block,
- #mobileControls .mobile-btn[data-mobile-action="trash"]{
-  width:36px!important;
-  height:36px!important;
- }
  #mobileControls .mobile-btn.block{top:-86px!important}
  #mobileControls .mobile-btn[data-mobile-action="trash"]{top:-42px!important}
 }
