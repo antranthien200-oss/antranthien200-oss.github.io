@@ -6090,9 +6090,9 @@ function updateM1Glide(f,dt){
 }
 function advanceM1Pair(f,t,angle){
  if(!f||!t||t.dead||f===t)return;
- // Both fighters share the same short eased step, so contact feels like a glide
- // instead of an 8-unit teleport. M1 4 never calls this helper and stays planted.
- const glide={angle:Number.isFinite(angle)?angle:f.face,elapsed:0,duration:.14,distance:14};
+ // Both fighters share a longer eased step, so contact feels like a glide
+ // instead of a short nudge. M1 4 never calls this helper and stays planted.
+ const glide={angle:Number.isFinite(angle)?angle:f.face,elapsed:0,duration:.14,distance:21};
  f.vx=0;f.vy=0;t.vx=0;t.vy=0;
  f.m1Glide={...glide};t.m1Glide={...glide};
 }
