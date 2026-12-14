@@ -65,7 +65,8 @@ export function rayHitsRect(origin,angle,rect,maxRange=1200){const dx=Math.cos(a
 
 export function isMoveAllowed(character, moveName) {
  const move=String(moveName||"");
- if(/^(m1_[1-4]|yutaM1_[1-4])$/.test(move)||move==="dashGesture")return true;
+ if(/^m1_[1-4]$/.test(move)||move==="dashGesture")return true;
+ if(character==="yuta"&&(/^(yutaM1_[1-4]|yutaDomainSwordRun)$/.test(move)))return true;
  const allowed={
   honored:/^(gojo|limitless|hollow|infinite|void)/i,
   vessel:/^(yuji|sukuna|manji|black.?flash)/i,
@@ -81,7 +82,7 @@ export function isMoveAllowed(character, moveName) {
 }
 export function isMoveAuthorizedForAction(character,moveName,actionKind){
  const move=String(moveName||""),action=String(actionKind||"");
- if(action==="m1")return /^(m1_[1-4]|yutaM1_[1-4]|yutaDomainSwordRun)$/i.test(move);
+ if(action==="m1")return /^m1_[1-4]$/i.test(move)||(character==="yuta"&&/^(yutaM1_[1-4]|yutaDomainSwordRun)$/i.test(move));
  if(action==="special")return isMoveAllowed(character,move)&&!/^(m1_|yutaM1_)/i.test(move);
  const slots={
   honored:[["gojoBlue","gojoBlueMax"],["gojoRed","gojoRedMax"],["gojoRapid","gojoBlueRapid","gojoPurple"],["gojoTwofold","gojoVoid"]],
@@ -112,7 +113,7 @@ export function isProjectileKindAllowed(character,moveName,kindName){
   soul:/^mahitoSoulFire$/i,
   bodyrepel:/^mahitoRepel$/i,
   pebble:/^todoPebble$/i,
-  bloodBeam:/^(chosoPiercing|chosoExorcism)$/i,
+  bloodBeam:/^(chosoPiercing|chosoExorcism|chosoWingKing)$/i,
   bloodBombProjectile:/^chosoSupernova$/i,
   ball:/^hakariBall$/i,
   red:/^gojoRed$/i,
@@ -127,6 +128,67 @@ export function isProjectileKindAllowed(character,moveName,kindName){
  if(kind==="trashCan"&&/^trashCanThrow$/i.test(move))return true;
  if(kind==="trashCan"&&!/^trashman$/i.test(character))return false;
  return !!allowed[kind]&&allowed[kind].test(move)&&isProjectileMoveAllowed(character,move);
+}
+const DOMAIN_HIT_MOTIONS=Object.freeze({
+ honored:{void:"gojoVoid",void02:"gojoVoid"},
+ vessel:{shrine:"sukunaShrine"},
+ restless:{hakari:"hakariDomain"},
+ perfection:{soul:"mahitoDomain"},
+ yuta:{yuta:"yutaDomain"},
+ trashman:{trash:"trashManDomain"}
+});
+export function isCombatHitAuthorized(character,moveName,actionKind,actionAgeMs,awakened=false,domainType="",domainTimer=0,jackpot=false){
+ const move=String(moveName||"").slice(0,48),action=String(actionKind||"");
+ if(!isMoveAllowed(character,move))return false;
+ const domainMotion=DOMAIN_HIT_MOTIONS[character]?.[String(domainType||"")];
+ if(Number(domainTimer)>0&&domainMotion===move)return true;
+ const age=Number(actionAgeMs),maxAge=action==="m1"?1000:6000;
+ if(!Number.isFinite(age)||age<0||age>maxAge)return false;
+ if(character==="honored"&&!awakened&&/^(gojoBlueMax|gojoRedMax|gojoPurple)$/i.test(move))return false;
+ if(character==="vessel"&&!awakened&&/^(sukunaFireArrowCast|sukunaHeadCarryWindup)$/i.test(move))return false;
+ if(character==="restless"&&!jackpot&&/^(hakariRushdown|hakariOverwhelming|hakariSurge|hakariVolley)$/i.test(move))return false;
+ if(move==="yutaDomainSwordRun"&&!(domainType==="yuta"&&Number(domainTimer)>0))return false;
+ if(isMoveAuthorizedForAction(character,move,action))return true;
+ return action!=="m1"&&!!grabSettings(character,move);
+}
+export function isProjectileActionAuthorized(character,moveName,kindName,actionKind,actionAgeMs,awakened=false,domainType="",domainTimer=0){
+ const move=String(moveName||"").slice(0,48),kind=String(kindName||"");
+ if(!isProjectileKindAllowed(character,move,kind)||!isProjectileMoveAllowed(character,move))return false;
+ const age=Number(actionAgeMs);
+ if(!Number.isFinite(age)||age<0||age>7000)return false;
+ if(character==="honored"&&!awakened&&/^(blueMax|redmax|hollow|gojoPurple)$/i.test(kind))return false;
+ if(character==="vessel"&&move==="sukunaFireArrowCast"&&!awakened)return false;
+ if(move==="trashCanThrow")return character==="trashman"&&actionKind==="special";
+ if(isMoveAuthorizedForAction(character,move,actionKind))return true;
+ return actionKind==="special"&&isMoveAllowed(character,move);
+}
+export function combatHitDamageLimit(character,moveName,awakened=false){
+ const move=String(moveName||"").slice(0,48),profile=combatProfile(character,move,awakened);
+ const fixed={
+  gojoPurple:70,gojoRedMax:30,yutaTrueLoveBeam:70,mahitoDomain:150,
+  sukunaHeadCarryImpact:38,chosoPlasma:40,chosoWingKing:17,
+  todoBrothers:28,todoBrute:18,todoClimax:15,todoIdol:15,
+  hakariRough:15,hakariVolley:18,hakariRushdown:15,hakariOverwhelming:18,
+  yutaEnergyRipple:19,rikaDownslam:12,trashManThrow:19,trashManFlyingCan:28,
+  gojoBlueSlap:15
+ };
+ if(Object.prototype.hasOwnProperty.call(fixed,move))return fixed[move];
+ if(/^(m1_[1-4]|yutaM1_[1-4])$/.test(move))return profile.damage;
+ return Math.min(150,Math.max(profile.damage,profile.damage*1.5));
+}
+export function combatHitStunLimit(character,moveName,awakened=false){
+ const move=String(moveName||"").slice(0,48),profile=combatProfile(character,move,awakened);
+ const fixed={gojoPurple:.9,yutaTrueLoveBeam:1.2,mahitoDomain:1.6,sukunaHeadCarryImpact:1.2,todoBrothers:1.2,todoBrute:1,gojoBlueSlap:.9};
+ if(Object.prototype.hasOwnProperty.call(fixed,move))return fixed[move];
+ if(/^(m1_[1-4]|yutaM1_[1-4])$/.test(move))return profile.stun;
+ return Math.min(1.8,Math.max(profile.stun,profile.stun*2));
+}
+export function combatHitKnockbackLimit(character,moveName,awakened=false){
+ const move=String(moveName||"").slice(0,48),profile=combatProfile(character,move,awakened);
+ const fixed={gojoBlueSlap:60,gojoPurple:22,gojoRedMax:22,yutaTrueLoveBeam:22,mahitoDomain:22,sukunaHeadCarryImpact:60,chosoPlasma:20,todoBrothers:20,todoBrute:18,hakariRough:18,hakariOverwhelming:18,hakariRushdown:18,trashManThrow:18,trashManFlyingCan:18};
+ if(Object.prototype.hasOwnProperty.call(fixed,move))return fixed[move];
+ if(/^(m1_[1-4]|yutaM1_[1-4])$/.test(move))return profile.knockback;
+ return Math.min(60,Math.max(profile.knockback,profile.knockback*1.7));
 }
 export function isGuaranteedRapidGrabAllowed(character,moveName,rapidAt,now=Date.now(),contactConfirmed=false,awakened=false){
  const started=Number(rapidAt),current=Number(now);
