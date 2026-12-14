@@ -64,6 +64,24 @@ export class CityRoom extends Room{
   const others=[];this.state.players.forEach(p=>others.push(p));
   const spawn=findAvailableSpawn(others),character=CHARACTER_IDS.includes(options.character)?options.character:"vessel",hp=CHARACTER_HP[character]||150,p=new PlayerState(),name=sanitizePlayerName(options.name,"");
   p.name=name||"Player-"+client.sessionId.slice(0,4).toUpperCase();p.character=character;p.x=spawn.x;p.y=spawn.y;p.hp=hp;p.maxHp=hp;this.state.players.set(client.sessionId,p);this.lastUpdateAt.set(client.sessionId,Date.now());this.lastActivityAt.set(client.sessionId,Date.now());this.broadcast("server:player-count",{count:this.state.players.size,capacity:MAX_PLAYERS});console.log("[city] joined",p.name,this.state.players.size+"/16")}
+ onDrop(client,code){
+  const sessionId=client.sessionId,p=this.state.players.get(sessionId);
+  if(p){
+   p.connected=false;
+   p.block=false;
+   p.moveX=0;p.moveY=0;
+  }
+  // Keep the same player state/session alive while Colyseus retries the connection.
+  this.allowReconnection(client,25);
+  console.log("[city] connection dropped",p?.name||sessionId,code??"");
+ }
+ onReconnect(client){
+  const sessionId=client.sessionId,p=this.state.players.get(sessionId),now=Date.now();
+  if(p)p.connected=true;
+  this.lastActivityAt.set(sessionId,now);
+  this.lastUpdateAt.set(sessionId,now);
+  console.log("[city] reconnected",p?.name||sessionId);
+ }
  onLeave(client){
   const sessionId=client.sessionId,p=this.state.players.get(sessionId);
   if(p?.vehicleId){const c=this.state.world.cars.get(p.vehicleId);if(c&&c.occupiedBy===sessionId){c.occupiedBy="";c.speed=0;c.vx=0;c.vy=0}}if(p?.grabbedBy){const owner=this.state.players.get(p.grabbedBy);if(owner)owner.activeGrabTarget=""}if(p?.activeGrabTarget){const target=this.state.players.get(p.activeGrabTarget);if(target){target.grabbedBy="";target.grabKind="";target.grabRemaining=0;target.stun=Math.max(target.stun,.25)}}
