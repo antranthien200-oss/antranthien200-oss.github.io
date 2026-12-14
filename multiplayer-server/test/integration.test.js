@@ -8,6 +8,45 @@ test("Colyseus CityRoom module loads", async () => {
   assert.equal(typeof room.CityRoom, "function");
 });
 
+test("CityRoom reserves a dropped player's seat and restores the player on reconnect", async () => {
+  const { CityRoom } = await import("../src/rooms/CityRoom.js");
+  const room = new CityRoom();
+  const player = { connected: true, name: "TestPlayer", block: true, moveX: 1, moveY: -1 };
+  room.state = { players: new Map([["session-1", player]]) };
+  room.lastActivityAt = new Map();
+  room.lastUpdateAt = new Map();
+  let allowedSession = "";
+  let allowedSeconds = 0;
+  room.allowReconnection = (client, seconds) => {
+    allowedSession = client.sessionId;
+    allowedSeconds = seconds;
+  };
+  const client = { sessionId: "session-1" };
+
+  room.onDrop(client, 1006);
+  assert.equal(player.connected, false);
+  assert.equal(player.block, false);
+  assert.equal(player.moveX, 0);
+  assert.equal(player.moveY, 0);
+  assert.equal(allowedSession, "session-1");
+  assert.equal(allowedSeconds, 25);
+
+  room.onReconnect(client);
+  assert.equal(player.connected, true);
+  assert.ok(room.lastActivityAt.get("session-1") > 0);
+  assert.ok(room.lastUpdateAt.get("session-1") > 0);
+});
+
+test("the main game can resume a page-reloaded session using the saved reconnection token", () => {
+  const html = readFileSync(new URL("../../jjs-2d/index.html", import.meta.url), "utf8");
+  assert.match(html, /function saveOnlineReconnectToken\(room\)/);
+  assert.match(html, /sessionStorage\.setItem\('ballsShenaniganReconnect',token\)/);
+  assert.match(html, /client\.reconnect\(savedReconnectToken\)/);
+  assert.match(html, /room\.onReconnect\(\(\)=>\{[\s\S]*?saveOnlineReconnectToken\(room\)/);
+  assert.match(html, /addEventListener\('pagehide',\(\)=>\{[\s\S]*?saveOnlineReconnectToken\(onlineRoom\)/);
+  assert.doesNotMatch(html, /addEventListener\('pagehide',\(\)=>\{if\(onlineMode\)leaveOnlineServer\(\)\}\)/);
+});
+
 test("all main-game and Vessel-preview inline scripts parse before deployment", () => {
   const gameFiles = [
     "../../jjs-2d/index.html",
