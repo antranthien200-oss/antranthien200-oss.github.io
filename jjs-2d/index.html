@@ -4908,7 +4908,7 @@ const ONLINE_DEFAULT_SERVER_URL="https://balls-shenanigan-online-7ca6.onrender.c
 const ONLINE_STATE_SEND_RATE=20,ONLINE_STATE_SEND_INTERVAL=1/ONLINE_STATE_SEND_RATE,ONLINE_STATE_INTERVAL_MS=1000/ONLINE_STATE_SEND_RATE;
 const ONLINE_REMOTE_INTERPOLATION_MIN_MS=52,ONLINE_REMOTE_INTERPOLATION_MAX_MS=104,ONLINE_MAX_EXTRAPOLATION_MS=120;
 let onlineRemoteInterpolationDelayMs=60,onlineStateArrivalAt=0,onlineStateJitterMs=0;
-let onlineSendAccumulator=0,onlinePingAccumulator=0,onlineLatencyMs=null,onlineServerUrlSetting=ONLINE_DEFAULT_SERVER_URL,onlinePlayerNameSetting='',onlineStatusMessage='READY',onlineConnecting=false;
+let onlineSendAccumulator=0,onlinePingTimer=null,onlinePingLastPongAt=0,onlineLastSnapshot=null,onlineLatencyMs=null,onlineServerUrlSetting=ONLINE_DEFAULT_SERVER_URL,onlinePlayerNameSetting='',onlineStatusMessage='READY',onlineConnecting=false;
 let onlineActivitySentAt=0;
 let onlineTrainX=null,onlineTrainWarning=false;
 const onlineRemotePlayers=new Map();
@@ -4946,6 +4946,33 @@ function sendOnlineMessage(type,payload){
   }
   return false;
  }
+}
+function stopOnlinePingLoop(){
+ if(onlinePingTimer!==null){clearInterval(onlinePingTimer);onlinePingTimer=null}
+ onlinePingLastPongAt=0;
+}
+function sendOnlinePing(){
+ const room=onlineRoom;
+ if(!onlineMode||!room||onlineConnectionDropped)return;
+ const sentAt=performance.now();
+ try{room.send('network:ping',{sentAt})}
+ catch(error){console.warn('Online ping failed:',error)}
+}
+function startOnlinePingLoop(){
+ stopOnlinePingLoop();
+ onlinePingLastPongAt=performance.now();
+ sendOnlinePing();
+ onlinePingTimer=setInterval(()=>{
+  if(!onlineMode||!onlineRoom){stopOnlinePingLoop();return}
+  if(onlineConnectionDropped)return;
+  const now=performance.now();
+  if(onlinePingLastPongAt>0&&now-onlinePingLastPongAt>3500){
+   onlineLatencyMs=null;
+   const label=$('onlinePing');
+   if(label){label.textContent='PING TIMEOUT';delete label.dataset.quality}
+  }
+  sendOnlinePing();
+ },1000);
 }
 function normalizeOnlineServerUrl(value){
  const url=new URL(String(value||'').trim());
@@ -5629,8 +5656,7 @@ function updateOnlineRemotePlayers(dt){
 }
 function updateOnlineNetwork(dt){
  if(!onlineMode||!onlineRoom||!player||onlineConnectionDropped)return;
- onlineSendAccumulator+=Math.min(dt,.1);onlinePingAccumulator+=Math.min(dt,.1);
- if(onlinePingAccumulator>=1){onlinePingAccumulator%=1;try{onlineRoom.send('network:ping',{sentAt:performance.now()})}catch(e){}}
+ onlineSendAccumulator+=Math.min(dt,.1);
  const networkSendInterval=ONLINE_STATE_SEND_INTERVAL;if(onlineSendAccumulator<networkSendInterval)return;onlineSendAccumulator%=networkSendInterval;
  const motion=player.motion;if(motion&&motion.name)player.onlineLastMove=String(motion.name).slice(0,48);
  if(player.vehicle&&!player.vehicleTransition){
@@ -5650,7 +5676,17 @@ function updateOnlineNetwork(dt){
  const moveLength=Math.hypot(moveX,moveY);if(mobileControlsEnabled&&mobileJoyPointer!==null){if(moveLength>1){moveX/=moveLength;moveY/=moveLength}}else if(moveLength>0){moveX/=moveLength;moveY/=moveLength}
  const aim=aimedAt(player),activeAccessories=accessoryLoadouts[player.char]||EMPTY_ACCESSORY_LOADOUT;
  const snapshot={x:player.x,y:player.y,vx:player.vx||0,vy:player.vy||0,moveX,moveY,moveScale:isMobileDevice?1.25:1,aimX:aim.x,aimY:aim.y,accessoryHead:activeAccessories.head||'none',accessoryFace:activeAccessories.face||'none',accessoryNeck:activeAccessories.neck||'none',accessoryAura:activeAccessories.aura||'none',meter:player.meter,awakened:!!player.awakened,awakeMode:String(player.awakeMode||""),awakeFuel:Number(player.awakeFuel)||0,awakeFuelDrainRate:Number(player.awakeFuelDrainRate)||0,jackpot:!!player.jackpot,consecutiveJackpots:Number(player.consecutiveJackpots)||0,domainStunGuaranteed:!!player.domainStunGuaranteed,face:player.face,walk:player.walk||0,jump:player.jump||0,block:!!player.block,attackAnim:player.attackAnim||0,attackType:String(player.attackType||'').slice(0,32),motionName:motion?String(motion.name||'').slice(0,48):'',motionProgress:motion&&motion.duration>0?clamp(motion.t/motion.duration,0,1):0,motionDuration:motion&&motion.duration?motion.duration:1,trashCanId:player.carryingTrashCan?String(player.carryingTrashCan.id??''):'',domainType:String(player.domainType||''),domainTimer:Number(player.domainTimer)||0,domainWindup:Number(player.domainWindup)||0,domainWindupStart:Number(player.domainWindupStart)||0,domainRadius:Number(player.domainRadius)||0,sukunaFireCast:Number(player.sukunaFireCast)||0,tenDogActive:!!player.tenDogActive,tenDogCharges:Number(player.tenDogCharges)||0,tenDogTimer:Number(player.tenDogTimer)||0,tenGardenTimer:Number(player.tenGardenTimer)||0,soulMode:Number(player.soulMode)||0,convergenceOrbs:Number(player.convergenceOrbs)||0,tenBase:!!player.tenBase,shadowTimer:Number(player.shadowTimer)||0,rikaSummoned:!!player.rikaSummoned,rikaMode:!!player.rikaMode,reserveBallWindow:Number(player.reserveBallWindow)||0,yutaCopyIndex:Number(player.yutaCopyIndex)||0};
- try{onlineRoom.send('player:update',snapshot)}catch(e){console.warn('Online state send failed',e)}
+ if(onlineLastSnapshot){
+  const keys=Object.keys(snapshot);
+  let changed=false;
+  for(let i=0;i<keys.length;i++){
+   const key=keys[i];
+   if(snapshot[key]!==onlineLastSnapshot[key]){changed=true;break}
+  }
+  if(!changed)return;
+ }
+ try{onlineRoom.send('player:update',snapshot);onlineLastSnapshot={...snapshot}}
+ catch(e){onlineLastSnapshot=null;console.warn('Online state send failed',e)}
 }
 function drawOnlineRemoteDomains(){
  if(!onlineMode)return;
@@ -5701,7 +5737,7 @@ function drawOnlineNameplate(remote){
 function startOnlineMatch(){
  stopOnlinePlayerCountPolling();stopOnlineFightAnimation();stopCharacterPreviewAnimation();stopAccessoryPreviewAnimation();
  hideServerKingAnnouncement();onlineMode=true;onlineConnectionDropped=false;updatePauseActionButton();
- resetMatch();onlineSendAccumulator=0;onlinePingAccumulator=0;onlineLatencyMs=null;onlineStateArrivalAt=0;onlineStateJitterMs=0;onlineRemoteInterpolationDelayMs=60;const pingLabel=$('onlinePing');if(pingLabel){pingLabel.textContent='PING -- MS';delete pingLabel.dataset.quality}onlineRemotePlayers.clear();
+ resetMatch();onlineSendAccumulator=0;onlineLastSnapshot=null;onlineLatencyMs=null;startOnlinePingLoop();onlineStateArrivalAt=0;onlineStateJitterMs=0;onlineRemoteInterpolationDelayMs=60;const pingLabel=$('onlinePing');if(pingLabel){pingLabel.textContent='PING -- MS';delete pingLabel.dataset.quality}onlineRemotePlayers.clear();
  if(onlineRoom&&onlineRoom.state&&onlineRoom.state.players){
   let localState=null;
   if(typeof onlineRoom.state.players.get==='function')localState=onlineRoom.state.players.get(onlineSessionId);
@@ -5718,6 +5754,7 @@ function startOnlineMatch(){
 }
 function handleOnlineDisconnect(code){
  if(!onlineMode)return;
+ stopOnlinePingLoop();onlineLastSnapshot=null;
  try{sessionStorage.removeItem('ballsShenaniganReconnect')}catch(e){}
  onlineMode=false;onlineConnectionDropped=false;hideServerKingAnnouncement();onlineRoom=null;onlineClient=null;onlineSessionId=null;onlineRemotePlayers.clear();
  game.started=false;game.paused=false;
@@ -5865,7 +5902,7 @@ function bindOnlineRoom(client,room){
  room.onStateChange(state=>applyOnlineRoomState(state));
  room.onDrop((code,reason)=>{
   if(room!==onlineRoom||!onlineMode)return;
-  onlineConnectionDropped=true;
+  onlineConnectionDropped=true;onlinePingLastPongAt=0;onlineLastSnapshot=null;
   onlineLatencyMs=null;
   const pingLabel=$('onlinePing');if(pingLabel){pingLabel.textContent='RECONNECTING...';delete pingLabel.dataset.quality}
   setOnlineStatus('CONNECTION INTERRUPTED · RECONNECTING...');
@@ -5873,7 +5910,7 @@ function bindOnlineRoom(client,room){
  });
  room.onReconnect(()=>{
   if(room!==onlineRoom||!onlineMode)return;
-  onlineConnectionDropped=false;
+  onlineConnectionDropped=false;onlinePingLastPongAt=performance.now();onlineLastSnapshot=null;
   setOnlineStatus('RECONNECTED · ONE SHARED CITY');
   const pingLabel=$('onlinePing');if(pingLabel){pingLabel.textContent='PING -- MS';delete pingLabel.dataset.quality}
   showToast('CONNECTION RESTORED',900);
@@ -5881,9 +5918,17 @@ function bindOnlineRoom(client,room){
  room.onLeave(code=>{if(room===onlineRoom)handleOnlineDisconnect(code)});
  room.onError((code,message)=>{console.warn('Online room error',code,message);setOnlineStatus('SERVER ERROR · CHECK CONNECTION')});
  room.onMessage('server:player-count',data=>{const label=$('onlinePlayersCount');if(label&&data)label.textContent=(Number(data.count)||0)+' / 16 PLAYERS'});
- room.onMessage('player:reset',data=>{if(!onlineMode||!player||!data)return;clearHeldInputs();const char=CHARS[String(data.character||'')]?String(data.character):selected;const x=Number.isFinite(Number(data.x))?Number(data.x):player.x,y=Number.isFinite(Number(data.y))?Number(data.y):player.y;player=makeFighter('player',char,x,y);player.invuln=clamp(Number(data.invuln)||1.2,0,2);game.playerDeathNotified=false;game.playerHitStreak=0;game.playerHitTimer=0;game.cutsceneTimer=0;game.combatNoticeTimer=0;game.shake=0;game.hitStop=0;game.domainClash=null;domainClashFrameCache.last=-Infinity;$('combatNotice').classList.remove('active','ko','death');$('awakeningCutscene').classList.remove('active');const comboDisplay=$('comboDisplay');if(comboDisplay){comboDisplay.classList.remove('active','pop','hot');clearComboRanks(comboDisplay)};game.paused=false;document.body.classList.remove('game-paused');$('pause').style.display='none';syncMobileControls();camera.x=player.x;camera.y=player.y;updateDomainClashHud();updateHud(true);showToast('CHARACTER RESET',900)});
+ room.onMessage('player:reset',data=>{if(!onlineMode||!player||!data)return;onlineLastSnapshot=null;clearHeldInputs();const char=CHARS[String(data.character||'')]?String(data.character):selected;const x=Number.isFinite(Number(data.x))?Number(data.x):player.x,y=Number.isFinite(Number(data.y))?Number(data.y):player.y;player=makeFighter('player',char,x,y);player.invuln=clamp(Number(data.invuln)||1.2,0,2);game.playerDeathNotified=false;game.playerHitStreak=0;game.playerHitTimer=0;game.cutsceneTimer=0;game.combatNoticeTimer=0;game.shake=0;game.hitStop=0;game.domainClash=null;domainClashFrameCache.last=-Infinity;$('combatNotice').classList.remove('active','ko','death');$('awakeningCutscene').classList.remove('active');const comboDisplay=$('comboDisplay');if(comboDisplay){comboDisplay.classList.remove('active','pop','hot');clearComboRanks(comboDisplay)};game.paused=false;document.body.classList.remove('game-paused');$('pause').style.display='none';syncMobileControls();camera.x=player.x;camera.y=player.y;updateDomainClashHud();updateHud(true);showToast('CHARACTER RESET',900)});
  room.onMessage('server:king-announcement',data=>showServerKingAnnouncement(data));
- room.onMessage('network:pong',data=>{const sentAt=Number(data&&data.sentAt);if(!Number.isFinite(sentAt))return;const rtt=Math.max(0,performance.now()-sentAt);onlineLatencyMs=onlineLatencyMs===null?rtt:onlineLatencyMs*.8+rtt*.2;const label=$('onlinePing');if(label){label.textContent='PING '+Math.round(onlineLatencyMs)+' MS';label.dataset.quality=onlineLatencyMs<50?'good':onlineLatencyMs<100?'medium':'high'}});
+ room.onMessage('network:pong',data=>{
+  const sentAt=Number(data&&data.sentAt),receivedAt=performance.now();
+  if(!Number.isFinite(sentAt)||sentAt<=0||sentAt>receivedAt||receivedAt-sentAt>10000)return;
+  onlinePingLastPongAt=receivedAt;
+  const rtt=receivedAt-sentAt;
+  onlineLatencyMs=onlineLatencyMs===null?rtt:onlineLatencyMs*.8+rtt*.2;
+  const label=$('onlinePing');
+  if(label){label.textContent='PING '+Math.round(onlineLatencyMs)+' MS';label.dataset.quality=onlineLatencyMs<50?'good':onlineLatencyMs<100?'medium':'high'}
+ });
  room.onMessage('combat:action',data=>{
   if(!data||data.sessionId===onlineSessionId)return;
   const remote=onlineRemotePlayers.get(data.sessionId);if(!remote)return;
@@ -6059,6 +6104,7 @@ function sendOnlineActivity(){
 ['keydown','pointerdown','pointermove','touchstart','touchmove','wheel'].forEach(type=>addEventListener(type,sendOnlineActivity,{passive:true}));
 addEventListener('pagehide',()=>{if(onlineMode)leaveOnlineServer()});
 function leaveOnlineServer(){
+ stopOnlinePingLoop();onlineLastSnapshot=null;
  const room=onlineRoom;
  try{sessionStorage.removeItem('ballsShenaniganReconnect')}catch(e){}
  onlineMode=false;onlineConnectionDropped=false;hideServerKingAnnouncement();onlineRoom=null;onlineClient=null;onlineSessionId=null;onlineRemotePlayers.clear();onlineSendAccumulator=0;
