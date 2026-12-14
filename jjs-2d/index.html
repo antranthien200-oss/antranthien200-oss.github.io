@@ -5797,13 +5797,13 @@ function receiveOnlineProjectile(data){
  const index=findOnlineProjectileIndex(data.sessionId,data.id);
  if(index>=0){
   const existing=projectiles[index],phaseSync=existing.kind==='blueMax'?syncGojoBlueMaxNetworkPhase(existing,data.phase,data.phaseRemaining,data.phaseDuration):null;
-  Object.assign(existing,{x:Number(data.x)||existing.x,y:Number(data.y)||existing.y,networkX:Number(data.x)||existing.x,networkY:Number(data.y)||existing.y,phase:phaseSync?phaseSync.phase:String(data.phase||existing.phase||'active'),phaseRemaining:phaseSync?phaseSync.remaining:(Number.isFinite(Number(data.phaseRemaining))?Number(data.phaseRemaining):existing.phaseRemaining),phaseDuration:phaseSync?phaseSync.duration:(Number.isFinite(Number(data.phaseDuration))?Number(data.phaseDuration):existing.phaseDuration),networkPhase:phaseSync?phaseSync.phase:String(data.phase||existing.phase||'active'),networkPhaseRemaining:phaseSync?phaseSync.remaining:(Number.isFinite(Number(data.phaseRemaining))?Number(data.phaseRemaining):existing.phaseRemaining),networkPhaseDuration:phaseSync?phaseSync.duration:(Number.isFinite(Number(data.phaseDuration))?Number(data.phaseDuration):existing.phaseDuration),serverOwnedVisual:true,golden:!!data.golden,domainBound:!!data.domainBound,rideVariant:!!data.rideVariant});
+  Object.assign(existing,{x:Number(data.x)||existing.x,y:Number(data.y)||existing.y,networkX:Number(data.x)||existing.x,networkY:Number(data.y)||existing.y,networkVx:Number(data.vx)||existing.vx,networkVy:Number(data.vy)||existing.vy,networkStateReceivedAt:performance.now(),phase:phaseSync?phaseSync.phase:String(data.phase||existing.phase||'active'),phaseRemaining:phaseSync?phaseSync.remaining:(Number.isFinite(Number(data.phaseRemaining))?Number(data.phaseRemaining):existing.phaseRemaining),phaseDuration:phaseSync?phaseSync.duration:(Number.isFinite(Number(data.phaseDuration))?Number(data.phaseDuration):existing.phaseDuration),networkPhase:phaseSync?phaseSync.phase:String(data.phase||existing.phase||'active'),networkPhaseRemaining:phaseSync?phaseSync.remaining:(Number.isFinite(Number(data.phaseRemaining))?Number(data.phaseRemaining):existing.phaseRemaining),networkPhaseDuration:phaseSync?phaseSync.duration:(Number.isFinite(Number(data.phaseDuration))?Number(data.phaseDuration):existing.phaseDuration),serverOwnedVisual:true,golden:!!data.golden,domainBound:!!data.domainBound,rideVariant:!!data.rideVariant});
   return;
  }
  if(data.sessionId===onlineSessionId){
   if(String(data.kind||'')!=='sukunaFireArrow')return;
   const x=Number(data.x)||0,y=Number(data.y)||0;
-  nativeProjectilePush({x,y,networkX:x,networkY:y,vx:Number(data.vx)||0,vy:Number(data.vy)||0,r:Number(data.r)||19,life:Number(data.life)||2.2,maxDistance:Number(data.maxDistance)||980,travelled:0,owner:player,targetRef:null,kind:'sukunaFireArrow',color:String(data.color||'#ff8b37'),networkId:String(data.id),networkSessionId:String(data.sessionId),serverOwnedVisual:true,networkReplayPlaceholder:false});
+  nativeProjectilePush({x,y,networkX:x,networkY:y,networkVx:Number(data.vx)||0,networkVy:Number(data.vy)||0,networkStateReceivedAt:performance.now(),vx:Number(data.vx)||0,vy:Number(data.vy)||0,r:Number(data.r)||19,life:Number(data.life)||2.2,maxDistance:Number(data.maxDistance)||980,travelled:0,owner:player,targetRef:null,kind:'sukunaFireArrow',color:String(data.color||'#ff8b37'),networkId:String(data.id),networkSessionId:String(data.sessionId),serverOwnedVisual:true,networkReplayPlaceholder:false});
   return;
  }
  const owner=onlineRemotePlayers.get(data.sessionId)||Object.assign(makeFighter('enemy','vessel',Number(data.x)||0,Number(data.y)||0),{onlineSessionId:data.sessionId});
@@ -5816,7 +5816,7 @@ function receiveOnlineProjectile(data){
   const d=Math.hypot((Number(candidate.x)||0)-x,(Number(candidate.y)||0)-y);
   if(d<=predictedDistance){predictedDistance=d;predictedIndex=i}
  }
- const authoritative={x,y,networkX:x,networkY:y,vx:Number(data.vx)||0,vy:Number(data.vy)||0,r:Number(data.r)||18,life:Number(data.life)||1.2,maxDistance:Number(data.maxDistance)||700,owner,targetRef,kind,color:String(data.color||'#b8e8ff'),phase:String(data.phase||'active'),phaseRemaining:Number.isFinite(Number(data.phaseRemaining))?Number(data.phaseRemaining):0,phaseDuration:Number.isFinite(Number(data.phaseDuration))?Number(data.phaseDuration):0,networkPhase:String(data.phase||'active'),networkPhaseRemaining:Number.isFinite(Number(data.phaseRemaining))?Number(data.phaseRemaining):0,networkPhaseDuration:Number.isFinite(Number(data.phaseDuration))?Number(data.phaseDuration):0,golden:!!data.golden,domainBound:!!data.domainBound,rideVariant:!!data.rideVariant,networkId:String(data.id),networkSessionId:String(data.sessionId),serverOwnedVisual:true,networkReplayPlaceholder:false,hakariWhiteOrb:kind==='ball'&&(String(data.move||'')==='hakariBall'||owner.char==='restless'),ringX:x,ringY:y,ringLife:kind==='ball'&&(String(data.move||'')==='hakariBall'||owner.char==='restless')?.42:0,ringMax:.42,rotation:0,spin:15,phase:'active',hitTargets:new Set(),hitRadius:Number(data.hitRadius)||Number(data.r)||18};
+ const authoritative={x,y,networkX:x,networkY:y,networkVx:Number(data.vx)||0,networkVy:Number(data.vy)||0,networkStateReceivedAt:performance.now(),vx:Number(data.vx)||0,vy:Number(data.vy)||0,r:Number(data.r)||18,life:Number(data.life)||1.2,maxDistance:Number(data.maxDistance)||700,owner,targetRef,kind,color:String(data.color||'#b8e8ff'),phase:String(data.phase||'active'),phaseRemaining:Number.isFinite(Number(data.phaseRemaining))?Number(data.phaseRemaining):0,phaseDuration:Number.isFinite(Number(data.phaseDuration))?Number(data.phaseDuration):0,networkPhase:String(data.phase||'active'),networkPhaseRemaining:Number.isFinite(Number(data.phaseRemaining))?Number(data.phaseRemaining):0,networkPhaseDuration:Number.isFinite(Number(data.phaseDuration))?Number(data.phaseDuration):0,golden:!!data.golden,domainBound:!!data.domainBound,rideVariant:!!data.rideVariant,networkId:String(data.id),networkSessionId:String(data.sessionId),serverOwnedVisual:true,networkReplayPlaceholder:false,hakariWhiteOrb:kind==='ball'&&(String(data.move||'')==='hakariBall'||owner.char==='restless'),ringX:x,ringY:y,ringLife:kind==='ball'&&(String(data.move||'')==='hakariBall'||owner.char==='restless')?.42:0,ringMax:.42,rotation:0,spin:15,phase:'active',hitTargets:new Set(),hitRadius:Number(data.hitRadius)||Number(data.r)||18};
  if(predictedIndex>=0){Object.assign(projectiles[predictedIndex],authoritative);return}
  if(authoritative.hakariWhiteOrb)spawnHakariBallChargeFx(x,y);
  nativeProjectilePush({...authoritative,travelled:0,rotation:0,spin:22});
@@ -5934,7 +5934,11 @@ function bindOnlineRoom(client,room){
   const rtt=receivedAt-sentAt;
   onlineLatencyMs=onlineLatencyMs===null?rtt:onlineLatencyMs*.8+rtt*.2;
   const label=$('onlinePing');
-  if(label){label.textContent='PING '+Math.round(onlineLatencyMs)+' MS';label.dataset.quality=onlineLatencyMs<50?'good':onlineLatencyMs<100?'medium':'high'}
+  if(label){
+   label.textContent='PING '+Math.round(onlineLatencyMs)+' MS';label.dataset.quality=onlineLatencyMs<50?'good':onlineLatencyMs<100?'medium':'high';
+   const tickAvg=Number(data&&data.tickAverageMs)||0,tickMax=Number(data&&data.tickMaxMs)||0,loopP99=Number(data&&data.eventLoopP99Ms)||0,heap=Number(data&&data.heapUsedMB)||0;
+   label.title='RTT '+Math.round(onlineLatencyMs)+' ms · Server tick '+tickAvg.toFixed(1)+' / '+tickMax.toFixed(1)+' ms · Event loop p99 '+loopP99.toFixed(1)+' ms · '+(Number(data&&data.projectiles)||0)+' projectiles · '+(Number(data&&data.players)||0)+'/16 players · Heap '+heap.toFixed(0)+' MB';
+  }
  });
  room.onMessage('combat:action',data=>{
   if(!data||data.sessionId===onlineSessionId)return;
@@ -6030,7 +6034,7 @@ function bindOnlineRoom(client,room){
    d.hit=true;d.capturedTargetIds ||= new Set();d.capturedTargetIds.add(targetId);if(d.hakariFever)startHakariFeverGrab(d,target);
   }
  });
- room.onMessage('combat:projectile-state',data=>{for(const state of data&&data.projectiles||[]){const i=findOnlineProjectileIndex(state.sessionId,state.id);if(i>=0){const p=projectiles[i];p.networkX=Number(state.x)||p.x;p.networkY=Number(state.y)||p.y;p.networkLife=Number(state.life)||p.life;p.networkVx=Number(state.vx)||p.networkVx||p.vx;p.networkVy=Number(state.vy)||p.networkVy||p.vy;if(typeof state.phase==='string'){if(p.kind==='blueMax')syncGojoBlueMaxNetworkPhase(p,state.phase,state.phaseRemaining,state.phaseDuration);else{p.networkPhase=state.phase;p.networkPhaseRemaining=Number.isFinite(Number(state.phaseRemaining))?Number(state.phaseRemaining):p.networkPhaseRemaining;p.networkPhaseDuration=Number.isFinite(Number(state.phaseDuration))?Number(state.phaseDuration):p.networkPhaseDuration}}p.travelled=Number(state.travelled)||p.travelled||0;p.maxDistance=Number(state.maxDistance)||p.maxDistance||700;p.golden=!!state.golden;p.domainBound=!!state.domainBound;p.rideVariant=!!state.rideVariant;p.altitude=p.kind==='tenNue'?Math.sin(Math.PI*clamp(p.travelled/p.maxDistance,0,1))*175:p.altitude||0}}});
+ room.onMessage('combat:projectile-state',data=>{for(const state of data&&data.projectiles||[]){const i=findOnlineProjectileIndex(state.sessionId,state.id);if(i>=0){const p=projectiles[i],x=Number(state.x),y=Number(state.y),vx=Number(state.vx),vy=Number(state.vy),life=Number(state.life),travelled=Number(state.travelled);if(Number.isFinite(x))p.networkX=x;if(Number.isFinite(y))p.networkY=y;if(Number.isFinite(life))p.networkLife=life;if(Number.isFinite(vx))p.networkVx=vx;if(Number.isFinite(vy))p.networkVy=vy;if(Number.isFinite(travelled))p.travelled=travelled;p.networkStateReceivedAt=performance.now();if(typeof state.phase==='string'){if(p.kind==='blueMax')syncGojoBlueMaxNetworkPhase(p,state.phase,state.phaseRemaining,state.phaseDuration);else{p.networkPhase=state.phase;p.networkPhaseRemaining=Number.isFinite(Number(state.phaseRemaining))?Number(state.phaseRemaining):p.networkPhaseRemaining;p.networkPhaseDuration=Number.isFinite(Number(state.phaseDuration))?Number(state.phaseDuration):p.networkPhaseDuration}}p.altitude=p.kind==='tenNue'?Math.sin(Math.PI*clamp(p.travelled/(p.maxDistance||700),0,1))*175:p.altitude||0}}});
  room.onMessage('combat:projectile-hit',data=>removeOnlineProjectile(data,true));
  room.onMessage('combat:projectile-impact',data=>removeOnlineProjectile(data,true));
  room.onMessage('combat:projectile-explode',data=>removeOnlineProjectile(data,true));
@@ -9525,7 +9529,11 @@ function updateProjectiles(dt){
   }
   if(p.serverOwnedVisual){
    const previousNetworkX=p.x,previousNetworkY=p.y;
-   if(Number.isFinite(p.networkX)){const blend=clamp(dt*13,0,1);p.x=lerp(p.x,p.networkX,blend);p.y=lerp(p.y,p.networkY,blend)}
+   if(Number.isFinite(p.networkX)){
+    const receivedAt=Number(p.networkStateReceivedAt)||performance.now(),sampleAge=clamp((performance.now()-receivedAt)/1000,0,.14);
+    const predictedX=p.networkX+(Number(p.networkVx)||0)*60*sampleAge,predictedY=p.networkY+(Number(p.networkVy)||0)*60*sampleAge,blend=clamp(dt*13,0,1);
+    p.x=lerp(p.x,predictedX,blend);p.y=lerp(p.y,predictedY,blend);
+   }
    if(p.kind==='gojoPurple'){
     updateOnlineGojoTrainingDummyProjectile(p,previousNetworkX,previousNetworkY,dt);
     if(p.phase==='collapse'){p.phaseElapsed=(Number(p.phaseElapsed)||0)+dt;p.life=Math.max(0,.5-p.phaseElapsed);updateGojoPurpleProjectileRotation(p,dt);if(p.life<=0)projectiles.splice(i,1);continue}
