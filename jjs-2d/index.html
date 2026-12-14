@@ -5897,7 +5897,14 @@ function removeOnlineProjectile(data,hit=false){
   if(hit){if(p.kind==='red'||p.kind==='redmax')spawnGojoRedExplosionFx(x,y,p.kind==='redmax');else if(p.hakariWhiteOrb)spawnHakariBallExplosionFx(x,y);else if(p.kind!=='gojoPurple')burst(x,y,p.color||'#b8e8ff',14,4);if(data.sessionId!==onlineSessionId)game.shake=Math.max(game.shake,1.5)}
  }
 }
+function saveOnlineReconnectToken(room){
+ try{
+  const token=room&&room.reconnectionToken;
+  if(token)sessionStorage.setItem('ballsShenaniganReconnect',token);
+ }catch(error){}
+}
 function bindOnlineRoom(client,room){
+ saveOnlineReconnectToken(room);
  onlineClient=client;onlineRoom=room;onlineSessionId=room.sessionId;
  room.onStateChange(state=>applyOnlineRoomState(state));
  room.onDrop((code,reason)=>{
@@ -5910,7 +5917,7 @@ function bindOnlineRoom(client,room){
  });
  room.onReconnect(()=>{
   if(room!==onlineRoom||!onlineMode)return;
-  onlineConnectionDropped=false;onlinePingLastPongAt=performance.now();onlineLastSnapshot=null;
+  onlineConnectionDropped=false;onlinePingLastPongAt=performance.now();onlineLastSnapshot=null;saveOnlineReconnectToken(room);
   setOnlineStatus('RECONNECTED · ONE SHARED CITY');
   const pingLabel=$('onlinePing');if(pingLabel){pingLabel.textContent='PING -- MS';delete pingLabel.dataset.quality}
   showToast('CONNECTION RESTORED',900);
@@ -6086,12 +6093,27 @@ async function joinOnlineServer(){
  const requestedName=String(nameField?nameField.value:onlinePlayerNameSetting).replace(/[^a-zA-Z0-9 _-]/g,'').trim().slice(0,16);
  onlinePlayerNameSetting=requestedName;
  onlineServerUrlSetting=serverUrl;try{localStorage.setItem('ballsShenaniganOnlineServer',serverUrl);localStorage.setItem('ballsShenaniganPlayerName',requestedName)}catch(e){}
- try{sessionStorage.removeItem('ballsShenaniganReconnect')}catch(e){}
  onlineConnecting=true;if(button){button.disabled=true;button.textContent='JOINING...'}setOnlineStatus('CONNECTING TO THE CITY...');
  try{
   const {Client}=await import('https://esm.sh/@colyseus/sdk@0.18.10');const client=new Client(serverUrl);
-  const room=await client.join('city',{character:selected,name:requestedName});
-  bindOnlineRoom(client,room);startOnlineMatch();const label=$('onlinePlayersCount');if(label)label.textContent=(room.state&&room.state.players?room.state.players.size:1)+' / 16 PLAYERS';setOnlineStatus('CONNECTED · ONE SHARED CITY');
+  let room=null,resumed=false,savedReconnectToken=null;
+  try{savedReconnectToken=sessionStorage.getItem('ballsShenaniganReconnect')}catch(e){}
+  if(savedReconnectToken){
+   try{room=await client.reconnect(savedReconnectToken);resumed=true}
+   catch(reconnectError){
+    try{sessionStorage.removeItem('ballsShenaniganReconnect')}catch(e){}
+    console.warn('Saved multiplayer session expired; joining a fresh session:',reconnectError);
+   }
+  }
+  if(!room)room=await client.join('city',{character:selected,name:requestedName});
+  saveOnlineReconnectToken(room);
+  if(resumed&&room.state&&room.state.players&&typeof room.state.players.get==='function'){
+   const restored=room.state.players.get(room.sessionId);
+   if(restored&&CHARS[String(restored.character||'')])selected=String(restored.character);
+  }
+  bindOnlineRoom(client,room);startOnlineMatch();
+  const label=$('onlinePlayersCount');if(label)label.textContent=(room.state&&room.state.players?room.state.players.size:1)+' / 16 PLAYERS';
+  setOnlineStatus(resumed?'RECONNECTED · ONE SHARED CITY':'CONNECTED · ONE SHARED CITY');
  }catch(error){onlineRoom=null;onlineClient=null;onlineSessionId=null;const message=String(error&&error.message||error);setOnlineStatus(/full|locked|capacity|available room|seat/i.test(message)?'SERVER FULL · 16/16 PLAYERS':'CONNECTION FAILED · CHECK SERVER URL');console.error('Balls Shenanigan online connection failed:',error)}
  finally{onlineConnecting=false;const b=$('onlineJoinBtn');if(b){b.disabled=false;b.textContent='JOIN CITY'}}
 }
@@ -6102,7 +6124,11 @@ function sendOnlineActivity(){
  try{onlineRoom.send('player:activity',{})}catch(error){}
 }
 ['keydown','pointerdown','pointermove','touchstart','touchmove','wheel'].forEach(type=>addEventListener(type,sendOnlineActivity,{passive:true}));
-addEventListener('pagehide',()=>{if(onlineMode)leaveOnlineServer()});
+addEventListener('pagehide',()=>{
+ if(onlineMode&&onlineRoom)saveOnlineReconnectToken(onlineRoom);
+ // A navigation is an unexpected drop, not an intentional LEAVE action.
+ // Let the server hold this seat so the next page load can resume it.
+ });
 function leaveOnlineServer(){
  stopOnlinePingLoop();onlineLastSnapshot=null;
  const room=onlineRoom;
