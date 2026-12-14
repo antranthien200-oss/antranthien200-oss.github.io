@@ -82,6 +82,24 @@ export class CityRoom extends Room{
   this.lastUpdateAt.set(sessionId,now);
   console.log("[city] reconnected",p?.name||sessionId);
  }
+ onDrop(client,code){
+  const sessionId=client.sessionId,p=this.state.players.get(sessionId);
+  if(p){
+   p.connected=false;
+   p.block=false;
+   p.moveX=0;p.moveY=0;
+  }
+  // Reserve the existing player/session while the browser reconnects.
+  this.allowReconnection(client,25);
+  console.log("[city] connection dropped",p?.name||sessionId,code??"");
+ }
+ onReconnect(client){
+  const sessionId=client.sessionId,p=this.state.players.get(sessionId),now=Date.now();
+  if(p)p.connected=true;
+  this.lastActivityAt.set(sessionId,now);
+  this.lastUpdateAt.set(sessionId,now);
+  console.log("[city] reconnected",p?.name||sessionId);
+ }
  onLeave(client){
   const sessionId=client.sessionId,p=this.state.players.get(sessionId);
   if(p?.vehicleId){const c=this.state.world.cars.get(p.vehicleId);if(c&&c.occupiedBy===sessionId){c.occupiedBy="";c.speed=0;c.vx=0;c.vy=0}}if(p?.grabbedBy){const owner=this.state.players.get(p.grabbedBy);if(owner)owner.activeGrabTarget=""}if(p?.activeGrabTarget){const target=this.state.players.get(p.activeGrabTarget);if(target){target.grabbedBy="";target.grabKind="";target.grabRemaining=0;target.stun=Math.max(target.stun,.25)}}
