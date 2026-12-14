@@ -6845,10 +6845,9 @@ function annihilatePurpleMaxWorld(event){
  const fighters=[],addFighter=f=>{if(f&&f!==trainingDummy&&!f.isTrainingDummy&&!fighters.includes(f))fighters.push(f)};
  addFighter(player);addFighter(enemy);if(onlineMode&&onlineRemotePlayers)for(const remote of onlineRemotePlayers.values())addFighter(remote);
  if(onlineMode&&onlineRoom&&event.redOwner===player){
-  const move=String(player.motion&&player.motion.name||player.onlineLastMove||'m1_1').slice(0,48);
   for(const target of fighters){
    const targetId=String(target.onlineSessionId||(target===player?onlineSessionId:'')||'');if(!targetId)continue;
-   try{onlineRoom.send('combat:hit',{targetId,move,amount:999999,stun:1,invuln:0,kx:0,ky:0,blockedDamage:0,unblockable:true,ignoreInvuln:true,damageType:'explosion'})}
+   try{onlineRoom.send('combat:purple-max-knockout',{targetId})}
    catch(error){console.warn('Purple MAX knockout sync failed:',error)}
   }
  }
