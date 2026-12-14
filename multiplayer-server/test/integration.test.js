@@ -178,10 +178,12 @@ test("Gojo Blue MAX uses a 1-second explosion phase after its active phase", asy
   const room = new CityRoom();
   const owner = {
     character: "honored", awakened: true, dead: false, stun: 0,
-    vehicleId: "", x: 500, y: 350, aimX: 700, aimY: 350
+    vehicleId: "", lastActionKind: "1", lastActionAt: Date.now(),
+    x: 500, y: 350, aimX: 700, aimY: 350
   };
   room.state = { players: new Map([["gojo", owner]]) };
   room.projectiles = new Map();
+  room.lastProjectileAt = new Map();
   room.broadcast = () => {};
   room.spawnProjectile(
     { sessionId: "gojo", send: () => {} },
@@ -233,7 +235,8 @@ test("Blue MAX explosion releases its captured victim and launches them away fro
   const room = new CityRoom();
   const owner = {
     character: "honored", awakened: true, dead: false, stun: 0,
-    vehicleId: "", x: 500, y: 350, aimX: 500, aimY: 350, face: 0,
+    vehicleId: "", lastActionKind: "1", lastActionAt: Date.now(),
+    x: 500, y: 350, aimX: 500, aimY: 350, face: 0,
     hp: 100, meter: 0, jackpot: false
   };
   const victim = {
@@ -244,6 +247,7 @@ test("Blue MAX explosion releases its captured victim and launches them away fro
   };
   room.state = { players: new Map([["gojo", owner], ["victim", victim]]) };
   room.projectiles = new Map();
+  room.lastProjectileAt = new Map();
   room.hakariDoorTraps = new Map();
   room.projectileSequence = 0;
   room.broadcast = () => {};
@@ -308,7 +312,7 @@ test("Hakari reserve ball has an expanded contact hitbox and explodes on contact
 
   const server = readFileSync(new URL("../src/rooms/CityRoom.js", import.meta.url), "utf8");
   assert.match(server, /const explodeHakariBall=\(p,x=p\.x,y=p\.y\)=>/);
-  assert.match(server, /move==="hakariBall"\?clamp\(Number\(payload\.blastRadius\)\|\|155,80,220\):0/);
+  assert.match(server, /move==="hakariBall"\?170:0/);
   assert.match(server, /if\(p\.move==="hakariBall"\)\{\s*explodeHakariBall\(p,p\.x,p\.y\)/);
   assert.match(server, /else if\(p\.move==="hakariBall"\)\{p\.x=clamp\(p\.x,25,WORLD_WIDTH-25\)/);
 });
