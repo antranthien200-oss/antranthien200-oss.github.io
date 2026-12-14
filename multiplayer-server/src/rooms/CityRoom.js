@@ -1,7 +1,7 @@
 import { Room } from "colyseus";
 import { schema,t } from "@colyseus/schema";
 import { performance } from "node:perf_hooks";
-import { BUILDING_LAYOUT,CAR_SPAWNS,CHARACTER_HP,CHARACTER_IDS,DOMAIN_BY_CHARACTER,MAX_PLAYERS,PLAYER_RESPAWN_POINT,PROP_SPAWNS,canAddDomainClashParticipant,isValidDomainClashParticipants,TRAIN_TRACK_Y,WORLD_HEIGHT,WORLD_WIDTH,combatProfile,counterSettings,domainPulseSettings,domainSettings,findAvailableSpawn,grabSettings,isBlockedByBuilding,isGuaranteedRapidGrabAllowed,normalizePlayerUpdate,rayHitsRect,sanitizePlayerName } from "../rules.js";
+import { BUILDING_LAYOUT,CAR_SPAWNS,CHARACTER_HP,CHARACTER_IDS,DOMAIN_BY_CHARACTER,MAX_PLAYERS,PLAYER_RESPAWN_POINT,PROP_SPAWNS,canAddDomainClashParticipant,combatHitDamageLimit,combatHitKnockbackLimit,combatHitStunLimit,combatProfile,counterSettings,domainPulseSettings,domainSettings,findAvailableSpawn,grabSettings,isBlockedByBuilding,isCombatHitAuthorized,isGuaranteedRapidGrabAllowed,isProjectileActionAuthorized,normalizePlayerUpdate,rayHitsRect,sanitizePlayerName,isValidDomainClashParticipants } from "../rules.js";
 const AWAKEN_METER_GAIN_SCALE=2/3;
 const PlayerCombatState=schema({lastKillAt:t.number().default(0),lastActionKind:t.string().default(""),lastActionAt:t.number().default(0),gojoRapidAt:t.number().default(0),counterKind:t.string().default(""),counterWindow:t.number().default(0),grabbedBy:t.string().default(""),activeGrabTarget:t.string().default(""),grabKind:t.string().default(""),grabRemaining:t.number().default(0),grabDuration:t.number().default(0),grabTick:t.number().default(0),grabTickInterval:t.number().default(0),grabTickDamage:t.number().default(0),grabFinishDamage:t.number().default(0),grabKnockback:t.number().default(0),hakariThrowRemaining:t.number().default(0)},"PlayerCombatState");
 const PlayerAbilityState=schema({sukunaFireCast:t.number().default(0),tenDogActive:t.boolean().default(false),tenDogCharges:t.number().default(0),tenDogTimer:t.number().default(0),tenGardenTimer:t.number().default(0),soulMode:t.number().default(0),convergenceOrbs:t.number().default(0),tenBase:t.boolean().default(false),shadowTimer:t.number().default(0),rikaSummoned:t.boolean().default(false),rikaMode:t.boolean().default(false),reserveBallWindow:t.number().default(0),yutaCopyIndex:t.number().default(0)},"PlayerAbilityState");
@@ -26,12 +26,12 @@ export class CityRoom extends Room{
  onCreate(){
   this.maxClients=MAX_PLAYERS;
   const initial=new CityState();initial.world=new WorldState();this.setState(initial);
-  this.lastUpdateAt=new Map();this.lastActivityAt=new Map();this.lastCarControlAt=new Map();this.lastHitAt=new Map();this.lastPropHitAt=new Map();this.lastActionAt=new Map();this.blackFlashFollowUps=new Map();this.lastBuildingAt=new Map();this.projectiles=new Map();this.fireZones=new Map();this.domainClashes=new Map();this.activeBuildings=BUILDING_LAYOUT.slice();this.blueMaxProjectilesByOwner=new Map();this.hakariDoorTraps=new Map();this.hakariDoorClosures=[];this.projectileBatchAt=0;this.domainTickAt=0;this.shrineTickAt=0;this.sukunaFireArrowCasts=new Map();this.projectileSequence=0;this.purpleMaxSequence=0;this.purpleMaxClashUntil=0;this.kingSessionId="";
+  this.lastUpdateAt=new Map();this.lastActivityAt=new Map();this.lastCarControlAt=new Map();this.lastHitAt=new Map();this.lastProjectileAt=new Map();this.lastPropHitAt=new Map();this.lastActionAt=new Map();this.blackFlashFollowUps=new Map();this.lastBuildingAt=new Map();this.projectiles=new Map();this.fireZones=new Map();this.domainClashes=new Map();this.activeBuildings=BUILDING_LAYOUT.slice();this.blueMaxProjectilesByOwner=new Map();this.hakariDoorTraps=new Map();this.hakariDoorClosures=[];this.projectileBatchAt=0;this.domainTickAt=0;this.shrineTickAt=0;this.sukunaFireArrowCasts=new Map();this.projectileSequence=0;this.purpleMaxSequence=0;this.purpleMaxClashUntil=0;this.lastPurpleMaxClash=null;this.kingSessionId="";
   BUILDING_LAYOUT.forEach((b,id)=>this.state.world.buildings.set(String(id),new BuildingState()));
   CAR_SPAWNS.forEach(spawn=>{const c=new CarState();c.x=spawn.x;c.y=spawn.y;this.state.world.cars.set(String(spawn.id),c)});
   PROP_SPAWNS.forEach(p=>this.state.world.props.set(String(p.id),new PropState()));
   this.onMessage("player:update",(c,p)=>this.updatePlayer(c,p));this.onMessage("player:activity",c=>{if(this.state.players.has(c.sessionId))this.lastActivityAt.set(c.sessionId,Date.now())});this.onMessage("player:reset",c=>this.resetCharacter(c));this.onMessage("combat:hit",(c,p)=>this.combatHit(c,p));this.onMessage("combat:grab-start",(c,p)=>this.startSukunaHeadCarry(c,p));this.onMessage("combat:action",(c,p)=>this.combatAction(c,p));this.onMessage("combat:projectile",(c,p)=>this.spawnProjectile(c,p));this.onMessage("combat:projectile-modify",(c,p)=>this.modifyProjectile(c,p));this.onMessage("combat:projectile-detonate",(c,p)=>this.detonateProjectile(c,p));this.onMessage("domain:clash-hit",(c,p)=>this.domainClashHit(c,p));this.onMessage("domain:request",(c,p)=>this.requestDomain(c,p));this.onMessage("combat:awaken",c=>this.awakenPlayer(c));this.onMessage("world:building-hit",(c,p)=>this.hitBuilding(c,p));this.onMessage("world:prop-hit",(c,p)=>this.hitProp(c,p));this.onMessage("car:enter",(c,p)=>this.enterCar(c,p));this.onMessage("car:exit",c=>this.exitCar(c));this.onMessage("car:control",(c,p)=>this.driveCar(c,p));
-  this.onMessage("network:ping",(client,payload={})=>{const sentAt=Number(payload.sentAt);if(Number.isFinite(sentAt))client.send("network:pong",{sentAt})});
+  this.onMessage("network:ping",(client,payload={})=>{const sentAt=Number(payload.sentAt);if(Number.isFinite(sentAt))client.send("network:pong",{sentAt})});this.onMessage("combat:purple-max-knockout",(client,payload)=>this.purpleMaxKnockout(client,payload));
   CityRoom.performanceMetrics={tickMsAverage:0,tickMsMax:0,tickOverruns:0,tickSamples:0,tickErrors:0,consecutiveTickErrors:0,lastTickErrorAt:0,lastTickError:"",lastTickLogAt:0,windowStartedAt:Date.now()};
   this.setSimulationInterval(ms=>{
    const started=performance.now(),metrics=CityRoom.performanceMetrics;
@@ -103,7 +103,7 @@ export class CityRoom extends Room{
  onLeave(client){
   const sessionId=client.sessionId,p=this.state.players.get(sessionId);
   if(p?.vehicleId){const c=this.state.world.cars.get(p.vehicleId);if(c&&c.occupiedBy===sessionId){c.occupiedBy="";c.speed=0;c.vx=0;c.vy=0}}if(p?.grabbedBy){const owner=this.state.players.get(p.grabbedBy);if(owner)owner.activeGrabTarget=""}if(p?.activeGrabTarget){const target=this.state.players.get(p.activeGrabTarget);if(target){target.grabbedBy="";target.grabKind="";target.grabRemaining=0;target.stun=Math.max(target.stun,.25)}}
-  this.state.players.delete(sessionId);for(const [targetId,trap] of this.hakariDoorTraps)if(targetId===sessionId||trap.ownerId===sessionId)this.hakariDoorTraps.delete(targetId);this.hakariDoorClosures=this.hakariDoorClosures.filter(closure=>closure.ownerId!==sessionId);this.sukunaFireArrowCasts.delete(sessionId);this.lastUpdateAt.delete(sessionId);this.lastActivityAt.delete(sessionId);this.lastCarControlAt.delete(sessionId);this.lastActionAt.delete(sessionId);this.blackFlashFollowUps.delete(sessionId);this.updateKingAnnouncement();
+  this.state.players.delete(sessionId);this.lastProjectileAt.delete(sessionId);for(const [targetId,trap] of this.hakariDoorTraps)if(targetId===sessionId||trap.ownerId===sessionId)this.hakariDoorTraps.delete(targetId);this.hakariDoorClosures=this.hakariDoorClosures.filter(closure=>closure.ownerId!==sessionId);this.sukunaFireArrowCasts.delete(sessionId);this.lastUpdateAt.delete(sessionId);this.lastActivityAt.delete(sessionId);this.lastCarControlAt.delete(sessionId);this.lastActionAt.delete(sessionId);this.blackFlashFollowUps.delete(sessionId);this.updateKingAnnouncement();
   for(const [zoneId,zone] of this.fireZones)if(zone.ownerId===sessionId){this.fireZones.delete(zoneId);this.broadcast("combat:fire-zone-end",{sessionId,id:zoneId})}
   for(const [key,projectile] of this.projectiles)if(projectile.ownerId===sessionId){this.projectiles.delete(key);this.broadcast("combat:projectile-end",{sessionId,id:projectile.clientId})}
   for(const [id,clash] of this.domainClashes)if(clash.participants.includes(sessionId)){
@@ -481,14 +481,22 @@ finishDomainClash(clash,winnerId=null,reason="TIME"){
   const reject=()=>{if(clientId)client.send("combat:projectile-reject",{id:clientId})};
   const ownerId=client.sessionId,owner=this.state.players.get(ownerId);
   if(!owner||owner.dead||owner.stun>0||owner.vehicleId||!payload||typeof payload!=="object"){reject();return}
-  const move=String(payload.move||"").slice(0,48),kind=String(payload.kind||"projectile").slice(0,32);
+  const move=String(payload.move||"").slice(0,48),kind=String(payload.kind||"projectile").slice(0,32),now=Date.now();
   const profile=combatProfile(owner.character,move,owner.awakened);
-  const x=Number(payload.x),y=Number(payload.y),vx=Number(payload.vx),vy=Number(payload.vy);
+  if(!isProjectileActionAuthorized(owner.character,move,kind,owner.lastActionKind,now-(Number(owner.lastActionAt)||0),owner.awakened,owner.domainType,owner.domainTimer)){reject();return}
+  const activeOwned=Array.from(this.projectiles.values()).filter(p=>p&&p.ownerId===ownerId).length;
+  if(activeOwned>=18){reject();return}
+  const launchKey=ownerId+":"+move;
+  if(now-(this.lastProjectileAt.get(launchKey)||0)<75){reject();return}
+  const x=Number(payload.x),y=Number(payload.y);let vx=Number(payload.vx),vy=Number(payload.vy);
   const golden=payload.golden===true&&kind==="trashCan"&&owner.character==="trashman"&&owner.domainType==="trash"&&owner.domainTimer>0&&move==="trashManFlyingCan";
   const domainBound=payload.domainBound===true&&golden;
   const rideVariant=payload.rideVariant===true&&kind==="tenNue"&&owner.character==="ten"&&move==="megumiNue";
   if(![x,y,vx,vy].every(Number.isFinite)||!clientId){reject();return}
+  const projectileSpeed=Math.hypot(vx,vy);
+  if(projectileSpeed>36){const speedScale=36/projectileSpeed;vx*=speedScale;vy*=speedScale}
   const id=ownerId+":"+clientId;if(this.projectiles.has(id)){reject();return}
+  this.lastProjectileAt.set(launchKey,now);
   // No move-slot, projectile-speed, spawn-distance, or per-skill anti-cheat rejection.
   const aimX=clamp(Number(payload.aimX)||owner.aimX||owner.x,45,WORLD_WIDTH-45),aimY=clamp(Number(payload.aimY)||owner.aimY||owner.y,45,WORLD_HEIGHT-45);
   let targetId=String(payload.targetId||"");
@@ -496,7 +504,7 @@ finishDomainClash(clash,winnerId=null,reason="TIME"){
    targetId="";let best=Infinity;
    for(const [otherId,other] of this.state.players){if(otherId===ownerId||other.dead)continue;const d=Math.hypot(other.x-aimX,other.y-aimY);if(d<best){best=d;targetId=otherId}}
   }
-  const projectile={id,clientId,ownerId,move,x:clamp(x,35,WORLD_WIDTH-35),y:clamp(y,35,WORLD_HEIGHT-35),vx,vy,speed:Math.hypot(vx,vy),r:clamp(Number(payload.r)||18,5,kind==="gojoPurple"?154:38),hitRadius:clamp(Number(payload.hitRadius)||clamp(Number(payload.r)||18,5,38),5,kind==="gojoPurple"?160:70),life:clamp(Number(payload.life)||1.2,.08,kind==="blueMax"?6:5),travelled:0,attachDoors:false,maxDistance:Math.min(profile.range,clamp(Number(payload.maxDistance)||profile.range,100,profile.range)),profile,damage:clamp(Number(payload.damage)||profile.damage,0,250),hitStun:Number.isFinite(Number(payload.hitStun))?clamp(Number(payload.hitStun),0,8):profile.stun,knockbackScale:Number.isFinite(Number(payload.knockbackScale))?clamp(Number(payload.knockbackScale),0,5):1,knockback:Number.isFinite(Number(payload.knockback))?clamp(Number(payload.knockback),0,60):0,unblockable:payload.unblockable===true,ignoreInvuln:payload.ignoreInvuln===true,damageType:/^(melee|bullet|projectile|explosion|domain)$/.test(String(payload.damageType||""))?String(payload.damageType):"projectile",blockedDamage:Number.isFinite(Number(payload.blockedDamage))?clamp(Number(payload.blockedDamage),0,250):clamp(Number(payload.damage)||profile.damage,0,250)*.12,kind,color:/^#[0-9a-f]{6}$/i.test(String(payload.color||""))?String(payload.color):"#b8e8ff",blastRadius:kind==="redmax"?clamp(Number(payload.blastRadius)||360,60,420):move==="hakariBall"?clamp(Number(payload.blastRadius)||155,80,220):0,followSpeed:kind==="blueMax"?clamp(Number(payload.followSpeed)||950,200,1000):0,followAimX:kind==="blueMax"?clamp(Number(payload.followAimX)||aimX,45,WORLD_WIDTH-45):aimX,followAimY:kind==="blueMax"?clamp(Number(payload.followAimY)||aimY,45,WORLD_HEIGHT-45):aimY,phase:kind==="blueMax"?"forming":"active",phaseRemaining:kind==="blueMax"?.5:kind==="redmax"?clamp(Number(payload.phaseRemaining)||1.65,.05,3):0,phaseDuration:kind==="blueMax"?.5:kind==="redmax"?clamp(Number(payload.phaseDuration)||1.65,.05,3):0,phaseElapsed:kind==="redmax"?clamp(Number(payload.phaseElapsed)||0,0,3):0,activeDuration:kind==="blueMax"?3:3,collapseDuration:1,pullRadius:kind==="blueMax"?clamp(Number(payload.pullRadius)||420,180,600):0,pullForce:kind==="blueMax"?clamp(Number(payload.pullForce)||0.06,0.005,0.12):0,damageRadius:kind==="blueMax"?clamp(Number(payload.damageRadius)||165,40,240):0,hitAtByTarget:Object.create(null),aimX,aimY,targetId,nextTickAt:Date.now()+200,detonate:false,golden,domainBound,rideVariant,bounceCount:0};
+  const projectile={id,clientId,ownerId,move,x:clamp(x,35,WORLD_WIDTH-35),y:clamp(y,35,WORLD_HEIGHT-35),vx,vy,speed:Math.hypot(vx,vy),r:clamp(Number(payload.r)||18,5,kind==="gojoPurple"?154:38),hitRadius:clamp(Number(payload.hitRadius)||clamp(Number(payload.r)||18,5,38),5,kind==="gojoPurple"?160:70),life:clamp(Number(payload.life)||1.2,.08,kind==="blueMax"?6:5),travelled:0,attachDoors:false,maxDistance:Math.min(profile.range,clamp(Number(payload.maxDistance)||profile.range,100,profile.range)),profile,damage:combatHitDamageLimit(owner.character,move,owner.awakened),hitStun:({trashCan:.78,trashJunk:.38,red:.38,fire:.8,blueMax:.28,redmax:.8,hollow:.9,gojoPurple:.9,tenNue:.95,bloodBomb:.6,bloodBombProjectile:.55,sukunaFireArrow:.32,soul:.38,bodyrepel:.38,pebble:.38,bloodBeam:.38,ball:.38})[kind]??profile.stun,knockbackScale:({trashCan:.78,trashJunk:.7,red:1,fire:.65,blueMax:0,redmax:.55,hollow:.7,gojoPurple:1,tenNue:1,soul:.7,bodyrepel:.7,pebble:.7,bloodBeam:.7,ball:.7})[kind]??0,knockback:({red:18,redmax:18,blueMax:.8,gojoPurple:15,hollow:15,bloodBomb:10,bloodBombProjectile:9,sukunaFireArrow:8})[kind]??0,unblockable:["trashCan","fire","blueMax","redmax","hollow","gojoPurple","tenNue","bloodBomb"].includes(kind),ignoreInvuln:["blueMax","gojoPurple"].includes(kind)||kind==="sukunaFireArrow",damageType:({trashCan:"projectile",trashJunk:"bullet",red:"explosion",fire:"explosion",blueMax:"melee",redmax:"explosion",hollow:"explosion",gojoPurple:"explosion",tenNue:"projectile",bloodBomb:"explosion",bloodBombProjectile:"melee",sukunaFireArrow:"explosion",soul:"bullet",bodyrepel:"bullet",pebble:"bullet",bloodBeam:"bullet",ball:"bullet"})[kind]||"projectile",blockedDamage:kind==="red"?6.25:combatHitDamageLimit(owner.character,move,owner.awakened)*.12,kind,color:/^#[0-9a-f]{6}$/i.test(String(payload.color||""))?String(payload.color):"#b8e8ff",blastRadius:kind==="redmax"?360:move==="hakariBall"?170:0,followSpeed:kind==="blueMax"?clamp(Number(payload.followSpeed)||950,200,1000):0,followAimX:kind==="blueMax"?clamp(Number(payload.followAimX)||aimX,45,WORLD_WIDTH-45):aimX,followAimY:kind==="blueMax"?clamp(Number(payload.followAimY)||aimY,45,WORLD_HEIGHT-45):aimY,phase:kind==="blueMax"?"forming":"active",phaseRemaining:kind==="blueMax"?.5:kind==="redmax"?clamp(Number(payload.phaseRemaining)||1.65,.05,3):0,phaseDuration:kind==="blueMax"?.5:kind==="redmax"?clamp(Number(payload.phaseDuration)||1.65,.05,3):0,phaseElapsed:kind==="redmax"?clamp(Number(payload.phaseElapsed)||0,0,3):0,activeDuration:kind==="blueMax"?3:3,collapseDuration:1,pullRadius:kind==="blueMax"?clamp(Number(payload.pullRadius)||420,180,600):0,pullForce:kind==="blueMax"?clamp(Number(payload.pullForce)||0.06,0.005,0.12):0,damageRadius:kind==="blueMax"?clamp(Number(payload.damageRadius)||165,40,240):0,hitAtByTarget:Object.create(null),aimX,aimY,targetId,nextTickAt:Date.now()+200,detonate:false,golden,domainBound,rideVariant,bounceCount:0};
   if(rideVariant){owner.moveX=0;owner.moveY=0;owner.vx=0;owner.vy=0}
   this.projectiles.set(id,projectile);
   this.broadcast("combat:projectile",{sessionId:ownerId,id:clientId,x:projectile.x,y:projectile.y,vx,vy,r:projectile.r,hitRadius:projectile.hitRadius,life:projectile.life,maxDistance:projectile.maxDistance,kind:projectile.kind,color:projectile.color,phase:projectile.phase,phaseRemaining:projectile.phaseRemaining,phaseDuration:projectile.phaseDuration,move,aimX:projectile.aimX,aimY:projectile.aimY,targetId:projectile.targetId,golden,domainBound,rideVariant});
@@ -623,6 +631,7 @@ modifyProjectile(client,payload={}){
   }
   if(!best)return false;
   this.projectiles.delete(best.red.id);this.projectiles.delete(best.blue.id);
+  this.lastPurpleMaxClash={redOwnerId:best.red.ownerId,blueOwnerId:best.blue.ownerId,expiresAt:now+1800};
   for(const target of this.state.players.values()){
    if(target.blueMaxSuckedBy===best.blue.ownerId)target.blueMaxSuckedBy="";
   }
@@ -634,6 +643,14 @@ modifyProjectile(client,payload={}){
    bluePhase:best.blue.phase,bluePhaseDuration:best.blue.phaseDuration,
    bluePhaseRemaining:best.blue.phaseRemaining,blueFrameIndex:best.blueFrameIndex,serverTime:now
   });
+  return true;
+ }
+ purpleMaxKnockout(client,payload={}){
+  const clash=this.lastPurpleMaxClash,now=Date.now(),ownerId=client.sessionId,targetId=String(payload.targetId||"");
+  if(!clash||now>clash.expiresAt||ownerId!==clash.redOwnerId)return false;
+  const owner=this.state.players.get(ownerId),target=this.state.players.get(targetId);
+  if(!owner||owner.dead||owner.character!=="honored"||!target||target===owner||target.dead)return false;
+  this.killPlayer(target,owner);
   return true;
  }
  tickProjectiles(dt,now=Date.now()){
@@ -1023,20 +1040,29 @@ modifyProjectile(client,payload={}){
   return true;
  }
  combatHit(client,payload={}){
-  const a=this.state.players.get(client.sessionId),id=String(payload.targetId||""),target=this.state.players.get(id),move=String(payload.move||"").slice(0,48);
-  const guaranteedRapidGrab=isGuaranteedRapidGrabAllowed(a?.character,move,a?.gojoRapidAt,Date.now(),payload.guaranteedContact===true,a?.awakened);
-  if(!a||!target||a===target||a.dead||target.dead||(a.stun>0&&!guaranteedRapidGrab)||a.activeGrabTarget||(target.grabbedBy&&!guaranteedRapidGrab)||(Number(a.skillLockUntil)>Date.now()&&/m1(?:_|$)/i.test(move)))return;
-  const profile=combatProfile(a.character,move,a.awakened);
+  const a=this.state.players.get(client.sessionId),id=String(payload.targetId||""),target=this.state.players.get(id),move=String(payload.move||"").slice(0,48),now=Date.now();
+  const guaranteedRapidGrab=isGuaranteedRapidGrabAllowed(a?.character,move,a?.gojoRapidAt,now,payload.guaranteedContact===true,a?.awakened);
+  if(!a||!target||a===target||a.dead||target.dead||(a.stun>0&&!guaranteedRapidGrab)||a.activeGrabTarget||(target.grabbedBy&&!guaranteedRapidGrab)||(Number(a.skillLockUntil)>now&&/m1(?:_|$)/i.test(move)))return;
+  if(!isCombatHitAuthorized(a.character,move,a.lastActionKind,now-(Number(a.lastActionAt)||0),a.awakened,a.domainType,a.domainTimer,a.jackpot))return;
+  const hitFamily=move.replace(/[0-9]+/g,"#"),hitKey=client.sessionId+":"+id+":"+hitFamily;
+  if(now-(this.lastHitAt.get(hitKey)||0)<75)return;
+  this.lastHitAt.set(hitKey,now);
+  const profile=combatProfile(a.character,move,a.awakened),damageLimit=combatHitDamageLimit(a.character,move,a.awakened);
   const incomingType=String(payload.damageType||"melee").slice(0,24);
-  const amountValue=Number(payload.amount);let amount=Number.isFinite(amountValue)?clamp(amountValue,0,250):profile.damage;
-  const stunValue=Number(payload.stun),stun=Number.isFinite(stunValue)?clamp(stunValue,0,8):profile.stun;
+  const amountValue=Number(payload.amount);let amount=Number.isFinite(amountValue)?clamp(amountValue,0,damageLimit):profile.damage;
+  const stunLimit=combatHitStunLimit(a.character,move,a.awakened),stunValue=Number(payload.stun);
+  const stun=Number.isFinite(stunValue)?clamp(stunValue,0,stunLimit):profile.stun;
   const invulnValue=Number(payload.invuln),invuln=Number.isFinite(invulnValue)?clamp(invulnValue,0,5):.12;
-  const kxValue=Number(payload.kx),kyValue=Number(payload.ky);
-  const kx=Number.isFinite(kxValue)?clamp(kxValue,-60,60):0,ky=Number.isFinite(kyValue)?clamp(kyValue,-60,60):0;
-  const ignoreInvuln=payload.ignoreInvuln===true,unblockable=payload.unblockable===true;
-  const hakariDoorCapture=a.character==="restless"&&(move==="hakariDoors"||move==="hakariFeverGrab")&&this.hakariDoorTraps.get(id)?.ownerId===client.sessionId&&Number(this.hakariDoorTraps.get(id)?.expiresAt)>Date.now();
-  const blockAllSides=payload.blockAllSides===true,blockedValue=Number(payload.blockedDamage);
-  let blockedDamage=Number.isFinite(blockedValue)?clamp(blockedValue,0,250):amount*.12;
+  const knockbackLimit=combatHitKnockbackLimit(a.character,move,a.awakened),kxValue=Number(payload.kx),kyValue=Number(payload.ky);
+  let kx=Number.isFinite(kxValue)?clamp(kxValue,-knockbackLimit,knockbackLimit):0;
+  let ky=Number.isFinite(kyValue)?clamp(kyValue,-knockbackLimit,knockbackLimit):0;
+  const knockbackLength=Math.hypot(kx,ky);
+  if(knockbackLength>knockbackLimit){kx=kx/knockbackLength*knockbackLimit;ky=ky/knockbackLength*knockbackLimit}
+  const isSkillAction=a.lastActionKind!=="m1";
+  const ignoreInvuln=isSkillAction&&payload.ignoreInvuln===true,unblockable=isSkillAction&&payload.unblockable===true;
+  const hakariDoorCapture=a.character==="restless"&&(move==="hakariDoors"||move==="hakariFeverGrab")&&this.hakariDoorTraps.get(id)?.ownerId===client.sessionId&&Number(this.hakariDoorTraps.get(id)?.expiresAt)>now;
+  const blockAllSides=isSkillAction&&payload.blockAllSides===true,blockedValue=Number(payload.blockedDamage);
+  let blockedDamage=Number.isFinite(blockedValue)?clamp(blockedValue,0,damageLimit*.5):amount*.12;
   if(!guaranteedRapidGrab&&!hakariDoorCapture&&this.resolveCounter(a,target,incomingType,client.sessionId,id))return;
   if(target.invuln>0&&!ignoreInvuln&&!guaranteedRapidGrab)return;
   if(!hakariDoorCapture&&this.breakHakariDoorTrap(target,id,Date.now())){
@@ -1060,11 +1086,8 @@ modifyProjectile(client,payload={}){
     if(target.vehicleId){const car=this.state.world.cars.get(target.vehicleId);if(car&&car.occupiedBy===id){car.occupiedBy="";car.speed=0;car.vx=0;car.vy=0}target.vehicleId=""}
     a.stun=0;a.vx=0;a.vy=0;
    }
-   const maxGrabDuration=grab.kind==="gojoBlueRapid"?3.2:3,grabDuration=Number.isFinite(Number(payload.grabDuration))?clamp(Number(payload.grabDuration),.1,maxGrabDuration):grab.duration;
-   const grabTickInterval=Number.isFinite(Number(payload.grabTickInterval))?clamp(Number(payload.grabTickInterval),.04,1):grab.kind==="sukunaFlurry"?.095:grab.kind==="sukunaCleave"?.14:grab.kind==="yujiDrag"?.25:grab.kind==="toadPull"?.22:grab.tickInterval;
-   const grabTickDamage=Number.isFinite(Number(payload.grabTickDamage))?clamp(Number(payload.grabTickDamage),0,20):grab.tickDamage;
-   const grabFinishDamage=Number.isFinite(Number(payload.grabFinishDamage))?clamp(Number(payload.grabFinishDamage),0,60):grab.finishDamage;
-   const grabKnockback=Number.isFinite(Number(payload.grabKnockback))?clamp(Number(payload.grabKnockback),0,40):grab.knockback;
+   const grabDuration=grab.duration,grabTickInterval=grab.tickInterval,grabTickDamage=grab.tickDamage;
+   const grabFinishDamage=grab.finishDamage,grabKnockback=grab.knockback;
    target.grabbedBy=client.sessionId;target.grabKind=grab.kind;target.grabRemaining=grabDuration;target.grabDuration=grabDuration;target.grabTick=(grab.kind==="gojoBlueRapid"||grab.kind==="yujiDrag")?.08:grabTickInterval;target.grabTickInterval=grabTickInterval;target.grabTickDamage=grabTickDamage;target.grabFinishDamage=grabFinishDamage;target.grabKnockback=grabKnockback;
    const grabStartedAt=Date.now();
    target.motionName="captured_"+grab.kind;target.motionProgress=0;target.motionDuration=grabDuration;target.motionStartedAt=grabStartedAt;target.attackAnim=grabDuration;target.attackType="grab";target.block=false;target.invuln=0;target.stun=grabDuration+.2;target.vx=0;target.vy=0;target.jump=0;a.activeGrabTarget=id;a.grabKind=grab.kind;
