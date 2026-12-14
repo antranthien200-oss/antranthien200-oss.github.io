@@ -11,7 +11,7 @@ Colyseus backend for one shared city with a hard cap of 16 players.
 - **Domain clashes:** compatible clashes support two or more simultaneous participants. Clash hits are no longer filtered by client-reported range, facing or hit cadence; the server still tracks individual scores and resolves knockouts/disconnects to announce a winner or draw.
 - **Gameplay limits:** character health, normal action cooldowns, stun, invulnerability, death/respawn, map bounds, car/world collision and the 16-player room capacity remain enabled. This multiplayer setup is intentionally permissive and is not suitable for competitive/public play where cheating must be prevented.
 - **Cinematics:** combat actions and domain casts carry server timestamps so remote clients can align animation progress. Some bespoke camera, particle and multi-stage cinematic effects still need live synchronization testing.
-- **Reconnect:** the room retains a dropped seat for up to 25 seconds and supports Colyseus reconnection. The browser retries the saved reconnection token automatically for a bounded period; live network-drop tests are still required.
+- **Reconnect:** unexpected drops reserve the same player session for 25 seconds. The SDK retries while the page remains open; after a reload, the Join action tries the saved `sessionStorage` reconnection token before creating a new session. The token is refreshed after successful reconnects. Live network-drop tests are still required.
 - **Shared city:** buildings, props, car occupancy/driving, train timing and train collisions are shared room state.
 
 ## Deploy and verify
