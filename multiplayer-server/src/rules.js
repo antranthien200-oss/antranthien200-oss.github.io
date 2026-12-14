@@ -148,6 +148,8 @@ export function isCombatHitAuthorized(character,moveName,actionKind,actionAgeMs,
  if(character==="vessel"&&!awakened&&/^(sukunaFireArrowCast|sukunaHeadCarryWindup)$/i.test(move))return false;
  if(character==="restless"&&!jackpot&&/^(hakariRushdown|hakariOverwhelming|hakariSurge|hakariVolley)$/i.test(move))return false;
  if(move==="yutaDomainSwordRun"&&!(domainType==="yuta"&&Number(domainTimer)>0))return false;
+ // Yuji's Black Flash is the timed follow-up input for slot 3, not a separate skill slot.
+ if(character==="vessel"&&!awakened&&move==="yujiBlackFlash"&&action==="3")return true;
  if(isMoveAuthorizedForAction(character,move,action))return true;
  return action!=="m1"&&!!grabSettings(character,move);
 }
