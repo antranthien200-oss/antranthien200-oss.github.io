@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {MAX_PLAYERS,MAX_DOMAIN_CLASH_PARTICIPANTS,canAddDomainClashParticipant,isValidDomainClashParticipants,CHARACTER_IDS,PLAYER_RESPAWN_POINT,createSpawn,findAvailableSpawn,normalizePlayerUpdate,sanitizePlayerName,combatProfile,isMoveAllowed,domainSettings,grabSettings,counterSettings,isBlockedByBuilding,rayHitsRect,isMoveAuthorizedForAction,isProjectileKindAllowed,isProjectileMoveAllowed,isGuaranteedRapidGrabAllowed,domainPulseSettings,BUILDING_LAYOUT,CAR_SPAWNS,PROP_SPAWNS} from "../src/rules.js";
+import {MAX_PLAYERS,MAX_DOMAIN_CLASH_PARTICIPANTS,canAddDomainClashParticipant,isValidDomainClashParticipants,CHARACTER_IDS,PLAYER_RESPAWN_POINT,createSpawn,findAvailableSpawn,normalizePlayerUpdate,sanitizePlayerName,combatProfile,isMoveAllowed,domainSettings,grabSettings,counterSettings,isBlockedByBuilding,rayHitsRect,isMoveAuthorizedForAction,isProjectileKindAllowed,isProjectileMoveAllowed,isGuaranteedRapidGrabAllowed,domainPulseSettings,BUILDING_LAYOUT,CAR_SPAWNS,PROP_SPAWNS,isCombatHitAuthorized,isProjectileActionAuthorized,combatHitDamageLimit,combatHitStunLimit,combatHitKnockbackLimit} from "../src/rules.js";
 test("one shared city has 16 seats",()=>assert.equal(MAX_PLAYERS,16));
 test("character list has the supported fighters",()=>{assert.ok(CHARACTER_IDS.includes("vessel"));assert.ok(!CHARACTER_IDS.includes("bad"))});
 test("all fixed spawns are on-map and separated",()=>{const ps=Array.from({length:16},(_,i)=>createSpawn(i));let min=Infinity;for(let i=0;i<ps.length;i++){assert.ok(ps[i].x>=45&&ps[i].x<=3255);assert.ok(ps[i].y>=45&&ps[i].y<=1955);for(let j=i+1;j<ps.length;j++)min=Math.min(min,Math.hypot(ps[i].x-ps[j].x,ps[i].y-ps[j].y))}assert.ok(min>=72)});
@@ -139,4 +139,37 @@ test("Sukuna awakened Rush has a dedicated multiplayer capture profile",()=>{
  const rush=grabSettings("vessel","sukunaHeadCarryWindup");
  assert.deepEqual(rush,{kind:"sukunaHeadCarry",duration:1.66,tickDamage:0,tickInterval:1.66,finishDamage:38,knockback:10});
  assert.equal(isMoveAllowed("vessel","sukunaHeadCarryWindup"),true);
+});
+
+
+test("combat hits must match the player's character, action and action window",()=>{
+ assert.equal(isCombatHitAuthorized("honored","m1_1","m1",150,false),true);
+ assert.equal(isCombatHitAuthorized("honored","yutaM1_1","m1",150,false),false);
+ assert.equal(isCombatHitAuthorized("yuta","yutaM1_1","m1",150,false),true);
+ assert.equal(isCombatHitAuthorized("honored","sukunaFireArrowCast","2",150,true),false);
+ assert.equal(isCombatHitAuthorized("honored","gojoPurple","3",150,false),false);
+ assert.equal(isCombatHitAuthorized("honored","gojoPurple","3",150,true),true);
+ assert.equal(isCombatHitAuthorized("honored","gojoPurple","3",7000,true),false);
+ assert.equal(isCombatHitAuthorized("perfection","mahitoDomain","",9000,false,"soul",8),true);
+ assert.equal(isCombatHitAuthorized("vessel","gojoPurple","3",150,true),false);
+});
+
+test("projectile requests must match an allowed character move and recent action",()=>{
+ assert.equal(isProjectileActionAuthorized("honored","gojoPurple","gojoPurple","3",200,true),true);
+ assert.equal(isProjectileActionAuthorized("honored","gojoPurple","gojoPurple","3",200,false),false);
+ assert.equal(isProjectileActionAuthorized("vessel","gojoPurple","gojoPurple","3",200,true),false);
+ assert.equal(isProjectileActionAuthorized("trashman","trashCanThrow","trashCan","special",200,false),true);
+ assert.equal(isProjectileActionAuthorized("choso","chosoWingKing","bloodBeam","2",200,false),true);
+ assert.equal(isProjectileActionAuthorized("choso","gojoPurple","gojoPurple","2",200,true),false);
+ assert.equal(isProjectileActionAuthorized("choso","chosoWingKing","bloodBeam","2",8000,false),false);
+});
+
+test("client hit values are bounded by server combat profiles",()=>{
+ assert.equal(combatHitDamageLimit("honored","m1_1",false),4.5);
+ assert.equal(combatHitDamageLimit("honored","gojoPurple",true),70);
+ assert.equal(combatHitDamageLimit("yuta","yutaTrueLoveBeam",true),70);
+ assert.equal(combatHitDamageLimit("perfection","mahitoDomain",false),150);
+ assert.equal(combatHitDamageLimit("choso","chosoPlasma",true),40);
+ assert.equal(combatHitStunLimit("honored","m1_1",false),.22);
+ assert.equal(combatHitKnockbackLimit("honored","gojoBlueSlap",false),60);
 });
