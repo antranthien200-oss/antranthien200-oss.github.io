@@ -47,6 +47,112 @@ test("the main game can resume a page-reloaded session using the saved reconnect
   assert.doesNotMatch(html, /addEventListener\('pagehide',\(\)=>\{if\(onlineMode\)leaveOnlineServer\(\)\}\)/);
 });
 
+
+test("CityRoom rejects forged moves and caps accepted M1 damage at the server profile", async () => {
+  const { CityRoom } = await import("../src/rooms/CityRoom.js");
+  const room = new CityRoom();
+  const now = Date.now();
+  const attacker = {
+    character: "honored", dead: false, stun: 0, activeGrabTarget: "",
+    skillLockUntil: 0, awakened: false, lastActionKind: "m1", lastActionAt: now,
+    gojoRapidAt: 0, face: 0, x: 100, y: 100, meter: 0, jackpot: false,
+    vehicleId: "", domainType: "", domainTimer: 0
+  };
+  const target = {
+    character: "vessel", dead: false, hp: 150, maxHp: 150, stun: 0,
+    invuln: 0, block: false, face: 0, meter: 0, hpRegenWait: 0,
+    tenDogActive: false, tenGardenTimer: 0, sukunaFireCast: 0,
+    vehicleId: "", jackpot: false, awakened: false, x: 150, y: 100,
+    vx: 0, vy: 0
+  };
+  room.state = { players: new Map([["attacker", attacker], ["target", target]]) };
+  room.lastHitAt = new Map();
+  room.hakariDoorTraps = new Map();
+  room.resolveCounter = () => false;
+  room.consumeJackpotFuel = () => false;
+  room.breakHakariDoorTrap = () => false;
+  room.killPlayer = () => {};
+
+  room.combatHit({ sessionId: "attacker" }, {
+    targetId: "target", move: "sukunaFireArrowCast", amount: 250,
+    stun: 8, unblockable: true, ignoreInvuln: true
+  });
+  assert.equal(target.hp, 150, "a Gojo player cannot submit a Sukuna move");
+
+  room.combatHit({ sessionId: "attacker" }, {
+    targetId: "target", move: "m1_1", amount: 999999,
+    stun: 8, kx: 999, ky: 999, unblockable: true, ignoreInvuln: true
+  });
+  assert.equal(target.hp, 145.5, "M1 damage is capped at the server profile");
+  assert.equal(target.stun, .22, "M1 stun is capped at the server profile");
+  assert.ok(Math.hypot(target.vx, target.vy) <= 1.4 + 1e-9, "M1 knockback is capped");
+});
+
+test("CityRoom rejects cross-character projectiles and applies server projectile tuning", async () => {
+  const { CityRoom } = await import("../src/rooms/CityRoom.js");
+  const room = new CityRoom();
+  const owner = {
+    character: "choso", dead: false, stun: 0, vehicleId: "",
+    awakened: false, lastActionKind: "2", lastActionAt: Date.now(),
+    domainType: "", domainTimer: 0, x: 500, y: 350, aimX: 900, aimY: 350
+  };
+  room.state = { players: new Map([["owner", owner]]) };
+  room.projectiles = new Map();
+  room.lastProjectileAt = new Map();
+  room.broadcast = () => {};
+  const sent = [];
+  const client = { sessionId: "owner", send: (type, data) => sent.push({ type, data }) };
+
+  room.spawnProjectile(client, {
+    id: "forged", move: "gojoPurple", kind: "gojoPurple",
+    x: 500, y: 350, vx: 20, vy: 0, damage: 999999
+  });
+  assert.equal(room.projectiles.size, 0, "Choso cannot spawn Gojo Purple");
+  assert.ok(sent.some(message => message.type === "combat:projectile-reject"));
+
+  room.spawnProjectile(client, {
+    id: "wing-king", move: "chosoWingKing", kind: "bloodBeam",
+    x: 532, y: 350, vx: 20, vy: 0, damage: 999999,
+    hitStun: 8, knockbackScale: 5, unblockable: true,
+    ignoreInvuln: true, damageType: "explosion"
+  });
+  const shot = room.projectiles.get("owner:wing-king");
+  assert.ok(shot, "Choso Wing King beam should remain supported");
+  assert.equal(shot.damage, 17, "projectile damage comes from its server profile");
+  assert.equal(shot.hitStun, .38, "projectile stun comes from server tuning");
+  assert.equal(shot.unblockable, false);
+  assert.equal(shot.ignoreInvuln, false);
+  assert.equal(shot.damageType, "bullet");
+});
+
+test("Purple MAX knockouts require a recent server-confirmed Blue/Red clash", async () => {
+  const { CityRoom } = await import("../src/rooms/CityRoom.js");
+  const room = new CityRoom();
+  const red = { character: "honored", dead: false, kills: 0 };
+  const blue = { character: "honored", dead: false };
+  const victim = { character: "vessel", dead: false };
+  room.state = { players: new Map([["red", red], ["blue", blue], ["victim", victim]]) };
+  room.killPlayer = (target, killer) => { target.dead = true; killer.kills++; };
+  room.lastPurpleMaxClash = null;
+
+  assert.equal(room.purpleMaxKnockout({ sessionId: "red" }, { targetId: "victim" }), false);
+  assert.equal(victim.dead, false, "no confirmed clash means no knockout");
+
+  room.lastPurpleMaxClash = {
+    redOwnerId: "red", blueOwnerId: "blue", expiresAt: Date.now() + 1000
+  };
+  assert.equal(room.purpleMaxKnockout({ sessionId: "blue" }, { targetId: "victim" }), false);
+  assert.equal(room.purpleMaxKnockout({ sessionId: "red" }, { targetId: "victim" }), true);
+  assert.equal(victim.dead, true);
+  assert.equal(red.kills, 1);
+});
+
+test("the main game sends the dedicated validated Purple MAX knockout request", () => {
+  const html = readFileSync(new URL("../../jjs-2d/index.html", import.meta.url), "utf8");
+  assert.match(html, /combat:purple-max-knockout/);
+  assert.doesNotMatch(html, /amount:999999/);
+});
+
 test("all main-game and Vessel-preview inline scripts parse before deployment", () => {
   const gameFiles = [
     "../../jjs-2d/index.html",
