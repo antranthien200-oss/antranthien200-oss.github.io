@@ -152,6 +152,7 @@ test("combat hits must match the player's character, action and action window",(
  assert.equal(isCombatHitAuthorized("honored","gojoPurple","3",7000,true),false);
  assert.equal(isCombatHitAuthorized("perfection","mahitoDomain","",9000,false,"soul",8),true);
  assert.equal(isCombatHitAuthorized("vessel","gojoPurple","3",150,true),false);
+ assert.equal(isCombatHitAuthorized("vessel","yujiBlackFlash","3",500,false),true);
 });
 
 test("projectile requests must match an allowed character move and recent action",()=>{
