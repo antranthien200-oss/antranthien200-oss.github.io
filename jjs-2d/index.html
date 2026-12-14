@@ -653,13 +653,20 @@ body.domain-clash-active.online-mode .fighter-card.enemy{display:block!important
 #mobileControls .mobile-left-actions .mobile-cooldown{font-size:var(--mobile-left-cooldown-size)}
 #mobileControls .mobile-btn.pause-top{transform:translateX(-50%) scale(var(--mobile-control-scale))}
 #mobileControls .mobile-btn.pause-top:active,#mobileControls .mobile-btn.pause-top.active{transform:translateX(-50%) scale(var(--mobile-control-scale))}
-#serverKingAnnouncement{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + var(--king-announcement-top,58.5px));transform:translateX(-50%);display:none;width:max-content;max-width:94vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f6d77e;font:800 clamp(6px,1.9vw,9px)/1.1 system-ui,sans-serif;letter-spacing:.02em;text-align:center;text-shadow:0 0 4px rgba(255,196,75,.72);pointer-events:none;z-index:12}
+#serverKingAnnouncement{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 58.5px);transform:translateX(-50%);display:none;width:max-content;max-width:94vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f6d77e;font:800 clamp(6px,1.9vw,9px)/1.1 system-ui,sans-serif;letter-spacing:.02em;text-align:center;text-shadow:0 0 4px rgba(255,196,75,.72);pointer-events:none;z-index:12}
 #serverKingAnnouncement.visible{display:block;animation:kingAnnouncementEnter .28s cubic-bezier(.2,.75,.25,1) both}
 @keyframes kingAnnouncementEnter{
  0%{opacity:0;transform:translate(-50%,-9px) scale(.96)}
  100%{opacity:1;transform:translate(-50%,0) scale(1)}
 }
 @media(prefers-reduced-motion:reduce){#serverKingAnnouncement.visible{animation:none}}
+
+@media(max-width:520px){#serverKingAnnouncement{top:calc(env(safe-area-inset-top) + 50.75px)}}
+@media(max-width:460px){#serverKingAnnouncement{top:calc(env(safe-area-inset-top) + 47.65px)}}
+@media(max-width:440px){#serverKingAnnouncement{top:calc(env(safe-area-inset-top) + 43px)}}
+@media(max-width:380px){#serverKingAnnouncement{top:calc(env(safe-area-inset-top) + 39.9px)}}
+@media(max-width:340px){#serverKingAnnouncement{top:calc(env(safe-area-inset-top) + 36.8px)}}
+@media(max-width:300px){#serverKingAnnouncement{top:calc(env(safe-area-inset-top) + 32.15px)}}
 
 @media(max-width:520px){
  #mobileControls{--mobile-control-scale:1.25;--mobile-left-button-size:45px;--mobile-left-gap:10px;--mobile-left-font-size:16.25px;--mobile-left-cooldown-size:15px;--king-announcement-top:50.75px}
@@ -3569,7 +3576,6 @@ CRAZY.</div></div>
     <button type="button" class="mobile-btn special" data-mobile-action="special" aria-label="Special"><span class="mobile-btn-main">R</span><span class="mobile-cooldown"></span></button>
   </div>
   <button type="button" class="mobile-btn pause-top" data-mobile-action="pause" aria-label="Pause">Ⅱ</button>
-  <div id="serverKingAnnouncement" aria-live="polite" aria-atomic="true"></div>
   <div class="mobile-action-grid" aria-label="Combat buttons">
     <button type="button" class="mobile-btn" data-mobile-action="dash" aria-label="Dash">
       <span class="mobile-btn-main">🏃</span>
@@ -3618,6 +3624,7 @@ CRAZY.</div></div>
     <div id="menuSubTabs" class="accessory-slot-tabs" hidden></div><div id="menuSubCards" class="menu-sub-cards"></div><div class="menu-sub-footer"><span id="menuSubSelected">SELECTED: THE HONORED ONE</span><button id="menuSubDone" class="menu-done">DONE <span>→</span></button></div>
   </section></div>
 </div>
+<div id="serverKingAnnouncement" aria-live="polite" aria-atomic="true"></div>
 <div id="onlinePlayersHud"><span id="onlinePlayersCount">1 / 16 PLAYERS</span><span id="onlinePing" class="online-ping">PING -- MS</span><button type="button" id="onlineLeaveBtn">LEAVE</button></div>
 <div id="pause"><div class="pausebox"><h2>PAUSED</h2><p>Catch your breath. The fight is still waiting.</p><button class="primary" id="resumeBtn"><span aria-hidden="true" style="display:inline-flex;width:22px;height:18px;margin-right:9px;align-items:center;justify-content:center;vertical-align:middle;color:currentColor"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path d="M7 4.8v14.4L19 12 7 4.8Z" fill="currentColor"/></svg></span>RESUME · ESC</button><button class="primary" id="restartBtn" style="background:linear-gradient(100deg,#53677d,#35465b);box-shadow:none"><span aria-hidden="true" style="display:inline-flex;width:22px;height:18px;margin-right:9px;align-items:center;justify-content:center;vertical-align:middle;color:currentColor"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 7v5h-5"/><path d="M19 12a7.5 7.5 0 1 1-2.2-5.3L20 12"/></svg></span>RESTART MATCH</button><button class="primary" id="menuBtn" style="background:linear-gradient(100deg,#303d50,#202a39);box-shadow:none"><span aria-hidden="true" style="display:inline-flex;width:22px;height:18px;margin-right:9px;align-items:center;justify-content:center;vertical-align:middle;color:currentColor"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9.5V21h13V9.5"/><path d="M10 21v-6.5h4V21"/></svg></span>MENU</button></div></div>
 <script>
