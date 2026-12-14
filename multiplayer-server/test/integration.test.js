@@ -153,6 +153,54 @@ test("the main game sends the dedicated validated Purple MAX knockout request", 
   assert.doesNotMatch(html, /amount:999999/);
 });
 
+
+test("network pings include live server load diagnostics", async () => {
+  const { CityRoom } = await import("../src/rooms/CityRoom.js");
+  const room = new CityRoom();
+  const originalMetrics = CityRoom.performanceMetrics;
+  CityRoom.performanceMetrics = {
+    tickMsAverage: 4.5, tickMsMax: 18, tickOverruns: 2, tickErrors: 1
+  };
+  room.state = { players: new Map([["one", {}], ["two", {}]]) };
+  room.projectiles = new Map([["p1", {}], ["p2", {}]]);
+  room.fireZones = new Map([["zone", {}]]);
+  room.eventLoopDelay = { mean: 3e6, percentile: () => 8e6 };
+  let response = null;
+  try {
+    room.networkPing({ send: (type, data) => { response = { type, data }; } }, { sentAt: 123 });
+  } finally {
+    CityRoom.performanceMetrics = originalMetrics;
+  }
+  assert.equal(response.type, "network:pong");
+  assert.equal(response.data.sentAt, 123);
+  assert.equal(response.data.players, 2);
+  assert.equal(response.data.projectiles, 2);
+  assert.equal(response.data.fireZones, 1);
+  assert.equal(response.data.tickAverageMs, 4.5);
+  assert.equal(response.data.tickMaxMs, 18);
+  assert.equal(response.data.tickOverruns, 2);
+  assert.equal(response.data.tickErrors, 1);
+  assert.equal(response.data.eventLoopMeanMs, 3);
+  assert.equal(response.data.eventLoopP99Ms, 8);
+  assert.ok(response.data.heapUsedMB > 0);
+});
+
+test("projectile state replication is throttled and sends only changing fields", () => {
+  const source = readFileSync(new URL("../src/rooms/CityRoom.js", import.meta.url), "utf8");
+  assert.match(source, /PROJECTILE_STATE_BROADCAST_INTERVAL_MS=100/);
+  assert.match(source, /now-this\.projectileBatchAt>=PROJECTILE_STATE_BROADCAST_INTERVAL_MS/);
+  assert.match(source, /travelled:p\.travelled,phase:p\.phase,phaseRemaining:p\.phaseRemaining,phaseDuration:p\.phaseDuration,serverTime:now/);
+  assert.doesNotMatch(source, /travelled:p\.travelled,maxDistance:p\.maxDistance,kind:p\.kind,phase:p\.phase,phaseRemaining:p\.phaseRemaining,phaseDuration:p\.phaseDuration,golden:p\.golden/);
+});
+
+test("projectile state clients predict short movement between server snapshots", () => {
+  const html = readFileSync(new URL("../../jjs-2d/index.html", import.meta.url), "utf8");
+  assert.match(html, /p\.networkStateReceivedAt=performance\.now\(\)/);
+  assert.match(html, /predictedX=p\.networkX\+\(Number\(p\.networkVx\)\|\|0\)\*60\*sampleAge/);
+  assert.match(html, /predictedY=p\.networkY\+\(Number\(p\.networkVy\)\|\|0\)\*60\*sampleAge/);
+  assert.match(html, /label\.title='RTT '/);
+});
+
 test("all main-game and Vessel-preview inline scripts parse before deployment", () => {
   const gameFiles = [
     "../../jjs-2d/index.html",
