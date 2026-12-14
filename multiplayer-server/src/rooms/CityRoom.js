@@ -1,7 +1,7 @@
 import { Room } from "colyseus";
 import { schema,t } from "@colyseus/schema";
 import { performance } from "node:perf_hooks";
-import { BUILDING_LAYOUT,CAR_SPAWNS,CHARACTER_HP,CHARACTER_IDS,DOMAIN_BY_CHARACTER,MAX_PLAYERS,PLAYER_RESPAWN_POINT,PROP_SPAWNS,canAddDomainClashParticipant,combatHitDamageLimit,combatHitKnockbackLimit,combatHitStunLimit,combatProfile,counterSettings,domainPulseSettings,domainSettings,findAvailableSpawn,grabSettings,isBlockedByBuilding,isCombatHitAuthorized,isGuaranteedRapidGrabAllowed,isProjectileActionAuthorized,normalizePlayerUpdate,rayHitsRect,sanitizePlayerName,isValidDomainClashParticipants } from "../rules.js";
+import { BUILDING_LAYOUT,CAR_SPAWNS,CHARACTER_HP,CHARACTER_IDS,DOMAIN_BY_CHARACTER,MAX_PLAYERS,PLAYER_RESPAWN_POINT,PROP_SPAWNS,TRAIN_TRACK_Y,WORLD_HEIGHT,WORLD_WIDTH,canAddDomainClashParticipant,combatHitDamageLimit,combatHitKnockbackLimit,combatHitStunLimit,combatProfile,counterSettings,domainPulseSettings,domainSettings,findAvailableSpawn,grabSettings,isBlockedByBuilding,isCombatHitAuthorized,isGuaranteedRapidGrabAllowed,isProjectileActionAuthorized,normalizePlayerUpdate,rayHitsRect,sanitizePlayerName,isValidDomainClashParticipants } from "../rules.js";
 const AWAKEN_METER_GAIN_SCALE=2/3;
 const PlayerCombatState=schema({lastKillAt:t.number().default(0),lastActionKind:t.string().default(""),lastActionAt:t.number().default(0),gojoRapidAt:t.number().default(0),counterKind:t.string().default(""),counterWindow:t.number().default(0),grabbedBy:t.string().default(""),activeGrabTarget:t.string().default(""),grabKind:t.string().default(""),grabRemaining:t.number().default(0),grabDuration:t.number().default(0),grabTick:t.number().default(0),grabTickInterval:t.number().default(0),grabTickDamage:t.number().default(0),grabFinishDamage:t.number().default(0),grabKnockback:t.number().default(0),hakariThrowRemaining:t.number().default(0)},"PlayerCombatState");
 const PlayerAbilityState=schema({sukunaFireCast:t.number().default(0),tenDogActive:t.boolean().default(false),tenDogCharges:t.number().default(0),tenDogTimer:t.number().default(0),tenGardenTimer:t.number().default(0),soulMode:t.number().default(0),convergenceOrbs:t.number().default(0),tenBase:t.boolean().default(false),shadowTimer:t.number().default(0),rikaSummoned:t.boolean().default(false),rikaMode:t.boolean().default(false),reserveBallWindow:t.number().default(0),yutaCopyIndex:t.number().default(0)},"PlayerAbilityState");
@@ -72,24 +72,6 @@ export class CityRoom extends Room{
    p.moveX=0;p.moveY=0;
   }
   // Keep the same player state/session alive while Colyseus retries the connection.
-  this.allowReconnection(client,25);
-  console.log("[city] connection dropped",p?.name||sessionId,code??"");
- }
- onReconnect(client){
-  const sessionId=client.sessionId,p=this.state.players.get(sessionId),now=Date.now();
-  if(p)p.connected=true;
-  this.lastActivityAt.set(sessionId,now);
-  this.lastUpdateAt.set(sessionId,now);
-  console.log("[city] reconnected",p?.name||sessionId);
- }
- onDrop(client,code){
-  const sessionId=client.sessionId,p=this.state.players.get(sessionId);
-  if(p){
-   p.connected=false;
-   p.block=false;
-   p.moveX=0;p.moveY=0;
-  }
-  // Reserve the existing player/session while the browser reconnects.
   this.allowReconnection(client,25);
   console.log("[city] connection dropped",p?.name||sessionId,code??"");
  }
