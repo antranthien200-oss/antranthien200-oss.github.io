@@ -264,7 +264,8 @@ test("Blue MAX animation skips orb regeneration and uses smooth suction in both 
     assert.match(html, /p\.networkPhaseRemaining=Math\.max\(0,p\.networkPhaseRemaining-dt\)/);
     assert.match(html, /frameIndex=Math\.min\(19,Math\.floor\(progress\*20\)\)/);
     assert.match(html, /dy=p\.y\+23-target\.y/);
-    assert.match(html, /const blend=clamp\(dt\*13,0,1\);p\.x=lerp\(p\.x,p\.networkX,blend\);p\.y=lerp\(p\.y,p\.networkY,blend\)/);
+    assert.match(html, /predictedX=p\.networkX\+\(Number\(p\.networkVx\)\|\|0\)\*60\*sampleAge/);
+    assert.match(html, /predictedY=p\.networkY\+\(Number\(p\.networkVy\)\|\|0\)\*60\*sampleAge/);
     assert.match(html, /function recordGojoBlueMaxTrail\(p\)/);
     assert.match(html, /ctx\.fillStyle='#ffffff'/);
     assert.match(html, /pullSpeed=190\+\(\(pullRadius-gap\)\/pullRadius\)\*260/);
