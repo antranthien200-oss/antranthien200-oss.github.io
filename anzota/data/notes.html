@@ -1,0 +1,438 @@
+<style>
+.study-notes{color:#1d2a3d}
+.study-notes *{box-sizing:border-box}
+.note-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin:4px 0 17px}
+.note-kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:850;color:#5270c7}
+.note-title{font-size:clamp(24px,4vw,32px);line-height:1.16;letter-spacing:-.035em;margin:4px 0 6px}
+.note-lead{color:#64748b;font-size:14px;margin:0;max-width:720px}
+.note-head-chip{flex:0 0 auto;border:1px solid #dbe4ff;background:#eef2ff;color:#3456c8;border-radius:999px;padding:7px 11px;font-weight:800;font-size:12px}
+.note-switch{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0 18px;padding:6px;background:#e9edf5;border:1px solid #dfe5ee;border-radius:14px;width:max-content;max-width:100%}
+.note-switch button{appearance:none;border:0;background:transparent;color:#526176;font:800 13px inherit;padding:9px 15px;border-radius:10px;cursor:pointer}
+.note-switch button.active{background:#182742;color:#fff;box-shadow:0 4px 12px #14233c20}
+.note-view[hidden]{display:none!important}
+.note-intro{border:1px solid #dce5f7;background:linear-gradient(120deg,#f1f5ff,#fff);border-radius:16px;padding:15px 17px;margin:0 0 18px}
+.note-intro strong{color:#213d86}
+.note-quick{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.note-chip{font-size:12px;font-weight:750;color:#38528f;background:#e9efff;border:1px solid #dbe5ff;padding:5px 9px;border-radius:999px}
+.note-section{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:17px 18px;margin:13px 0;box-shadow:0 5px 16px rgba(26,42,70,.035)}
+.note-section h3{font-size:19px;line-height:1.25;margin:0 0 9px;letter-spacing:-.02em;color:#1d2e49}
+.note-section h4{font-size:15px;margin:16px 0 6px;color:#29446d}
+.note-section p{margin:7px 0}
+.note-section ul,.note-section ol{margin:7px 0;padding-left:21px}
+.note-section li{margin:5px 0}
+.note-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.note-mini{border:1px solid #e6ebf2;border-radius:13px;background:#fbfcfe;padding:13px 14px}
+.note-mini h4{margin:0 0 6px;font-size:14px;color:#28416b}
+.note-table-wrap{overflow:auto;border:1px solid #e4eaf2;border-radius:12px;margin:10px 0}
+.note-table{border-collapse:collapse;width:100%;min-width:570px;font-size:13px;background:#fff}
+.note-table th{background:#f0f4fb;color:#314565;text-align:left;font-weight:850}
+.note-table th,.note-table td{padding:9px 11px;border-bottom:1px solid #e8edf4;vertical-align:top}
+.note-table tr:last-child td{border-bottom:0}
+.note-label{display:inline-block;font-size:11px;font-weight:850;letter-spacing:.04em;text-transform:uppercase;color:#4260b5;background:#edf2ff;border:1px solid #dfe7ff;padding:4px 8px;border-radius:999px;margin-bottom:7px}
+.note-warning{border-left:4px solid #d59b38;background:#fff8e9;border-radius:0 11px 11px 0;padding:11px 13px;margin:11px 0;color:#6a4a1a;font-size:13px}
+.note-memory{border-left:4px solid #4d6fe0;background:#f2f5ff;border-radius:0 11px 11px 0;padding:11px 13px;margin:11px 0;color:#2f477f;font-size:13px}
+.note-date-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.note-date{background:#f7f9fc;border:1px solid #e6ebf2;border-radius:11px;padding:10px}
+.note-date b{display:block;font-size:14px;color:#243e70}
+.note-date span{display:block;font-size:12px;color:#66758b;margin-top:2px}
+.note-branch-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch;margin-top:17px}
+.note-branch{position:relative;background:#fff;border:1px solid #dfe6f0;border-radius:17px;padding:15px;box-shadow:0 8px 22px rgba(25,43,73,.055)}
+.note-branch:before{content:"";height:5px;display:block;border-radius:99px;background:var(--branch);margin:-1px 0 12px}
+.note-branch h3{font-size:16px;margin:0 0 4px;color:#1e304b}
+.note-branch .branch-sub{font-size:12px;color:#718096;margin:0 0 11px}
+.note-node{border:1px solid #e6ebf2;background:#f8fafc;border-radius:10px;padding:9px 10px;margin:7px 0}
+.note-node b{display:block;color:#314c7b;font-size:12px;margin-bottom:3px}
+.note-node span{font-size:12px;color:#526176;line-height:1.5;display:block}
+.note-map-root{width:max-content;max-width:100%;margin:0 auto 5px;background:#182742;color:#fff;border-radius:999px;padding:12px 21px;text-align:center;font-weight:900;letter-spacing:.04em;box-shadow:0 8px 22px #18274230}
+.note-map-caption{text-align:center;color:#758298;font-size:12px;margin:0 0 12px}
+.note-end{font-size:12px;color:#748197;text-align:center;margin:18px 0 3px}
+@media(max-width:760px){.note-cols{grid-template-columns:1fr}.note-branch-grid{grid-template-columns:1fr}.note-date-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.note-head{flex-direction:column}.note-head-chip{align-self:flex-start}}
+@media(max-width:430px){.note-section{padding:14px 13px}.note-date-grid{grid-template-columns:1fr 1fr}.note-switch{width:100%}.note-switch button{flex:1;padding:9px 10px}}
+</style>
+<div class="study-notes">
+  <header class="note-head">
+    <div>
+      <div class="note-kicker">Tài liệu ôn tập · Lịch sử 10</div>
+      <h2 class="note-title">Ghi chú tổng hợp</h2>
+      <p class="note-lead">Ba cụm kiến thức: Hy Lạp – La Mã cổ đại, Văn hóa Phục hưng và các cuộc cách mạng công nghiệp thời cận đại – hiện đại. Học theo ý chính, từ khóa, nhân vật và mốc thời gian.</p>
+    </div>
+    <div class="note-head-chip">3 chuyên đề</div>
+  </header>
+
+  <div class="note-switch" role="tablist" aria-label="Chọn dạng ghi chú">
+    <button class="active" type="button" data-note-tab="study" role="tab" aria-selected="true">Nội dung ôn tập</button>
+    <button type="button" data-note-tab="map" role="tab" aria-selected="false">Mind map</button>
+  </div>
+
+  <div class="note-view" data-note-panel="study">
+    <div class="note-intro">
+      <strong>Cách học nhanh:</strong> Nhớ theo chuỗi <b>hoàn cảnh → đặc điểm → thành tựu → ý nghĩa</b>. Khi làm trắc nghiệm, xác định câu hỏi đang hỏi về thời gian, địa điểm, nhân vật, phát minh hay tác động.
+      <div class="note-quick">
+        <span class="note-chip">Hy Lạp – La Mã: Polis · dân chủ · luật pháp</span>
+        <span class="note-chip">Phục hưng: Italia · nhân văn</span>
+        <span class="note-chip">CMCN: hơi nước · điện · máy tính · AI</span>
+      </div>
+    </div>
+
+    <section class="note-section" id="note-greece">
+      <div class="note-label">Chuyên đề 1</div>
+      <h3>Hy Lạp – La Mã cổ đại</h3>
+      <h4>1. Điều kiện hình thành và phát triển</h4>
+      <div class="note-cols">
+        <div class="note-mini">
+          <h4>Hy Lạp</h4>
+          <ul>
+            <li>Vị trí: phía nam bán đảo Ban-căng, ven Địa Trung Hải và biển Ê-giê; có nhiều đảo, vũng vịnh và bờ biển dài.</li>
+            <li>Địa hình: nhiều núi, đồng bằng nhỏ hẹp, đất canh tác không rộng; thuận lợi cho chăn nuôi, trồng nho, ô liu, làm nghề thủ công và đi biển.</li>
+            <li>Biển và hải cảng thúc đẩy hàng hải, buôn bán, giao lưu với các vùng xung quanh.</li>
+            <li>Đơn vị chính trị đặc trưng: các thành bang độc lập (polis).</li>
+          </ul>
+        </div>
+        <div class="note-mini">
+          <h4>La Mã</h4>
+          <ul>
+            <li>Hình thành ở bán đảo I-ta-li-a, trung tâm ban đầu là thành Rome bên sông Tiber.</li>
+            <li>Đồng bằng, đồng cỏ và vị trí ở trung tâm Địa Trung Hải thuận lợi cho nông nghiệp, thủ công và thương mại.</li>
+            <li>Quá trình chinh phục mở rộng lãnh thổ quanh Địa Trung Hải, tạo nên đế quốc rộng lớn.</li>
+            <li>Tiếp thu nhiều thành tựu Hy Lạp và các nền văn minh khác, đồng thời phát triển luật pháp, quản trị và kỹ thuật xây dựng.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h4>2. Nhà nước và tổ chức xã hội</h4>
+      <div class="note-table-wrap">
+        <table class="note-table">
+          <thead><tr><th>Nội dung</th><th>Hy Lạp</th><th>La Mã</th></tr></thead>
+          <tbody>
+            <tr><td><b>Mô hình chính trị</b></td><td>Nhiều thành bang; mỗi polis có chính quyền và luật lệ riêng.</td><td>Phát triển từ nhà nước quân chủ sang cộng hòa, sau đó là đế chế.</td></tr>
+            <tr><td><b>Athens</b></td><td>Dân chủ chủ nô; công dân nam trưởng thành có quyền tham gia Đại hội công dân và quyết định việc chung.</td><td>—</td></tr>
+            <tr><td><b>Sparta</b></td><td>Thể chế thiên về quý tộc/quân sự, coi trọng kỷ luật và huấn luyện quân sự.</td><td>—</td></tr>
+            <tr><td><b>Cộng hòa La Mã</b></td><td>—</td><td>Có Viện nguyên lão, các cơ quan dân cử và quan chức; quyền lực thực tế chủ yếu thuộc tầng lớp quý tộc giàu có.</td></tr>
+            <tr><td><b>Đế chế La Mã</b></td><td>—</td><td>Hoàng đế nắm quyền lực cao nhất; lãnh thổ và bộ máy cai trị được mở rộng.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note-warning"><b>Dễ nhầm:</b> Dân chủ Athens không phải dân chủ phổ thông hiện đại. Phụ nữ, nô lệ và người ngoại bang không có quyền công dân chính trị. Sparta không phải mô hình dân chủ như Athens.</div>
+
+      <h4>3. Kinh tế và đời sống</h4>
+      <ul>
+        <li><b>Hy Lạp:</b> nông nghiệp ở các đồng bằng nhỏ; thủ công nghiệp phát triển (làm gốm, luyện kim, đóng tàu); thương mại đường biển và hoạt động lập thuộc địa phát triển.</li>
+        <li><b>La Mã:</b> nông nghiệp giữ vai trò quan trọng; có các điền trang lớn sử dụng nhiều lao động nô lệ; thủ công nghiệp, khai mỏ, xây dựng đường sá và thương mại phát triển.</li>
+        <li><b>Xã hội:</b> tồn tại chế độ chiếm hữu nô lệ; xã hội có sự phân biệt giữa công dân tự do, tầng lớp giàu có và nô lệ.</li>
+      </ul>
+
+      <h4>4. Thành tựu văn hóa tiêu biểu</h4>
+      <div class="note-table-wrap">
+        <table class="note-table">
+          <thead><tr><th>Lĩnh vực</th><th>Hy Lạp</th><th>La Mã</th></tr></thead>
+          <tbody>
+            <tr><td><b>Chữ viết</b></td><td>Bảng chữ cái Hy Lạp phát triển từ chữ Phoenicia; tạo cơ sở cho nhiều hệ chữ về sau.</td><td>Chữ Latin phát triển qua trung gian Etruscan từ hệ chữ Hy Lạp; ảnh hưởng rộng đến chữ viết phương Tây.</td></tr>
+            <tr><td><b>Văn học</b></td><td>Homer với <i>Iliad</i> và <i>Odyssey</i>; truyện ngụ ngôn Aesop; bi kịch và hài kịch.</td><td>Virgil với <i>Aeneid</i>; Ovid với <i>Metamorphoses</i>; thơ, diễn thuyết và văn xuôi Latin.</td></tr>
+            <tr><td><b>Sử học</b></td><td>Herodotus được xem là một trong những người đặt nền móng sử học; Thucydides viết về Chiến tranh Peloponnesus.</td><td>Livy và Tacitus là những sử gia La Mã tiêu biểu.</td></tr>
+            <tr><td><b>Triết học</b></td><td>Socrates, Plato, Aristotle; các trường phái khuyến khích suy luận và tìm hiểu thế giới.</td><td>Tiếp thu triết học Hy Lạp; phát triển tư tưởng khắc kỷ, đạo đức và triết học thực hành.</td></tr>
+            <tr><td><b>Toán – khoa học</b></td><td>Pythagoras, Euclid (hình học), Archimedes (cơ học, toán học), Hippocrates (y học).</td><td>Đề cao ứng dụng khoa học vào đo đạc, kiến trúc, xây dựng, lịch pháp và kỹ thuật.</td></tr>
+            <tr><td><b>Kiến trúc</b></td><td>Đền Parthenon; ba kiểu cột Doric, Ionic, Corinthian; nhà hát ngoài trời.</td><td>Đấu trường Colosseum, đền Pantheon, cầu, đường và hệ thống dẫn nước; nổi bật với mái vòm và vòm cuốn.</td></tr>
+            <tr><td><b>Điêu khắc</b></td><td>Chú trọng vẻ đẹp cơ thể, tỉ lệ và sự hài hòa; tượng Discobolus, Venus de Milo.</td><td>Tượng chân dung có tính hiện thực; phù điêu và tượng đài kỷ niệm chiến công.</td></tr>
+            <tr><td><b>Luật pháp</b></td><td>Thực hành luật lệ riêng của các thành bang.</td><td>Luật 12 bảng là thành tựu quan trọng; luật La Mã ảnh hưởng lâu dài đến pháp luật phương Tây.</td></tr>
+            <tr><td><b>Thể thao</b></td><td>Thế vận hội Olympic cổ đại tổ chức tại Olympia, theo truyền thống bắt đầu năm 776 TCN.</td><td>Phát triển các hoạt động thi đấu và công trình công cộng phục vụ sinh hoạt, giải trí.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>5. Tôn giáo và thần thoại</h4>
+      <ul>
+        <li>Người Hy Lạp và La Mã cổ đại chủ yếu theo tín ngưỡng đa thần, thờ các vị thần gắn với tự nhiên và đời sống.</li>
+        <li>La Mã tiếp thu nhiều thần của Hy Lạp và đổi tên theo tiếng Latin.</li>
+      </ul>
+      <div class="note-table-wrap">
+        <table class="note-table">
+          <thead><tr><th>Thần Hy Lạp</th><th>Tên La Mã tương ứng</th><th>Lĩnh vực thường gắn với</th></tr></thead>
+          <tbody>
+            <tr><td>Zeus</td><td>Jupiter</td><td>Thần tối cao, bầu trời</td></tr>
+            <tr><td>Hera</td><td>Juno</td><td>Hôn nhân, gia đình</td></tr>
+            <tr><td>Athena</td><td>Minerva</td><td>Trí tuệ, nghề thủ công</td></tr>
+            <tr><td>Ares</td><td>Mars</td><td>Chiến tranh</td></tr>
+            <tr><td>Aphrodite</td><td>Venus</td><td>Tình yêu, sắc đẹp</td></tr>
+            <tr><td>Poseidon</td><td>Neptune</td><td>Biển cả</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>6. Mốc thời gian và ý nghĩa</h4>
+      <div class="note-date-grid">
+        <div class="note-date"><b>776 TCN</b><span>Olympic cổ đại theo truyền thống bắt đầu tại Olympia.</span></div>
+        <div class="note-date"><b>509 TCN</b><span>La Mã chuyển sang thể chế cộng hòa theo niên đại truyền thống.</span></div>
+        <div class="note-date"><b>451–450 TCN</b><span>Luật 12 bảng của La Mã được ghi thành văn.</span></div>
+        <div class="note-date"><b>27 TCN</b><span>Octavian/Augustus trở thành người đứng đầu, mở đầu thời kỳ đế chế.</span></div>
+        <div class="note-date"><b>476</b><span>Đế quốc Tây La Mã sụp đổ.</span></div>
+      </div>
+      <div class="note-memory"><b>Ý nghĩa:</b> Hy Lạp – La Mã đặt nền móng quan trọng cho văn minh phương Tây về triết học, khoa học, văn học, nghệ thuật, kiến trúc, luật pháp, tư tưởng chính trị và thể thao.</div>
+      <p><b>Từ khóa:</b> <span class="note-chip">Polis</span> <span class="note-chip">Athens</span> <span class="note-chip">Sparta</span> <span class="note-chip">Cộng hòa</span> <span class="note-chip">Đế chế</span> <span class="note-chip">Olympic</span> <span class="note-chip">Luật 12 bảng</span> <span class="note-chip">Chữ Latin</span> <span class="note-chip">Colosseum</span></p>
+    </section>
+
+    <section class="note-section" id="note-renaissance">
+      <div class="note-label">Chuyên đề 2</div>
+      <h3>Phong trào Văn hóa Phục hưng</h3>
+      <h4>1. Khái niệm và thời gian</h4>
+      <ul>
+        <li><b>Phục hưng</b> nghĩa là khôi phục, làm sống lại những giá trị văn hóa rực rỡ của Hy Lạp – La Mã cổ đại, đồng thời sáng tạo nền văn hóa mới.</li>
+        <li>Khởi đầu ở <b>Italia vào khoảng thế kỉ XIV</b>, phát triển mạnh trong thế kỉ XV–XVI rồi lan rộng ra Tây Âu; nhiều tài liệu khái quát phong trào trong khoảng thế kỉ XIV–XVII.</li>
+      </ul>
+
+      <h4>2. Hoàn cảnh và nguyên nhân</h4>
+      <ul>
+        <li>Kinh tế hàng hóa, thương nghiệp và các thành thị Tây Âu phát triển; tầng lớp thị dân và tư sản ngày càng có tiềm lực.</li>
+        <li>Giai cấp tư sản muốn có hệ tư tưởng và nền văn hóa phù hợp với đời sống, lợi ích và khát vọng của mình.</li>
+        <li>Giáo lí và trật tự phong kiến trung cổ bị phê phán; tư tưởng kinh viện và sự ràng buộc của Giáo hội hạn chế tự do tư tưởng, nghiên cứu.</li>
+        <li>Di sản Hy Lạp – La Mã được tìm tòi, sưu tầm, dịch thuật và nghiên cứu lại; hoạt động in ấn giúp tri thức lan truyền nhanh hơn.</li>
+      </ul>
+
+      <h4>3. Nội dung tư tưởng cốt lõi: Chủ nghĩa nhân văn</h4>
+      <div class="note-cols">
+        <div class="note-mini">
+          <h4>Đề cao con người</h4>
+          <ul>
+            <li>Khẳng định phẩm giá, năng lực, tài năng và quyền sống của con người.</li>
+            <li>Đề cao cá nhân, tự do tư tưởng, sáng tạo và khát vọng hạnh phúc.</li>
+            <li>Quan tâm đến cuộc sống trần thế, tình yêu và xã hội hiện thực.</li>
+          </ul>
+        </div>
+        <div class="note-mini">
+          <h4>Đề cao lý trí và tri thức</h4>
+          <ul>
+            <li>Khuyến khích quan sát, tìm tòi, học hỏi và giải thích thế giới bằng lý trí.</li>
+            <li>Phê phán giáo điều, mê tín và những bất công, thói xấu trong xã hội phong kiến, Giáo hội.</li>
+            <li>Khôi phục tinh hoa cổ đại nhưng không chỉ sao chép mà còn phát triển sáng tạo.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h4>4. Thành tựu và nhân vật tiêu biểu</h4>
+      <div class="note-table-wrap">
+        <table class="note-table">
+          <thead><tr><th>Lĩnh vực</th><th>Nhân vật</th><th>Tác phẩm / đóng góp cần nhớ</th></tr></thead>
+          <tbody>
+            <tr><td><b>Văn học</b></td><td>Dante Alighieri</td><td><i>Thần khúc</i>; thường được xem là nhân vật mở đường cho văn học Phục hưng.</td></tr>
+            <tr><td><b>Văn học</b></td><td>Petrarch, Boccaccio</td><td>Thơ trữ tình; Boccaccio nổi tiếng với <i>Mười ngày</i>.</td></tr>
+            <tr><td><b>Văn học</b></td><td>William Shakespeare</td><td><i>Romeo và Juliet</i>, <i>Hamlet</i>; thể hiện chiều sâu tâm lý và số phận con người.</td></tr>
+            <tr><td><b>Văn học</b></td><td>Miguel de Cervantes</td><td><i>Don Quixote</i>, tác phẩm lớn của văn học Tây Ban Nha.</td></tr>
+            <tr><td><b>Hội họa – khoa học</b></td><td>Leonardo da Vinci</td><td><i>Mona Lisa</i>, <i>Bữa ăn tối cuối cùng</i>; đồng thời nghiên cứu giải phẫu, cơ học và kỹ thuật.</td></tr>
+            <tr><td><b>Điêu khắc – hội họa</b></td><td>Michelangelo</td><td>Tượng <i>David</i>, tranh trên trần nhà nguyện Sistine; đề cao vẻ đẹp và sức mạnh con người.</td></tr>
+            <tr><td><b>Hội họa</b></td><td>Raphael</td><td><i>Trường học Athens</i>, thể hiện sự tôn vinh triết học và tri thức cổ đại.</td></tr>
+            <tr><td><b>Khoa học</b></td><td>Nicolaus Copernicus</td><td>Đề xuất thuyết nhật tâm: Trái Đất và các hành tinh chuyển động quanh Mặt Trời.</td></tr>
+            <tr><td><b>Khoa học</b></td><td>Galileo Galilei</td><td>Dùng quan sát thiên văn và thực nghiệm để củng cố cách nhìn mới về vũ trụ.</td></tr>
+            <tr><td><b>Khoa học</b></td><td>Andreas Vesalius</td><td>Đóng góp quan trọng cho giải phẫu học dựa trên quan sát cơ thể người.</td></tr>
+            <tr><td><b>Tư tưởng</b></td><td>Erasmus, Thomas More</td><td>Phê phán những hạn chế của xã hội đương thời; Thomas More viết <i>Utopia</i>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>5. Đặc điểm nghệ thuật và khoa học</h4>
+      <ul>
+        <li><b>Hội họa:</b> chú trọng phối cảnh, ánh sáng, giải phẫu, tỉ lệ và biểu cảm; hình tượng con người trở thành trung tâm.</li>
+        <li><b>Điêu khắc:</b> tái hiện cơ thể và cảm xúc con người với hiểu biết sâu hơn về giải phẫu, tỉ lệ.</li>
+        <li><b>Văn học:</b> quan tâm cá nhân, tình yêu, khát vọng, xung đột và những vấn đề của xã hội hiện thực.</li>
+        <li><b>Khoa học:</b> tăng cường quan sát, kiểm chứng, thực nghiệm; từng bước thách thức cách giải thích dựa hoàn toàn vào giáo điều.</li>
+      </ul>
+
+      <h4>6. Ý nghĩa và hạn chế</h4>
+      <ul>
+        <li>Là cuộc đấu tranh trên mặt trận văn hóa, tư tưởng của giai cấp tư sản chống lại một số quan niệm và trật tự phong kiến trung cổ.</li>
+        <li>Giải phóng tư tưởng, đề cao giá trị con người và khơi dậy tinh thần tự do sáng tạo.</li>
+        <li>Thúc đẩy văn học, nghệ thuật, khoa học và giáo dục; tạo tiền đề cho những biến đổi tư tưởng, khoa học ở châu Âu thời cận đại.</li>
+        <li>Hạn chế: tư tưởng nhân văn thời kỳ đầu chủ yếu phục vụ tầng lớp có học và chưa xóa bỏ được bất bình đẳng xã hội.</li>
+      </ul>
+      <div class="note-warning"><b>Dễ nhầm:</b> Phục hưng không đơn giản là quay lại nguyên xi văn hóa cổ đại. Đây là quá trình kế thừa có chọn lọc và sáng tạo. Từ khóa quan trọng nhất của phong trào là <b>chủ nghĩa nhân văn – đề cao con người</b>.</div>
+      <p><b>Từ khóa:</b> <span class="note-chip">Italia</span> <span class="note-chip">Thế kỉ XIV–XVII</span> <span class="note-chip">Tư sản</span> <span class="note-chip">Nhân văn</span> <span class="note-chip">Leonardo</span> <span class="note-chip">Michelangelo</span> <span class="note-chip">Shakespeare</span> <span class="note-chip">Copernicus</span> <span class="note-chip">Galileo</span></p>
+    </section>
+
+    <section class="note-section" id="note-industrial">
+      <div class="note-label">Chuyên đề 3</div>
+      <h3>Các cuộc cách mạng công nghiệp thời cận đại và hiện đại</h3>
+      <h4>1. Bảng so sánh 4 cuộc cách mạng công nghiệp</h4>
+      <div class="note-table-wrap">
+        <table class="note-table">
+          <thead><tr><th>Lần</th><th>Thời gian</th><th>Trọng tâm</th><th>Từ khóa / công nghệ</th></tr></thead>
+          <tbody>
+            <tr><td><b>Lần 1</b></td><td>Giữa thế kỉ XVIII – giữa thế kỉ XIX</td><td>Cơ khí hóa sản xuất; khởi đầu ở Anh.</td><td>Than đá, máy hơi nước, máy kéo sợi, máy dệt, đầu máy xe lửa.</td></tr>
+            <tr><td><b>Lần 2</b></td><td>Nửa sau thế kỉ XIX – đầu thế kỉ XX</td><td>Điện khí hóa, động cơ đốt trong và sản xuất hàng loạt.</td><td>Điện, dầu mỏ, thép, hóa chất, điện tín, điện thoại, ô tô, máy bay.</td></tr>
+            <tr><td><b>Lần 3</b></td><td>Từ khoảng giữa thế kỉ XX</td><td>Điện tử, công nghệ thông tin và tự động hóa.</td><td>Bán dẫn, máy tính, Internet, robot công nghiệp, công nghệ vũ trụ.</td></tr>
+            <tr><td><b>Lần 4</b></td><td>Đầu thế kỉ XXI</td><td>Kết nối thông minh, số hóa và tích hợp công nghệ.</td><td>AI, IoT, Big Data, điện toán đám mây, robot thông minh, in 3D.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>2. Thời cận đại: Cách mạng công nghiệp lần thứ nhất và thứ hai</h4>
+      <div class="note-mini">
+        <h4>Lần thứ nhất – Cơ khí hóa</h4>
+        <ul>
+          <li><b>Khởi đầu:</b> Anh, giữa thế kỉ XVIII; sau đó lan sang châu Âu và Bắc Mỹ.</li>
+          <li><b>Nguyên nhân, điều kiện:</b> vốn, lao động, thị trường và nguồn nguyên liệu; nhu cầu tăng năng suất; tiến bộ kỹ thuật và khoa học.</li>
+          <li><b>Dệt:</b> máy kéo sợi Jenny, máy kéo sợi chạy bằng sức nước, máy dệt cơ khí.</li>
+          <li><b>Năng lượng:</b> James Watt cải tiến máy hơi nước, giúp máy móc hoạt động ổn định và được ứng dụng rộng rãi.</li>
+          <li><b>Luyện kim:</b> cải tiến phương pháp luyện gang, thép, tạo nguồn vật liệu cho máy móc và đường sắt.</li>
+          <li><b>Giao thông:</b> tàu thủy chạy bằng hơi nước; đầu máy xe lửa và đường sắt phát triển.</li>
+          <li><b>Bản chất:</b> chuyển từ lao động thủ công sang sản xuất bằng máy móc, hình thành hệ thống nhà máy và nền đại công nghiệp.</li>
+        </ul>
+      </div>
+      <div class="note-mini" style="margin-top:10px">
+        <h4>Lần thứ hai – Điện khí hóa và sản xuất hàng loạt</h4>
+        <ul>
+          <li><b>Thời gian:</b> nửa sau thế kỉ XIX đến đầu thế kỉ XX; phát triển mạnh tại Mỹ, Đức, Anh, Pháp và một số nước công nghiệp khác.</li>
+          <li><b>Năng lượng:</b> điện và dầu mỏ ngày càng được sử dụng rộng rãi; động cơ điện và động cơ đốt trong phát triển.</li>
+          <li><b>Luyện kim – hóa chất:</b> sản lượng thép tăng; ngành hóa chất và công nghiệp chế tạo mở rộng.</li>
+          <li><b>Điện – liên lạc:</b> đèn điện, máy điện tín, điện thoại; thông tin liên lạc nhanh và thuận tiện hơn.</li>
+          <li><b>Giao thông:</b> ô tô và máy bay ra đời, thúc đẩy vận tải và kết nối.</li>
+          <li><b>Sản xuất:</b> dây chuyền lắp ráp và tiêu chuẩn hóa sản phẩm giúp sản xuất hàng loạt.</li>
+          <li><b>Bản chất:</b> khoa học được ứng dụng ngày càng trực tiếp vào kỹ thuật và sản xuất; điện khí hóa thay thế dần mô hình chỉ dựa vào hơi nước.</li>
+        </ul>
+      </div>
+
+      <h4>3. Nhân vật và phát minh tiêu biểu thời cận đại</h4>
+      <div class="note-table-wrap">
+        <table class="note-table">
+          <thead><tr><th>Nhân vật</th><th>Gắn với phát minh / đóng góp</th><th>Gợi nhớ</th></tr></thead>
+          <tbody>
+            <tr><td>James Watt (Giêm Oát)</td><td>Cải tiến máy hơi nước.</td><td>CMCN lần 1 – năng lượng hơi nước.</td></tr>
+            <tr><td>James Hargreaves</td><td>Máy kéo sợi Jenny.</td><td>Ngành dệt – lần 1.</td></tr>
+            <tr><td>Richard Arkwright</td><td>Máy kéo sợi chạy bằng sức nước.</td><td>Ngành dệt – lần 1.</td></tr>
+            <tr><td>George Stephenson</td><td>Đầu máy xe lửa hơi nước.</td><td>Đường sắt – lần 1.</td></tr>
+            <tr><td>Robert Fulton</td><td>Tàu thủy chạy bằng hơi nước được ứng dụng thành công.</td><td>Giao thông đường thủy – lần 1.</td></tr>
+            <tr><td>Thomas Edison</td><td>Hoàn thiện và thương mại hóa hệ thống đèn điện sợi đốt.</td><td>Điện – lần 2.</td></tr>
+            <tr><td>Alexander Graham Bell</td><td>Điện thoại.</td><td>Liên lạc – lần 2.</td></tr>
+            <tr><td>Karl Benz</td><td>Ô tô sử dụng động cơ đốt trong.</td><td>Giao thông – lần 2.</td></tr>
+            <tr><td>Orville và Wilbur Wright</td><td>Chế tạo và thực hiện chuyến bay có điều khiển bằng máy bay có động cơ.</td><td>Hàng không – lần 2.</td></tr>
+            <tr><td>Henry Ford</td><td>Thúc đẩy dây chuyền lắp ráp trong sản xuất ô tô.</td><td>Sản xuất hàng loạt – lần 2.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>4. Thời hiện đại: Cách mạng công nghiệp lần thứ ba và thứ tư</h4>
+      <div class="note-mini">
+        <h4>Lần thứ ba – Cách mạng khoa học – công nghệ / tự động hóa</h4>
+        <ul>
+          <li><b>Thời gian:</b> bắt đầu từ khoảng giữa thế kỉ XX.</li>
+          <li><b>Đặc trưng:</b> ứng dụng điện tử và công nghệ thông tin để tự động hóa sản xuất, quản lý và liên lạc.</li>
+          <li><b>Thành tựu:</b> transistor và vi mạch bán dẫn, máy tính điện tử, điều khiển tự động, robot công nghiệp, năng lượng hạt nhân, công nghệ hàng không – vũ trụ, công nghệ sinh học.</li>
+          <li><b>Internet:</b> phát triển từ các mạng máy tính cuối thế kỉ XX, làm thay đổi sâu sắc trao đổi thông tin và kinh tế.</li>
+          <li><b>Từ khóa:</b> điện tử – máy tính – công nghệ thông tin – tự động hóa.</li>
+        </ul>
+      </div>
+      <div class="note-mini" style="margin-top:10px">
+        <h4>Lần thứ tư – Cách mạng công nghiệp 4.0</h4>
+        <ul>
+          <li><b>Thời gian:</b> hình thành và phát triển từ đầu thế kỉ XXI.</li>
+          <li><b>Đặc trưng:</b> kết nối các hệ thống vật lý với công nghệ số, dữ liệu và trí tuệ nhân tạo; máy móc có khả năng thu thập, phân tích và trao đổi dữ liệu.</li>
+          <li><b>AI:</b> trí tuệ nhân tạo – hệ thống có thể thực hiện một số nhiệm vụ cần năng lực trí tuệ của con người.</li>
+          <li><b>IoT:</b> Internet vạn vật – các thiết bị, cảm biến và máy móc kết nối, trao đổi dữ liệu qua mạng.</li>
+          <li><b>Big Data:</b> dữ liệu lớn – lượng dữ liệu rất lớn, đa dạng, cần công nghệ để lưu trữ và phân tích.</li>
+          <li><b>Công nghệ khác:</b> điện toán đám mây, robot thông minh, xe tự hành, in 3D, vật liệu mới, công nghệ nano và công nghệ sinh học.</li>
+          <li><b>Từ khóa:</b> AI – IoT – Big Data – kết nối thông minh – số hóa.</li>
+        </ul>
+      </div>
+
+      <h4>5. Tác động của các cuộc cách mạng công nghiệp</h4>
+      <div class="note-cols">
+        <div class="note-mini">
+          <h4>Tích cực</h4>
+          <ul>
+            <li>Nâng cao năng suất, sản lượng và chất lượng sản phẩm.</li>
+            <li>Thúc đẩy công nghiệp, nông nghiệp, giao thông và thương mại phát triển.</li>
+            <li>Mở rộng khả năng liên lạc, trao đổi tri thức và kết nối toàn cầu.</li>
+            <li>Thay đổi phương thức sản xuất, quản lý và đời sống; tạo nhiều ngành nghề mới.</li>
+            <li>Thúc đẩy đô thị hóa và hình thành tác phong công nghiệp.</li>
+          </ul>
+        </div>
+        <div class="note-mini">
+          <h4>Tiêu cực / thách thức</h4>
+          <ul>
+            <li>Ô nhiễm môi trường, khai thác tài nguyên quá mức và biến đổi môi trường sống.</li>
+            <li>Khoảng cách giàu nghèo, chênh lệch công nghệ và bất bình đẳng có thể gia tăng.</li>
+            <li>Máy móc và tự động hóa làm một số công việc cũ biến mất hoặc thay đổi.</li>
+            <li>Người lao động cần học tập, đào tạo lại và thích nghi với công nghệ mới.</li>
+            <li>Phát sinh vấn đề về an toàn dữ liệu, quyền riêng tư và đạo đức công nghệ.</li>
+          </ul>
+        </div>
+      </div>
+      <h4>6. Biến đổi xã hội và kinh tế cần nhớ</h4>
+      <ul>
+        <li>Thời cận đại: nhà máy và nền sản xuất công nghiệp phát triển; đô thị mở rộng; hai giai cấp cơ bản của xã hội tư bản công nghiệp là <b>giai cấp tư sản</b> và <b>giai cấp công nhân (vô sản)</b>.</li>
+        <li>Thời hiện đại: cơ cấu nghề nghiệp thay đổi; nhu cầu lao động có trình độ kỹ thuật và kỹ năng số tăng; sản xuất, dịch vụ và đời sống ngày càng gắn với dữ liệu, mạng và tự động hóa.</li>
+      </ul>
+      <div class="note-warning"><b>Phân biệt để khoanh đáp án:</b> Lần 1 = máy hơi nước / cơ khí hóa. Lần 2 = điện, dầu mỏ, động cơ đốt trong / sản xuất hàng loạt. Lần 3 = điện tử, máy tính / tự động hóa. Lần 4 = AI, IoT, Big Data / kết nối thông minh.</div>
+      <p><b>Từ khóa:</b> <span class="note-chip">Anh</span> <span class="note-chip">James Watt</span> <span class="note-chip">Hơi nước</span> <span class="note-chip">Điện</span> <span class="note-chip">Động cơ đốt trong</span> <span class="note-chip">Máy tính</span> <span class="note-chip">Internet</span> <span class="note-chip">AI</span> <span class="note-chip">IoT</span> <span class="note-chip">Big Data</span></p>
+    </section>
+
+    <section class="note-section">
+      <h3>Bảng chốt nhanh trước khi làm trắc nghiệm</h3>
+      <div class="note-table-wrap">
+        <table class="note-table">
+          <thead><tr><th>Câu hỏi thường gặp</th><th>Từ khóa để nhận diện đáp án</th></tr></thead>
+          <tbody>
+            <tr><td>Hy Lạp cổ đại có tổ chức chính trị đặc trưng nào?</td><td>Thành bang (polis); Athens – dân chủ trực tiếp có giới hạn; Sparta – quân sự, quý tộc.</td></tr>
+            <tr><td>La Mã nổi bật về thành tựu gì?</td><td>Luật 12 bảng, chữ Latin, kiến trúc vòm, đường sá và công trình công cộng.</td></tr>
+            <tr><td>Olympic cổ đại gắn với đâu và mốc nào?</td><td>Olympia – 776 TCN theo truyền thống.</td></tr>
+            <tr><td>Phục hưng bắt đầu ở đâu, đề cao điều gì?</td><td>Italia – chủ nghĩa nhân văn – giá trị và năng lực con người.</td></tr>
+            <tr><td>Ai vẽ Mona Lisa, tạc David, viết Romeo và Juliet?</td><td>Leonardo da Vinci – Michelangelo – William Shakespeare.</td></tr>
+            <tr><td>Ai đề xuất thuyết nhật tâm?</td><td>Nicolaus Copernicus; Galileo góp phần củng cố bằng quan sát.</td></tr>
+            <tr><td>CMCN lần 1 và 2 khác nhau thế nào?</td><td>Lần 1: hơi nước, cơ khí hóa. Lần 2: điện, động cơ đốt trong, sản xuất hàng loạt.</td></tr>
+            <tr><td>Máy tính và tự động hóa thuộc cuộc nào?</td><td>Lần 3.</td></tr>
+            <tr><td>AI, IoT, Big Data thuộc cuộc nào?</td><td>Lần 4.</td></tr>
+            <tr><td>Hai giai cấp cơ bản hình thành trong xã hội tư bản công nghiệp?</td><td>Tư sản và công nhân (vô sản).</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <p class="note-end">Gợi ý: Đọc phần chữ đậm và từ khóa trước; sau đó che ghi chú, tự kể lại nội dung theo từng mục.</p>
+  </div>
+
+  <div class="note-view" data-note-panel="map" hidden>
+    <div class="note-intro">
+      <strong>Mind map tổng hợp:</strong> Nhìn ba nhánh lớn trước, sau đó lần theo từng nhánh nhỏ. Có thể dùng sơ đồ này để tự nói lại bài trong 1–2 phút.
+    </div>
+    <div class="note-map-root">LỊCH SỬ 10 · 3 CỤM KIẾN THỨC</div>
+    <p class="note-map-caption">Từ nền văn minh cổ đại → tư tưởng Phục hưng → công nghiệp hóa và công nghệ hiện đại</p>
+    <div class="note-branch-grid">
+      <section class="note-branch" style="--branch:#3d69db">
+        <h3>1. HY LẠP – LA MÃ</h3>
+        <p class="branch-sub">Thời cổ đại · Nền tảng văn minh phương Tây</p>
+        <div class="note-node"><b>Điều kiện</b><span>Địa Trung Hải · biển và hải cảng · thương mại · thủ công nghiệp.</span></div>
+        <div class="note-node"><b>Hy Lạp</b><span>Polis · Athens (dân chủ có giới hạn) · Sparta (quân sự, quý tộc).</span></div>
+        <div class="note-node"><b>La Mã</b><span>Cộng hòa → Đế chế · mở rộng Địa Trung Hải · Luật 12 bảng.</span></div>
+        <div class="note-node"><b>Thành tựu</b><span>Chữ Hy Lạp/Latin · triết học · toán học · văn học · kiến trúc · Olympic.</span></div>
+        <div class="note-node"><b>Di sản</b><span>Luật pháp · khoa học · tư tưởng chính trị · nghệ thuật phương Tây.</span></div>
+      </section>
+
+      <section class="note-branch" style="--branch:#9a62ce">
+        <h3>2. VĂN HÓA PHỤC HƯNG</h3>
+        <p class="branch-sub">Khoảng thế kỉ XIV–XVII · Khởi đầu ở Italia</p>
+        <div class="note-node"><b>Hoàn cảnh</b><span>Thành thị và thương mại phát triển · tư sản lớn mạnh · tìm lại di sản cổ đại.</span></div>
+        <div class="note-node"><b>Tư tưởng trung tâm</b><span>Chủ nghĩa nhân văn · đề cao con người · tự do · lý trí · sáng tạo.</span></div>
+        <div class="note-node"><b>Văn học</b><span>Dante · Petrarch · Boccaccio · Shakespeare · Cervantes.</span></div>
+        <div class="note-node"><b>Nghệ thuật</b><span>Leonardo da Vinci · Michelangelo · Raphael · phối cảnh và giải phẫu.</span></div>
+        <div class="note-node"><b>Khoa học</b><span>Copernicus (nhật tâm) · Galileo (quan sát, thực nghiệm) · Vesalius (giải phẫu).</span></div>
+        <div class="note-node"><b>Ý nghĩa</b><span>Đổi mới tư tưởng · phát triển nghệ thuật, khoa học · tiền đề thời cận đại.</span></div>
+      </section>
+
+      <section class="note-branch" style="--branch:#16876c">
+        <h3>3. CÁCH MẠNG CÔNG NGHIỆP</h3>
+        <p class="branch-sub">Thời cận đại và hiện đại · 4 giai đoạn</p>
+        <div class="note-node"><b>Lần 1 · Cận đại</b><span>Anh · máy hơi nước · cơ khí hóa · nhà máy · đường sắt.</span></div>
+        <div class="note-node"><b>Lần 2 · Cận đại</b><span>Điện · dầu mỏ · động cơ đốt trong · ô tô · máy bay · sản xuất hàng loạt.</span></div>
+        <div class="note-node"><b>Lần 3 · Hiện đại</b><span>Điện tử · bán dẫn · máy tính · Internet · tự động hóa · robot.</span></div>
+        <div class="note-node"><b>Lần 4 · Hiện đại</b><span>AI · IoT · Big Data · điện toán đám mây · kết nối thông minh.</span></div>
+        <div class="note-node"><b>Tác động</b><span>Năng suất tăng · đô thị hóa · nghề nghiệp thay đổi · ô nhiễm và bất bình đẳng.</span></div>
+      </section>
+    </div>
+    <section class="note-section">
+      <h3>Chuỗi từ khóa để ghi nhớ</h3>
+      <div class="note-cols">
+        <div class="note-mini"><h4>Hy Lạp – La Mã</h4><p><b>Biển → Polis → Athens/Sparta → La Mã Cộng hòa/Đế chế → Văn hóa và luật pháp.</b></p></div>
+        <div class="note-mini"><h4>Phục hưng</h4><p><b>Italia → Tư sản → Nhân văn → Văn học/nghệ thuật/khoa học → Đổi mới tư tưởng.</b></p></div>
+        <div class="note-mini"><h4>CMCN cận đại</h4><p><b>Hơi nước/cơ khí hóa → Điện/động cơ đốt trong/sản xuất hàng loạt.</b></p></div>
+        <div class="note-mini"><h4>CMCN hiện đại</h4><p><b>Điện tử/máy tính/tự động hóa → AI/IoT/Big Data/kết nối thông minh.</b></p></div>
+      </div>
+    </section>
+    <p class="note-end">Mỗi nhánh nhớ 4 điểm: hoàn cảnh – đặc trưng – nhân vật/thành tựu – ý nghĩa/tác động.</p>
+  </div>
+</div>
