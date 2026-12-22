@@ -27,7 +27,7 @@
   <div class="brand"><div class="brand-mark">Â</div><div><div class="eyebrow">Luyện tập trực tuyến · Tin học 10</div><div style="font-size:16px;font-weight:850;letter-spacing:.02em">Ânzota</div></div></div>
   <h1>Ôn tập Tin học 10</h1>
   <p>Luyện tập theo phạm vi Tin học 10 bộ Kết nối tri thức: bài 1–2 và 7–17. Chọn đáp án để xem kết quả và giải thích ngay sau từng câu.</p>
-  <div class="hero-meta"><span class="pill">202 câu hỏi</span><span class="pill">Trắc nghiệm + Đúng / Sai</span><span class="pill">Tự động chấm điểm</span><span class="pill">Đáp án hiện ngay sau mỗi câu</span></div>
+  <div class="hero-meta"><span class="pill">252 câu hỏi</span><span class="pill">202 trắc nghiệm + 50 đúng / sai</span><span class="pill">Tự động chấm điểm</span><span class="pill">Đáp án hiện ngay sau mỗi câu</span></div>
 </div></header>
 <div class="tabs-shell"><nav class="tabs" id="topicTabs" aria-label="Chọn chủ đề"></nav></div>
 <main class="wrap">
@@ -39,7 +39,7 @@
   <section class="result" id="result" aria-live="polite"></section>
   <div id="quizContent"></div>
   <div class="actions"><button class="button primary" id="submitBtn" type="button">Nộp bài và chấm điểm</button><button class="button secondary" id="resetBtn" type="button">Làm lại chủ đề này</button><span class="hint">Có thể nộp bài khi vẫn còn câu chưa trả lời.</span></div>
-  <p class="footnote">Bộ câu hỏi gồm 202 câu trắc nghiệm, chia theo từng bài trong phạm vi ôn tập. Đáp án đúng và giải thích ngắn sẽ hiện ngay sau khi chọn một phương án. Sau khi hoàn thành, có thể nộp bài để xem tổng kết điểm.</p>
+  <p class="footnote">Bộ ôn tập gồm 202 câu trắc nghiệm và 50 câu Đúng / Sai (mỗi câu có 4 nhận định), chia theo từng bài. Đáp án và giải thích hiện ngay sau từng lựa chọn. Sau khi hoàn thành, có thể nộp bài để xem tổng kết điểm.</p>
 </main>
 <script type="module">
 async function loadTopic(id){const response=await fetch('data/'+id);if(!response.ok)throw new Error('Không tải được '+id);if(id.endsWith('.json'))return await response.json();const packed=(await response.text()).trim();const bytes=Uint8Array.from(atob(packed),c=>c.charCodeAt(0));const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(stream).text());}
@@ -78,14 +78,31 @@ function renderMcq(q,locked){
   return `<article class="question" id="${esc(q.id)}"><div class="qhead"><div class="qtitle">Câu ${esc(q.num)}</div><div class="qtype">Chọn một đáp án</div></div><div class="stem">${esc(q.stem)}</div><div class="options">${opts}</div>${feedback}</article>`;
 }
 function renderTf(q,locked){
-  const statements=q.statements.map(st=>{const key=q.id+':'+st.key;const val=userAnswers[key]||'';const correct=submitted[current().id]&&val===q.answers[st.key];const wrong=submitted[current().id]&&val&&val!==q.answers[st.key];return `<div class="statement ${correct?'result-correct':wrong?'result-wrong':''}" data-statement="${esc(st.key)}"><div class="statement-line"><span class="statement-letter">${esc(st.key)}.</span><span class="statement-text">${esc(st.text)}</span></div><div class="choices"><button class="tfbtn ${val==='Đ'?'active':''} ${submitted[current().id]&&q.answers[st.key]==='Đ'?'correct':''} ${wrong&&val==='Đ'?'wrong':''}" type="button" data-tf="${esc(q.id)}" data-key="${esc(st.key)}" data-value="Đ" ${locked?'disabled':''}>Đúng</button><button class="tfbtn ${val==='S'?'active':''} ${submitted[current().id]&&q.answers[st.key]==='S'?'correct':''} ${wrong&&val==='S'?'wrong':''}" type="button" data-tf="${esc(q.id)}" data-key="${esc(st.key)}" data-value="S" ${locked?'disabled':''}>Sai</button></div></div>`;}).join('');
+  const statements=q.statements.map(st=>{
+    const key=q.id+':'+st.key;
+    const val=userAnswers[key]||'';
+    const reveal=!!val||locked;
+    const answer=q.answers[st.key];
+    const isCorrect=reveal&&val===answer;
+    const isWrong=reveal&&!!val&&val!==answer;
+    const correctLabel=answer==='Đ'?'Đúng':'Sai';
+    const explanation=st.explanation||'Hãy đối chiếu nhận định với kiến thức trong bài.';
+    return `<div class="statement ${isCorrect?'result-correct':isWrong?'result-wrong':''}" data-statement="${esc(st.key)}">
+      <div class="statement-line"><span class="statement-letter">${esc(st.key)}.</span><span class="statement-text">${esc(st.text)}</span></div>
+      <div class="choices">
+        <button class="tfbtn ${val==='Đ'?'active':''} ${reveal&&answer==='Đ'?'correct':''} ${isWrong&&val==='Đ'?'wrong':''}" type="button" data-tf="${esc(q.id)}" data-key="${esc(st.key)}" data-value="Đ" ${(locked||!!val)?'disabled':''}>Đúng</button>
+        <button class="tfbtn ${val==='S'?'active':''} ${reveal&&answer==='S'?'correct':''} ${isWrong&&val==='S'?'wrong':''}" type="button" data-tf="${esc(q.id)}" data-key="${esc(st.key)}" data-value="S" ${(locked||!!val)?'disabled':''}>Sai</button>
+      </div>
+      ${reveal?`<div class="instant-feedback ${isCorrect?'is-correct':'is-wrong'}"><b>${val?(isCorrect?'✓ Chính xác!':'✗ Chưa đúng.'):'Đáp án đúng:'} ${correctLabel}</b><small>${esc(explanation)}</small></div>`:''}
+    </div>`;
+  }).join('');
   return `<article class="question" id="${esc(q.id)}" data-num="${esc(q.num)}"><div class="qhead"><div class="qtitle">Câu ${esc(q.num)}</div><div class="qtype">Đúng / Sai · 4 ý</div></div>${q.context?`<div class="context">${esc(q.context)}</div>`:''}<div class="statements">${statements}</div></article>`;
 }
 function renderTopic(){
   const t=current();const locked=!!submitted[t.id];
   document.getElementById('topicHeading').textContent=`${t.title}: ${t.name}`;
   document.getElementById('topicDesc').textContent=t.desc;
-  const {mcq,tf}=allQuestions(t);const pts=totalSlots(t);document.getElementById('topicCounts').textContent=`${mcq.length} câu chọn đáp án · ${tf.length} câu Đúng / Sai`;
+  const {mcq,tf}=allQuestions(t);const tfCount=tf.reduce((n,q)=>n+q.statements.length,0);const pts=totalSlots(t);document.getElementById('topicCounts').textContent=`${mcq.length} trắc nghiệm · ${tf.length} câu Đúng / Sai (${tfCount} nhận định)`;
   let html='';
   t.sections.forEach((s,idx)=>{
     const count=s.mcq.reduce((n,q)=>n+(q.type==='fill'?q.fillAnswers.length:1),0)+s.tf.reduce((n,q)=>n+q.statements.length,0);
@@ -95,7 +112,29 @@ function renderTopic(){
   });
   quizRoot.innerHTML=html;
   quizRoot.querySelectorAll('input[type=radio]').forEach(el=>el.addEventListener('change',()=>{if(submitted[t.id]||userAnswers[el.name])return;userAnswers[el.name]=el.value;const pageY=window.scrollY;renderTopic();window.scrollTo({top:pageY,behavior:'auto'});}));
-  quizRoot.querySelectorAll('[data-tf]').forEach(btn=>btn.addEventListener('click',()=>{if(submitted[t.id])return;const key=btn.dataset.tf+':'+btn.dataset.key;userAnswers[key]=btn.dataset.value;const row=btn.closest('.statement');row.querySelectorAll('.tfbtn').forEach(b=>b.classList.toggle('active',b.dataset.value===btn.dataset.value));updateProgress();}));
+  quizRoot.querySelectorAll('[data-tf]').forEach(btn=>btn.addEventListener('click',()=>{
+    if(submitted[t.id])return;
+    const key=btn.dataset.tf+':'+btn.dataset.key;
+    if(userAnswers[key])return;
+    userAnswers[key]=btn.dataset.value;
+    const q=allQuestions(t).tf.find(item=>item.id===btn.dataset.tf);
+    const st=q?.statements.find(item=>item.key===btn.dataset.key);
+    const answer=q?.answers[btn.dataset.key]||'';
+    const correct=btn.dataset.value===answer;
+    const row=btn.closest('.statement');
+    row.classList.add(correct?'result-correct':'result-wrong');
+    row.querySelectorAll('.tfbtn').forEach(b=>{
+      b.disabled=true;
+      b.classList.toggle('correct',b.dataset.value===answer);
+      b.classList.toggle('wrong',b.dataset.value===btn.dataset.value&&!correct);
+      b.classList.toggle('active',b.dataset.value===btn.dataset.value);
+    });
+    const feedback=document.createElement('div');
+    feedback.className='instant-feedback '+(correct?'is-correct':'is-wrong');
+    feedback.innerHTML='<b>'+(correct?'✓ Chính xác!':'✗ Chưa đúng.')+' Đáp án: '+(answer==='Đ'?'Đúng':'Sai')+'</b><small>'+esc(st?.explanation||'Hãy đối chiếu nhận định với kiến thức trong bài.')+'</small>';
+    row.appendChild(feedback);
+    updateProgress();
+  }));
   quizRoot.querySelectorAll('[data-fill]').forEach(sel=>sel.addEventListener('change',()=>{if(submitted[t.id])return;userAnswers[sel.dataset.fill+':blank'+sel.dataset.index]=sel.value;updateProgress();}));
   resultRoot.className='result';resultRoot.innerHTML='';
   document.getElementById('submitBtn').disabled=locked;document.getElementById('submitBtn').textContent=locked?'Đã xem tổng kết':'Xem tổng kết kết quả';
