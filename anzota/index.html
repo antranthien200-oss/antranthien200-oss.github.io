@@ -5,8 +5,34 @@ const z=new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'));
 let html=await new Response(z).text();
 html=html.replace('grid-template-columns:repeat(4,minmax(0,1fr))','grid-template-columns:repeat(5,minmax(0,1fr))');
 const extraCss='\n#notesPage{display:none;max-width:1040px;margin:18px auto 0}\nbody.notes-mode #notesPage{display:block}\nbody.notes-mode .overview,body.notes-mode .topic-intro,body.notes-mode #result,body.notes-mode #quizContent,body.notes-mode .actions,body.notes-mode .footnote{display:none!important}\n@media(max-width:700px){.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}\n@media(max-width:420px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}\n';
-html=html.replace('</style>',extraCss+'</style>');
+const matrixCss='
+.progress-track{height:18px!important;position:relative;background:#020b06!important;border:1px solid rgba(43,255,111,.35);box-shadow:inset 0 0 10px rgba(0,0,0,.9),0 0 12px rgba(20,220,90,.10)}
+.progress-fill{position:relative;overflow:hidden;background:linear-gradient(90deg,#063b1b,#0a9c3f 65%,#46ff8b)!important;box-shadow:0 0 12px rgba(28,255,105,.42),inset 0 0 7px rgba(220,255,230,.25)}
+.progress-fill:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 7px,rgba(175,255,200,.23) 7px 8px),linear-gradient(110deg,transparent 25%,rgba(210,255,220,.42) 48%,transparent 68%);background-size:auto,220% 100%;animation:matrix-bar-sweep 2.4s linear infinite;pointer-events:none}
+.matrix-rain{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:1;opacity:.86}
+.progress-fill .matrix-rain{opacity:.92}
+@keyframes matrix-bar-sweep{from{background-position:0 0,120% 0}to{background-position:0 0,-120% 0}}
+.matrix-congrats{position:relative;isolation:isolate;overflow:hidden;margin:0 0 19px;padding:17px 19px;border:1px solid rgba(52,255,120,.42);border-radius:16px;background:radial-gradient(ellipse at 88% 15%,rgba(0,255,85,.14),transparent 36%),linear-gradient(110deg,#020a06,#071b10 58%,#031008);color:#e6ffe9;box-shadow:0 8px 24px rgba(2,35,14,.17),inset 0 0 28px rgba(0,255,90,.045)}
+.matrix-congrats:after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(100,255,145,.035) 3px 4px)}
+.matrix-congrats-body{position:relative;z-index:2}
+.matrix-congrats-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;color:#65e98d;font:800 10px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.15em}
+.matrix-online{display:inline-flex;align-items:center;gap:7px}
+.matrix-online i{width:7px;height:7px;border-radius:50%;background:#49ff82;box-shadow:0 0 10px #49ff82;animation:matrix-pulse 1.2s ease-in-out infinite}
+.matrix-count{border:1px solid rgba(83,255,137,.38);border-radius:7px;padding:5px 8px;background:rgba(0,30,12,.6);color:#9affb4;font-size:12px}
+.matrix-congrats-title{font-size:clamp(16px,2.4vw,20px);line-height:1.35;font-weight:950;letter-spacing:.015em;color:#d9ffe2;text-shadow:0 0 13px rgba(55,255,116,.45)}
+.matrix-subjects{display:flex;flex-wrap:wrap;gap:7px;margin:11px 0 9px}
+.matrix-subjects span{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border:1px solid rgba(81,255,135,.32);border-radius:8px;background:rgba(0,65,25,.42);color:#a9ffbd;font:800 11px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace}
+.matrix-subjects b{color:#65ff8f}
+.matrix-subject-track{height:7px;max-width:420px;overflow:hidden;border-radius:99px;background:#001b0b;border:1px solid rgba(85,255,140,.28)}
+.matrix-subject-track span{display:block;width:37.5%;height:100%;border-radius:99px;background:linear-gradient(90deg,#16a34a,#67ff9c);box-shadow:0 0 10px rgba(70,255,130,.8)}
+.matrix-congrats-foot{margin-top:7px;color:#8bb99a;font-size:11px}
+@keyframes matrix-pulse{50%{opacity:.45;box-shadow:0 0 3px #49ff82}}
+@media(prefers-reduced-motion:reduce){.progress-fill:after,.matrix-online i{animation:none}}
+@media(max-width:600px){.matrix-congrats{padding:14px}.matrix-congrats-top{letter-spacing:.09em}}
+';
+html=html.replace('</style>',extraCss+matrixCss+'</style>');
 html=html.replace('<main class="wrap">','<main class="wrap">\n<section id="notesPage" aria-label="Ghi chú ôn tập Tin học 10"></section>');
+html=html.replace('<div class="topic-intro">',"<section class=\"matrix-congrats\" id=\"matrixCongrats\" role=\"status\" aria-live=\"polite\">\n    <div class=\"matrix-congrats-body\">\n      <div class=\"matrix-congrats-top\"><span class=\"matrix-online\"><i></i> ACHIEVEMENT UNLOCKED</span><span class=\"matrix-count\">03 / 08</span></div>\n      <div class=\"matrix-congrats-title\">🎉 CHÚC MỪNG! BẠN ĐÃ VƯỢT QUA 3/8 MÔN</div>\n      <div class=\"matrix-subjects\"><span><b>✓</b> TOÁN</span><span><b>✓</b> NGỮ VĂN</span><span><b>✓</b> LỊCH SỬ</span></div>\n      <div class=\"matrix-subject-track\" aria-label=\"Đã hoàn thành 3 trên 8 môn\"><span></span></div>\n      <div class=\"matrix-congrats-foot\">3 trong 8 môn học đã hoàn thành · Tiếp tục cố gắng cho những môn tiếp theo!</div>\n    </div>\n  </section>\n  <div class=\"topic-intro\">");
 html=html.replace('let activeTopic=0;',"let activeTopic=0;\nlet activeView='quiz';\nlet notesLoaded=false;");
 const oldBuild='function buildTabs(){';
 const bStart=html.indexOf(oldBuild),bEnd=html.indexOf('\nfunction renderMcq',bStart);
@@ -22,5 +48,6 @@ const submitMarker="document.getElementById('submitBtn').addEventListener('click
 if(!html.includes(submitMarker))throw Error('Không tìm thấy điểm chèn chức năng ghi chú.');
 html=html.replace(submitMarker,extraFns+submitMarker);
 if(!html.includes('data-notes="true"')||!html.includes('notesPage')||!html.includes('switchNotes()'))throw Error('Kiểm tra cập nhật giao diện thất bại.');
+const matrixScript='<script>(function(){try{if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;var chars="01アイウエオカキクケコサシスセソ";function rain(target,kind){if(!target||target.querySelector(".matrix-rain"))return;var canvas=document.createElement("canvas");canvas.className="matrix-rain "+kind;canvas.setAttribute("aria-hidden","true");target.appendChild(canvas);var ctx=canvas.getContext("2d");if(!ctx)return;var w=0,h=0,drops=[],cols=0,dpr=1,last=0,raf=0;function resize(){var r=target.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,2);w=Math.max(1,r.width);h=Math.max(1,r.height);canvas.width=Math.max(1,Math.round(w*dpr));canvas.height=Math.max(1,Math.round(h*dpr));canvas.style.width="100%";canvas.style.height="100%";ctx.setTransform(dpr,0,0,dpr,0,0);cols=Math.ceil(w/11);drops=Array.from({length:cols},function(){return Math.random()*h;});}function draw(t){if(!target.isConnected){cancelAnimationFrame(raf);return;}if(t-last<58){raf=requestAnimationFrame(draw);return;}last=t;ctx.fillStyle="rgba(1,12,5,.22)";ctx.fillRect(0,0,w,h);ctx.font="10px monospace";for(var i=0;i<cols;i++){var y=drops[i],ch=chars[Math.floor(Math.random()*chars.length)];ctx.fillStyle=Math.random()>.88?"#d5ffe1":"#38ff79";ctx.shadowColor="#18ff69";ctx.shadowBlur=5;ctx.fillText(ch,i*11,y);drops[i]=y+(5+Math.random()*7);if(drops[i]>h+15&&Math.random()>.965)drops[i]=-Math.random()*22;}ctx.shadowBlur=0;raf=requestAnimationFrame(draw);}resize();if("ResizeObserver"in window){var ro=new ResizeObserver(resize);ro.observe(target);}else window.addEventListener("resize",resize);raf=requestAnimationFrame(draw);}rain(document.getElementById("progressFill"),"matrix-rain-fill");rain(document.getElementById("matrixCongrats"),"matrix-rain-banner");}catch(e){console.warn("Matrix effect unavailable",e);}})();<\/script>';html=html.replace("</body>",matrixScript+"</body>");
 document.open();document.write(html);document.close();
 }catch(e){document.body.innerHTML='<p style="padding:24px">Không tải được Ânzota: '+String(e.message||e)+'</p>'}</script></body></html>
