@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="Ânzota — Ôn tập Tin học 10 với hơn 200 câu hỏi, đáp án và giải thích ngay sau mỗi câu.">
+<title>Ânzota · Ôn tập Tin học 10</title>
+<style>
+:root{--ink:#182230;--muted:#697586;--line:#e4e9f0;--paper:#f4f6fa;--white:#fff;--navy:#101827;--blue:#365fe2;--blue2:#7892f6;--blue-soft:#edf2ff;--green:#16794b;--green-soft:#eaf8f0;--red:#b8323d;--red-soft:#fff0f0;--amber:#a45a08;--shadow:0 12px 32px rgba(20,35,60,.075)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.58 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}.hero{background:radial-gradient(circle at 84% 12%,rgba(91,122,255,.3),transparent 25%),radial-gradient(circle at 7% 95%,rgba(71,105,199,.19),transparent 28%),linear-gradient(125deg,#101827,#172641 70%,#22385c);color:#fff;padding:32px 22px 29px}.hero-inner,.wrap{max-width:1040px;margin:0 auto}.brand{display:flex;align-items:center;gap:11px}.brand-mark{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(140deg,#7892f6,#365fe2);font-weight:950;font-size:22px;box-shadow:0 8px 22px rgba(50,90,220,.35)}.eyebrow{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#bac9ef}.hero h1{font-size:clamp(30px,5vw,44px);line-height:1.08;margin:17px 0 9px;letter-spacing:-.045em}.hero p{color:#d5deef;margin:0;max-width:740px}.hero-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.pill{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.09);padding:5px 10px;border-radius:999px;font-size:12px;color:#eef2ff}.wrap{padding:0 18px 64px}.tabs-shell{position:sticky;top:0;z-index:30;margin:0 -18px;padding:12px 18px;background:rgba(244,246,250,.9);backdrop-filter:blur(14px);border-bottom:1px solid rgba(220,226,236,.9)}.tabs{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.tab{border:1px solid var(--line);background:#fff;border-radius:14px;padding:11px 12px;text-align:left;cursor:pointer;color:#26364b;transition:.17s;min-width:0;box-shadow:0 3px 10px rgba(20,35,60,.025)}.tab:hover{border-color:#b7c5f7;transform:translateY(-1px)}.tab.active{background:#182742;border-color:#182742;color:#fff;box-shadow:0 7px 18px rgba(24,39,66,.18)}.tab-num{font-size:11px;display:block;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#7585a2}.tab.active .tab-num{color:#adbeff}.tab-name{display:block;font-size:13px;line-height:1.25;font-weight:800;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.overview{display:grid;grid-template-columns:1.15fr .85fr;gap:12px;margin:18px 0 16px}.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px 17px;box-shadow:var(--shadow)}.stat-label{color:var(--muted);font-size:12px}.stat-value{font-size:22px;font-weight:850;letter-spacing:-.03em;margin-top:3px}.progress-track{height:8px;border-radius:99px;background:#edf0f5;overflow:hidden;margin-top:11px}.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#365fe2,#91a6ff);border-radius:99px;transition:width .2s}.topic-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:23px 2px 14px}.topic-intro h2{font-size:clamp(21px,3vw,27px);line-height:1.2;margin:0;letter-spacing:-.03em}.topic-intro p{margin:5px 0 0;color:var(--muted);font-size:13px}.topic-badge{font-size:12px;font-weight:800;color:#3456c8;background:#e9efff;border:1px solid #dce5ff;border-radius:999px;padding:7px 11px;white-space:nowrap}.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:27px 2px 12px}.section-head h3{font-size:18px;line-height:1.25;margin:0;letter-spacing:-.02em}.section-head p{font-size:12px;color:var(--muted);margin:4px 0 0}.section-count{font-size:12px;color:var(--muted);white-space:nowrap}.question{background:#fff;border:1px solid var(--line);border-radius:16px;margin:11px 0;padding:17px 18px;box-shadow:0 4px 14px rgba(20,35,60,.035);scroll-margin-top:110px}.qhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}.qtitle{font-weight:850;font-size:13px;color:#243248}.qtype{font-size:11px;font-weight:750;color:#58667c;background:#f1f4f8;border-radius:999px;padding:4px 8px;white-space:nowrap}.stem,.context{white-space:pre-line}.stem{font-weight:650;font-size:15px;line-height:1.65}.context{margin:11px 0;padding:12px 14px;border-left:3px solid #a9b9df;border-radius:0 10px 10px 0;background:#f6f8fc;color:#45536a;font-size:14px;line-height:1.7;overflow-wrap:anywhere}.options{display:grid;gap:8px;margin-top:13px}.option{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:11px;padding:10px 12px;cursor:pointer;transition:.15s;background:#fff}.option:hover{border-color:#9bafe8;background:#fbfcff}.option input{margin:4px 0 0;accent-color:var(--blue);flex:0 0 auto}.option .letter{font-weight:850;color:#516079;min-width:18px}.option.selected{border-color:#7894e6;background:var(--blue-soft)}.option.correct{border-color:#7bc49b;background:var(--green-soft)}.option.wrong{border-color:#e7a0a4;background:var(--red-soft)}.option.correct .letter{color:var(--green)}.option.wrong .letter{color:var(--red)}.statements{display:grid;gap:9px;margin-top:13px}.statement{border:1px solid var(--line);border-radius:12px;padding:11px 12px}.statement-line{display:flex;gap:8px;align-items:flex-start}.statement-letter{font-weight:850;color:#4b5c78;min-width:19px}.statement-text{flex:1}.choices{display:flex;gap:7px;margin:10px 0 0 27px}.tfbtn{border:1px solid #d9e0ea;background:#fff;color:#46546a;border-radius:8px;padding:6px 13px;font-weight:750;font-size:12px;cursor:pointer;transition:.15s}.tfbtn:hover{border-color:#879cdb}.tfbtn.active{background:var(--blue-soft);border-color:#7894e6;color:#2448ad}.tfbtn.correct{background:var(--green-soft);border-color:#7bc49b;color:var(--green)}.tfbtn.wrong{background:var(--red-soft);border-color:#e7a0a4;color:var(--red)}.result-correct{border-color:#b3dfc5;background:#fbfffc}.result-wrong{border-color:#efc1c4;background:#fffdfd}.fill-choices{margin:13px 0 12px;padding:11px 12px;border-radius:12px;background:#f6f8fc;border:1px solid #e8edf5}.fill-choices strong{display:block;font-size:12px;margin-bottom:7px;color:#46546a}.fill-terms{display:flex;gap:7px;flex-wrap:wrap}.term{border-radius:8px;background:#fff;border:1px solid #e0e6ef;padding:5px 8px;font-size:12px;color:#46546a}.fill-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-top:12px}.fill-item label{display:block;font-size:11px;font-weight:800;color:#62718a;margin-bottom:5px}.fill-item select{width:100%;min-width:0;border:1px solid #dce3ec;border-radius:9px;padding:9px 8px;background:white;color:#27364d;font:inherit;font-size:13px}.fill-item select.correct{border-color:#7bc49b;background:var(--green-soft)}.fill-item select.wrong{border-color:#e7a0a4;background:var(--red-soft)}.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:22px 0 8px}.button{border:0;border-radius:11px;padding:11px 16px;font:inherit;font-weight:800;cursor:pointer;transition:.15s}.button:hover{transform:translateY(-1px)}.primary{background:linear-gradient(135deg,#365fe2,#2449c5);color:#fff;box-shadow:0 7px 16px rgba(54,95,226,.2)}.secondary{background:#fff;color:#34445d;border:1px solid var(--line)}.button:disabled{opacity:.55;cursor:not-allowed;transform:none}.hint{font-size:12px;color:var(--muted)}.result{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:18px 0;box-shadow:var(--shadow)}.result.show{display:block}.result-top{display:flex;align-items:center;gap:15px}.score-circle{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:var(--blue-soft);color:#2448ad;font-weight:950;font-size:19px;flex:0 0 auto}.result h3{margin:0 0 4px;font-size:18px}.result p{margin:0;color:var(--muted);font-size:13px}.result-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}.result-chip{background:#f6f8fb;border-radius:10px;padding:9px 10px;font-size:12px;color:#57647a}.result-chip b{display:block;font-size:17px;color:#25344b;margin-top:2px}.footnote{margin:27px 2px 0;color:#798598;font-size:12px;line-height:1.7}.empty-note{padding:15px;border:1px dashed #d4dce8;border-radius:12px;color:#778397;background:#fafbfd;font-size:13px}
+@media(max-width:700px){.hero{padding:25px 16px 23px}.wrap{padding:0 12px 48px}.tabs-shell{margin:0 -12px;padding:9px 12px}.tabs{gap:6px}.tab{padding:9px 8px;border-radius:11px}.tab-name{font-size:11px}.tab-num{font-size:9px}.overview{gap:8px}.stat{padding:12px}.stat-value{font-size:19px}.topic-intro{align-items:flex-start;flex-direction:column}.topic-badge{align-self:flex-start}.question{padding:14px 13px}.section-head{margin-top:23px}.result-top{align-items:flex-start}.score-circle{width:64px;height:64px;font-size:17px}.choices{margin-left:26px}.tfbtn{flex:1}.fill-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.qtype{font-size:10px}}
+@media(max-width:420px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.tab-name{font-size:12px}.hero h1{font-size:32px}}
+@media print{body{background:#fff}.hero{background:#fff;color:#111;padding:10px 0}.hero p,.eyebrow,.hero-meta,.tabs-shell,.overview,.actions,.footnote{display:none}.hero h1{font-size:22px;color:#111}.wrap{padding:0}.question{box-shadow:none;break-inside:avoid}.option,.statement{border-color:#ccc}.tfbtn{display:none}}
+.instant-feedback{margin-top:11px;padding:11px 13px;border-radius:11px;border:1px solid;font-size:13px;line-height:1.55}
+.instant-feedback.is-correct{background:#effaf3;border-color:#a8dfba;color:#17633e}
+.instant-feedback.is-wrong{background:#fff5ed;border-color:#f0c59b;color:#8a4a13}
+.instant-feedback b{display:block;margin-bottom:3px}
+.instant-feedback small{display:block;margin-top:4px;font-size:12px;opacity:.92}
+.option:has(input:disabled){cursor:default}
+.option.correct{border-color:#78c99c!important;background:#effaf3!important}
+.option.wrong{border-color:#e5a0a4!important;background:#fff1f1!important}
+</style>
+</head>
+<body>
+<header class="hero"><div class="hero-inner">
+  <div class="brand"><div class="brand-mark">Â</div><div><div class="eyebrow">Luyện tập trực tuyến · Tin học 10</div><div style="font-size:16px;font-weight:850;letter-spacing:.02em">Ânzota</div></div></div>
+  <h1>Ôn tập Tin học 10</h1>
+  <p>Luyện tập theo phạm vi Tin học 10 bộ Kết nối tri thức: bài 1–2 và 7–17. Chọn đáp án để xem kết quả và giải thích ngay sau từng câu.</p>
+  <div class="hero-meta"><span class="pill">202 câu hỏi</span><span class="pill">Trắc nghiệm + Đúng / Sai</span><span class="pill">Tự động chấm điểm</span><span class="pill">Đáp án hiện ngay sau mỗi câu</span></div>
+</div></header>
+<div class="tabs-shell"><nav class="tabs" id="topicTabs" aria-label="Chọn chủ đề"></nav></div>
+<main class="wrap">
+  <div class="overview">
+    <div class="stat"><div class="stat-label">Tiến độ chủ đề đang chọn</div><div class="stat-value" id="progressText">0 / 0 ý</div><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div></div>
+    <div class="stat"><div class="stat-label">Tình trạng</div><div class="stat-value" id="statusText">Chưa bắt đầu</div><div class="stat-label" id="statusSub">Chọn đáp án để bắt đầu làm bài.</div></div>
+  </div>
+  <div class="topic-intro"><div><h2 id="topicHeading">Chủ đề 1</h2><p id="topicDesc"></p></div><div class="topic-badge" id="topicCounts"></div></div>
+  <section class="result" id="result" aria-live="polite"></section>
+  <div id="quizContent"></div>
+  <div class="actions"><button class="button primary" id="submitBtn" type="button">Nộp bài và chấm điểm</button><button class="button secondary" id="resetBtn" type="button">Làm lại chủ đề này</button><span class="hint">Có thể nộp bài khi vẫn còn câu chưa trả lời.</span></div>
+  <p class="footnote">Bộ câu hỏi gồm 202 câu trắc nghiệm, chia theo từng bài trong phạm vi ôn tập. Đáp án đúng và giải thích ngắn sẽ hiện ngay sau khi chọn một phương án. Sau khi hoàn thành, có thể nộp bài để xem tổng kết điểm.</p>
+</main>
+<script type="module">
+async function loadTopic(id){const response=await fetch('data/'+id);if(!response.ok)throw new Error('Không tải được '+id);if(id.endsWith('.json'))return await response.json();const packed=(await response.text()).trim();const bytes=Uint8Array.from(atob(packed),c=>c.charCodeAt(0));const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(stream).text());}
+const TOPICS = [await loadTopic('tin10.json')];
+const letters=['A','B','C','D','E'];
+const userAnswers=Object.create(null);
+const submitted=Object.create(null);
+let activeTopic=0;
+const tabsRoot=document.getElementById('topicTabs');
+const quizRoot=document.getElementById('quizContent');
+const resultRoot=document.getElementById('result');
+
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function current(){return TOPICS[activeTopic];}
+function allQuestions(topic){const mcq=[],tf=[];for(const section of topic.sections){mcq.push(...section.mcq);tf.push(...section.tf);}return {mcq,tf};}
+function totalSlots(topic){const {mcq,tf}=allQuestions(topic);let n=0;for(const q of mcq)n+=q.type==='fill'?(q.fillAnswers||[]).length:1;for(const q of tf)n+=q.statements.length;return n;}
+function answeredSlots(topic){const {mcq,tf}=allQuestions(topic);let n=0;for(const q of mcq){if(q.type==='fill'){for(let i=0;i<q.fillAnswers.length;i++)if(userAnswers[q.id+':blank'+i])n++;}else if(userAnswers[q.id])n++;}for(const q of tf)for(const st of q.statements)if(userAnswers[q.id+':'+st.key])n++;return n;}
+function scoreTopic(topic){const {mcq,tf}=allQuestions(topic);let correct=0,wrong=0,blank=0,total=0;for(const q of mcq){if(q.type==='fill'){q.fillAnswers.forEach((key,i)=>{total++;const val=userAnswers[q.id+':blank'+i];if(!val)blank++;else if(val===key)correct++;else wrong++;});}else{total++;const val=userAnswers[q.id];if(!val)blank++;else if(val===q.answer)correct++;else wrong++;}}for(const q of tf)for(const st of q.statements){total++;const val=userAnswers[q.id+':'+st.key];if(!val)blank++;else if(val===q.answers[st.key])correct++;else wrong++;}return {correct,wrong,blank,total,percent:total?Math.round(correct/total*100):0};}
+function buildTabs(){tabsRoot.innerHTML=TOPICS.map((t,i)=>`<button class="tab ${i===activeTopic?'active':''}" type="button" data-topic="${i}" aria-pressed="${i===activeTopic}"><span class="tab-num">${esc(t.title)}</span><span class="tab-name">${esc(t.name)}</span></button>`).join('');tabsRoot.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTopic(Number(b.dataset.topic))));}
+function renderMcq(q,locked){
+  const selected=userAnswers[q.id]||'';
+  const answered=!!selected;
+  const reveal=answered||locked;
+  const correctText=(q.options.find(o=>o.key===q.answer)||{}).text||'';
+  const opts=q.options.map(o=>{
+    const isSel=selected===o.key;
+    const correct=reveal&&o.key===q.answer;
+    const wrong=reveal&&isSel&&selected!==q.answer;
+    return `<label class="option ${isSel?'selected':''} ${correct?'correct':''} ${wrong?'wrong':''}" data-choice="${esc(o.key)}"><input type="radio" name="${esc(q.id)}" value="${esc(o.key)}" ${isSel?'checked':''} ${(locked||answered)?'disabled':''}><span class="letter">${esc(o.key)}.</span><span>${esc(o.text)}</span></label>`;
+  }).join('');
+  let feedback='';
+  if(reveal){
+    const isCorrect=selected===q.answer;
+    feedback=`<div class="instant-feedback ${isCorrect?'is-correct':'is-wrong'}"><b>${selected?(isCorrect?'✓ Chính xác!':'Chưa đúng.'):'Đáp án đúng:'} ${esc(q.answer)}. ${esc(correctText)}</b><small>${esc(q.explanation||'Hãy ghi nhớ khái niệm và phân biệt các lựa chọn.')}</small></div>`;
+  }
+  return `<article class="question" id="${esc(q.id)}"><div class="qhead"><div class="qtitle">Câu ${esc(q.num)}</div><div class="qtype">Chọn một đáp án</div></div><div class="stem">${esc(q.stem)}</div><div class="options">${opts}</div>${feedback}</article>`;
+}
+function renderTf(q,locked){
+  const statements=q.statements.map(st=>{const key=q.id+':'+st.key;const val=userAnswers[key]||'';const correct=submitted[current().id]&&val===q.answers[st.key];const wrong=submitted[current().id]&&val&&val!==q.answers[st.key];return `<div class="statement ${correct?'result-correct':wrong?'result-wrong':''}" data-statement="${esc(st.key)}"><div class="statement-line"><span class="statement-letter">${esc(st.key)}.</span><span class="statement-text">${esc(st.text)}</span></div><div class="choices"><button class="tfbtn ${val==='Đ'?'active':''} ${submitted[current().id]&&q.answers[st.key]==='Đ'?'correct':''} ${wrong&&val==='Đ'?'wrong':''}" type="button" data-tf="${esc(q.id)}" data-key="${esc(st.key)}" data-value="Đ" ${locked?'disabled':''}>Đúng</button><button class="tfbtn ${val==='S'?'active':''} ${submitted[current().id]&&q.answers[st.key]==='S'?'correct':''} ${wrong&&val==='S'?'wrong':''}" type="button" data-tf="${esc(q.id)}" data-key="${esc(st.key)}" data-value="S" ${locked?'disabled':''}>Sai</button></div></div>`;}).join('');
+  return `<article class="question" id="${esc(q.id)}" data-num="${esc(q.num)}"><div class="qhead"><div class="qtitle">Câu ${esc(q.num)}</div><div class="qtype">Đúng / Sai · 4 ý</div></div>${q.context?`<div class="context">${esc(q.context)}</div>`:''}<div class="statements">${statements}</div></article>`;
+}
+function renderTopic(){
+  const t=current();const locked=!!submitted[t.id];
+  document.getElementById('topicHeading').textContent=`${t.title}: ${t.name}`;
+  document.getElementById('topicDesc').textContent=t.desc;
+  const {mcq,tf}=allQuestions(t);const pts=totalSlots(t);document.getElementById('topicCounts').textContent=`${mcq.length} câu chọn đáp án · ${tf.length} câu Đúng / Sai`;
+  let html='';
+  t.sections.forEach((s,idx)=>{
+    const count=s.mcq.reduce((n,q)=>n+(q.type==='fill'?q.fillAnswers.length:1),0)+s.tf.reduce((n,q)=>n+q.statements.length,0);
+    html+=`<div class="section-head"><div><h3>${esc(s.label)}</h3><p>${s.mode==='mcq'?'Chọn phương án phù hợp nhất cho từng câu.':'Chọn Đúng hoặc Sai cho từng nhận định.'}</p></div><div class="section-count">${count} ý</div></div>`;
+    if(s.mcq.length)html+=s.mcq.map(q=>renderMcq(q,locked)).join('');
+    if(s.tf.length)html+=s.tf.map(q=>renderTf(q,locked)).join('');
+  });
+  quizRoot.innerHTML=html;
+  quizRoot.querySelectorAll('input[type=radio]').forEach(el=>el.addEventListener('change',()=>{if(submitted[t.id]||userAnswers[el.name])return;userAnswers[el.name]=el.value;const pageY=window.scrollY;renderTopic();window.scrollTo({top:pageY,behavior:'auto'});}));
+  quizRoot.querySelectorAll('[data-tf]').forEach(btn=>btn.addEventListener('click',()=>{if(submitted[t.id])return;const key=btn.dataset.tf+':'+btn.dataset.key;userAnswers[key]=btn.dataset.value;const row=btn.closest('.statement');row.querySelectorAll('.tfbtn').forEach(b=>b.classList.toggle('active',b.dataset.value===btn.dataset.value));updateProgress();}));
+  quizRoot.querySelectorAll('[data-fill]').forEach(sel=>sel.addEventListener('change',()=>{if(submitted[t.id])return;userAnswers[sel.dataset.fill+':blank'+sel.dataset.index]=sel.value;updateProgress();}));
+  resultRoot.className='result';resultRoot.innerHTML='';
+  document.getElementById('submitBtn').disabled=locked;document.getElementById('submitBtn').textContent=locked?'Đã xem tổng kết':'Xem tổng kết kết quả';
+  updateProgress();
+  if(locked)showResult(t);
+}
+function updateProgress(){const t=current();const n=answeredSlots(t),total=totalSlots(t),locked=!!submitted[t.id];document.getElementById('progressText').textContent=`${n} / ${total} ý`;document.getElementById('progressFill').style.width=`${total?n/total*100:0}%`;document.getElementById('statusText').textContent=locked?'Đã chấm bài':(n===0?'Chưa bắt đầu':n===total?'Đã hoàn thành':'Đang làm bài');document.getElementById('statusSub').textContent=locked?'Đáp án đã mở để đối chiếu':`${total-n} ý chưa trả lời`;
+}
+function showResult(t){const s=scoreTopic(t);resultRoot.className='result show';resultRoot.innerHTML=`<div class="result-top"><div class="score-circle">${s.correct}/${s.total}</div><div><h3>${s.percent>=85?'Rất tốt!':s.percent>=65?'Bạn làm khá tốt!':s.percent>=45?'Cùng ôn lại nhé!':'Đừng nản, hãy xem lại đáp án.'}</h3><p>Kết quả của riêng ${esc(t.title)} · ${s.percent}% chính xác.</p></div></div><div class="result-grid"><div class="result-chip">Đúng<b>${s.correct}</b></div><div class="result-chip">Sai<b>${s.wrong}</b></div><div class="result-chip">Bỏ trống<b>${s.blank}</b></div><div class="result-chip">Tỉ lệ đúng<b>${s.percent}%</b></div></div>`;}
+function submit(){const t=current();if(submitted[t.id])return;submitted[t.id]=true;renderTopic();showResult(t);resultRoot.scrollIntoView({behavior:'smooth',block:'start'});}
+function reset(){const t=current();if(!confirm(`Xóa câu trả lời của ${t.title} và làm lại từ đầu?`))return;const {mcq,tf}=allQuestions(t);for(const q of mcq){delete userAnswers[q.id];for(let i=0;i<(q.fillAnswers||[]).length;i++)delete userAnswers[q.id+':blank'+i];}for(const q of tf)for(const st of q.statements)delete userAnswers[q.id+':'+st.key];delete submitted[t.id];renderTopic();window.scrollTo({top:0,behavior:'smooth'});}
+function switchTopic(index){activeTopic=index;buildTabs();renderTopic();window.scrollTo({top:0,behavior:'smooth'});}
+document.getElementById('submitBtn').addEventListener('click',submit);
+document.getElementById('resetBtn').addEventListener('click',reset);
+buildTabs();renderTopic();
+</script>
+</body>
+</html>
