@@ -6,7 +6,7 @@ let html=await new Response(z).text();
 html=html.replace('grid-template-columns:repeat(4,minmax(0,1fr))','grid-template-columns:repeat(5,minmax(0,1fr))');
 const extraCss='\n#notesPage{display:none;max-width:1040px;margin:18px auto 0}\nbody.notes-mode #notesPage{display:block}\nbody.notes-mode .overview,body.notes-mode .topic-intro,body.notes-mode #result,body.notes-mode #quizContent,body.notes-mode .actions,body.notes-mode .footnote{display:none!important}\n@media(max-width:700px){.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}\n@media(max-width:420px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}\n';
 html=html.replace('</style>',extraCss+'</style>');
-html=html.replace('<main class="wrap">','<main class="wrap">\n<section id="notesPage" aria-label="Ghi chú ôn tập Lịch sử 10"></section>');
+html=html.replace('<main class="wrap">','<main class="wrap">\n<section id="notesPage" aria-label="Ghi chú ôn tập Tin học 10"></section>');
 html=html.replace('let activeTopic=0;',"let activeTopic=0;\nlet activeView='quiz';\nlet notesLoaded=false;");
 const oldBuild='function buildTabs(){';
 const bStart=html.indexOf(oldBuild),bEnd=html.indexOf('\nfunction renderMcq',bStart);
