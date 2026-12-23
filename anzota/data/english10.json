@@ -407,22 +407,22 @@
           "options": [
             {
               "key": "A",
-              "text": "rather untidy"
+              "text": "in a rather untidy way"
             },
             {
               "key": "B",
-              "text": "perfectly clean"
+              "text": "in a completely clean way"
             },
             {
               "key": "C",
-              "text": "very noisy"
+              "text": "in a very noisy way"
             },
             {
               "key": "D",
-              "text": "badly damaged"
+              "text": "with serious damage"
             }
           ],
-          "explanation": "Spotlessly là trạng từ mang nghĩa sạch không tì vết."
+          "explanation": "Spotlessly là trạng từ: spotlessly clean = sạch không tì vết, hoàn toàn sạch sẽ."
         },
         {
           "id": "eng10-u1-17",
@@ -4567,13 +4567,13 @@
         {
           "id": "eng10-u6-12",
           "num": 12,
-          "stem": "The word “gender” refers to _____.",
+          "stem": "The word “gender” is most closely related to _____.",
           "type": "mcq",
           "answer": "A",
           "options": [
             {
               "key": "A",
-              "text": "being male or female"
+              "text": "social roles and expectations associated with being male or female"
             },
             {
               "key": "B",
@@ -4588,7 +4588,7 @@
               "text": "a music style"
             }
           ],
-          "explanation": "Gender có nghĩa là giới tính."
+          "explanation": "Gender thường nói đến các vai trò, hành vi và kỳ vọng xã hội gắn với giới."
         },
         {
           "id": "eng10-u6-13",
