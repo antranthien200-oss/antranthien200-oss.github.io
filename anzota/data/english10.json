@@ -2,7 +2,7 @@
   "title": "TIẾNG ANH 10",
   "name": "Global Success · Units 1–6",
   "id": "english10",
-  "desc": "60 câu trắc nghiệm + 6 câu Đúng / Sai (24 nhận định), có đáp án và giải thích từng câu.",
+  "desc": "120 câu trắc nghiệm + 12 nhóm Đúng / Sai (48 nhận định), bao phủ từ vựng, cụm từ, ngữ pháp và phát âm của Units 1–6.",
   "sections": [
     {
       "label": "Unit 1 · Family life",
@@ -267,6 +267,266 @@
             }
           ],
           "explanation": "Usually và mốc giờ lặp lại diễn tả thói quen."
+        },
+        {
+          "id": "eng10-u1-11",
+          "num": 11,
+          "stem": "My mother is responsible _____ organising the family meals.",
+          "type": "mcq",
+          "answer": "B",
+          "options": [
+            {
+              "key": "A",
+              "text": "at"
+            },
+            {
+              "key": "B",
+              "text": "for"
+            },
+            {
+              "key": "C",
+              "text": "to"
+            },
+            {
+              "key": "D",
+              "text": "with"
+            }
+          ],
+          "explanation": "Be responsible for + noun/V-ing: chịu trách nhiệm về việc gì."
+        },
+        {
+          "id": "eng10-u1-12",
+          "num": 12,
+          "stem": "A close family bond means _____.",
+          "type": "mcq",
+          "answer": "A",
+          "options": [
+            {
+              "key": "A",
+              "text": "a strong emotional connection"
+            },
+            {
+              "key": "B",
+              "text": "a strict daily timetable"
+            },
+            {
+              "key": "C",
+              "text": "a large shopping list"
+            },
+            {
+              "key": "D",
+              "text": "a household appliance"
+            }
+          ],
+          "explanation": "Bond chỉ sự gắn bó hoặc mối liên kết giữa các thành viên."
+        },
+        {
+          "id": "eng10-u1-13",
+          "num": 13,
+          "stem": "“Heavy lifting” refers to _____.",
+          "type": "mcq",
+          "answer": "C",
+          "options": [
+            {
+              "key": "A",
+              "text": "washing small dishes"
+            },
+            {
+              "key": "B",
+              "text": "buying groceries"
+            },
+            {
+              "key": "C",
+              "text": "carrying or moving heavy things"
+            },
+            {
+              "key": "D",
+              "text": "making the bed"
+            }
+          ],
+          "explanation": "Heavy lifting là việc mang vác những vật nặng."
+        },
+        {
+          "id": "eng10-u1-14",
+          "num": 14,
+          "stem": "Please _____ your bed before you leave the room.",
+          "type": "mcq",
+          "answer": "D",
+          "options": [
+            {
+              "key": "A",
+              "text": "do"
+            },
+            {
+              "key": "B",
+              "text": "take"
+            },
+            {
+              "key": "C",
+              "text": "make up"
+            },
+            {
+              "key": "D",
+              "text": "make"
+            }
+          ],
+          "explanation": "Make the bed là dọn giường."
+        },
+        {
+          "id": "eng10-u1-15",
+          "num": 15,
+          "stem": "We should show gratitude _____ people who help us.",
+          "type": "mcq",
+          "answer": "A",
+          "options": [
+            {
+              "key": "A",
+              "text": "to"
+            },
+            {
+              "key": "B",
+              "text": "for"
+            },
+            {
+              "key": "C",
+              "text": "at"
+            },
+            {
+              "key": "D",
+              "text": "with"
+            }
+          ],
+          "explanation": "Show gratitude to somebody: bày tỏ lòng biết ơn với ai."
+        },
+        {
+          "id": "eng10-u1-16",
+          "num": 16,
+          "stem": "The kitchen was spotlessly clean. “Spotlessly” means _____.",
+          "type": "mcq",
+          "answer": "B",
+          "options": [
+            {
+              "key": "A",
+              "text": "rather untidy"
+            },
+            {
+              "key": "B",
+              "text": "perfectly clean"
+            },
+            {
+              "key": "C",
+              "text": "very noisy"
+            },
+            {
+              "key": "D",
+              "text": "badly damaged"
+            }
+          ],
+          "explanation": "Spotlessly là trạng từ mang nghĩa sạch không tì vết."
+        },
+        {
+          "id": "eng10-u1-17",
+          "num": 17,
+          "stem": "A homemaker often _____.",
+          "type": "mcq",
+          "answer": "C",
+          "options": [
+            {
+              "key": "A",
+              "text": "works as a judge"
+            },
+            {
+              "key": "B",
+              "text": "repairs computers"
+            },
+            {
+              "key": "C",
+              "text": "organises and manages the home"
+            },
+            {
+              "key": "D",
+              "text": "performs in concerts"
+            }
+          ],
+          "explanation": "Homemaker là người quán xuyến việc nhà."
+        },
+        {
+          "id": "eng10-u1-18",
+          "num": 18,
+          "stem": "Doing household chores helps children become more _____.",
+          "type": "mcq",
+          "answer": "D",
+          "options": [
+            {
+              "key": "A",
+              "text": "careless"
+            },
+            {
+              "key": "B",
+              "text": "confused"
+            },
+            {
+              "key": "C",
+              "text": "ordinary"
+            },
+            {
+              "key": "D",
+              "text": "responsible"
+            }
+          ],
+          "explanation": "Làm việc nhà giúp trẻ rèn tính có trách nhiệm."
+        },
+        {
+          "id": "eng10-u1-19",
+          "num": 19,
+          "stem": "The phrasal verb “cheer someone up” means _____.",
+          "type": "mcq",
+          "answer": "A",
+          "options": [
+            {
+              "key": "A",
+              "text": "make someone happier"
+            },
+            {
+              "key": "B",
+              "text": "make someone tired"
+            },
+            {
+              "key": "C",
+              "text": "damage something"
+            },
+            {
+              "key": "D",
+              "text": "ask someone to leave"
+            }
+          ],
+          "explanation": "Cheer somebody up là làm ai vui lên."
+        },
+        {
+          "id": "eng10-u1-20",
+          "num": 20,
+          "stem": "A daily routine is _____.",
+          "type": "mcq",
+          "answer": "B",
+          "options": [
+            {
+              "key": "A",
+              "text": "a one-time celebration"
+            },
+            {
+              "key": "B",
+              "text": "a usual pattern of activities"
+            },
+            {
+              "key": "C",
+              "text": "a type of furniture"
+            },
+            {
+              "key": "D",
+              "text": "a family member"
+            }
+          ],
+          "explanation": "Routine là thói quen hoặc lịch sinh hoạt thường ngày."
         }
       ],
       "tf": [
@@ -294,6 +554,39 @@
               "key": "d",
               "text": "“Do the washing-up” có nghĩa là rửa bát.",
               "explanation": "Đúng. Đây là cụm từ chỉ việc rửa bát sau bữa ăn."
+            }
+          ],
+          "answers": {
+            "a": "Đ",
+            "b": "Đ",
+            "c": "S",
+            "d": "Đ"
+          }
+        },
+        {
+          "id": "eng10-u1-tf2",
+          "num": 12,
+          "context": "Kiểm tra từ vựng và cách dùng trong Family life.",
+          "statements": [
+            {
+              "key": "a",
+              "text": "“Be responsible for” can be followed by a noun or V-ing.",
+              "explanation": "Đúng. Ví dụ: responsible for the meals / responsible for doing the shopping."
+            },
+            {
+              "key": "b",
+              "text": "“Cheer somebody up” means make that person feel happier.",
+              "explanation": "Đúng. Đây là cụm động từ mang nghĩa làm ai vui lên."
+            },
+            {
+              "key": "c",
+              "text": "A breadwinner is always the person who does all the housework.",
+              "explanation": "Sai. Breadwinner là người kiếm thu nhập chính cho gia đình."
+            },
+            {
+              "key": "d",
+              "text": "“Washing-up” can mean the activity of washing dishes.",
+              "explanation": "Đúng. Washing-up là việc rửa bát đĩa."
             }
           ],
           "answers": {
@@ -568,6 +861,266 @@
             }
           ],
           "explanation": "Bị động quá khứ đơn: was/were + V3."
+        },
+        {
+          "id": "eng10-u2-11",
+          "num": 11,
+          "stem": "We should _____ a greener lifestyle to protect the planet.",
+          "type": "mcq",
+          "answer": "C",
+          "options": [
+            {
+              "key": "A",
+              "text": "damage"
+            },
+            {
+              "key": "B",
+              "text": "estimate"
+            },
+            {
+              "key": "C",
+              "text": "adopt"
+            },
+            {
+              "key": "D",
+              "text": "litter"
+            }
+          ],
+          "explanation": "Adopt a lifestyle là áp dụng một lối sống."
+        },
+        {
+          "id": "eng10-u2-12",
+          "num": 12,
+          "stem": "A carbon footprint is connected with _____.",
+          "type": "mcq",
+          "answer": "A",
+          "options": [
+            {
+              "key": "A",
+              "text": "greenhouse-gas emissions caused by activities"
+            },
+            {
+              "key": "B",
+              "text": "the size of a shoe"
+            },
+            {
+              "key": "C",
+              "text": "the amount of food in a fridge"
+            },
+            {
+              "key": "D",
+              "text": "the number of trees in a park"
+            }
+          ],
+          "explanation": "Carbon footprint phản ánh phát thải khí nhà kính gắn với một hoạt động hoặc cá nhân."
+        },
+        {
+          "id": "eng10-u2-13",
+          "num": 13,
+          "stem": "A refillable bottle is designed to be _____.",
+          "type": "mcq",
+          "answer": "D",
+          "options": [
+            {
+              "key": "A",
+              "text": "thrown away after one use"
+            },
+            {
+              "key": "B",
+              "text": "made from chemicals"
+            },
+            {
+              "key": "C",
+              "text": "used only outdoors"
+            },
+            {
+              "key": "D",
+              "text": "filled again"
+            }
+          ],
+          "explanation": "Refillable có nghĩa là có thể đổ đầy lại."
+        },
+        {
+          "id": "eng10-u2-14",
+          "num": 14,
+          "stem": "Which item is a household appliance?",
+          "type": "mcq",
+          "answer": "B",
+          "options": [
+            {
+              "key": "A",
+              "text": "a bamboo clapper"
+            },
+            {
+              "key": "B",
+              "text": "a refrigerator"
+            },
+            {
+              "key": "C",
+              "text": "a concert ticket"
+            },
+            {
+              "key": "D",
+              "text": "a school uniform"
+            }
+          ],
+          "explanation": "Refrigerator là thiết bị gia dụng."
+        },
+        {
+          "id": "eng10-u2-15",
+          "num": 15,
+          "stem": "Organic vegetables are generally grown _____.",
+          "type": "mcq",
+          "answer": "C",
+          "options": [
+            {
+              "key": "A",
+              "text": "under artificial lights only"
+            },
+            {
+              "key": "B",
+              "text": "inside a factory"
+            },
+            {
+              "key": "C",
+              "text": "using organic farming methods"
+            },
+            {
+              "key": "D",
+              "text": "with extra plastic packaging"
+            }
+          ],
+          "explanation": "Organic chỉ sản phẩm được sản xuất theo phương pháp hữu cơ."
+        },
+        {
+          "id": "eng10-u2-16",
+          "num": 16,
+          "stem": "People use public transport when they travel by _____.",
+          "type": "mcq",
+          "answer": "A",
+          "options": [
+            {
+              "key": "A",
+              "text": "bus or train"
+            },
+            {
+              "key": "B",
+              "text": "private swimming pool"
+            },
+            {
+              "key": "C",
+              "text": "personal bicycle only"
+            },
+            {
+              "key": "D",
+              "text": "home computer"
+            }
+          ],
+          "explanation": "Public transport là giao thông công cộng, ví dụ xe buýt và tàu."
+        },
+        {
+          "id": "eng10-u2-17",
+          "num": 17,
+          "stem": "Please put the litter in the bin instead of _____.",
+          "type": "mcq",
+          "answer": "D",
+          "options": [
+            {
+              "key": "A",
+              "text": "reusing it"
+            },
+            {
+              "key": "B",
+              "text": "calculating it"
+            },
+            {
+              "key": "C",
+              "text": "displaying it"
+            },
+            {
+              "key": "D",
+              "text": "dropping it on the ground"
+            }
+          ],
+          "explanation": "Litter là rác bị vứt bừa bãi."
+        },
+        {
+          "id": "eng10-u2-18",
+          "num": 18,
+          "stem": "Sustainable resources are resources that _____.",
+          "type": "mcq",
+          "answer": "B",
+          "options": [
+            {
+              "key": "A",
+              "text": "must be used up immediately"
+            },
+            {
+              "key": "B",
+              "text": "can be used without exhausting them for the future"
+            },
+            {
+              "key": "C",
+              "text": "cannot be replaced or managed"
+            },
+            {
+              "key": "D",
+              "text": "are always made of plastic"
+            }
+          ],
+          "explanation": "Sustainable nghĩa là bền vững, có thể duy trì lâu dài."
+        },
+        {
+          "id": "eng10-u2-19",
+          "num": 19,
+          "stem": "Car emissions are gases that are _____.",
+          "type": "mcq",
+          "answer": "C",
+          "options": [
+            {
+              "key": "A",
+              "text": "stored in a bottle"
+            },
+            {
+              "key": "B",
+              "text": "used to decorate cars"
+            },
+            {
+              "key": "C",
+              "text": "released into the air"
+            },
+            {
+              "key": "D",
+              "text": "turned into music"
+            }
+          ],
+          "explanation": "Emission là khí thải được thải ra môi trường."
+        },
+        {
+          "id": "eng10-u2-20",
+          "num": 20,
+          "stem": "Environmental awareness means _____.",
+          "type": "mcq",
+          "answer": "A",
+          "options": [
+            {
+              "key": "A",
+              "text": "understanding environmental problems"
+            },
+            {
+              "key": "B",
+              "text": "ignoring climate change"
+            },
+            {
+              "key": "C",
+              "text": "using more disposable products"
+            },
+            {
+              "key": "D",
+              "text": "wasting electricity"
+            }
+          ],
+          "explanation": "Awareness là nhận thức hoặc hiểu biết về một vấn đề."
         }
       ],
       "tf": [
@@ -602,6 +1155,39 @@
             "b": "S",
             "c": "Đ",
             "d": "S"
+          }
+        },
+        {
+          "id": "eng10-u2-tf2",
+          "num": 12,
+          "context": "Kiểm tra từ vựng và cách dùng trong Humans and the environment.",
+          "statements": [
+            {
+              "key": "a",
+              "text": "“Refillable” means something can be filled again.",
+              "explanation": "Đúng. Refillable có nghĩa là có thể đổ đầy lại."
+            },
+            {
+              "key": "b",
+              "text": "Public transport includes buses and trains used by the public.",
+              "explanation": "Đúng. Đây là phương tiện giao thông công cộng."
+            },
+            {
+              "key": "c",
+              "text": "Litter means rubbish that is carefully sorted for recycling.",
+              "explanation": "Sai. Litter thường chỉ rác bị vứt bừa bãi."
+            },
+            {
+              "key": "d",
+              "text": "Sustainable use means using resources in a way that can continue into the future.",
+              "explanation": "Đúng. Sustainability hướng tới việc duy trì tài nguyên và môi trường lâu dài."
+            }
+          ],
+          "answers": {
+            "a": "Đ",
+            "b": "Đ",
+            "c": "S",
+            "d": "Đ"
           }
         }
       ]
@@ -869,6 +1455,266 @@
             }
           ],
           "explanation": "Decide thường đi với to-infinitive."
+        },
+        {
+          "id": "eng10-u3-11",
+          "num": 11,
+          "stem": "The school will _____ a video of the music show online.",
+          "type": "mcq",
+          "answer": "D",
+          "options": [
+            {
+              "key": "A",
+              "text": "damage"
+            },
+            {
+              "key": "B",
+              "text": "eliminate"
+            },
+            {
+              "key": "C",
+              "text": "delay"
+            },
+            {
+              "key": "D",
+              "text": "upload"
+            }
+          ],
+          "explanation": "Upload là tải dữ liệu lên mạng."
+        },
+        {
+          "id": "eng10-u3-12",
+          "num": 12,
+          "stem": "A person who takes part in a competition is a _____.",
+          "type": "mcq",
+          "answer": "B",
+          "options": [
+            {
+              "key": "A",
+              "text": "judge"
+            },
+            {
+              "key": "B",
+              "text": "participant"
+            },
+            {
+              "key": "C",
+              "text": "composer"
+            },
+            {
+              "key": "D",
+              "text": "location"
+            }
+          ],
+          "explanation": "Participant là người tham gia."
+        },
+        {
+          "id": "eng10-u3-13",
+          "num": 13,
+          "stem": "The concert was _____ because of the heavy rain.",
+          "type": "mcq",
+          "answer": "A",
+          "options": [
+            {
+              "key": "A",
+              "text": "delayed"
+            },
+            {
+              "key": "B",
+              "text": "reached"
+            },
+            {
+              "key": "C",
+              "text": "uploaded"
+            },
+            {
+              "key": "D",
+              "text": "performed"
+            }
+          ],
+          "explanation": "Delay là trì hoãn hoặc làm chậm."
+        },
+        {
+          "id": "eng10-u3-14",
+          "num": 14,
+          "stem": "Who decides the results of a singing competition?",
+          "type": "mcq",
+          "answer": "C",
+          "options": [
+            {
+              "key": "A",
+              "text": "the audience only"
+            },
+            {
+              "key": "B",
+              "text": "the decoration team"
+            },
+            {
+              "key": "C",
+              "text": "the judge"
+            },
+            {
+              "key": "D",
+              "text": "the location"
+            }
+          ],
+          "explanation": "Judge là giám khảo."
+        },
+        {
+          "id": "eng10-u3-15",
+          "num": 15,
+          "stem": "The band hopes to _____ one million online views.",
+          "type": "mcq",
+          "answer": "D",
+          "options": [
+            {
+              "key": "A",
+              "text": "eliminate"
+            },
+            {
+              "key": "B",
+              "text": "delay"
+            },
+            {
+              "key": "C",
+              "text": "decorate"
+            },
+            {
+              "key": "D",
+              "text": "reach"
+            }
+          ],
+          "explanation": "Reach có nghĩa là đạt tới."
+        },
+        {
+          "id": "eng10-u3-16",
+          "num": 16,
+          "stem": "A “single” in music is usually _____.",
+          "type": "mcq",
+          "answer": "B",
+          "options": [
+            {
+              "key": "A",
+              "text": "a musical instrument"
+            },
+            {
+              "key": "B",
+              "text": "a recording released with one main song"
+            },
+            {
+              "key": "C",
+              "text": "a concert location"
+            },
+            {
+              "key": "D",
+              "text": "a group of judges"
+            }
+          ],
+          "explanation": "Single là đĩa đơn/bản thu phát hành riêng."
+        },
+        {
+          "id": "eng10-u3-17",
+          "num": 17,
+          "stem": "Which instrument is a trumpet?",
+          "type": "mcq",
+          "answer": "A",
+          "options": [
+            {
+              "key": "A",
+              "text": "a brass wind instrument"
+            },
+            {
+              "key": "B",
+              "text": "a string instrument played with a bow"
+            },
+            {
+              "key": "C",
+              "text": "a keyboard instrument"
+            },
+            {
+              "key": "D",
+              "text": "a traditional drum"
+            }
+          ],
+          "explanation": "Trumpet là nhạc cụ hơi bằng đồng."
+        },
+        {
+          "id": "eng10-u3-18",
+          "num": 18,
+          "stem": "The moon-shaped lute is a traditional _____.",
+          "type": "mcq",
+          "answer": "C",
+          "options": [
+            {
+              "key": "A",
+              "text": "computer device"
+            },
+            {
+              "key": "B",
+              "text": "sports item"
+            },
+            {
+              "key": "C",
+              "text": "musical instrument"
+            },
+            {
+              "key": "D",
+              "text": "household appliance"
+            }
+          ],
+          "explanation": "Moon-shaped lute là đàn nguyệt."
+        },
+        {
+          "id": "eng10-u3-19",
+          "num": 19,
+          "stem": "We watched a live performance. “Live” means _____.",
+          "type": "mcq",
+          "answer": "D",
+          "options": [
+            {
+              "key": "A",
+              "text": "recorded many years ago"
+            },
+            {
+              "key": "B",
+              "text": "without any audience"
+            },
+            {
+              "key": "C",
+              "text": "only available in print"
+            },
+            {
+              "key": "D",
+              "text": "performed in front of an audience"
+            }
+          ],
+          "explanation": "Live performance là buổi biểu diễn trực tiếp."
+        },
+        {
+          "id": "eng10-u3-20",
+          "num": 20,
+          "stem": "The hall needs colourful _____ before the concert.",
+          "type": "mcq",
+          "answer": "B",
+          "options": [
+            {
+              "key": "A",
+              "text": "processors"
+            },
+            {
+              "key": "B",
+              "text": "decorations"
+            },
+            {
+              "key": "C",
+              "text": "emissions"
+            },
+            {
+              "key": "D",
+              "text": "appliances"
+            }
+          ],
+          "explanation": "Decoration là việc trang trí; decorations là đồ trang trí."
         }
       ],
       "tf": [
@@ -896,6 +1742,39 @@
               "key": "d",
               "text": "“The song made me to cry” là cấu trúc chuẩn sau make ở câu chủ động.",
               "explanation": "Sai. Cấu trúc chuẩn là make + object + bare infinitive: made me cry."
+            }
+          ],
+          "answers": {
+            "a": "Đ",
+            "b": "S",
+            "c": "Đ",
+            "d": "S"
+          }
+        },
+        {
+          "id": "eng10-u3-tf2",
+          "num": 12,
+          "context": "Kiểm tra từ vựng và cách dùng trong Music.",
+          "statements": [
+            {
+              "key": "a",
+              "text": "A participant is a person who takes part in an event.",
+              "explanation": "Đúng. Participant là người tham gia."
+            },
+            {
+              "key": "b",
+              "text": "To upload a video means to download it from the internet to your device.",
+              "explanation": "Sai. Upload là tải lên; download là tải xuống."
+            },
+            {
+              "key": "c",
+              "text": "A judge can evaluate performances in a competition.",
+              "explanation": "Đúng. Judge là giám khảo, người đánh giá phần thi."
+            },
+            {
+              "key": "d",
+              "text": "A live performance is always a recording made in a studio.",
+              "explanation": "Sai. Live performance là biểu diễn trực tiếp."
             }
           ],
           "answers": {
@@ -1170,6 +2049,266 @@
             }
           ],
           "explanation": "Danh từ record thường nhấn âm tiết đầu."
+        },
+        {
+          "id": "eng10-u4-11",
+          "num": 11,
+          "stem": "Our class will _____ money for children in need.",
+          "type": "mcq",
+          "answer": "A",
+          "options": [
+            {
+              "key": "A",
+              "text": "raise"
+            },
+            {
+              "key": "B",
+              "text": "install"
+            },
+            {
+              "key": "C",
+              "text": "display"
+            },
+            {
+              "key": "D",
+              "text": "eliminate"
+            }
+          ],
+          "explanation": "Raise money/funds là gây quỹ."
+        },
+        {
+          "id": "eng10-u4-12",
+          "num": 12,
+          "stem": "The donor was very _____. She gave books to the local library.",
+          "type": "mcq",
+          "answer": "C",
+          "options": [
+            {
+              "key": "A",
+              "text": "confused"
+            },
+            {
+              "key": "B",
+              "text": "remote"
+            },
+            {
+              "key": "C",
+              "text": "generous"
+            },
+            {
+              "key": "D",
+              "text": "driverless"
+            }
+          ],
+          "explanation": "Generous là hào phóng, sẵn lòng chia sẻ."
+        },
+        {
+          "id": "eng10-u4-13",
+          "num": 13,
+          "stem": "Many students are _____ in the community project.",
+          "type": "mcq",
+          "answer": "B",
+          "options": [
+            {
+              "key": "A",
+              "text": "suitable"
+            },
+            {
+              "key": "B",
+              "text": "involved"
+            },
+            {
+              "key": "C",
+              "text": "electrical"
+            },
+            {
+              "key": "D",
+              "text": "equal"
+            }
+          ],
+          "explanation": "Be involved in something: tham gia vào việc gì."
+        },
+        {
+          "id": "eng10-u4-14",
+          "num": 14,
+          "stem": "The charity made an _____ about its new programme.",
+          "type": "mcq",
+          "answer": "D",
+          "options": [
+            {
+              "key": "A",
+              "text": "experiment"
+            },
+            {
+              "key": "B",
+              "text": "operation"
+            },
+            {
+              "key": "C",
+              "text": "appliance"
+            },
+            {
+              "key": "D",
+              "text": "announcement"
+            }
+          ],
+          "explanation": "Announcement là thông báo."
+        },
+        {
+          "id": "eng10-u4-15",
+          "num": 15,
+          "stem": "An orphanage is a place for children who _____.",
+          "type": "mcq",
+          "answer": "A",
+          "options": [
+            {
+              "key": "A",
+              "text": "have lost their parents or cannot live with them"
+            },
+            {
+              "key": "B",
+              "text": "judge music competitions"
+            },
+            {
+              "key": "C",
+              "text": "repair computers"
+            },
+            {
+              "key": "D",
+              "text": "work as pilots"
+            }
+          ],
+          "explanation": "Orphanage là trại trẻ mồ côi."
+        },
+        {
+          "id": "eng10-u4-16",
+          "num": 16,
+          "stem": "Some villages are in _____ areas, far from big towns.",
+          "type": "mcq",
+          "answer": "C",
+          "options": [
+            {
+              "key": "A",
+              "text": "live"
+            },
+            {
+              "key": "B",
+              "text": "various"
+            },
+            {
+              "key": "C",
+              "text": "remote"
+            },
+            {
+              "key": "D",
+              "text": "practical"
+            }
+          ],
+          "explanation": "Remote có nghĩa là xa xôi, hẻo lánh."
+        },
+        {
+          "id": "eng10-u4-17",
+          "num": 17,
+          "stem": "First aid can be a _____ skill in an emergency.",
+          "type": "mcq",
+          "answer": "B",
+          "options": [
+            {
+              "key": "A",
+              "text": "driverless"
+            },
+            {
+              "key": "B",
+              "text": "life-saving"
+            },
+            {
+              "key": "C",
+              "text": "spotlessly"
+            },
+            {
+              "key": "D",
+              "text": "ordinary"
+            }
+          ],
+          "explanation": "Life-saving có nghĩa là có thể cứu sống."
+        },
+        {
+          "id": "eng10-u4-18",
+          "num": 18,
+          "stem": "Volunteering can build students' _____.",
+          "type": "mcq",
+          "answer": "D",
+          "options": [
+            {
+              "key": "A",
+              "text": "litter"
+            },
+            {
+              "key": "B",
+              "text": "hardware"
+            },
+            {
+              "key": "C",
+              "text": "storage space"
+            },
+            {
+              "key": "D",
+              "text": "confidence"
+            }
+          ],
+          "explanation": "Confidence là sự tự tin."
+        },
+        {
+          "id": "eng10-u4-19",
+          "num": 19,
+          "stem": "Which phrase means “tham gia vào một hoạt động”?",
+          "type": "mcq",
+          "answer": "A",
+          "options": [
+            {
+              "key": "A",
+              "text": "participate in"
+            },
+            {
+              "key": "B",
+              "text": "cut down on"
+            },
+            {
+              "key": "C",
+              "text": "take out"
+            },
+            {
+              "key": "D",
+              "text": "store up"
+            }
+          ],
+          "explanation": "Participate in something nghĩa là tham gia vào hoạt động nào đó."
+        },
+        {
+          "id": "eng10-u4-20",
+          "num": 20,
+          "stem": "The organisation offers _____ ways to help the community.",
+          "type": "mcq",
+          "answer": "C",
+          "options": [
+            {
+              "key": "A",
+              "text": "single"
+            },
+            {
+              "key": "B",
+              "text": "chemical"
+            },
+            {
+              "key": "C",
+              "text": "various"
+            },
+            {
+              "key": "D",
+              "text": "uneducated"
+            }
+          ],
+          "explanation": "Various có nghĩa là nhiều loại khác nhau, đa dạng."
         }
       ],
       "tf": [
@@ -1204,6 +2343,39 @@
             "b": "S",
             "c": "Đ",
             "d": "S"
+          }
+        },
+        {
+          "id": "eng10-u4-tf2",
+          "num": 12,
+          "context": "Kiểm tra từ vựng và cách dùng trong For a better community.",
+          "statements": [
+            {
+              "key": "a",
+              "text": "“Donate” is a verb, while “donation” is a noun.",
+              "explanation": "Đúng. Donate là quyên góp; donation là sự/đồ quyên góp."
+            },
+            {
+              "key": "b",
+              "text": "“Generous” describes someone who is willing to give or share.",
+              "explanation": "Đúng. Generous nghĩa là hào phóng."
+            },
+            {
+              "key": "c",
+              "text": "An orphanage is a place where computer hardware is stored.",
+              "explanation": "Sai. Orphanage là trại trẻ mồ côi."
+            },
+            {
+              "key": "d",
+              "text": "“Participate in” is a correct phrase meaning take part in.",
+              "explanation": "Đúng. Participate in = tham gia."
+            }
+          ],
+          "answers": {
+            "a": "Đ",
+            "b": "Đ",
+            "c": "S",
+            "d": "Đ"
           }
         }
       ]
@@ -1471,6 +2643,266 @@
             }
           ],
           "explanation": "Computer nhấn trọng âm ở âm tiết thứ hai: com-PU-ter."
+        },
+        {
+          "id": "eng10-u5-11",
+          "num": 11,
+          "stem": "You need to _____ the app before you can use it.",
+          "type": "mcq",
+          "answer": "B",
+          "options": [
+            {
+              "key": "A",
+              "text": "display"
+            },
+            {
+              "key": "B",
+              "text": "install"
+            },
+            {
+              "key": "C",
+              "text": "charge"
+            },
+            {
+              "key": "D",
+              "text": "store"
+            }
+          ],
+          "explanation": "Install là cài đặt phần mềm hoặc ứng dụng."
+        },
+        {
+          "id": "eng10-u5-12",
+          "num": 12,
+          "stem": "Which part is computer hardware?",
+          "type": "mcq",
+          "answer": "D",
+          "options": [
+            {
+              "key": "A",
+              "text": "a word-processing programme"
+            },
+            {
+              "key": "B",
+              "text": "a mobile app"
+            },
+            {
+              "key": "C",
+              "text": "an operating system"
+            },
+            {
+              "key": "D",
+              "text": "a physical keyboard"
+            }
+          ],
+          "explanation": "Hardware là phần cứng, các bộ phận vật lí của máy tính."
+        },
+        {
+          "id": "eng10-u5-13",
+          "num": 13,
+          "stem": "A computer's processor is responsible for _____.",
+          "type": "mcq",
+          "answer": "A",
+          "options": [
+            {
+              "key": "A",
+              "text": "processing instructions and data"
+            },
+            {
+              "key": "B",
+              "text": "washing clothes"
+            },
+            {
+              "key": "C",
+              "text": "playing a musical instrument"
+            },
+            {
+              "key": "D",
+              "text": "measuring rainfall"
+            }
+          ],
+          "explanation": "Processor là bộ xử lí trung tâm thực hiện lệnh và xử lí dữ liệu."
+        },
+        {
+          "id": "eng10-u5-14",
+          "num": 14,
+          "stem": "RAM is a type of _____.",
+          "type": "mcq",
+          "answer": "C",
+          "options": [
+            {
+              "key": "A",
+              "text": "printer paper"
+            },
+            {
+              "key": "B",
+              "text": "internet browser"
+            },
+            {
+              "key": "C",
+              "text": "computer memory"
+            },
+            {
+              "key": "D",
+              "text": "camera lens"
+            }
+          ],
+          "explanation": "RAM là bộ nhớ truy cập ngẫu nhiên của máy tính."
+        },
+        {
+          "id": "eng10-u5-15",
+          "num": 15,
+          "stem": "A tablet needs more _____ to save large video files.",
+          "type": "mcq",
+          "answer": "B",
+          "options": [
+            {
+              "key": "A",
+              "text": "decoration"
+            },
+            {
+              "key": "B",
+              "text": "storage space"
+            },
+            {
+              "key": "C",
+              "text": "litter"
+            },
+            {
+              "key": "D",
+              "text": "confidence"
+            }
+          ],
+          "explanation": "Storage space là dung lượng lưu trữ."
+        },
+        {
+          "id": "eng10-u5-16",
+          "num": 16,
+          "stem": "My phone battery is low. I need to _____ it.",
+          "type": "mcq",
+          "answer": "D",
+          "options": [
+            {
+              "key": "A",
+              "text": "upload"
+            },
+            {
+              "key": "B",
+              "text": "install"
+            },
+            {
+              "key": "C",
+              "text": "display"
+            },
+            {
+              "key": "D",
+              "text": "charge"
+            }
+          ],
+          "explanation": "Charge a battery là sạc pin."
+        },
+        {
+          "id": "eng10-u5-17",
+          "num": 17,
+          "stem": "The screen can _____ text, pictures and videos.",
+          "type": "mcq",
+          "answer": "A",
+          "options": [
+            {
+              "key": "A",
+              "text": "display"
+            },
+            {
+              "key": "B",
+              "text": "eliminate"
+            },
+            {
+              "key": "C",
+              "text": "donate"
+            },
+            {
+              "key": "D",
+              "text": "parachute"
+            }
+          ],
+          "explanation": "Display là hiển thị."
+        },
+        {
+          "id": "eng10-u5-18",
+          "num": 18,
+          "stem": "A driverless car is a car that _____.",
+          "type": "mcq",
+          "answer": "C",
+          "options": [
+            {
+              "key": "A",
+              "text": "is driven by a pilot"
+            },
+            {
+              "key": "B",
+              "text": "uses no electricity"
+            },
+            {
+              "key": "C",
+              "text": "can operate without a human driver"
+            },
+            {
+              "key": "D",
+              "text": "cannot move"
+            }
+          ],
+          "explanation": "Driverless có nghĩa là không người lái."
+        },
+        {
+          "id": "eng10-u5-19",
+          "num": 19,
+          "stem": "An e-reader is mainly used for _____.",
+          "type": "mcq",
+          "answer": "B",
+          "options": [
+            {
+              "key": "A",
+              "text": "cooking meals"
+            },
+            {
+              "key": "B",
+              "text": "reading digital books"
+            },
+            {
+              "key": "C",
+              "text": "charging batteries"
+            },
+            {
+              "key": "D",
+              "text": "printing posters"
+            }
+          ],
+          "explanation": "E-reader là thiết bị đọc sách điện tử."
+        },
+        {
+          "id": "eng10-u5-20",
+          "num": 20,
+          "stem": "Smartphones help people _____ with friends who live far away.",
+          "type": "mcq",
+          "answer": "D",
+          "options": [
+            {
+              "key": "A",
+              "text": "estimate"
+            },
+            {
+              "key": "B",
+              "text": "eliminate"
+            },
+            {
+              "key": "C",
+              "text": "decorate"
+            },
+            {
+              "key": "D",
+              "text": "communicate"
+            }
+          ],
+          "explanation": "Communicate là giao tiếp hoặc liên lạc."
         }
       ],
       "tf": [
@@ -1498,6 +2930,39 @@
               "key": "d",
               "text": "“I have went” là dạng đúng của hiện tại hoàn thành.",
               "explanation": "Sai. Quá khứ phân từ của go là gone: have gone."
+            }
+          ],
+          "answers": {
+            "a": "Đ",
+            "b": "S",
+            "c": "Đ",
+            "d": "S"
+          }
+        },
+        {
+          "id": "eng10-u5-tf2",
+          "num": 12,
+          "context": "Kiểm tra từ vựng và cách dùng trong Inventions.",
+          "statements": [
+            {
+              "key": "a",
+              "text": "Hardware refers to the physical parts of a computer.",
+              "explanation": "Đúng. Hardware là phần cứng có thể nhìn hoặc chạm vào."
+            },
+            {
+              "key": "b",
+              "text": "Software means the physical keyboard, screen and processor.",
+              "explanation": "Sai. Đó là hardware; software là chương trình/phần mềm."
+            },
+            {
+              "key": "c",
+              "text": "A processor helps a computer process instructions and data.",
+              "explanation": "Đúng. Processor thực hiện các chỉ thị và xử lí dữ liệu."
+            },
+            {
+              "key": "d",
+              "text": "“Install an app” means remove it from a device permanently.",
+              "explanation": "Sai. Install là cài đặt; remove/uninstall mới là gỡ bỏ."
             }
           ],
           "answers": {
@@ -1772,6 +3237,266 @@
             }
           ],
           "explanation": "Sau should trong câu bị động dùng be + V3: should be given."
+        },
+        {
+          "id": "eng10-u6-11",
+          "num": 11,
+          "stem": "Teachers should _____ every student fairly.",
+          "type": "mcq",
+          "answer": "C",
+          "options": [
+            {
+              "key": "A",
+              "text": "damage"
+            },
+            {
+              "key": "B",
+              "text": "delay"
+            },
+            {
+              "key": "C",
+              "text": "treat"
+            },
+            {
+              "key": "D",
+              "text": "upload"
+            }
+          ],
+          "explanation": "Treat somebody fairly/equally là đối xử công bằng/bình đẳng với ai."
+        },
+        {
+          "id": "eng10-u6-12",
+          "num": 12,
+          "stem": "The word “gender” refers to _____.",
+          "type": "mcq",
+          "answer": "A",
+          "options": [
+            {
+              "key": "A",
+              "text": "being male or female"
+            },
+            {
+              "key": "B",
+              "text": "a school building"
+            },
+            {
+              "key": "C",
+              "text": "a computer component"
+            },
+            {
+              "key": "D",
+              "text": "a music style"
+            }
+          ],
+          "explanation": "Gender có nghĩa là giới tính."
+        },
+        {
+          "id": "eng10-u6-13",
+          "num": 13,
+          "stem": "An uneducated person is someone who _____.",
+          "type": "mcq",
+          "answer": "D",
+          "options": [
+            {
+              "key": "A",
+              "text": "is very skilful"
+            },
+            {
+              "key": "B",
+              "text": "has a high position"
+            },
+            {
+              "key": "C",
+              "text": "is a professional pilot"
+            },
+            {
+              "key": "D",
+              "text": "has had little or no formal education"
+            }
+          ],
+          "explanation": "Uneducated là ít hoặc không được học hành chính quy."
+        },
+        {
+          "id": "eng10-u6-14",
+          "num": 14,
+          "stem": "Firefighters need good _____ strength.",
+          "type": "mcq",
+          "answer": "B",
+          "options": [
+            {
+              "key": "A",
+              "text": "mental"
+            },
+            {
+              "key": "B",
+              "text": "physical"
+            },
+            {
+              "key": "C",
+              "text": "social"
+            },
+            {
+              "key": "D",
+              "text": "musical"
+            }
+          ],
+          "explanation": "Physical strength là sức mạnh thể chất."
+        },
+        {
+          "id": "eng10-u6-15",
+          "num": 15,
+          "stem": "The ability to see is called _____.",
+          "type": "mcq",
+          "answer": "C",
+          "options": [
+            {
+              "key": "A",
+              "text": "equality"
+            },
+            {
+              "key": "B",
+              "text": "operation"
+            },
+            {
+              "key": "C",
+              "text": "eyesight"
+            },
+            {
+              "key": "D",
+              "text": "confidence"
+            }
+          ],
+          "explanation": "Eyesight là thị lực."
+        },
+        {
+          "id": "eng10-u6-16",
+          "num": 16,
+          "stem": "A person who flies an aircraft is a _____.",
+          "type": "mcq",
+          "answer": "A",
+          "options": [
+            {
+              "key": "A",
+              "text": "pilot"
+            },
+            {
+              "key": "B",
+              "text": "secretary"
+            },
+            {
+              "key": "C",
+              "text": "surgeon"
+            },
+            {
+              "key": "D",
+              "text": "shop assistant"
+            }
+          ],
+          "explanation": "Pilot là phi công."
+        },
+        {
+          "id": "eng10-u6-17",
+          "num": 17,
+          "stem": "A _____ usually answers calls, arranges meetings and handles office messages.",
+          "type": "mcq",
+          "answer": "D",
+          "options": [
+            {
+              "key": "A",
+              "text": "parachutist"
+            },
+            {
+              "key": "B",
+              "text": "patient"
+            },
+            {
+              "key": "C",
+              "text": "officer"
+            },
+            {
+              "key": "D",
+              "text": "secretary"
+            }
+          ],
+          "explanation": "Secretary là thư ký."
+        },
+        {
+          "id": "eng10-u6-18",
+          "num": 18,
+          "stem": "A person who is harmed by a crime or accident is a _____.",
+          "type": "mcq",
+          "answer": "B",
+          "options": [
+            {
+              "key": "A",
+              "text": "judge"
+            },
+            {
+              "key": "B",
+              "text": "victim"
+            },
+            {
+              "key": "C",
+              "text": "participant"
+            },
+            {
+              "key": "D",
+              "text": "cosmonaut"
+            }
+          ],
+          "explanation": "Victim là nạn nhân."
+        },
+        {
+          "id": "eng10-u6-19",
+          "num": 19,
+          "stem": "A surgeon performs an _____.",
+          "type": "mcq",
+          "answer": "C",
+          "options": [
+            {
+              "key": "A",
+              "text": "announcement"
+            },
+            {
+              "key": "B",
+              "text": "experiment"
+            },
+            {
+              "key": "C",
+              "text": "operation"
+            },
+            {
+              "key": "D",
+              "text": "application"
+            }
+          ],
+          "explanation": "Operation là ca phẫu thuật."
+        },
+        {
+          "id": "eng10-u6-20",
+          "num": 20,
+          "stem": "Domestic violence refers to violence _____.",
+          "type": "mcq",
+          "answer": "A",
+          "options": [
+            {
+              "key": "A",
+              "text": "between family or household members"
+            },
+            {
+              "key": "B",
+              "text": "during a music concert"
+            },
+            {
+              "key": "C",
+              "text": "between two computer programmes"
+            },
+            {
+              "key": "D",
+              "text": "at a sports competition"
+            }
+          ],
+          "explanation": "Domestic violence là bạo lực xảy ra trong gia đình hoặc giữa người sống cùng hộ."
         }
       ],
       "tf": [
@@ -1806,6 +3531,39 @@
             "b": "S",
             "c": "Đ",
             "d": "S"
+          }
+        },
+        {
+          "id": "eng10-u6-tf2",
+          "num": 12,
+          "context": "Kiểm tra từ vựng và cách dùng trong Gender equality.",
+          "statements": [
+            {
+              "key": "a",
+              "text": "“Equal” is an adjective and “equality” is a noun.",
+              "explanation": "Đúng. Equal là tính từ; equality là danh từ."
+            },
+            {
+              "key": "b",
+              "text": "A surgeon is a doctor who performs operations.",
+              "explanation": "Đúng. Surgeon là bác sĩ phẫu thuật."
+            },
+            {
+              "key": "c",
+              "text": "“Treat someone equally” means behave unfairly towards that person.",
+              "explanation": "Sai. Treat equally là đối xử bình đẳng."
+            },
+            {
+              "key": "d",
+              "text": "A pilot and a firefighter are examples of occupations that should not be restricted by gender stereotypes.",
+              "explanation": "Đúng. Cơ hội nghề nghiệp không nên bị giới hạn bởi định kiến giới."
+            }
+          ],
+          "answers": {
+            "a": "Đ",
+            "b": "Đ",
+            "c": "S",
+            "d": "Đ"
           }
         }
       ]
