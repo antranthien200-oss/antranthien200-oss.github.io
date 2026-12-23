@@ -27,7 +27,7 @@
   <div class="brand"><div class="brand-mark">Â</div><div><div class="eyebrow">Luyện tập trực tuyến · Tiếng Anh 10</div><div style="font-size:16px;font-weight:850;letter-spacing:.02em">Ânzota</div></div></div>
   <h1>Ôn tập Tiếng Anh 10</h1>
   <p>Luyện tập Tiếng Anh 10 Global Success · Units 1–6. Chọn đáp án để xem kết quả và giải thích ngay sau từng câu.</p>
-  <div class="hero-meta"><span class="pill">60 câu trắc nghiệm</span><span class="pill">24 nhận định Đúng / Sai</span><span class="pill">Tự động chấm điểm</span><span class="pill">Đáp án và giải thích ngay</span></div>
+  <div class="hero-meta"><span class="pill">180 câu trắc nghiệm</span><span class="pill">48 nhận định Đúng / Sai</span><span class="pill">Tự động chấm điểm</span><span class="pill">Đáp án và giải thích ngay</span></div>
 </div></header>
 <div class="tabs-shell"><nav class="tabs" id="topicTabs" aria-label="Chọn chủ đề"></nav></div>
 <main class="wrap">
@@ -42,7 +42,7 @@
   <p class="footnote">Bộ ôn tập Tiếng Anh 10 Global Success gồm 60 câu trắc nghiệm và 24 nhận định Đúng / Sai, chia theo Units 1–6. Đáp án và giải thích hiện ngay sau từng lựa chọn.</p>
 </main>
 <script type="module">
-async function loadTopic(id){const response=await fetch('data/'+id);if(!response.ok)throw new Error('Không tải được '+id);if(id.endsWith('.json'))return await response.json();const packed=(await response.text()).trim();const bytes=Uint8Array.from(atob(packed),c=>c.charCodeAt(0));const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(stream).text());}
+async function loadTopic(id){const response=await fetch('data/'+id+'?v=20261223',{cache:'no-store'});if(!response.ok)throw new Error('Không tải được '+id);if(id.endsWith('.json'))return await response.json();const packed=(await response.text()).trim();const bytes=Uint8Array.from(atob(packed),c=>c.charCodeAt(0));const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(stream).text());}
 const TOPICS = [await loadTopic('english10.json')];
 const letters=['A','B','C','D','E'];
 const userAnswers=Object.create(null);
