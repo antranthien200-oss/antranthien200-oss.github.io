@@ -1,0 +1,1814 @@
+{
+  "title": "TIẾNG ANH 10",
+  "name": "Global Success · Units 1–6",
+  "id": "english10",
+  "desc": "60 câu trắc nghiệm + 6 câu Đúng / Sai (24 nhận định), có đáp án và giải thích từng câu.",
+  "sections": [
+    {
+      "label": "Unit 1 · Family life",
+      "mode": "mcq",
+      "mcq": [
+        {
+          "id": "eng10-u1-01",
+          "num": 1,
+          "stem": "My sister usually _____ the floor after dinner.",
+          "type": "mcq",
+          "answer": "A",
+          "options": [
+            {
+              "key": "A",
+              "text": "sweeps"
+            },
+            {
+              "key": "B",
+              "text": "is sweeping"
+            },
+            {
+              "key": "C",
+              "text": "sweep"
+            },
+            {
+              "key": "D",
+              "text": "swept"
+            }
+          ],
+          "explanation": "Usually diễn tả thói quen nên dùng hiện tại đơn; chủ ngữ số ít: sweeps."
+        },
+        {
+          "id": "eng10-u1-02",
+          "num": 2,
+          "stem": "Look! Dad _____ the washing-up right now.",
+          "type": "mcq",
+          "answer": "B",
+          "options": [
+            {
+              "key": "A",
+              "text": "does"
+            },
+            {
+              "key": "B",
+              "text": "is doing"
+            },
+            {
+              "key": "C",
+              "text": "do"
+            },
+            {
+              "key": "D",
+              "text": "did"
+            }
+          ],
+          "explanation": "Right now báo hiệu hiện tại tiếp diễn: am/is/are + V-ing."
+        },
+        {
+          "id": "eng10-u1-03",
+          "num": 3,
+          "stem": "We _____ lunch together every Sunday.",
+          "type": "mcq",
+          "answer": "C",
+          "options": [
+            {
+              "key": "A",
+              "text": "are having"
+            },
+            {
+              "key": "B",
+              "text": "has"
+            },
+            {
+              "key": "C",
+              "text": "have"
+            },
+            {
+              "key": "D",
+              "text": "having"
+            }
+          ],
+          "explanation": "Every Sunday diễn tả thói quen nên dùng hiện tại đơn."
+        },
+        {
+          "id": "eng10-u1-04",
+          "num": 4,
+          "stem": "I _____ what you mean.",
+          "type": "mcq",
+          "answer": "D",
+          "options": [
+            {
+              "key": "A",
+              "text": "am understanding"
+            },
+            {
+              "key": "B",
+              "text": "understanding"
+            },
+            {
+              "key": "C",
+              "text": "understands"
+            },
+            {
+              "key": "D",
+              "text": "understand"
+            }
+          ],
+          "explanation": "Understand thường là động từ trạng thái nên dùng hiện tại đơn."
+        },
+        {
+          "id": "eng10-u1-05",
+          "num": 5,
+          "stem": "A person who earns money to support the family is the _____.",
+          "type": "mcq",
+          "answer": "A",
+          "options": [
+            {
+              "key": "A",
+              "text": "breadwinner"
+            },
+            {
+              "key": "B",
+              "text": "homemaker"
+            },
+            {
+              "key": "C",
+              "text": "neighbour"
+            },
+            {
+              "key": "D",
+              "text": "guest"
+            }
+          ],
+          "explanation": "Breadwinner là người kiếm thu nhập chính cho gia đình."
+        },
+        {
+          "id": "eng10-u1-06",
+          "num": 6,
+          "stem": "“Household chores” means _____.",
+          "type": "mcq",
+          "answer": "B",
+          "options": [
+            {
+              "key": "A",
+              "text": "school subjects"
+            },
+            {
+              "key": "B",
+              "text": "jobs done around the home"
+            },
+            {
+              "key": "C",
+              "text": "outdoor sports"
+            },
+            {
+              "key": "D",
+              "text": "family celebrations"
+            }
+          ],
+          "explanation": "Household chores là các công việc nhà."
+        },
+        {
+          "id": "eng10-u1-07",
+          "num": 7,
+          "stem": "Which phrase means “đổ rác”?",
+          "type": "mcq",
+          "answer": "C",
+          "options": [
+            {
+              "key": "A",
+              "text": "do the cooking"
+            },
+            {
+              "key": "B",
+              "text": "make the bed"
+            },
+            {
+              "key": "C",
+              "text": "take out the rubbish"
+            },
+            {
+              "key": "D",
+              "text": "do the shopping"
+            }
+          ],
+          "explanation": "Take out the rubbish có nghĩa là mang rác đi đổ."
+        },
+        {
+          "id": "eng10-u1-08",
+          "num": 8,
+          "stem": "My brother _____ his room at the moment.",
+          "type": "mcq",
+          "answer": "D",
+          "options": [
+            {
+              "key": "A",
+              "text": "tidies"
+            },
+            {
+              "key": "B",
+              "text": "tidy"
+            },
+            {
+              "key": "C",
+              "text": "is tidy"
+            },
+            {
+              "key": "D",
+              "text": "is tidying"
+            }
+          ],
+          "explanation": "At the moment báo hiệu hiện tại tiếp diễn."
+        },
+        {
+          "id": "eng10-u1-09",
+          "num": 9,
+          "stem": "Which word begins with the consonant blend /br/?",
+          "type": "mcq",
+          "answer": "A",
+          "options": [
+            {
+              "key": "A",
+              "text": "breakfast"
+            },
+            {
+              "key": "B",
+              "text": "clean"
+            },
+            {
+              "key": "C",
+              "text": "tree"
+            },
+            {
+              "key": "D",
+              "text": "green"
+            }
+          ],
+          "explanation": "Breakfast bắt đầu bằng cụm phụ âm /br/."
+        },
+        {
+          "id": "eng10-u1-10",
+          "num": 10,
+          "stem": "Which sentence describes a regular routine?",
+          "type": "mcq",
+          "answer": "B",
+          "options": [
+            {
+              "key": "A",
+              "text": "Mum is cooking now."
+            },
+            {
+              "key": "B",
+              "text": "She usually cooks dinner at 7 p.m."
+            },
+            {
+              "key": "C",
+              "text": "They are cleaning now."
+            },
+            {
+              "key": "D",
+              "text": "Dad is talking at present."
+            }
+          ],
+          "explanation": "Usually và mốc giờ lặp lại diễn tả thói quen."
+        }
+      ],
+      "tf": [
+        {
+          "id": "eng10-u1-tf",
+          "num": 11,
+          "context": "Chọn Đúng hoặc Sai cho từng nhận định về Family life.",
+          "statements": [
+            {
+              "key": "a",
+              "text": "Present simple thường dùng cho thói quen và lịch trình.",
+              "explanation": "Đúng. Present simple diễn tả thói quen, sự thật và lịch trình."
+            },
+            {
+              "key": "b",
+              "text": "Present continuous có cấu trúc am/is/are + V-ing.",
+              "explanation": "Đúng. Đây là công thức cơ bản của hiện tại tiếp diễn."
+            },
+            {
+              "key": "c",
+              "text": "“She is knowing the answer” là cách dùng thông thường của know.",
+              "explanation": "Sai. Know là động từ trạng thái, thường dùng ở hiện tại đơn: She knows the answer."
+            },
+            {
+              "key": "d",
+              "text": "“Do the washing-up” có nghĩa là rửa bát.",
+              "explanation": "Đúng. Đây là cụm từ chỉ việc rửa bát sau bữa ăn."
+            }
+          ],
+          "answers": {
+            "a": "Đ",
+            "b": "Đ",
+            "c": "S",
+            "d": "Đ"
+          }
+        }
+      ]
+    },
+    {
+      "label": "Unit 2 · Humans and the environment",
+      "mode": "mcq",
+      "mcq": [
+        {
+          "id": "eng10-u2-01",
+          "num": 1,
+          "stem": "Look at those dark clouds! It _____ rain.",
+          "type": "mcq",
+          "answer": "A",
+          "options": [
+            {
+              "key": "A",
+              "text": "is going to"
+            },
+            {
+              "key": "B",
+              "text": "will be"
+            },
+            {
+              "key": "C",
+              "text": "is"
+            },
+            {
+              "key": "D",
+              "text": "has"
+            }
+          ],
+          "explanation": "Dự đoán có căn cứ rõ ở hiện tại thường dùng be going to."
+        },
+        {
+          "id": "eng10-u2-02",
+          "num": 2,
+          "stem": "I think more people _____ use public transport in the future.",
+          "type": "mcq",
+          "answer": "B",
+          "options": [
+            {
+              "key": "A",
+              "text": "are going"
+            },
+            {
+              "key": "B",
+              "text": "are going to be"
+            },
+            {
+              "key": "C",
+              "text": "will"
+            },
+            {
+              "key": "D",
+              "text": "used to"
+            }
+          ],
+          "explanation": "Will thường dùng cho dự đoán theo ý kiến."
+        },
+        {
+          "id": "eng10-u2-03",
+          "num": 3,
+          "stem": "The school garden _____ every Friday.",
+          "type": "mcq",
+          "answer": "C",
+          "options": [
+            {
+              "key": "A",
+              "text": "water"
+            },
+            {
+              "key": "B",
+              "text": "is watering"
+            },
+            {
+              "key": "C",
+              "text": "is watered"
+            },
+            {
+              "key": "D",
+              "text": "waters"
+            }
+          ],
+          "explanation": "Bị động hiện tại đơn: am/is/are + V3."
+        },
+        {
+          "id": "eng10-u2-04",
+          "num": 4,
+          "stem": "Plastic bags should _____ to protect the environment.",
+          "type": "mcq",
+          "answer": "D",
+          "options": [
+            {
+              "key": "A",
+              "text": "reuse"
+            },
+            {
+              "key": "B",
+              "text": "reused"
+            },
+            {
+              "key": "C",
+              "text": "being reused"
+            },
+            {
+              "key": "D",
+              "text": "be reused"
+            }
+          ],
+          "explanation": "Bị động với modal: modal + be + V3."
+        },
+        {
+          "id": "eng10-u2-05",
+          "num": 5,
+          "stem": "Endangered species are animals that _____.",
+          "type": "mcq",
+          "answer": "A",
+          "options": [
+            {
+              "key": "A",
+              "text": "are at risk of extinction"
+            },
+            {
+              "key": "B",
+              "text": "live only in cities"
+            },
+            {
+              "key": "C",
+              "text": "are kept as pets"
+            },
+            {
+              "key": "D",
+              "text": "cannot move"
+            }
+          ],
+          "explanation": "Endangered species là các loài có nguy cơ tuyệt chủng."
+        },
+        {
+          "id": "eng10-u2-06",
+          "num": 6,
+          "stem": "Which is a renewable energy source?",
+          "type": "mcq",
+          "answer": "B",
+          "options": [
+            {
+              "key": "A",
+              "text": "coal"
+            },
+            {
+              "key": "B",
+              "text": "solar power"
+            },
+            {
+              "key": "C",
+              "text": "petrol"
+            },
+            {
+              "key": "D",
+              "text": "natural gas"
+            }
+          ],
+          "explanation": "Năng lượng mặt trời là nguồn năng lượng tái tạo."
+        },
+        {
+          "id": "eng10-u2-07",
+          "num": 7,
+          "stem": "We can reduce our carbon footprint by _____.",
+          "type": "mcq",
+          "answer": "C",
+          "options": [
+            {
+              "key": "A",
+              "text": "using more single-use plastic"
+            },
+            {
+              "key": "B",
+              "text": "leaving lights on"
+            },
+            {
+              "key": "C",
+              "text": "walking or cycling for short trips"
+            },
+            {
+              "key": "D",
+              "text": "wasting electricity"
+            }
+          ],
+          "explanation": "Đi bộ/đi xe đạp giúp giảm khí thải từ phương tiện."
+        },
+        {
+          "id": "eng10-u2-08",
+          "num": 8,
+          "stem": "Which word begins with the consonant blend /gr/?",
+          "type": "mcq",
+          "answer": "D",
+          "options": [
+            {
+              "key": "A",
+              "text": "plastic"
+            },
+            {
+              "key": "B",
+              "text": "protect"
+            },
+            {
+              "key": "C",
+              "text": "clean"
+            },
+            {
+              "key": "D",
+              "text": "green"
+            }
+          ],
+          "explanation": "Green bắt đầu bằng cụm phụ âm /gr/."
+        },
+        {
+          "id": "eng10-u2-09",
+          "num": 9,
+          "stem": "We have already made a plan. We _____ plant trees this Saturday.",
+          "type": "mcq",
+          "answer": "A",
+          "options": [
+            {
+              "key": "A",
+              "text": "are going to"
+            },
+            {
+              "key": "B",
+              "text": "will have"
+            },
+            {
+              "key": "C",
+              "text": "are"
+            },
+            {
+              "key": "D",
+              "text": "planting"
+            }
+          ],
+          "explanation": "Kế hoạch có trước thường dùng be going to + V."
+        },
+        {
+          "id": "eng10-u2-10",
+          "num": 10,
+          "stem": "The rubbish _____ by volunteers yesterday.",
+          "type": "mcq",
+          "answer": "B",
+          "options": [
+            {
+              "key": "A",
+              "text": "collects"
+            },
+            {
+              "key": "B",
+              "text": "was collected"
+            },
+            {
+              "key": "C",
+              "text": "is collecting"
+            },
+            {
+              "key": "D",
+              "text": "will collect"
+            }
+          ],
+          "explanation": "Bị động quá khứ đơn: was/were + V3."
+        }
+      ],
+      "tf": [
+        {
+          "id": "eng10-u2-tf",
+          "num": 11,
+          "context": "Chọn Đúng hoặc Sai cho từng nhận định về Humans and the environment.",
+          "statements": [
+            {
+              "key": "a",
+              "text": "Be going to thường diễn tả dự định có trước hoặc dự đoán có dấu hiệu hiện tại.",
+              "explanation": "Đúng. Đây là hai cách dùng phổ biến của be going to."
+            },
+            {
+              "key": "b",
+              "text": "Will chỉ được dùng cho kế hoạch đã sắp xếp từ trước.",
+              "explanation": "Sai. Will còn dùng cho quyết định tức thời, lời hứa, đề nghị và dự đoán."
+            },
+            {
+              "key": "c",
+              "text": "Câu bị động thường có dạng be + quá khứ phân từ (V3/ed).",
+              "explanation": "Đúng. Động từ be thay đổi theo thì và chủ ngữ."
+            },
+            {
+              "key": "d",
+              "text": "“The park will build next year” là câu bị động đúng.",
+              "explanation": "Sai. Câu đúng là “The park will be built next year”."
+            }
+          ],
+          "answers": {
+            "a": "Đ",
+            "b": "S",
+            "c": "Đ",
+            "d": "S"
+          }
+        }
+      ]
+    },
+    {
+      "label": "Unit 3 · Music",
+      "mode": "mcq",
+      "mcq": [
+        {
+          "id": "eng10-u3-01",
+          "num": 1,
+          "stem": "We want _____ the live music show tonight.",
+          "type": "mcq",
+          "answer": "A",
+          "options": [
+            {
+              "key": "A",
+              "text": "to watch"
+            },
+            {
+              "key": "B",
+              "text": "watch"
+            },
+            {
+              "key": "C",
+              "text": "watching"
+            },
+            {
+              "key": "D",
+              "text": "watched"
+            }
+          ],
+          "explanation": "Want thường đi với to-infinitive."
+        },
+        {
+          "id": "eng10-u3-02",
+          "num": 2,
+          "stem": "The music teacher made us _____ the song again.",
+          "type": "mcq",
+          "answer": "B",
+          "options": [
+            {
+              "key": "A",
+              "text": "to sing"
+            },
+            {
+              "key": "B",
+              "text": "sing"
+            },
+            {
+              "key": "C",
+              "text": "singing"
+            },
+            {
+              "key": "D",
+              "text": "sang"
+            }
+          ],
+          "explanation": "Make + object + bare infinitive trong câu chủ động."
+        },
+        {
+          "id": "eng10-u3-03",
+          "num": 3,
+          "stem": "Which sentence is a compound sentence?",
+          "type": "mcq",
+          "answer": "C",
+          "options": [
+            {
+              "key": "A",
+              "text": "Although it rained, we stayed inside."
+            },
+            {
+              "key": "B",
+              "text": "Because I was tired, I went to bed."
+            },
+            {
+              "key": "C",
+              "text": "I like jazz, but my sister prefers pop."
+            },
+            {
+              "key": "D",
+              "text": "Listening to music makes me happy."
+            }
+          ],
+          "explanation": "Câu ghép nối hai mệnh đề độc lập bằng but."
+        },
+        {
+          "id": "eng10-u3-04",
+          "num": 4,
+          "stem": "A melody is _____.",
+          "type": "mcq",
+          "answer": "D",
+          "options": [
+            {
+              "key": "A",
+              "text": "a musical instrument"
+            },
+            {
+              "key": "B",
+              "text": "a person who sings"
+            },
+            {
+              "key": "C",
+              "text": "a large concert hall"
+            },
+            {
+              "key": "D",
+              "text": "a sequence of notes that forms a tune"
+            }
+          ],
+          "explanation": "Melody là giai điệu của bản nhạc."
+        },
+        {
+          "id": "eng10-u3-05",
+          "num": 5,
+          "stem": "The people watching or listening to a performance are the _____.",
+          "type": "mcq",
+          "answer": "A",
+          "options": [
+            {
+              "key": "A",
+              "text": "audience"
+            },
+            {
+              "key": "B",
+              "text": "composer"
+            },
+            {
+              "key": "C",
+              "text": "musicians"
+            },
+            {
+              "key": "D",
+              "text": "judges"
+            }
+          ],
+          "explanation": "Audience là khán giả/người nghe hoặc xem."
+        },
+        {
+          "id": "eng10-u3-06",
+          "num": 6,
+          "stem": "The tickets were expensive, _____ we bought them.",
+          "type": "mcq",
+          "answer": "B",
+          "options": [
+            {
+              "key": "A",
+              "text": "so"
+            },
+            {
+              "key": "B",
+              "text": "but"
+            },
+            {
+              "key": "C",
+              "text": "because"
+            },
+            {
+              "key": "D",
+              "text": "although"
+            }
+          ],
+          "explanation": "But diễn tả sự tương phản giữa giá vé và việc vẫn mua."
+        },
+        {
+          "id": "eng10-u3-07",
+          "num": 7,
+          "stem": "The teacher let us _____ different instruments.",
+          "type": "mcq",
+          "answer": "C",
+          "options": [
+            {
+              "key": "A",
+              "text": "to try"
+            },
+            {
+              "key": "B",
+              "text": "trying"
+            },
+            {
+              "key": "C",
+              "text": "try"
+            },
+            {
+              "key": "D",
+              "text": "tried"
+            }
+          ],
+          "explanation": "Let + object + bare infinitive."
+        },
+        {
+          "id": "eng10-u3-08",
+          "num": 8,
+          "stem": "Which syllable is stressed in the noun “record”?",
+          "type": "mcq",
+          "answer": "A",
+          "options": [
+            {
+              "key": "A",
+              "text": "the first"
+            },
+            {
+              "key": "B",
+              "text": "the second"
+            },
+            {
+              "key": "C",
+              "text": "the third"
+            },
+            {
+              "key": "D",
+              "text": "all equally"
+            }
+          ],
+          "explanation": "Danh từ record thường nhấn âm tiết đầu: RE-cord."
+        },
+        {
+          "id": "eng10-u3-09",
+          "num": 9,
+          "stem": "A person who writes music is a _____.",
+          "type": "mcq",
+          "answer": "D",
+          "options": [
+            {
+              "key": "A",
+              "text": "listener"
+            },
+            {
+              "key": "B",
+              "text": "dancer"
+            },
+            {
+              "key": "C",
+              "text": "reporter"
+            },
+            {
+              "key": "D",
+              "text": "composer"
+            }
+          ],
+          "explanation": "Composer là nhà soạn nhạc."
+        },
+        {
+          "id": "eng10-u3-10",
+          "num": 10,
+          "stem": "She decided _____ for the school music competition.",
+          "type": "mcq",
+          "answer": "B",
+          "options": [
+            {
+              "key": "A",
+              "text": "sing"
+            },
+            {
+              "key": "B",
+              "text": "to sing"
+            },
+            {
+              "key": "C",
+              "text": "singing"
+            },
+            {
+              "key": "D",
+              "text": "sang"
+            }
+          ],
+          "explanation": "Decide thường đi với to-infinitive."
+        }
+      ],
+      "tf": [
+        {
+          "id": "eng10-u3-tf",
+          "num": 11,
+          "context": "Chọn Đúng hoặc Sai cho từng nhận định về Music.",
+          "statements": [
+            {
+              "key": "a",
+              "text": "Câu ghép có thể nối hai mệnh đề độc lập bằng and, but, or hoặc so.",
+              "explanation": "Đúng. Đây là các liên từ kết hợp thường gặp."
+            },
+            {
+              "key": "b",
+              "text": "Sau want, ta thường dùng động từ nguyên mẫu không to.",
+              "explanation": "Sai. Want thường đi với to + động từ nguyên mẫu."
+            },
+            {
+              "key": "c",
+              "text": "Sau can, should hoặc must, động từ chính dùng dạng nguyên mẫu không to.",
+              "explanation": "Đúng. Ví dụ: can sing, should practise."
+            },
+            {
+              "key": "d",
+              "text": "“The song made me to cry” là cấu trúc chuẩn sau make ở câu chủ động.",
+              "explanation": "Sai. Cấu trúc chuẩn là make + object + bare infinitive: made me cry."
+            }
+          ],
+          "answers": {
+            "a": "Đ",
+            "b": "S",
+            "c": "Đ",
+            "d": "S"
+          }
+        }
+      ]
+    },
+    {
+      "label": "Unit 4 · For a better community",
+      "mode": "mcq",
+      "mcq": [
+        {
+          "id": "eng10-u4-01",
+          "num": 1,
+          "stem": "While we _____ trees, a reporter arrived.",
+          "type": "mcq",
+          "answer": "A",
+          "options": [
+            {
+              "key": "A",
+              "text": "were planting"
+            },
+            {
+              "key": "B",
+              "text": "planted"
+            },
+            {
+              "key": "C",
+              "text": "are planting"
+            },
+            {
+              "key": "D",
+              "text": "plant"
+            }
+          ],
+          "explanation": "While thường giới thiệu hành động đang diễn ra trong quá khứ."
+        },
+        {
+          "id": "eng10-u4-02",
+          "num": 2,
+          "stem": "I _____ my friend when the bus came.",
+          "type": "mcq",
+          "answer": "B",
+          "options": [
+            {
+              "key": "A",
+              "text": "help"
+            },
+            {
+              "key": "B",
+              "text": "helped"
+            },
+            {
+              "key": "C",
+              "text": "was helping"
+            },
+            {
+              "key": "D",
+              "text": "am helping"
+            }
+          ],
+          "explanation": "Hành động đang diễn ra bị xen vào: was helping ... when the bus came."
+        },
+        {
+          "id": "eng10-u4-03",
+          "num": 3,
+          "stem": "A donation is _____.",
+          "type": "mcq",
+          "answer": "C",
+          "options": [
+            {
+              "key": "A",
+              "text": "a competition"
+            },
+            {
+              "key": "B",
+              "text": "a school subject"
+            },
+            {
+              "key": "C",
+              "text": "something given to help a person or organisation"
+            },
+            {
+              "key": "D",
+              "text": "a paid holiday"
+            }
+          ],
+          "explanation": "Donation là sự quyên góp để giúp đỡ."
+        },
+        {
+          "id": "eng10-u4-04",
+          "num": 4,
+          "stem": "The children were very _____ about the volunteer trip.",
+          "type": "mcq",
+          "answer": "D",
+          "options": [
+            {
+              "key": "A",
+              "text": "exciting"
+            },
+            {
+              "key": "B",
+              "text": "excite"
+            },
+            {
+              "key": "C",
+              "text": "excitement"
+            },
+            {
+              "key": "D",
+              "text": "excited"
+            }
+          ],
+          "explanation": "Excited mô tả cảm xúc của người."
+        },
+        {
+          "id": "eng10-u4-05",
+          "num": 5,
+          "stem": "The documentary was so _____ that everyone learned something.",
+          "type": "mcq",
+          "answer": "A",
+          "options": [
+            {
+              "key": "A",
+              "text": "interesting"
+            },
+            {
+              "key": "B",
+              "text": "interested"
+            },
+            {
+              "key": "C",
+              "text": "interest"
+            },
+            {
+              "key": "D",
+              "text": "interests"
+            }
+          ],
+          "explanation": "Interesting mô tả điều tạo ra sự quan tâm."
+        },
+        {
+          "id": "eng10-u4-06",
+          "num": 6,
+          "stem": "The suffix “-less” in “homeless” means _____.",
+          "type": "mcq",
+          "answer": "B",
+          "options": [
+            {
+              "key": "A",
+              "text": "full of"
+            },
+            {
+              "key": "B",
+              "text": "without"
+            },
+            {
+              "key": "C",
+              "text": "able to"
+            },
+            {
+              "key": "D",
+              "text": "more than"
+            }
+          ],
+          "explanation": "-less thường mang nghĩa không có/thiếu."
+        },
+        {
+          "id": "eng10-u4-07",
+          "num": 7,
+          "stem": "Last summer, our class _____ in a charity project.",
+          "type": "mcq",
+          "answer": "C",
+          "options": [
+            {
+              "key": "A",
+              "text": "takes part"
+            },
+            {
+              "key": "B",
+              "text": "is taking part"
+            },
+            {
+              "key": "C",
+              "text": "took part"
+            },
+            {
+              "key": "D",
+              "text": "has take part"
+            }
+          ],
+          "explanation": "Last summer là thời gian quá khứ đã kết thúc."
+        },
+        {
+          "id": "eng10-u4-08",
+          "num": 8,
+          "stem": "At 8 p.m. yesterday, we _____ meals for older people.",
+          "type": "mcq",
+          "answer": "D",
+          "options": [
+            {
+              "key": "A",
+              "text": "deliver"
+            },
+            {
+              "key": "B",
+              "text": "delivered"
+            },
+            {
+              "key": "C",
+              "text": "are delivering"
+            },
+            {
+              "key": "D",
+              "text": "were delivering"
+            }
+          ],
+          "explanation": "At 8 p.m. yesterday nhấn mạnh hành động đang diễn ra trong quá khứ."
+        },
+        {
+          "id": "eng10-u4-09",
+          "num": 9,
+          "stem": "Community service means _____.",
+          "type": "mcq",
+          "answer": "A",
+          "options": [
+            {
+              "key": "A",
+              "text": "unpaid work that helps people in a community"
+            },
+            {
+              "key": "B",
+              "text": "a private business"
+            },
+            {
+              "key": "C",
+              "text": "a music performance"
+            },
+            {
+              "key": "D",
+              "text": "a holiday trip"
+            }
+          ],
+          "explanation": "Community service là hoạt động phục vụ cộng đồng."
+        },
+        {
+          "id": "eng10-u4-10",
+          "num": 10,
+          "stem": "Which word is usually stressed on the first syllable as a noun?",
+          "type": "mcq",
+          "answer": "B",
+          "options": [
+            {
+              "key": "A",
+              "text": "reCORD"
+            },
+            {
+              "key": "B",
+              "text": "REcord"
+            },
+            {
+              "key": "C",
+              "text": "reCORdER"
+            },
+            {
+              "key": "D",
+              "text": "recordED"
+            }
+          ],
+          "explanation": "Danh từ record thường nhấn âm tiết đầu."
+        }
+      ],
+      "tf": [
+        {
+          "id": "eng10-u4-tf",
+          "num": 11,
+          "context": "Chọn Đúng hoặc Sai cho từng nhận định về For a better community.",
+          "statements": [
+            {
+              "key": "a",
+              "text": "While thường đi với một hành động đang diễn ra trong quá khứ.",
+              "explanation": "Đúng. While thường giới thiệu bối cảnh ở past continuous."
+            },
+            {
+              "key": "b",
+              "text": "Quá khứ đơn thường nhấn mạnh hành động đang tiếp diễn tại một thời điểm quá khứ.",
+              "explanation": "Sai. Past continuous mới nhấn mạnh hành động đang diễn ra."
+            },
+            {
+              "key": "c",
+              "text": "Tính từ đuôi -ed thường mô tả cảm xúc của người.",
+              "explanation": "Đúng. Ví dụ: bored, excited, interested."
+            },
+            {
+              "key": "d",
+              "text": "Đuôi -less có nghĩa là đầy/có nhiều.",
+              "explanation": "Sai. -less thường có nghĩa là không có; -ful có nghĩa là đầy/có."
+            }
+          ],
+          "answers": {
+            "a": "Đ",
+            "b": "S",
+            "c": "Đ",
+            "d": "S"
+          }
+        }
+      ]
+    },
+    {
+      "label": "Unit 5 · Inventions",
+      "mode": "mcq",
+      "mcq": [
+        {
+          "id": "eng10-u5-01",
+          "num": 1,
+          "stem": "My family _____ had this computer since 2022.",
+          "type": "mcq",
+          "answer": "A",
+          "options": [
+            {
+              "key": "A",
+              "text": "has"
+            },
+            {
+              "key": "B",
+              "text": "have"
+            },
+            {
+              "key": "C",
+              "text": "is"
+            },
+            {
+              "key": "D",
+              "text": "was"
+            }
+          ],
+          "explanation": "Chủ ngữ My family thường được xem là số ít; hiện tại hoàn thành dùng has."
+        },
+        {
+          "id": "eng10-u5-02",
+          "num": 2,
+          "stem": "She has worked here _____ three years.",
+          "type": "mcq",
+          "answer": "B",
+          "options": [
+            {
+              "key": "A",
+              "text": "since"
+            },
+            {
+              "key": "B",
+              "text": "for"
+            },
+            {
+              "key": "C",
+              "text": "already"
+            },
+            {
+              "key": "D",
+              "text": "yet"
+            }
+          ],
+          "explanation": "For + khoảng thời gian."
+        },
+        {
+          "id": "eng10-u5-03",
+          "num": 3,
+          "stem": "The team has _____ invented a useful learning app.",
+          "type": "mcq",
+          "answer": "C",
+          "options": [
+            {
+              "key": "A",
+              "text": "yet"
+            },
+            {
+              "key": "B",
+              "text": "ever"
+            },
+            {
+              "key": "C",
+              "text": "just"
+            },
+            {
+              "key": "D",
+              "text": "since"
+            }
+          ],
+          "explanation": "Just thường dùng trong hiện tại hoàn thành để diễn tả việc vừa mới xảy ra."
+        },
+        {
+          "id": "eng10-u5-04",
+          "num": 4,
+          "stem": "I enjoy _____ with new educational apps.",
+          "type": "mcq",
+          "answer": "D",
+          "options": [
+            {
+              "key": "A",
+              "text": "experiment"
+            },
+            {
+              "key": "B",
+              "text": "to experiment"
+            },
+            {
+              "key": "C",
+              "text": "experimented"
+            },
+            {
+              "key": "D",
+              "text": "experimenting"
+            }
+          ],
+          "explanation": "Enjoy thường đi với V-ing."
+        },
+        {
+          "id": "eng10-u5-05",
+          "num": 5,
+          "stem": "They plan _____ a small robot for the science fair.",
+          "type": "mcq",
+          "answer": "A",
+          "options": [
+            {
+              "key": "A",
+              "text": "to build"
+            },
+            {
+              "key": "B",
+              "text": "building"
+            },
+            {
+              "key": "C",
+              "text": "build"
+            },
+            {
+              "key": "D",
+              "text": "built"
+            }
+          ],
+          "explanation": "Plan thường đi với to-infinitive."
+        },
+        {
+          "id": "eng10-u5-06",
+          "num": 6,
+          "stem": "An invention is _____.",
+          "type": "mcq",
+          "answer": "B",
+          "options": [
+            {
+              "key": "A",
+              "text": "a person who repairs devices"
+            },
+            {
+              "key": "B",
+              "text": "a new device, method or process created by people"
+            },
+            {
+              "key": "C",
+              "text": "a place to store books"
+            },
+            {
+              "key": "D",
+              "text": "a type of music"
+            }
+          ],
+          "explanation": "Invention là phát minh."
+        },
+        {
+          "id": "eng10-u5-07",
+          "num": 7,
+          "stem": "A person who creates a new device or process is an _____.",
+          "type": "mcq",
+          "answer": "C",
+          "options": [
+            {
+              "key": "A",
+              "text": "audience"
+            },
+            {
+              "key": "B",
+              "text": "engine"
+            },
+            {
+              "key": "C",
+              "text": "inventor"
+            },
+            {
+              "key": "D",
+              "text": "operator"
+            }
+          ],
+          "explanation": "Inventor là nhà phát minh."
+        },
+        {
+          "id": "eng10-u5-08",
+          "num": 8,
+          "stem": "I have never _____ a drone before.",
+          "type": "mcq",
+          "answer": "D",
+          "options": [
+            {
+              "key": "A",
+              "text": "fly"
+            },
+            {
+              "key": "B",
+              "text": "flew"
+            },
+            {
+              "key": "C",
+              "text": "flying"
+            },
+            {
+              "key": "D",
+              "text": "flown"
+            }
+          ],
+          "explanation": "Sau have/has dùng V3; fly – flew – flown."
+        },
+        {
+          "id": "eng10-u5-09",
+          "num": 9,
+          "stem": "Which time expression is commonly used with the present perfect?",
+          "type": "mcq",
+          "answer": "A",
+          "options": [
+            {
+              "key": "A",
+              "text": "so far"
+            },
+            {
+              "key": "B",
+              "text": "two days ago"
+            },
+            {
+              "key": "C",
+              "text": "last Monday"
+            },
+            {
+              "key": "D",
+              "text": "in 2019"
+            }
+          ],
+          "explanation": "So far thường đi với hiện tại hoàn thành."
+        },
+        {
+          "id": "eng10-u5-10",
+          "num": 10,
+          "stem": "Which syllable is stressed in “computer”?",
+          "type": "mcq",
+          "answer": "B",
+          "options": [
+            {
+              "key": "A",
+              "text": "the first"
+            },
+            {
+              "key": "B",
+              "text": "the second"
+            },
+            {
+              "key": "C",
+              "text": "the third"
+            },
+            {
+              "key": "D",
+              "text": "all equally"
+            }
+          ],
+          "explanation": "Computer nhấn trọng âm ở âm tiết thứ hai: com-PU-ter."
+        }
+      ],
+      "tf": [
+        {
+          "id": "eng10-u5-tf",
+          "num": 11,
+          "context": "Chọn Đúng hoặc Sai cho từng nhận định về Inventions.",
+          "statements": [
+            {
+              "key": "a",
+              "text": "Hiện tại hoàn thành có cấu trúc have/has + quá khứ phân từ (V3).",
+              "explanation": "Đúng. Đây là cấu trúc cơ bản của present perfect."
+            },
+            {
+              "key": "b",
+              "text": "Since đi với khoảng thời gian như “three years”.",
+              "explanation": "Sai. Since đi với mốc bắt đầu; for đi với khoảng thời gian."
+            },
+            {
+              "key": "c",
+              "text": "“I have lived here for five years” là câu đúng.",
+              "explanation": "Đúng. For five years chỉ khoảng thời gian kéo dài đến hiện tại."
+            },
+            {
+              "key": "d",
+              "text": "“I have went” là dạng đúng của hiện tại hoàn thành.",
+              "explanation": "Sai. Quá khứ phân từ của go là gone: have gone."
+            }
+          ],
+          "answers": {
+            "a": "Đ",
+            "b": "S",
+            "c": "Đ",
+            "d": "S"
+          }
+        }
+      ]
+    },
+    {
+      "label": "Unit 6 · Gender equality",
+      "mode": "mcq",
+      "mcq": [
+        {
+          "id": "eng10-u6-01",
+          "num": 1,
+          "stem": "All students should _____ treated equally at school.",
+          "type": "mcq",
+          "answer": "A",
+          "options": [
+            {
+              "key": "A",
+              "text": "be"
+            },
+            {
+              "key": "B",
+              "text": "being"
+            },
+            {
+              "key": "C",
+              "text": "been"
+            },
+            {
+              "key": "D",
+              "text": "to be"
+            }
+          ],
+          "explanation": "Bị động với modal: should + be + V3."
+        },
+        {
+          "id": "eng10-u6-02",
+          "num": 2,
+          "stem": "The new rules must _____ followed by everyone.",
+          "type": "mcq",
+          "answer": "B",
+          "options": [
+            {
+              "key": "A",
+              "text": "are"
+            },
+            {
+              "key": "B",
+              "text": "be"
+            },
+            {
+              "key": "C",
+              "text": "been"
+            },
+            {
+              "key": "D",
+              "text": "being"
+            }
+          ],
+          "explanation": "Sau must trong câu bị động dùng be + V3."
+        },
+        {
+          "id": "eng10-u6-03",
+          "num": 3,
+          "stem": "Gender equality means _____.",
+          "type": "mcq",
+          "answer": "C",
+          "options": [
+            {
+              "key": "A",
+              "text": "one gender is more important"
+            },
+            {
+              "key": "B",
+              "text": "people must choose the same job"
+            },
+            {
+              "key": "C",
+              "text": "people have equal rights and opportunities regardless of gender"
+            },
+            {
+              "key": "D",
+              "text": "only adults can study"
+            }
+          ],
+          "explanation": "Bình đẳng giới là quyền và cơ hội công bằng cho mọi giới."
+        },
+        {
+          "id": "eng10-u6-04",
+          "num": 4,
+          "stem": "A gender stereotype is _____.",
+          "type": "mcq",
+          "answer": "D",
+          "options": [
+            {
+              "key": "A",
+              "text": "a fair examination"
+            },
+            {
+              "key": "B",
+              "text": "a kind of school subject"
+            },
+            {
+              "key": "C",
+              "text": "a law about traffic"
+            },
+            {
+              "key": "D",
+              "text": "a fixed, oversimplified idea about how people of a gender should behave"
+            }
+          ],
+          "explanation": "Stereotype là khuôn mẫu/định kiến cố định về một giới."
+        },
+        {
+          "id": "eng10-u6-05",
+          "num": 5,
+          "stem": "Boys and girls should have _____ opportunities to learn.",
+          "type": "mcq",
+          "answer": "A",
+          "options": [
+            {
+              "key": "A",
+              "text": "equal"
+            },
+            {
+              "key": "B",
+              "text": "equality"
+            },
+            {
+              "key": "C",
+              "text": "equally"
+            },
+            {
+              "key": "D",
+              "text": "unequal"
+            }
+          ],
+          "explanation": "Equal là tính từ bổ nghĩa cho opportunities."
+        },
+        {
+          "id": "eng10-u6-06",
+          "num": 6,
+          "stem": "A surgeon is a doctor who _____.",
+          "type": "mcq",
+          "answer": "B",
+          "options": [
+            {
+              "key": "A",
+              "text": "teaches young children"
+            },
+            {
+              "key": "B",
+              "text": "performs operations"
+            },
+            {
+              "key": "C",
+              "text": "flies an aircraft"
+            },
+            {
+              "key": "D",
+              "text": "puts out fires"
+            }
+          ],
+          "explanation": "Surgeon là bác sĩ phẫu thuật."
+        },
+        {
+          "id": "eng10-u6-07",
+          "num": 7,
+          "stem": "The meeting may _____ held online tomorrow.",
+          "type": "mcq",
+          "answer": "C",
+          "options": [
+            {
+              "key": "A",
+              "text": "is"
+            },
+            {
+              "key": "B",
+              "text": "been"
+            },
+            {
+              "key": "C",
+              "text": "be"
+            },
+            {
+              "key": "D",
+              "text": "being"
+            }
+          ],
+          "explanation": "Bị động với may: may + be + V3."
+        },
+        {
+          "id": "eng10-u6-08",
+          "num": 8,
+          "stem": "Which three-syllable adjective has stress on the first syllable?",
+          "type": "mcq",
+          "answer": "D",
+          "options": [
+            {
+              "key": "A",
+              "text": "expensive"
+            },
+            {
+              "key": "B",
+              "text": "fantastic"
+            },
+            {
+              "key": "C",
+              "text": "important"
+            },
+            {
+              "key": "D",
+              "text": "medical"
+            }
+          ],
+          "explanation": "Medical thường nhấn âm tiết đầu: MED-i-cal."
+        },
+        {
+          "id": "eng10-u6-09",
+          "num": 9,
+          "stem": "In “develop”, the main stress is on the _____.",
+          "type": "mcq",
+          "answer": "B",
+          "options": [
+            {
+              "key": "A",
+              "text": "first syllable"
+            },
+            {
+              "key": "B",
+              "text": "second syllable"
+            },
+            {
+              "key": "C",
+              "text": "third syllable"
+            },
+            {
+              "key": "D",
+              "text": "fourth syllable"
+            }
+          ],
+          "explanation": "Develop có trọng âm ở âm tiết thứ hai: de-VEL-op."
+        },
+        {
+          "id": "eng10-u6-10",
+          "num": 10,
+          "stem": "Choose the correct passive sentence.",
+          "type": "mcq",
+          "answer": "A",
+          "options": [
+            {
+              "key": "A",
+              "text": "Every child should be given equal opportunities."
+            },
+            {
+              "key": "B",
+              "text": "Every child should given equal opportunities."
+            },
+            {
+              "key": "C",
+              "text": "Every child should be give equal opportunities."
+            },
+            {
+              "key": "D",
+              "text": "Every child should be giving equal opportunities."
+            }
+          ],
+          "explanation": "Sau should trong câu bị động dùng be + V3: should be given."
+        }
+      ],
+      "tf": [
+        {
+          "id": "eng10-u6-tf",
+          "num": 11,
+          "context": "Chọn Đúng hoặc Sai cho từng nhận định về Gender equality.",
+          "statements": [
+            {
+              "key": "a",
+              "text": "Câu bị động với modal có cấu trúc modal + be + V3/ed.",
+              "explanation": "Đúng. Ví dụ: should be respected, must be done."
+            },
+            {
+              "key": "b",
+              "text": "“The rule should followed” là câu bị động đúng.",
+              "explanation": "Sai. Phải có be: The rule should be followed."
+            },
+            {
+              "key": "c",
+              "text": "Gender equality hướng tới quyền và cơ hội công bằng cho mọi giới.",
+              "explanation": "Đúng. Bình đẳng giới không giới hạn nghề nghiệp theo giới."
+            },
+            {
+              "key": "d",
+              "text": "A stereotype là sự đánh giá công bằng và riêng biệt về từng cá nhân.",
+              "explanation": "Sai. Stereotype là quan niệm khái quát hóa về một nhóm người."
+            }
+          ],
+          "answers": {
+            "a": "Đ",
+            "b": "S",
+            "c": "Đ",
+            "d": "S"
+          }
+        }
+      ]
+    }
+  ]
+}
