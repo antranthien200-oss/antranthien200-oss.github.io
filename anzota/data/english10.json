@@ -663,7 +663,7 @@
           "num": 26,
           "stem": "My little brother _____ how to cook at the moment.",
           "type": "mcq",
-          "answer": "B",
+          "answer": "C",
           "options": [
             {
               "key": "A",
@@ -682,7 +682,7 @@
               "text": "learned"
             }
           ],
-          "explanation": "At the moment báo hiệu hiện tại tiếp diễn."
+          "explanation": "“At the moment” diễn tả hành động đang xảy ra; dùng is + V-ing: is learning."
         },
         {
           "id": "eng10-u1-27",
