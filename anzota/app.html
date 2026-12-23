@@ -247,15 +247,15 @@ buildTabs();renderTopic();
     col.style.left=(i/(columnCount-1)*96)+'%';
     col.style.setProperty('--fall',(1.05+Math.random()*1.55)+'s');
     col.style.setProperty('--delay',(-Math.random()*2.6)+'s');
-    col.textContent=Array.from({length:rows},randomGlyph).join('\\n');
+    col.textContent=Array.from({length:rows},randomGlyph).join('\n');
     rain.appendChild(col);columns.push(col);
   }
   let glyphTimer=reduced?null:setInterval(()=>{
     columns.forEach(col=>{
-      const chars=col.textContent.split('\\n');
+      const chars=col.textContent.split('\n');
       const index=Math.floor(Math.random()*chars.length);
       chars[index]=randomGlyph();
-      col.textContent=chars.join('\\n');
+      col.textContent=chars.join('\n');
     });
   },155);
 
@@ -350,8 +350,8 @@ buildTabs();renderTopic();
     if(glyphTimer&&document.hidden){clearInterval(glyphTimer);glyphTimer=null;}
     else if(!reduced&&!glyphTimer)glyphTimer=setInterval(()=>{
       columns.forEach(col=>{
-        const chars=col.textContent.split('\\n');const index=Math.floor(Math.random()*chars.length);
-        chars[index]=randomGlyph();col.textContent=chars.join('\\n');
+        const chars=col.textContent.split('\n');const index=Math.floor(Math.random()*chars.length);
+        chars[index]=randomGlyph();col.textContent=chars.join('\n');
       });
     },155);
   });
