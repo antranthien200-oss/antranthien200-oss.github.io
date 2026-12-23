@@ -20,6 +20,85 @@
 .option:has(input:disabled){cursor:default}
 .option.correct{border-color:#78c99c!important;background:#effaf3!important}
 .option.wrong{border-color:#e5a0a4!important;background:#fff1f1!important}
+
+/* Friendly motion polish */
+.hero{background-size:180% 180%;animation:anzota-hero-drift 18s ease-in-out infinite}
+@keyframes anzota-hero-drift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.question{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.question:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(34,52,90,.085);border-color:#d6def0}
+.section-head{animation:anzota-section-in .34s ease-out both}
+@keyframes anzota-section-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.instant-feedback{animation:anzota-feedback-pop .24s cubic-bezier(.2,.8,.2,1) both}
+@keyframes anzota-feedback-pop{from{opacity:0;transform:translateY(5px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.button:active,.tab:active,.option:active{transform:scale(.985)}
+/* Momo virtual pet */
+.pet-dock{position:fixed;right:18px;bottom:18px;z-index:85;width:min(286px,calc(100vw - 22px));font-family:Inter,ui-sans-serif,system-ui,sans-serif;color:#25324a;filter:drop-shadow(0 12px 24px rgba(35,45,85,.14))}
+.pet-panel{overflow:hidden;border:1px solid rgba(190,197,243,.85);border-radius:21px;background:rgba(255,255,255,.96);backdrop-filter:blur(16px);box-shadow:0 10px 32px rgba(49,57,120,.16)}
+.pet-topbar{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:11px 13px;background:linear-gradient(110deg,#344b9c,#7567c9 62%,#bd75b9);color:#fff}
+.pet-brand{display:flex;align-items:center;gap:8px;min-width:0}
+.pet-brand-icon{width:29px;height:29px;display:grid;place-items:center;border:1px solid #ffffff55;border-radius:10px;background:#ffffff24;font-size:17px}
+.pet-brand strong{display:block;font-size:12px;line-height:1.1;letter-spacing:.02em}
+.pet-brand small{display:block;margin-top:3px;color:#e8eaff;font-size:10px}
+.pet-minimise{width:27px;height:27px;border:1px solid #ffffff55;border-radius:9px;background:#ffffff20;color:white;font-size:17px;line-height:1;cursor:pointer}
+.pet-body{padding:10px 12px 12px}
+.pet-stage{position:relative;display:grid;place-items:center;min-height:137px;overflow:hidden;border:1px solid #e6e7ff;border-radius:16px;background:radial-gradient(ellipse at 50% 85%,#f9e7ff 0,transparent 42%),linear-gradient(140deg,#f5f7ff,#fff5fb 75%);isolation:isolate}
+.pet-stage:before,.pet-stage:after{content:"";position:absolute;border-radius:50%;pointer-events:none;z-index:-1}
+.pet-stage:before{width:140px;height:140px;right:-39px;top:-83px;background:#e9eaff}
+.pet-stage:after{width:90px;height:90px;left:-27px;bottom:-53px;background:#ffe7f0}
+.pet-stage-label{position:absolute;left:10px;top:8px;color:#8288ad;font-size:9px;font-weight:850;letter-spacing:.12em;text-transform:uppercase}
+.pet-character{width:142px;height:132px;overflow:visible;cursor:pointer;outline:none;transform-origin:50% 88%}
+.pet-character:focus-visible{filter:drop-shadow(0 0 5px #8e86fa)}
+.pet-cat-body{transform-origin:80px 104px}
+.pet-eye-open{transform-box:fill-box;transform-origin:center;animation:pet-blink 4.7s infinite}
+.pet-eye-closed{opacity:0}
+@keyframes pet-blink{0%,45%,48%,100%{transform:scaleY(1)}46%,47%{transform:scaleY(.12)}}
+.pet-tail{transform-origin:123px 95px;animation:pet-tail-wag 2.8s ease-in-out infinite}
+@keyframes pet-tail-wag{0%,100%{transform:rotate(0)}50%{transform:rotate(9deg)}}
+.pet-shadow{position:absolute;bottom:9px;width:74px;height:12px;border-radius:50%;background:#7773ba20;filter:blur(3px);animation:pet-shadow-breathe 2.5s ease-in-out infinite}
+@keyframes pet-shadow-breathe{0%,100%{transform:scaleX(1);opacity:.65}50%{transform:scaleX(.82);opacity:.35}}
+.pet-character[data-mode="idle"] .pet-cat-body{animation:pet-idle 2.5s ease-in-out infinite}
+@keyframes pet-idle{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1deg)}}
+.pet-character[data-mode="happy"] .pet-cat-body,.pet-character[data-mode="chew"] .pet-cat-body{animation:pet-happy .48s ease-in-out 3}
+@keyframes pet-happy{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-12px) rotate(-7deg)}70%{transform:translateY(-5px) rotate(7deg)}}
+.pet-character[data-mode="play"] .pet-cat-body{animation:pet-pounce .65s ease-in-out 3}
+@keyframes pet-pounce{0%,100%{transform:translateY(0) rotate(0)}45%{transform:translateY(-16px) rotate(-8deg)}}
+.pet-character[data-mode="dance"] .pet-cat-body{animation:pet-dance .35s ease-in-out infinite alternate}
+@keyframes pet-dance{from{transform:rotate(-10deg) translateY(-2px)}to{transform:rotate(10deg) translateY(-5px)}}
+.pet-character[data-mode="sleep"] .pet-cat-body{animation:pet-sleep 2.6s ease-in-out infinite}
+@keyframes pet-sleep{0%,100%{transform:translateY(1px) scaleY(.99)}50%{transform:translateY(4px) scaleY(.96)}}
+.pet-character[data-mode="sleep"] .pet-eye-open{opacity:0}
+.pet-character[data-mode="sleep"] .pet-eye-closed{opacity:1}
+.pet-speech{position:relative;margin:8px 0 9px;padding:8px 10px;border:1px solid #e4e5fb;border-radius:12px;background:#f7f7ff;color:#515b8c;font-size:11px;line-height:1.4;text-align:center;min-height:34px}
+.pet-speech:after{content:"";position:absolute;top:-5px;left:50%;width:8px;height:8px;transform:translateX(-50%) rotate(45deg);background:#f7f7ff;border-top:1px solid #e4e5fb;border-left:1px solid #e4e5fb}
+.pet-meters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:9px}
+.pet-meter{min-width:0;padding:6px 7px;border:1px solid #ececf8;border-radius:10px;background:#fff}
+.pet-meter-head{display:flex;align-items:center;justify-content:space-between;gap:3px;color:#77809c;font-size:9px;font-weight:800}
+.pet-meter-head b{color:#46528a;font-size:9px}
+.pet-meter-track{height:5px;margin-top:5px;overflow:hidden;border-radius:99px;background:#eef0f7}
+.pet-meter-fill{height:100%;width:70%;border-radius:99px;transition:width .35s cubic-bezier(.2,.8,.2,1)}
+.pet-meter-fill.joy{background:linear-gradient(90deg,#f29bb9,#c17fe7)}
+.pet-meter-fill.energy{background:linear-gradient(90deg,#75c9ba,#6eabe9)}
+.pet-meter-fill.tummy{background:linear-gradient(90deg,#f2c27a,#e9988f)}
+.pet-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pet-action{min-width:0;border:1px solid #e3e5f3;border-radius:10px;background:#fff;color:#46527b;padding:8px 4px;font:800 10px/1.2 system-ui;cursor:pointer;transition:transform .16s,border-color .16s,background .16s;white-space:nowrap}
+.pet-action:hover{transform:translateY(-2px);border-color:#b9b7ee;background:#f8f7ff}
+.pet-action:active{transform:scale(.96)}
+.pet-action:focus-visible,.pet-minimise:focus-visible,.pet-star-target:focus-visible{outline:3px solid #9b96ef;outline-offset:2px}
+.pet-score{display:flex;justify-content:space-between;align-items:center;margin-top:8px;color:#858ba5;font-size:9px}
+.pet-score strong{color:#635caf;font-size:10px}
+.pet-fx{position:absolute;z-index:4;pointer-events:none;font-size:19px;animation:pet-float-up 1.35s ease-out forwards}
+@keyframes pet-float-up{0%{opacity:0;transform:translateY(5px) scale(.55) rotate(-12deg)}20%{opacity:1}100%{opacity:0;transform:translateY(-48px) scale(1.18) rotate(12deg)}}
+.pet-play-ball{position:absolute;z-index:3;left:12%;bottom:24px;font-size:20px;pointer-events:none;animation:pet-ball-roll 1.25s ease-in-out 2 alternate}
+@keyframes pet-ball-roll{0%{left:12%;transform:rotate(0) translateY(0)}100%{left:78%;transform:rotate(400deg) translateY(-13px)}}
+.pet-star-target{position:absolute;z-index:5;border:0;background:transparent;padding:3px;font-size:25px;cursor:pointer;filter:drop-shadow(0 2px 6px #e8ae47aa);animation:pet-star-wiggle .7s ease-in-out infinite alternate}
+@keyframes pet-star-wiggle{from{transform:rotate(-13deg) scale(.9)}to{transform:rotate(13deg) scale(1.14)}}
+.pet-z{position:absolute;z-index:3;right:42px;top:25px;color:#7e83c7;font-size:13px;font-weight:900;animation:pet-zzz 1.7s ease-in-out infinite}
+@keyframes pet-zzz{0%{opacity:0;transform:translate(0,10px) scale(.7)}35%{opacity:1}100%{opacity:0;transform:translate(15px,-17px) scale(1.1)}}
+.pet-panel.pet-collapsed{width:175px;margin-left:auto}
+.pet-panel.pet-collapsed .pet-body{display:none}
+.pet-panel.pet-collapsed .pet-topbar{border-radius:20px}
+@media(max-width:520px){.pet-dock{right:10px;bottom:10px;width:min(268px,calc(100vw - 20px))}.pet-stage{min-height:122px}.pet-character{width:130px;height:120px}.pet-action{padding:8px 2px;font-size:9px}}
+@media(prefers-reduced-motion:reduce){.hero,.section-head,.instant-feedback,.pet-eye-open,.pet-tail,.pet-shadow,.pet-character,.pet-cat-body,.pet-fx,.pet-play-ball,.pet-star-target,.pet-z{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -111,7 +190,7 @@ function renderTopic(){
     if(s.tf.length)html+=s.tf.map(q=>renderTf(q,locked)).join('');
   });
   quizRoot.innerHTML=html;
-  quizRoot.querySelectorAll('input[type=radio]').forEach(el=>el.addEventListener('change',()=>{if(submitted[t.id]||userAnswers[el.name])return;userAnswers[el.name]=el.value;const pageY=window.scrollY;renderTopic();window.scrollTo({top:pageY,behavior:'auto'});}));
+  quizRoot.querySelectorAll('input[type=radio]').forEach(el=>el.addEventListener('change',()=>{if(submitted[t.id]||userAnswers[el.name])return;userAnswers[el.name]=el.value;const answeredQuestion=allQuestions(t).mcq.find(q=>q.id===el.name);window.dispatchEvent(new CustomEvent('anzota:answer',{detail:{correct:answeredQuestion?.answer===el.value}}));const pageY=window.scrollY;renderTopic();window.scrollTo({top:pageY,behavior:'auto'});}));
   quizRoot.querySelectorAll('[data-tf]').forEach(btn=>btn.addEventListener('click',()=>{
     if(submitted[t.id])return;
     const key=btn.dataset.tf+':'+btn.dataset.key;
@@ -121,6 +200,7 @@ function renderTopic(){
     const st=q?.statements.find(item=>item.key===btn.dataset.key);
     const answer=q?.answers[btn.dataset.key]||'';
     const correct=btn.dataset.value===answer;
+    window.dispatchEvent(new CustomEvent('anzota:answer',{detail:{correct}}));
     const row=btn.closest('.statement');
     row.classList.add(correct?'result-correct':'result-wrong');
     row.querySelectorAll('.tfbtn').forEach(b=>{
@@ -150,6 +230,205 @@ function switchTopic(index){activeTopic=index;buildTabs();renderTopic();window.s
 document.getElementById('submitBtn').addEventListener('click',submit);
 document.getElementById('resetBtn').addEventListener('click',reset);
 buildTabs();renderTopic();
+</script>
+
+<aside class="pet-dock" id="petDock" aria-label="Momo virtual pet">
+  <section class="pet-panel" id="petPanel">
+    <header class="pet-topbar">
+      <div class="pet-brand"><span class="pet-brand-icon">🐾</span><span><strong>MOMO · STUDY BUDDY</strong><small>bé mèo đồng hành cùng bạn</small></span></div>
+      <button class="pet-minimise" id="petMinimise" type="button" aria-label="Thu gọn thú cưng" aria-expanded="true">−</button>
+    </header>
+    <div class="pet-body" id="petBody">
+      <div class="pet-stage" id="petStage">
+        <span class="pet-stage-label">tap me ✦</span>
+        <span class="pet-shadow"></span>
+        <svg class="pet-character" id="petCharacter" data-mode="idle" viewBox="0 0 160 150" role="button" tabindex="0" aria-label="Vuốt ve Momo">
+          <g class="pet-tail"><path d="M119 102 C145 104 150 82 139 68 C132 59 122 64 126 74" fill="none" stroke="#bd795f" stroke-width="13" stroke-linecap="round"/><path d="M119 102 C145 104 150 82 139 68" fill="none" stroke="#edb18f" stroke-width="7" stroke-linecap="round"/></g>
+          <g class="pet-cat-body">
+            <path d="M39 58 L31 25 Q29 13 41 20 L65 39 Z" fill="#d99372" stroke="#a96b59" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M100 39 L120 20 Q132 13 130 27 L120 61 Z" fill="#d99372" stroke="#a96b59" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M39 39 L43 29 L55 42 Z M108 42 L122 29 L120 46 Z" fill="#f7c1c2"/>
+            <path d="M26 91 C24 61 42 42 77 40 C111 38 135 58 136 91 C138 120 116 137 81 137 C46 137 25 119 26 91Z" fill="#f1bd98" stroke="#ad735f" stroke-width="2.8"/>
+            <path d="M48 111 C59 120 103 122 116 108 C112 128 98 134 80 134 C65 134 53 127 48 111Z" fill="#fff0e5" opacity=".9"/>
+            <ellipse cx="55" cy="92" rx="10" ry="6" fill="#f28eaa" opacity=".52"/>
+            <ellipse cx="106" cy="92" rx="10" ry="6" fill="#f28eaa" opacity=".52"/>
+            <g class="pet-eye-open" fill="#49384a">
+              <ellipse cx="61" cy="81" rx="4.8" ry="7"/>
+              <ellipse cx="99" cy="81" rx="4.8" ry="7"/>
+              <circle cx="62.5" cy="78.5" r="1.7" fill="#fff"/>
+              <circle cx="100.5" cy="78.5" r="1.7" fill="#fff"/>
+            </g>
+            <g class="pet-eye-closed" fill="none" stroke="#76505a" stroke-width="2.4" stroke-linecap="round">
+              <path d="M55 82 Q61 88 67 82 M93 82 Q99 88 105 82"/>
+            </g>
+            <path d="M76 94 Q80 89 84 94 Q80 99 76 94Z" fill="#a85c75"/>
+            <path d="M80 99 Q75 105 70 101 M80 99 Q85 105 90 101" fill="none" stroke="#8d5b60" stroke-width="2" stroke-linecap="round"/>
+            <path d="M42 101 L23 98 M43 107 L23 111 M118 101 L138 98 M117 107 L137 111" stroke="#a97864" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
+            <path d="M53 127 Q49 136 60 138 M101 127 Q108 136 99 138" fill="none" stroke="#b77a63" stroke-width="4" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+      <div class="pet-speech" id="petSpeech" role="status" aria-live="polite">Chào bạn! Học một chút rồi chơi với mình nhé~</div>
+      <div class="pet-meters" aria-label="Trạng thái của Momo">
+        <div class="pet-meter"><div class="pet-meter-head"><span>♡ Vui</span><b id="petJoyText">72%</b></div><div class="pet-meter-track"><div class="pet-meter-fill joy" id="petJoyBar" style="width:72%"></div></div></div>
+        <div class="pet-meter"><div class="pet-meter-head"><span>⚡ Pin</span><b id="petEnergyText">86%</b></div><div class="pet-meter-track"><div class="pet-meter-fill energy" id="petEnergyBar" style="width:86%"></div></div></div>
+        <div class="pet-meter"><div class="pet-meter-head"><span>🍪 No</span><b id="petTummyText">42%</b></div><div class="pet-meter-track"><div class="pet-meter-fill tummy" id="petTummyBar" style="width:42%"></div></div></div>
+      </div>
+      <div class="pet-actions">
+        <button class="pet-action" type="button" data-pet-action="pet">♡ Vuốt ve</button>
+        <button class="pet-action" type="button" data-pet-action="feed">🍓 Cho ăn</button>
+        <button class="pet-action" type="button" data-pet-action="play">🧶 Chơi bóng</button>
+        <button class="pet-action" type="button" data-pet-action="dance">♪ Nhảy múa</button>
+        <button class="pet-action" type="button" data-pet-action="sleep">☾ Ngủ một chút</button>
+        <button class="pet-action" type="button" data-pet-action="star">⭐ Bắt sao</button>
+      </div>
+      <div class="pet-score"><span>Những ngôi sao Momo nhặt được</span><strong>⭐ <span id="petStarCount">0</span></strong></div>
+    </div>
+  </section>
+</aside>
+
+<script>
+(function(){
+  const dock=document.getElementById('petDock');
+  if(!dock || dock.dataset.ready==='yes') return;
+  dock.dataset.ready='yes';
+  const $=id=>document.getElementById(id);
+  const panel=$('petPanel'), stage=$('petStage'), character=$('petCharacter');
+  const speech=$('petSpeech'), napBtn=dock.querySelector('[data-pet-action="sleep"]');
+  const state={joy:72,energy:86,tummy:42,stars:0,affection:0,mode:'idle'};
+  let speechTimer=null,modeTimer=null,napTimer=null;
+  const cap=n=>Math.max(0,Math.min(100,n));
+  function update(){
+    [['joy','petJoyBar','petJoyText'],['energy','petEnergyBar','petEnergyText'],['tummy','petTummyBar','petTummyText']].forEach(([key,bar,label])=>{
+      $(bar).style.width=state[key]+'%'; $(label).textContent=state[key]+'%';
+    });
+    $('petStarCount').textContent=state.stars;
+  }
+  function say(message){
+    speech.textContent=message;
+    clearTimeout(speechTimer);
+    speechTimer=setTimeout(()=>{
+      if(state.mode==='sleep') speech.textContent='Zzz... mình đang mơ thấy cá nhỏ 💤';
+      else if(state.mode==='idle') speech.textContent='Bạn học chăm quá! Nghỉ mắt một chút nha~';
+    },5200);
+  }
+  function mood(mode,duration){
+    clearTimeout(modeTimer);
+    state.mode=mode;
+    character.dataset.mode=mode;
+    if(mode!=='sleep') modeTimer=setTimeout(()=>{
+      state.mode='idle'; character.dataset.mode='idle';
+    },duration||1600);
+  }
+  function effect(symbol,kind){
+    const el=document.createElement('span');
+    el.className='pet-fx '+(kind||'');
+    el.textContent=symbol;
+    el.style.left=(35+Math.random()*34)+'%';
+    el.style.top=(22+Math.random()*35)+'%';
+    stage.appendChild(el);
+    setTimeout(()=>el.remove(),1450);
+  }
+  function wake(){
+    clearTimeout(napTimer); napTimer=null;
+    mood('happy',1100); napBtn.textContent='☾ Ngủ một chút';
+    state.energy=cap(state.energy+28);
+    say('Mình tỉnh rồi! Năng lượng đầy hơn nè ✨');
+    effect('☀️'); update();
+  }
+  function pet(){
+    if(state.mode==='sleep'){wake();return;}
+    state.affection++;
+    state.joy=cap(state.joy+7);
+    mood('happy',1200); effect(state.affection%3===0?'💖':'♡');
+    const lines=['Purrr~ thích được vuốt ve lắm!','Ôi, dễ chịu quá đi mất!','Bạn là người bạn tuyệt nhất!','Mình gửi bạn một chiếc tim nè!'];
+    say(lines[(state.affection-1)%lines.length]);
+    if(state.affection%5===0){state.stars++;effect('⭐');say('Combo vuốt ve! Momo tặng bạn một ngôi sao!');}
+    update();
+  }
+  function feed(){
+    if(state.mode==='sleep'){say('Suỵt... để mình ngủ xong đã nhé.');return;}
+    if(state.tummy>=94){say('Bụng mình no căng rồi! Để lát nữa ăn nha 🍓');effect('💗');return;}
+    state.tummy=cap(state.tummy+19);state.joy=cap(state.joy+5);
+    mood('chew',1350);effect('🍓');
+    say('Ngon quá! Cảm ơn bạn đã cho mình ăn~');
+    update();
+  }
+  function play(){
+    if(state.mode==='sleep'){say('Đợi mình thức dậy đã nha~');return;}
+    if(state.energy<16){say('Mình hơi mệt rồi... cho mình ngủ một chút nha.');return;}
+    state.energy=cap(state.energy-11);state.joy=cap(state.joy+13);state.tummy=cap(state.tummy-5);
+    mood('play',1450);
+    const ball=document.createElement('span');ball.className='pet-play-ball';ball.textContent='🧶';stage.appendChild(ball);
+    setTimeout(()=>ball.remove(),2600);
+    effect('✨');say('Bắt được cuộn len rồi! Chơi nữa không?');
+    update();
+  }
+  function dance(){
+    if(state.mode==='sleep'){say('Mình đang ngủ mà... 😴');return;}
+    if(state.energy<14){say('Chân mình mỏi rồi. Chơi nhẹ hoặc ngủ nhé!');return;}
+    state.energy=cap(state.energy-13);state.joy=cap(state.joy+15);
+    mood('dance',2200);effect('♪');effect('♫');effect('✦');
+    say('Một, hai, ba... cùng lắc lư nào! 💃');
+    update();
+  }
+  function sleep(){
+    if(state.mode==='sleep'){wake();return;}
+    clearTimeout(modeTimer);
+    state.mode='sleep';character.dataset.mode='sleep';
+    napBtn.textContent='☀️ Đánh thức';
+    say('Mình chợp mắt 7 giây nhé... Zzz');
+    const z=document.createElement('span');z.className='pet-z';z.textContent='Z z z';stage.appendChild(z);
+    napTimer=setTimeout(()=>{
+      z.remove();napTimer=null;state.energy=cap(state.energy+32);
+      mood('happy',1300);napBtn.textContent='☾ Ngủ một chút';
+      say('Ngủ ngon thật đó! Sẵn sàng chơi tiếp rồi~');
+      effect('🌤️');update();
+    },7000);
+  }
+  function starHunt(){
+    if(state.mode==='sleep'){say('Đánh thức mình trước đã nha!');return;}
+    if(stage.querySelector('.pet-star-target')){say('Có một ngôi sao đang ở đó rồi! Mau chạm vào đi!');return;}
+    const star=document.createElement('button');
+    star.type='button';star.className='pet-star-target';star.textContent='⭐';
+    star.setAttribute('aria-label','Chạm để bắt ngôi sao');
+    star.style.left=(12+Math.random()*70)+'%';star.style.top=(20+Math.random()*42)+'%';
+    star.addEventListener('click',()=>{
+      star.remove();state.stars++;state.joy=cap(state.joy+4);
+      say('Bắt được sao rồi! Bạn siêu nhanh! ⭐');effect('✨');update();
+    });
+    stage.appendChild(star);say('Một ngôi sao xuất hiện! Chạm vào nó thật nhanh!');
+    setTimeout(()=>{if(star.isConnected){star.remove();say('Ngôi sao bay mất rồi... thử lại nhé!');}},5000);
+  }
+  dock.addEventListener('click',event=>{
+    const button=event.target.closest('[data-pet-action]');
+    if(!button)return;
+    const action=button.dataset.petAction;
+    ({pet,feed,play,dance,sleep,star:starHunt}[action]||function(){})();
+  });
+  character.addEventListener('click',pet);
+  character.addEventListener('keydown',event=>{
+    if(event.key==='Enter'||event.key===' '){event.preventDefault();pet();}
+  });
+  $('petMinimise').addEventListener('click',()=>{
+    const collapsed=panel.classList.toggle('pet-collapsed');
+    $('petMinimise').textContent=collapsed?'+':'−';
+    $('petMinimise').setAttribute('aria-expanded',String(!collapsed));
+    $('petMinimise').setAttribute('aria-label',collapsed?'Mở thú cưng':'Thu gọn thú cưng');
+  });
+  window.addEventListener('anzota:answer',event=>{
+    if(state.mode==='sleep')return;
+    if(event.detail&&event.detail.correct){
+      state.joy=cap(state.joy+2);state.stars++;
+      mood('happy',950);effect('✨');
+      say('Đúng rồi! Bạn giỏi quá! Momo cổ vũ bạn! 💖');
+    }else{
+      mood('idle',900);say('Không sao đâu, mình cùng học tiếp nhé. Bạn làm được mà!');
+    }
+    update();
+  });
+  update();
+})();
 </script>
 </body>
 </html>
