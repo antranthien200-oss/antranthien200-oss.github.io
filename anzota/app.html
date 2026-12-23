@@ -458,7 +458,9 @@ buildTabs();renderTopic();
   }
   function endDrag(event){
     if(!isDragging||event.pointerId!==dragPointer)return;
-    moveDrag(event);isDragging=false;dragPointer=null;buddy.dataset.dragging='no';
+    const latest=samples[samples.length-1];
+    if(!latest||Math.hypot(event.clientX-latest.x,event.clientY-latest.y)>1)moveDrag(event);
+    isDragging=false;dragPointer=null;buddy.dataset.dragging='no';
     try{monitor.releasePointerCapture(event.pointerId);}catch(_){}
     if(!wasDragged){
       suppressClick=false;
@@ -510,7 +512,7 @@ buildTabs();renderTopic();
     if(isDragging){moveDrag(event);return;}
     const rect=screen.getBoundingClientRect();
     screen.style.setProperty('--mouse-x',((event.clientX-rect.left)/rect.width*100)+'%');
-    screen.style.setProperty('--mouse-y',((event.clientY-rect.top)/rect.height*100)+'%';
+    screen.style.setProperty('--mouse-y',((event.clientY-rect.top)/rect.height*100)+'%');
   });
   monitor.addEventListener('pointerup',endDrag);
   monitor.addEventListener('pointercancel',endDrag);
