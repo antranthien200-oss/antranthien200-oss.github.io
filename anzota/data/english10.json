@@ -6,7 +6,7 @@
   "sections": [
     {
       "label": "Unit 1 · Family life",
-      "mode": "mcq",
+      "mode": "mixed",
       "mcq": [
         {
           "id": "eng10-u1-01",
@@ -307,7 +307,7 @@
     },
     {
       "label": "Unit 2 · Humans and the environment",
-      "mode": "mcq",
+      "mode": "mixed",
       "mcq": [
         {
           "id": "eng10-u2-01",
@@ -608,7 +608,7 @@
     },
     {
       "label": "Unit 3 · Music",
-      "mode": "mcq",
+      "mode": "mixed",
       "mcq": [
         {
           "id": "eng10-u3-01",
@@ -795,7 +795,7 @@
         {
           "id": "eng10-u3-08",
           "num": 8,
-          "stem": "Which syllable is stressed in the noun “record”?",
+          "stem": "Which syllable is usually stressed in the word “music”?",
           "type": "mcq",
           "answer": "A",
           "options": [
@@ -816,7 +816,7 @@
               "text": "all equally"
             }
           ],
-          "explanation": "Danh từ record thường nhấn âm tiết đầu: RE-cord."
+          "explanation": "Music has two syllables and the main stress falls on the first: MU-sic."
         },
         {
           "id": "eng10-u3-09",
@@ -909,7 +909,7 @@
     },
     {
       "label": "Unit 4 · For a better community",
-      "mode": "mcq",
+      "mode": "mixed",
       "mcq": [
         {
           "id": "eng10-u4-01",
@@ -1210,7 +1210,7 @@
     },
     {
       "label": "Unit 5 · Inventions",
-      "mode": "mcq",
+      "mode": "mixed",
       "mcq": [
         {
           "id": "eng10-u5-01",
@@ -1511,7 +1511,7 @@
     },
     {
       "label": "Unit 6 · Gender equality",
-      "mode": "mcq",
+      "mode": "mixed",
       "mcq": [
         {
           "id": "eng10-u6-01",
