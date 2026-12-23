@@ -296,7 +296,7 @@ buildTabs();renderTopic();
   const panel=$('petPanel'), stage=$('petStage'), character=$('petCharacter');
   const speech=$('petSpeech'), napBtn=dock.querySelector('[data-pet-action="sleep"]');
   const state={joy:72,energy:86,tummy:42,stars:0,affection:0,mode:'idle'};
-  let speechTimer=null,modeTimer=null,napTimer=null;
+  let speechTimer=null,modeTimer=null,napTimer=null,zElement=null;
   const cap=n=>Math.max(0,Math.min(100,n));
   function update(){
     [['joy','petJoyBar','petJoyText'],['energy','petEnergyBar','petEnergyText'],['tummy','petTummyBar','petTummyText']].forEach(([key,bar,label])=>{
@@ -331,6 +331,7 @@ buildTabs();renderTopic();
   }
   function wake(){
     clearTimeout(napTimer); napTimer=null;
+    if(zElement){zElement.remove();zElement=null;}
     mood('happy',1100); napBtn.textContent='☾ Ngủ một chút';
     state.energy=cap(state.energy+28);
     say('Mình tỉnh rồi! Năng lượng đầy hơn nè ✨');
@@ -378,9 +379,9 @@ buildTabs();renderTopic();
     state.mode='sleep';character.dataset.mode='sleep';
     napBtn.textContent='☀️ Đánh thức';
     say('Mình chợp mắt 7 giây nhé... Zzz');
-    const z=document.createElement('span');z.className='pet-z';z.textContent='Z z z';stage.appendChild(z);
+    zElement=document.createElement('span');zElement.className='pet-z';zElement.textContent='Z z z';stage.appendChild(zElement);
     napTimer=setTimeout(()=>{
-      z.remove();napTimer=null;state.energy=cap(state.energy+32);
+      if(zElement){zElement.remove();zElement=null;}napTimer=null;state.energy=cap(state.energy+32);
       mood('happy',1300);napBtn.textContent='☾ Ngủ một chút';
       say('Ngủ ngon thật đó! Sẵn sàng chơi tiếp rồi~');
       effect('🌤️');update();
