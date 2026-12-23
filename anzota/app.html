@@ -106,7 +106,7 @@ function renderTopic(){
   let html='';
   t.sections.forEach((s,idx)=>{
     const count=s.mcq.reduce((n,q)=>n+(q.type==='fill'?q.fillAnswers.length:1),0)+s.tf.reduce((n,q)=>n+q.statements.length,0);
-    html+=`<div class="section-head"><div><h3>${esc(s.label)}</h3><p>${s.mode==='mcq'?'Chọn phương án phù hợp nhất cho từng câu.':'Chọn Đúng hoặc Sai cho từng nhận định.'}</p></div><div class="section-count">${count} ý</div></div>`;
+    html+=`<div class="section-head"><div><h3>${esc(s.label)}</h3><p>${s.mode==='mcq'?'Chọn phương án phù hợp nhất cho từng câu.':s.mode==='tf'?'Chọn Đúng hoặc Sai cho từng nhận định.':'Làm trắc nghiệm và chọn Đúng/Sai cho từng nhận định.'}</p></div><div class="section-count">${count} ý</div></div>`;
     if(s.mcq.length)html+=s.mcq.map(q=>renderMcq(q,locked)).join('');
     if(s.tf.length)html+=s.tf.map(q=>renderTf(q,locked)).join('');
   });
