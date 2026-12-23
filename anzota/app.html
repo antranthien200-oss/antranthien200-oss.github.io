@@ -32,63 +32,52 @@
 @keyframes anzota-feedback-pop{from{opacity:0;transform:translateY(5px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 .button:active,.tab:active,.option:active{transform:scale(.985)}
 
-/* Tiny roaming Matrix CRT buddy */
-.matrix-buddy{position:fixed;left:0;bottom:8px;width:148px;height:164px;z-index:24;pointer-events:none;user-select:none;filter:drop-shadow(0 9px 8px rgba(0,15,8,.22));will-change:left}
-.buddy-bubble{position:absolute;right:-3px;top:-19px;max-width:148px;padding:5px 8px;border:1px solid #3cbd68;border-radius:7px;background:rgba(1,15,8,.94);color:#9cffad;font:700 10px/1.25 ui-monospace,Consolas,monospace;letter-spacing:.01em;box-shadow:0 0 12px rgba(38,255,105,.15);opacity:0;transform:translateY(5px) scale(.96);transition:opacity .18s,transform .18s;white-space:normal}
-.buddy-bubble:after{content:"";position:absolute;right:19px;bottom:-5px;width:8px;height:8px;background:#010f08;border-right:1px solid #3cbd68;border-bottom:1px solid #3cbd68;transform:rotate(45deg)}
+
+/* Floating CRT buddy with clearly visible Matrix rain */
+.matrix-buddy{position:fixed;left:0;bottom:9px;width:142px;height:132px;z-index:24;pointer-events:none;user-select:none;will-change:left;filter:drop-shadow(0 9px 9px rgba(0,15,8,.2))}
+.buddy-bubble{position:absolute;right:-3px;top:-17px;max-width:151px;padding:5px 8px;border:1px solid #35c965;border-radius:7px;background:rgba(1,15,7,.96);color:#a4ffb4;font:700 10px/1.25 ui-monospace,Consolas,monospace;box-shadow:0 0 13px rgba(38,255,105,.18);opacity:0;transform:translateY(5px) scale(.96);transition:opacity .18s,transform .18s;white-space:normal}
+.buddy-bubble:after{content:"";position:absolute;right:19px;bottom:-5px;width:8px;height:8px;background:#010f08;border-right:1px solid #35c965;border-bottom:1px solid #35c965;transform:rotate(45deg)}
 .matrix-buddy[data-show-bubble="yes"] .buddy-bubble{opacity:1;transform:translateY(0) scale(1)}
-.buddy-ground{position:absolute;left:35px;bottom:0;width:82px;height:10px;border-radius:50%;background:rgba(0,20,7,.23);filter:blur(4px);transition:transform .2s}
-.buddy-monitor{position:absolute;left:9px;top:14px;width:130px;height:94px;border:5px solid #48564d;border-bottom-width:7px;border-radius:13px 13px 10px 10px;background:linear-gradient(145deg,#c9d2c2,#89978a);box-shadow:inset 0 0 0 2px #e2e9d8,0 5px 0 #303b34,0 8px 15px rgba(0,0,0,.22);transform-origin:50% 100%;transition:filter .18s}
-.buddy-monitor:before{content:"";position:absolute;inset:3px;border:1px solid rgba(255,255,255,.46);border-radius:8px;pointer-events:none}
-.buddy-screen{position:absolute;left:7px;right:7px;top:7px;height:65px;overflow:hidden;border:3px solid #24382b;border-radius:7px;background:#001308;box-shadow:inset 0 0 17px #00ff5a2e,0 0 7px #00e94b35;isolation:isolate}
-.buddy-rain{position:absolute;inset:0;width:100%;height:100%;opacity:.85}
-.buddy-screen:after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0 3px,rgba(0,0,0,.2) 4px 5px),radial-gradient(ellipse at var(--mouse-x,50%) var(--mouse-y,50%),rgba(107,255,140,.17),transparent 48%);mix-blend-mode:screen}
-.buddy-face{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-53%);color:#b5ffbd;font:900 34px/1 ui-monospace,Consolas,monospace;letter-spacing:-4px;text-shadow:0 0 4px #b1ffb8,0 0 12px #21f45a,0 0 23px #00c83f;white-space:nowrap;animation:buddy-face-glow 2.3s ease-in-out infinite}
-@keyframes buddy-face-glow{0%,100%{filter:brightness(.9);transform:translate(-50%,-53%) scale(1)}50%{filter:brightness(1.22);transform:translate(-50%,-53%) scale(1.045)}}
+.buddy-monitor{position:absolute;left:6px;top:9px;width:130px;height:94px;border:5px solid #526256;border-bottom-width:7px;border-radius:14px 14px 11px 11px;background:linear-gradient(145deg,#d4dfcf,#93a392 78%);box-shadow:inset 0 0 0 2px #e8efe2,0 5px 0 #354438,0 9px 15px rgba(0,0,0,.23);transform-origin:50% 100%;transition:filter .18s;animation:buddy-float 2.6s ease-in-out infinite}
+.buddy-monitor:before{content:"";position:absolute;inset:3px;border:1px solid rgba(255,255,255,.58);border-radius:8px;pointer-events:none}
+@keyframes buddy-float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-7px) rotate(1deg)}}
+.buddy-screen{position:absolute;left:7px;right:7px;top:7px;height:65px;overflow:hidden;border:3px solid #243c2c;border-radius:7px;background:#001607;box-shadow:inset 0 0 18px rgba(0,255,77,.34),0 0 11px rgba(0,245,75,.3);isolation:isolate;--mouse-x:50%;--mouse-y:50%}
+.buddy-rain{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+.buddy-rain-column{position:absolute;top:-62%;height:166%;width:9px;overflow:hidden;white-space:pre;text-align:center;color:#25ff61;font:800 9px/10px ui-monospace,Consolas,monospace;text-shadow:0 0 5px #00ff55,0 0 10px #00d83e;opacity:.92;animation:buddy-matrix-fall var(--fall,1.8s) linear var(--delay,0s) infinite}
+.buddy-rain-column:first-child,.buddy-rain-column:nth-child(4n){color:#baffc9;text-shadow:0 0 5px #baffc9,0 0 12px #00ff55}
+@keyframes buddy-matrix-fall{0%{transform:translateY(-6%);opacity:0}9%{opacity:1}87%{opacity:.95}100%{transform:translateY(56%);opacity:0}}
+.buddy-screen:before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(0,0,0,.27) 3px 4px),linear-gradient(90deg,rgba(0,255,70,.08),transparent 40%,rgba(0,255,70,.07));box-shadow:inset 0 0 15px #00ff4b25}
+.buddy-screen:after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at var(--mouse-x) var(--mouse-y),rgba(154,255,176,.32),transparent 46%);mix-blend-mode:screen}
+.buddy-face{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-53%);color:#d0ffda;font:950 34px/1 ui-monospace,Consolas,monospace;letter-spacing:-4px;text-shadow:0 0 4px #d0ffda,0 0 12px #21f45a,0 0 24px #00c83f;white-space:nowrap;animation:buddy-face-glow 2.1s ease-in-out infinite}
+@keyframes buddy-face-glow{0%,100%{filter:brightness(.92);transform:translate(-50%,-53%) scale(1)}50%{filter:brightness(1.3);transform:translate(-50%,-53%) scale(1.07)}}
 .buddy-brand{position:absolute;left:9px;bottom:3px;color:#34463a;font:900 7px/1 ui-monospace,monospace;letter-spacing:.1em}
 .buddy-leds{position:absolute;right:9px;bottom:3px;display:flex;gap:4px}
-.buddy-leds i{display:block;width:4px;height:4px;border-radius:50%;background:#48cb70;box-shadow:0 0 5px #4eff7c}
-.buddy-leds i:nth-child(2){background:#e6d16f;box-shadow:0 0 4px #ffe87a;animation:buddy-led-blink 1.1s steps(2,end) infinite}
-@keyframes buddy-led-blink{50%{opacity:.25}}
-.buddy-neck{position:absolute;left:64px;top:107px;width:20px;height:13px;background:linear-gradient(90deg,#66766a,#d1d9c9 48%,#647267);border:1px solid #4d5d51;border-radius:2px}
-.buddy-base{position:absolute;left:42px;top:117px;width:65px;height:8px;border:1px solid #526256;border-radius:7px 7px 4px 4px;background:linear-gradient(#d3ddcc,#829284);box-shadow:0 2px 0 #465248}
-.buddy-leg{position:absolute;top:128px;width:7px;height:22px;border-radius:5px;background:linear-gradient(90deg,#45584b,#bdcbb7,#435448);transform-origin:50% 0}
-.buddy-leg.left{left:57px}.buddy-leg.right{left:88px}
-.buddy-foot{position:absolute;bottom:0;width:18px;height:7px;border-radius:7px 7px 4px 4px;background:#35483a;box-shadow:inset 0 1px 0 #92a18c}
-.buddy-leg.left .buddy-foot{left:-7px}.buddy-leg.right .buddy-foot{left:-5px}
-.buddy-arm{position:absolute;top:68px;width:24px;height:7px;border-radius:8px;background:linear-gradient(#a9b9a4,#58695b);transform-origin:90% 50%;z-index:0}
-.buddy-arm.left{left:-3px;transform:rotate(28deg)}
-.buddy-arm.right{right:-2px;transform:rotate(-28deg)}
-.buddy-hand{position:absolute;right:-5px;top:-3px;width:10px;height:10px;border:2px solid #647568;border-radius:50%;background:#c7d4c1}
-.buddy-arm.right .buddy-hand{right:auto;left:-5px}
-.matrix-buddy[data-walking="yes"] .buddy-leg.left{animation:buddy-step-left .25s ease-in-out infinite alternate}
-.matrix-buddy[data-walking="yes"] .buddy-leg.right{animation:buddy-step-right .25s ease-in-out infinite alternate}
-.matrix-buddy[data-walking="yes"] .buddy-monitor{animation:buddy-walk-bob .25s ease-in-out infinite alternate}
-.matrix-buddy[data-walking="yes"] .buddy-ground{transform:scaleX(.82)}
-@keyframes buddy-step-left{from{transform:rotate(24deg)}to{transform:rotate(-25deg)}}
-@keyframes buddy-step-right{from{transform:rotate(-25deg)}to{transform:rotate(24deg)}}
-@keyframes buddy-walk-bob{from{transform:translateY(0) rotate(-1deg)}to{transform:translateY(-3px) rotate(1deg)}}
-.matrix-buddy[data-mood="curious"] .buddy-monitor{filter:brightness(1.08);transform:rotate(-3deg)}
-.matrix-buddy[data-mood="curious"] .buddy-arm.right{animation:buddy-wave .28s ease-in-out infinite alternate}
-@keyframes buddy-wave{from{transform:rotate(-24deg)}to{transform:rotate(-68deg)}}
+.buddy-leds i{display:block;width:4px;height:4px;border-radius:50%;background:#48cb70;box-shadow:0 0 5px #4eff7c;animation:buddy-led-pulse .8s ease-in-out infinite alternate}
+.buddy-leds i:nth-child(2){background:#e6d16f;box-shadow:0 0 5px #ffe87a;animation-delay:-.4s}
+@keyframes buddy-led-pulse{to{opacity:.28;transform:scale(.7)}}
+.buddy-shadow{position:absolute;left:34px;bottom:1px;width:75px;height:9px;border-radius:50%;background:rgba(0,20,7,.22);filter:blur(4px);animation:buddy-shadow-breathe 2.6s ease-in-out infinite}
+@keyframes buddy-shadow-breathe{0%,100%{transform:scaleX(1);opacity:.65}50%{transform:scaleX(.72);opacity:.34}}
+.matrix-buddy[data-walking="yes"] .buddy-monitor{animation:buddy-walk-bob .34s ease-in-out infinite alternate}
+.matrix-buddy[data-walking="yes"] .buddy-shadow{animation-duration:.34s}
+@keyframes buddy-walk-bob{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-5px) rotate(2deg)}}
+.matrix-buddy[data-mood="curious"] .buddy-monitor{filter:brightness(1.12);animation:buddy-curious .45s ease-in-out infinite alternate}
+@keyframes buddy-curious{from{transform:rotate(-3deg) translateY(-1px)}to{transform:rotate(3deg) translateY(-4px)}}
 .matrix-buddy[data-mood="click"] .buddy-monitor{animation:buddy-boop .45s ease-out}
-@keyframes buddy-boop{0%,100%{transform:scale(1)}35%{transform:scale(1.07) translateY(-4px)}70%{transform:scale(.98)}}
+@keyframes buddy-boop{0%,100%{transform:scale(1)}35%{transform:scale(1.08) translateY(-5px)}70%{transform:scale(.97)}}
 .matrix-buddy[data-mood="correct"] .buddy-monitor{animation:buddy-cheer .42s ease-in-out 3}
-.matrix-buddy[data-mood="correct"] .buddy-arm{animation:buddy-cheer-arms .25s ease-in-out infinite alternate}
-@keyframes buddy-cheer{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-9px) rotate(-5deg)}70%{transform:translateY(-3px) rotate(5deg)}}
-@keyframes buddy-cheer-arms{from{transform:rotate(-55deg)}to{transform:rotate(-112deg)}}
+@keyframes buddy-cheer{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-12px) rotate(-5deg) scale(1.04)}70%{transform:translateY(-4px) rotate(5deg)}}
 .matrix-buddy[data-mood="wrong"] .buddy-monitor{animation:buddy-oops .34s ease-in-out 2}
-@keyframes buddy-oops{0%,100%{transform:rotate(0)}30%{transform:rotate(-5deg)}70%{transform:rotate(5deg)}}
+@keyframes buddy-oops{0%,100%{transform:rotate(0)}30%{transform:rotate(-5deg) translateX(-2px)}70%{transform:rotate(5deg) translateX(2px)}}
 .buddy-pop{position:absolute;z-index:5;left:var(--pop-x);top:var(--pop-y);color:#9cffad;font:900 14px/1 ui-monospace,monospace;pointer-events:none;text-shadow:0 0 8px #00ff4c;animation:buddy-pop-up .9s ease-out forwards}
 @keyframes buddy-pop-up{from{opacity:0;transform:translateY(5px) scale(.55)}20%{opacity:1}to{opacity:0;transform:translateY(-30px) scale(1.25) rotate(14deg)}}
-.buddy-hit{position:absolute;inset:0;z-index:4;border-radius:4px;background:rgba(101,255,134,.23);opacity:0;pointer-events:none}
-.matrix-buddy[data-mood="correct"] .buddy-hit{animation:buddy-screen-flash .35s ease-out 2}
+.buddy-hit{position:absolute;inset:0;z-index:4;border-radius:4px;background:rgba(101,255,134,.26);opacity:0;pointer-events:none}
+.matrix-buddy[data-mood="correct"] .buddy-hit{animation:buddy-screen-flash .28s ease-out 3}
 @keyframes buddy-screen-flash{0%,100%{opacity:0}35%{opacity:1}}
-.matrix-buddy[data-mood="wrong"] .buddy-face{color:#d7ff9b;text-shadow:0 0 7px #d7ff9b,0 0 13px #f2c35d}
+.matrix-buddy[data-mood="wrong"] .buddy-face{color:#e1ffa0;text-shadow:0 0 7px #e1ffa0,0 0 13px #f2c35d}
 .matrix-buddy .buddy-monitor[role="button"]{pointer-events:auto;cursor:pointer;outline:none}
 .matrix-buddy .buddy-monitor:focus-visible{outline:3px solid #62fa87;outline-offset:5px}
 @media(max-width:520px){.matrix-buddy{transform:scale(.84);transform-origin:bottom left;bottom:4px}}
-@media(prefers-reduced-motion:reduce){.buddy-face,.buddy-leds i,.matrix-buddy[data-walking="yes"] .buddy-leg.left,.matrix-buddy[data-walking="yes"] .buddy-leg.right,.matrix-buddy[data-walking="yes"] .buddy-monitor,.matrix-buddy[data-mood] .buddy-monitor,.matrix-buddy[data-mood] .buddy-arm,.buddy-pop,.buddy-hit{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){.buddy-face,.buddy-leds i,.buddy-rain-column,.buddy-monitor,.buddy-shadow,.buddy-pop,.buddy-hit{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -223,23 +212,19 @@ buildTabs();renderTopic();
 </script>
 
 
+
 <aside class="matrix-buddy" id="matrixBuddy" data-mood="idle" data-walking="no" data-show-bubble="yes" aria-label="Matrix mini computer buddy">
   <div class="buddy-bubble" id="buddyBubble" role="status" aria-live="polite">SYSTEM ONLINE · :3</div>
-  <div class="buddy-arm left"><span class="buddy-hand"></span></div>
-  <div class="buddy-arm right"><span class="buddy-hand"></span></div>
   <div class="buddy-monitor" id="buddyMonitor" role="button" tabindex="0" aria-label="Click the little Matrix computer">
     <div class="buddy-screen" id="buddyScreen">
-      <canvas class="buddy-rain" id="buddyRain" aria-hidden="true"></canvas>
+      <div class="buddy-rain" id="buddyRain" aria-hidden="true"></div>
       <span class="buddy-face" id="buddyFace">:3</span>
       <span class="buddy-hit"></span>
     </div>
     <span class="buddy-brand">MATRIX-03</span>
     <span class="buddy-leds" aria-hidden="true"><i></i><i></i></span>
   </div>
-  <div class="buddy-neck"></div><div class="buddy-base"></div>
-  <div class="buddy-leg left"><span class="buddy-foot"></span></div>
-  <div class="buddy-leg right"><span class="buddy-foot"></span></div>
-  <div class="buddy-ground"></div>
+  <div class="buddy-shadow"></div>
 </aside>
 <script>
 (function(){
@@ -250,140 +235,129 @@ buildTabs();renderTopic();
   const screen=document.getElementById('buddyScreen');
   const face=document.getElementById('buddyFace');
   const bubble=document.getElementById('buddyBubble');
-  const canvas=document.getElementById('buddyRain');
-  const ctx=canvas.getContext('2d');
+  const rain=document.getElementById('buddyRain');
   const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const glyphs='アカサタナハマヤラワ012345789ABCDEFGHIJKLMNOPQRSTUVWXYZ:;+=*';
-  const cw=9,ch=9,cols=16,rows=8;
-  let drops=Array.from({length:cols},()=>Math.random()*-rows);
-  canvas.width=144;canvas.height=72;
-  function drawRain(){
-    if(!ctx||document.hidden)return;
-    ctx.fillStyle='rgba(0,10,3,.19)';
-    ctx.fillRect(0,0,canvas.width,canvas.height);
-    ctx.font='8px monospace';
-    for(let i=0;i<drops.length;i++){
-      const char=glyphs[Math.floor(Math.random()*glyphs.length)];
-      ctx.fillStyle=Math.random()>.92?'#d5ffe0':'#42ff78';
-      ctx.fillText(char,i*cw,drops[i]*ch);
-      if(drops[i]*ch>canvas.height&&Math.random()>.965)drops[i]=0;
-      drops[i]+=.42+Math.random()*.3;
-    }
+  const columnCount=13,rows=13;
+  const randomGlyph=()=>glyphs[Math.floor(Math.random()*glyphs.length)];
+  const columns=[];
+  for(let i=0;i<columnCount;i++){
+    const col=document.createElement('span');
+    col.className='buddy-rain-column';
+    col.style.left=(i/(columnCount-1)*96)+'%';
+    col.style.setProperty('--fall',(1.05+Math.random()*1.55)+'s');
+    col.style.setProperty('--delay',(-Math.random()*2.6)+'s');
+    col.textContent=Array.from({length:rows},randomGlyph).join('\\n');
+    rain.appendChild(col);columns.push(col);
   }
-  drawRain();
-  let rainTimer=reduced?null:window.setInterval(drawRain,48);
-  document.addEventListener('visibilitychange',()=>{
-    if(document.hidden){if(rainTimer){clearInterval(rainTimer);rainTimer=null;}}
-    else if(!reduced&&!rainTimer)rainTimer=window.setInterval(drawRain,48);
-  });
+  let glyphTimer=reduced?null:setInterval(()=>{
+    columns.forEach(col=>{
+      const chars=col.textContent.split('\\n');
+      const index=Math.floor(Math.random()*chars.length);
+      chars[index]=randomGlyph();
+      col.textContent=chars.join('\\n');
+    });
+  },155);
 
-  let x=0,target=0,lastFrame=0,walkTimer=null,restTimer=null,lockedUntil=0,resting=false,moodTimer=null;
+  let x=0,target=0,lastFrame=0,walkTimer=null,lockedUntil=0,resting=false,moodTimer=null,blinkTimer=null;
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
   function maxX(){return Math.max(6,window.innerWidth-buddy.offsetWidth-7);}
   x=clamp(window.innerWidth-buddy.offsetWidth-18,6,maxX());
-  target=x;
-  buddy.style.left=x+'px';
-  function say(text,show){
-    bubble.textContent=text;
-    buddy.dataset.showBubble=show===false?'no':'yes';
-  }
+  target=x;buddy.style.left=x+'px';
+  function say(text,show){bubble.textContent=text;buddy.dataset.showBubble=show===false?'no':'yes';}
   function scheduleWalk(delay){
     clearTimeout(walkTimer);
     walkTimer=setTimeout(()=>{
-      if(Date.now()<lockedUntil){scheduleWalk(700);return;}
-      if(document.hidden){scheduleWalk(1300);return;}
+      if(Date.now()<lockedUntil){scheduleWalk(600);return;}
+      if(document.hidden){scheduleWalk(1200);return;}
       let next=Math.random()*maxX();
       if(Math.abs(next-x)<105)next=next<maxX()/2?maxX():6;
-      target=clamp(next,6,maxX());
-      resting=false;
-      buddy.dataset.walking='yes';
-      buddy.dataset.facing=target<x?'left':'right';
-    },delay===undefined?1000+Math.random()*1800:delay);
+      target=clamp(next,6,maxX());resting=false;buddy.dataset.walking='yes';
+    },delay===undefined?900+Math.random()*1500:delay);
   }
   function pauseWalk(ms){
-    clearTimeout(walkTimer);clearTimeout(restTimer);
-    lockedUntil=Date.now()+(ms||1500);
-    target=x;resting=true;buddy.dataset.walking='no';
-    scheduleWalk((ms||1500)+120);
+    clearTimeout(walkTimer);lockedUntil=Date.now()+(ms||1500);target=x;resting=true;
+    buddy.dataset.walking='no';scheduleWalk((ms||1500)+100);
   }
   function frame(now){
     if(!lastFrame)lastFrame=now;
-    const dt=Math.min(.05,(now-lastFrame)/1000);
-    lastFrame=now;
+    const dt=Math.min(.05,(now-lastFrame)/1000);lastFrame=now;
     if(Date.now()>=lockedUntil&&Math.abs(target-x)>1){
-      const speed=88;
-      x+=Math.sign(target-x)*speed*dt;
+      const speed=104;x+=Math.sign(target-x)*speed*dt;
       if(Math.abs(target-x)<speed*dt+1)x=target;
       buddy.dataset.walking='yes';
     }else if(Math.abs(target-x)<=1&&buddy.dataset.walking==='yes'){
       buddy.dataset.walking='no';
-      if(!resting){resting=true;scheduleWalk(1200+Math.random()*2100);}
+      if(!resting){resting=true;scheduleWalk(950+Math.random()*1650);}
     }
-    x=clamp(x,6,maxX());
-    buddy.style.left=x+'px';
+    x=clamp(x,6,maxX());buddy.style.left=x+'px';
     requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
-  scheduleWalk(1300);
-  window.addEventListener('resize',()=>{
-    x=clamp(x,6,maxX());target=clamp(target,6,maxX());buddy.style.left=x+'px';
-  });
+  if(!reduced)requestAnimationFrame(frame);
+  scheduleWalk(1000);
+  window.addEventListener('resize',()=>{x=clamp(x,6,maxX());target=clamp(target,6,maxX());buddy.style.left=x+'px';});
 
   function pop(symbol){
-    const node=document.createElement('span');
-    node.className='buddy-pop';node.textContent=symbol;
+    const node=document.createElement('span');node.className='buddy-pop';node.textContent=symbol;
     node.style.setProperty('--pop-x',(20+Math.random()*90)+'px');
     node.style.setProperty('--pop-y',(28+Math.random()*45)+'px');
-    buddy.appendChild(node);
-    setTimeout(()=>node.remove(),950);
+    buddy.appendChild(node);setTimeout(()=>node.remove(),950);
   }
   let reactionId=0;
   function react(kind){
-    const id=++reactionId;
-    pauseWalk(1900);
-    clearTimeout(moodTimer);
+    const id=++reactionId;pauseWalk(1750);clearTimeout(moodTimer);clearTimeout(blinkTimer);
     buddy.dataset.mood=kind;
     if(kind==='correct'){
-      face.textContent='^w^';say('NICE!! +1 GOOD DATA ✨');
-      pop('✦');pop('★');pop('010');
+      face.textContent='^w^';say('YAY!! +1 GOOD DATA ✨');pop('✦');pop('★');pop('010');pop('♡');
     }else if(kind==='wrong'){
-      face.textContent='._.';say('hmm... thử lại nha!');
-      pop('?');
+      face.textContent='._.';say('hmm... không sao, thử lại nha!');pop('?');
     }else if(kind==='click'){
-      face.textContent='>:3';say('hehee! bắt được cú click rồi!');
-      pop('♡');pop('✦');
-    }else{
-      face.textContent=':3';say('chào cậu! mình đang đi dạo~');
+      face.textContent='>:3';say('hehe! cậu bắt được mình rồi!');pop('♡');pop('✦');
     }
     moodTimer=setTimeout(()=>{
       if(id!==reactionId)return;
-      buddy.dataset.mood='idle';face.textContent=':3';
-      say('SYSTEM ONLINE · :3',false);
+      buddy.dataset.mood='idle';face.textContent=':3';say('SYSTEM ONLINE · :3',false);scheduleBlink();
     },kind==='correct'?1650:kind==='wrong'?1350:1150);
   }
+  function scheduleBlink(){
+    clearTimeout(blinkTimer);
+    blinkTimer=setTimeout(()=>{
+      if(buddy.dataset.mood==='idle'){
+        face.textContent='-3-';
+        setTimeout(()=>{if(buddy.dataset.mood==='idle')face.textContent=':3';},170);
+      }
+      scheduleBlink();
+    },2700+Math.random()*2600);
+  }
+  scheduleBlink();
 
-  monitor.addEventListener('pointerenter',()=>{
-    pauseWalk(1600);buddy.dataset.mood='curious';
-    say('ơ kìa, có người tới! hi hi');
-  });
+  monitor.addEventListener('pointerenter',()=>{pauseWalk(1500);buddy.dataset.mood='curious';say('ơ kìa, có người tới! hi hi');});
   monitor.addEventListener('pointermove',event=>{
     const rect=screen.getBoundingClientRect();
     screen.style.setProperty('--mouse-x',((event.clientX-rect.left)/rect.width*100)+'%');
     screen.style.setProperty('--mouse-y',((event.clientY-rect.top)/rect.height*100)+'%');
   });
   monitor.addEventListener('pointerleave',()=>{
-    if(buddy.dataset.mood==='curious'){buddy.dataset.mood='idle';say('SYSTEM ONLINE · :3',false);}
-    scheduleWalk(1100);
+    if(buddy.dataset.mood==='curious'){buddy.dataset.mood='idle';say('SYSTEM ONLINE · :3',false);scheduleBlink();}
+    scheduleWalk(700);
   });
   monitor.addEventListener('click',()=>react('click'));
   monitor.addEventListener('keydown',event=>{
     if(event.key==='Enter'||event.key===' '){event.preventDefault();react('click');}
   });
-  window.addEventListener('anzota:answer',event=>{
-    react(event.detail&&event.detail.correct?'correct':'wrong');
+  window.addEventListener('anzota:answer',event=>react(event.detail&&event.detail.correct?'correct':'wrong'));
+  document.addEventListener('visibilitychange',()=>{
+    if(glyphTimer&&document.hidden){clearInterval(glyphTimer);glyphTimer=null;}
+    else if(!reduced&&!glyphTimer)glyphTimer=setInterval(()=>{
+      columns.forEach(col=>{
+        const chars=col.textContent.split('\\n');const index=Math.floor(Math.random()*chars.length);
+        chars[index]=randomGlyph();col.textContent=chars.join('\\n');
+      });
+    },155);
   });
 })();
 </script>
 </body>
+
 
 </html>
