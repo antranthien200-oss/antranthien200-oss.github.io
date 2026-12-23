@@ -1,777 +1,138 @@
 <style>
-.study-notes{color:#1d2a3d}
-.study-notes *{box-sizing:border-box}
-.note-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin:4px 0 17px}
-.note-kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:850;color:#5270c7}
-.note-title{font-size:clamp(24px,4vw,32px);line-height:1.16;letter-spacing:-.035em;margin:4px 0 6px}
-.note-lead{color:#64748b;font-size:14px;margin:0;max-width:760px}
-.note-head-chip{flex:0 0 auto;border:1px solid #dbe4ff;background:#eef2ff;color:#3456c8;border-radius:999px;padding:7px 11px;font-weight:800;font-size:12px}
-.note-switch{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0 18px;padding:6px;background:#e9edf5;border:1px solid #dfe5ee;border-radius:14px;width:max-content;max-width:100%}
-.note-switch button{appearance:none;border:0;background:transparent;color:#526176;font-family:inherit;font-size:13px;font-weight:800;padding:9px 15px;border-radius:10px;cursor:pointer}
-.note-switch button.active{background:#182742;color:#fff;box-shadow:0 4px 12px #14233c20}
-.note-view[hidden]{display:none!important}
-.note-intro{border:1px solid #dce5f7;background:linear-gradient(120deg,#f1f5ff,#fff);border-radius:16px;padding:15px 17px;margin:0 0 18px}
-.note-intro strong{color:#213d86}
-.note-quick{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
-.note-chip{font-size:12px;font-weight:750;color:#38528f;background:#e9efff;border:1px solid #dbe5ff;padding:5px 9px;border-radius:999px;display:inline-block;margin:2px}
-.note-section{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:17px 18px;margin:13px 0;box-shadow:0 5px 16px rgba(26,42,70,.035)}
-.note-section h3{font-size:19px;line-height:1.25;margin:0 0 9px;letter-spacing:-.02em;color:#1d2e49}
-.note-section h4{font-size:15px;margin:16px 0 6px;color:#29446d}
-.note-section p{margin:7px 0}
-.note-section ul,.note-section ol{margin:7px 0;padding-left:21px}
-.note-section li{margin:5px 0}
-.note-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-.note-mini{border:1px solid #e6ebf2;border-radius:13px;background:#fbfcfe;padding:13px 14px}
-.note-mini h4{margin:0 0 6px;font-size:14px;color:#28416b}
-.note-table-wrap{overflow:auto;border:1px solid #e4eaf2;border-radius:12px;margin:10px 0}
-.note-table{border-collapse:collapse;width:100%;min-width:520px;font-size:13px;background:#fff}
-.note-table th{background:#f0f4fb;color:#314565;text-align:left;font-weight:850}
-.note-table th,.note-table td{padding:9px 11px;border-bottom:1px solid #e8edf4;vertical-align:top}
-.note-table tr:last-child td{border-bottom:0}
-.note-label{display:inline-block;font-size:11px;font-weight:850;letter-spacing:.04em;text-transform:uppercase;color:#4260b5;background:#edf2ff;border:1px solid #dfe7ff;padding:4px 8px;border-radius:999px;margin-bottom:7px}
-.note-warning{border-left:4px solid #d59b38;background:#fff8e9;border-radius:0 11px 11px 0;padding:11px 13px;margin:11px 0;color:#6a4a1a;font-size:13px}
-.note-memory{border-left:4px solid #4d6fe0;background:#f2f5ff;border-radius:0 11px 11px 0;padding:11px 13px;margin:11px 0;color:#2f477f;font-size:13px}
-.note-code{display:block;overflow:auto;background:#17243a;color:#eff5ff;border-radius:11px;padding:12px 14px;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;margin:9px 0;white-space:pre}
-.note-branch-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch;margin-top:17px}
-.note-branch{position:relative;background:#fff;border:1px solid #dfe6f0;border-radius:17px;padding:15px;box-shadow:0 8px 22px rgba(25,43,73,.055)}
-.note-branch:before{content:"";height:5px;display:block;border-radius:99px;background:var(--branch);margin:-1px 0 12px}
-.note-branch h3{font-size:16px;margin:0 0 4px;color:#1e304b}
-.note-branch .branch-sub{font-size:12px;color:#718096;margin:0 0 11px}
-.note-node{border:1px solid #e6ebf2;background:#f8fafc;border-radius:10px;padding:9px 10px;margin:7px 0}
-.note-node b{display:block;color:#314c7b;font-size:12px;margin-bottom:3px}
-.note-node span{font-size:12px;color:#526176;line-height:1.5;display:block}
-.note-map-root{width:max-content;max-width:100%;margin:0 auto 5px;background:#182742;color:#fff;border-radius:999px;padding:12px 21px;text-align:center;font-weight:900;letter-spacing:.04em;box-shadow:0 8px 22px #18274230}
-.note-map-caption{text-align:center;color:#758298;font-size:12px;margin:0 0 12px}
-.note-end{font-size:12px;color:#748197;text-align:center;margin:18px 0 3px}
-
-.note-visual{margin:13px 0 16px;padding:12px;border:1px solid #e1e8f2;border-radius:15px;background:linear-gradient(145deg,#fbfdff,#f4f7fc);overflow:hidden}
-.note-visual figcaption{margin:9px 2px 0;text-align:center;font-size:12px;line-height:1.5;color:#68778e}
-.note-visual svg{display:block;width:100%;height:auto;max-height:260px}
-.note-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.note-flow-card{position:relative;min-width:0;text-align:center;padding:13px 10px;background:#fff;border:1px solid #dfe7f2;border-radius:13px}
-.note-flow-card:not(:last-child):after{content:"→";position:absolute;right:-12px;top:44%;z-index:2;width:18px;height:22px;background:#eef3fc;color:#5270c7;font-weight:950}
-.note-flow-card svg{width:38px;height:38px;margin:0 auto 8px}
-.note-flow-card b{display:block;color:#253c61;font-size:13px}
-.note-flow-card small{display:block;margin-top:4px;color:#68778e;font-size:11px;line-height:1.45}
-.note-timeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
-.note-era{padding:12px 10px;border:1px solid #e1e8f2;border-radius:12px;background:#fff;text-align:center}
-.note-era .era-no{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:#eaf0ff;color:#3657b8;font-weight:900;font-size:12px}
-.note-era b{display:block;margin:7px 0 4px;font-size:13px;color:#243a5d}
-.note-era span{display:block;color:#69778a;font-size:11px;line-height:1.45}
-.note-device-row{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;padding:8px}
-.note-phone{width:118px;padding:7px;border:3px solid #26364d;border-radius:20px;background:#17253c;box-shadow:0 8px 18px #15243b22}
-.note-phone-screen{min-height:174px;padding:10px 7px;border-radius:12px;background:#f7f9fd;color:#253b5e}
-.note-phone-notch{width:35px;height:5px;border-radius:8px;background:#24364f;margin:0 auto 10px}
-.note-app-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
-.note-app{font-size:9px;color:#56677e}
-.note-app i{display:grid;place-items:center;width:25px;height:25px;margin:0 auto 3px;border-radius:8px;background:#e7edff;color:#365bc2;font-style:normal;font-size:14px;font-weight:900}
-.note-device-copy{max-width:360px;font-size:12px;color:#526176;line-height:1.55}
-.note-device-copy b{color:#28446f}
-.note-network{width:100%;height:auto;display:block}
-.note-network text{font-family:system-ui,sans-serif}
-.note-risk-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
-.note-risk{padding:11px 8px;border:1px solid #e4eaf2;border-radius:12px;background:#fff;text-align:center}
-.note-risk .risk-icon{display:grid;place-items:center;width:33px;height:33px;margin:0 auto 7px;border-radius:10px;background:#fff1ed;color:#b64b34;font-size:17px;font-weight:900}
-.note-risk b{display:block;color:#344967;font-size:12px}
-.note-risk span{display:block;margin-top:3px;color:#778397;font-size:10px;line-height:1.4}
-.note-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:11px 0}
-.note-step{padding:10px 8px;border:1px solid #e1e8f2;border-radius:11px;background:#fff;text-align:center}
-.note-step strong{display:grid;place-items:center;width:23px;height:23px;margin:0 auto 6px;border-radius:50%;background:#e9efff;color:#3458bf;font-size:11px}
-.note-step b{display:block;font-size:11px;color:#314665}
-.note-step span{display:block;margin-top:3px;font-size:10px;line-height:1.4;color:#728097}
-.note-app-window{border:1px solid #cad5e5;border-radius:12px;background:#fff;overflow:hidden;margin:12px 0}
-.note-app-titlebar{display:flex;align-items:center;gap:6px;padding:7px 10px;background:#e9eef6;color:#4b5c75;font-size:11px;font-weight:800}
-.note-app-dot{width:7px;height:7px;border-radius:50%;background:#aebbd0}
-.note-app-menu{padding:6px 10px;border-bottom:1px solid #e5eaf2;color:#66758a;font-size:10px;word-spacing:8px}
-.note-app-layout{display:grid;grid-template-columns:44px minmax(0,1fr) 112px;min-height:164px}
-.note-app-tools{display:grid;align-content:start;grid-template-columns:repeat(2,1fr);gap:4px;padding:7px;background:#f0f3f8;border-right:1px solid #e2e8f0}
-.note-app-tools i{display:grid;place-items:center;height:22px;border-radius:5px;background:#fff;border:1px solid #d9e1ed;color:#36517f;font-style:normal;font-size:12px}
-.note-app-canvas{display:grid;place-items:center;min-width:0;padding:12px;background:#e8edf4}
-.note-app-page{display:grid;place-items:center;width:min(100%,190px);aspect-ratio:1.45;background:#fff;border:1px solid #d6dfeb;box-shadow:0 4px 12px #17243a16}
-.note-app-page svg{width:82%;height:auto}
-.note-app-panel{padding:9px 7px;border-left:1px solid #e2e8f0;color:#61718a;font-size:9px}
-.note-app-panel b{display:block;margin:0 0 7px;color:#334c71;font-size:10px}
-.note-app-panel span{display:block;padding:5px 4px;margin:4px 0;border:1px solid #e5eaf2;border-radius:5px;background:#f8fafd}
-.note-app-palette{display:flex;gap:4px;flex-wrap:wrap;padding:7px 9px;border-top:1px solid #e2e8f0;background:#f8fafd}
-.note-app-palette i{width:14px;height:14px;border-radius:3px;border:1px solid #00000012}
-.note-tool-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}
-.note-tool-card{display:flex;align-items:center;gap:8px;min-width:0;padding:9px 8px;border:1px solid #e1e8f2;border-radius:11px;background:#fff}
-.note-tool-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid #dce4f0;border-radius:8px;background:#f7f9fc}
-.note-tool-icon svg{width:23px;height:23px}
-.note-tool-name{min-width:0}
-.note-tool-name b{display:block;color:#2b4163;font-size:11px;line-height:1.3}
-.note-tool-name span{display:block;margin-top:2px;color:#7a8799;font-size:9px;line-height:1.3}
-.note-tool-tip{font-size:11px;color:#61728a;line-height:1.5;margin:8px 2px}
-.note-ink-props{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:11px 0}
-.note-ink-prop{padding:11px;border:1px solid #e0e7f1;border-radius:12px;background:#fff}
-.note-ink-prop b{display:block;font-size:12px;color:#30496f;margin-bottom:5px}
-.note-ink-prop span{font-size:11px;color:#6b788c;line-height:1.45}
-.note-ink-colors{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
-.note-color-swatch{width:22px;height:22px;border-radius:5px;border:1px solid #00000018;display:inline-block}
-.note-fillstroke{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
-.note-fillstroke>div{padding:10px;border:1px solid #e3e9f1;background:#fff;border-radius:11px;text-align:center}
-.note-fillstroke b{display:block;font-size:11px;color:#31496b;margin-bottom:5px}
-.note-fillstroke span{font-size:10px;color:#738197;line-height:1.4}
-.note-path-ops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
-.note-path-op{padding:9px 8px;border:1px solid #e2e8f1;border-radius:10px;background:#fff;text-align:center}
-.note-path-op svg{display:block;width:100%;height:45px;margin:0 auto 5px}
-.note-path-op b{display:block;font-size:11px;color:#32496a}
-.note-path-op span{font-size:10px;color:#778397}
-.note-python-windows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:11px 0}
-.note-python-window{overflow:hidden;border:1px solid #dbe3ef;border-radius:11px;background:#fff}
-.note-python-head{padding:7px 9px;background:#eef2f8;color:#425571;font-size:11px;font-weight:850}
-.note-python-code{min-height:100px;padding:10px;background:#17243a;color:#e5efff;font:11px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap}
-.note-python-code .muted{color:#94a9c6}
-.note-python-code .green{color:#a6e3b8}
-.note-python-foot{padding:7px 9px;color:#738197;font-size:10px;line-height:1.4}
-.note-assignment{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:12px;border:1px solid #dfe7f2;border-radius:12px;background:#f8faff;margin:10px 0}
-.note-assignment .assign-box{padding:8px 11px;border:1px solid #dce5f3;border-radius:9px;background:#fff;color:#31496a;font-weight:850;font-size:12px}
-.note-assignment .assign-arrow{color:#6682c9;font-weight:950}
-.note-priority{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:10px 0}
-.note-priority div{padding:9px 7px;border-radius:10px;background:#fff;border:1px solid #e1e8f1;text-align:center}
-.note-priority b{display:block;color:#36547c;font-size:11px}
-.note-priority span{display:block;color:#738198;font-size:10px;margin-top:3px}
-@media(max-width:760px){.note-tool-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.note-risk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.note-timeline{grid-template-columns:repeat(2,minmax(0,1fr))}.note-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.note-flow{grid-template-columns:1fr}.note-flow-card:not(:last-child):after{content:"↓";right:calc(50% - 9px);top:auto;bottom:-16px}.note-tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.note-ink-props,.note-fillstroke{grid-template-columns:1fr}.note-path-ops{grid-template-columns:repeat(2,minmax(0,1fr))}.note-python-windows{grid-template-columns:1fr}.note-app-layout{grid-template-columns:35px minmax(0,1fr) 84px}.note-app-tools{padding:5px 3px}.note-app-panel{padding:7px 5px}}
-
-@media(max-width:760px){.note-cols{grid-template-columns:1fr}.note-branch-grid{grid-template-columns:1fr}.note-head{flex-direction:column}.note-head-chip{align-self:flex-start}}
-@media(max-width:430px){.note-section{padding:14px 13px}.note-switch{width:100%}.note-switch button{flex:1;padding:9px 10px}}
+.study-notes{color:#1d2a3d}.study-notes *{box-sizing:border-box}
+.en-head{padding:22px 23px;border-radius:20px;background:radial-gradient(circle at 90% 12%,rgba(255,255,255,.24),transparent 28%),linear-gradient(125deg,#18264a,#405bd2 58%,#8d68d7);color:#fff;box-shadow:0 14px 34px rgba(45,62,145,.18)}
+.en-kicker{font-size:11px;letter-spacing:.15em;text-transform:uppercase;font-weight:850;color:#dce4ff}
+.en-title{font-size:clamp(26px,4vw,34px);line-height:1.12;letter-spacing:-.035em;margin:7px 0}
+.en-lead{font-size:14px;color:#e9edff;margin:0;max-width:760px}
+.en-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}.en-tags span{padding:5px 10px;border:1px solid #ffffff4a;border-radius:999px;background:#ffffff16;font-size:11px;font-weight:800}
+.en-tabs{display:flex;flex-wrap:wrap;gap:7px;margin:15px 0;padding:6px;background:#e9edfa;border:1px solid #dce3f5;border-radius:14px;width:max-content;max-width:100%}
+.en-tabs button{border:0;border-radius:10px;background:transparent;padding:9px 13px;font:800 12px system-ui;color:#52617c;cursor:pointer}
+.en-tabs button.active{background:#fff;color:#344fc4;box-shadow:0 3px 11px #182b641c}
+.en-panel[hidden]{display:none!important}
+.en-intro{margin:12px 0;padding:14px 16px;border:1px solid #dfe5fb;border-radius:15px;background:linear-gradient(120deg,#f1f4ff,#fff)}
+.en-intro strong{color:#334db5}
+.en-unit{margin:14px 0;padding:17px 18px;background:#fff;border:1px solid #e1e7f0;border-radius:16px;box-shadow:0 5px 16px rgba(27,42,70,.035);scroll-margin-top:90px}
+.en-unit-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:11px}
+.en-unit h3{font-size:19px;line-height:1.25;margin:0;color:#213454}
+.en-unit h4{font-size:14px;margin:15px 0 6px;color:#344fa8}
+.en-unit p{margin:7px 0}.en-unit ul{margin:7px 0;padding-left:21px}.en-unit li{margin:5px 0}
+.en-unit-no{flex:none;padding:5px 9px;border-radius:999px;background:#edf0ff;color:#4d5fc5;font-weight:850;font-size:11px}
+.en-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.en-card{min-width:0;padding:12px 13px;border:1px solid #e7ebf2;border-radius:13px;background:#fafbff}
+.en-card h4{margin:0 0 6px}.en-card p{font-size:13px;color:#56647b}
+.en-table-wrap{overflow:auto;border:1px solid #e2e8f0;border-radius:12px;margin:10px 0}
+.en-table{border-collapse:collapse;width:100%;min-width:480px;background:#fff;font-size:13px}
+.en-table th{background:#f0f3ff;color:#334b9b;text-align:left}
+.en-table th,.en-table td{padding:9px 11px;border-bottom:1px solid #e8edf4;vertical-align:top}
+.en-table tr:last-child td{border-bottom:0}
+.en-formula{padding:11px 13px;margin:9px 0;border-radius:11px;background:#18264a;color:#f4f6ff;font:700 13px/1.7 ui-monospace,Consolas,monospace;overflow:auto}
+.en-example{border-left:4px solid #7183e7;background:#f3f5ff;padding:10px 12px;margin:9px 0;border-radius:0 10px 10px 0;font-size:13px}
+.en-note{border-left:4px solid #d59b42;background:#fff8e9;color:#704e1e;padding:10px 12px;margin:10px 0;border-radius:0 10px 10px 0;font-size:13px}
+.en-vocab{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.en-vocab span{padding:5px 9px;border:1px solid #dfe5f4;background:#f6f8ff;border-radius:8px;font-size:12px;color:#3b4d7a}
+.en-vocab b{color:#243b93}
+.en-rule{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.en-rule div{padding:10px;border:1px solid #e5e9f4;border-radius:11px;background:#fbfcff}
+.en-rule b{display:block;color:#4057bf;font-size:12px}
+.en-rule small{display:block;margin-top:4px;color:#65728a;line-height:1.45}
+.en-end{padding:15px 16px;border:1px solid #dfe5f5;border-radius:15px;background:#fafbff;margin:15px 0}
+.en-end h3{margin:0 0 7px;color:#263a79;font-size:16px}
+.en-end p{margin:6px 0;color:#56647b;font-size:13px}
+@media(max-width:650px){.en-head{padding:19px 17px}.en-grid,.en-rule{grid-template-columns:1fr}.en-unit{padding:15px 14px}.en-unit-head{display:block}.en-unit-no{display:inline-block;margin-top:7px}}
 </style>
 <div class="study-notes">
-  <header class="note-head">
-    <div>
-      <div class="note-kicker">Tài liệu ôn tập · Tin học 10 · Kết nối tri thức</div>
-      <h2 class="note-title">Ghi chú tổng hợp</h2>
-      <p class="note-lead">Bản ôn tập mở rộng theo SGK: mỗi bài có khái niệm, điểm dễ nhầm, ví dụ và các bước thực hành cần nhớ. Phạm vi gồm bài 1–2 và 7–17.</p>
-    </div>
-    <div class="note-head-chip">13 bài học</div>
-  </header>
-
-  <div class="note-switch" role="tablist" aria-label="Chọn dạng ghi chú">
-    <button class="active" type="button" data-note-tab="study" role="tab" aria-selected="true">Nội dung ôn tập</button>
-    <button type="button" data-note-tab="map" role="tab" aria-selected="false">Mind map</button>
-  </div>
-
-  <div class="note-view" data-note-panel="study">
-    <div class="note-intro">
-      <strong>Phạm vi:</strong> Bài 1, Bài 2 và Bài 7 đến Bài 17. Các bài 3–6 không nằm trong phạm vi lần ôn tập này.
-      <div class="note-quick">
-        <span class="note-chip">Bài 1–2 · Thông tin và thiết bị</span>
-        <span class="note-chip">Bài 7–11 · Internet và công dân số</span>
-        <span class="note-chip">Bài 12–15 · Inkscape</span>
-        <span class="note-chip">Bài 16–17 · Python</span>
-      </div>
-    </div>
-
-    <section class="note-section" id="tin-bai-1">
-      <div class="note-label">Bài 1</div>
-      <h3>Thông tin và xử lí thông tin</h3>
-      <h4>1. Thông tin và dữ liệu</h4>
-      <ul>
-        <li><b>Thông tin:</b> những gì đem lại hiểu biết cho con người.</li>
-        <li><b>Dữ liệu:</b> thông tin được biểu diễn dưới dạng máy tính có thể tiếp nhận, lưu trữ và xử lí.</li>
-        <li>Thông tin và dữ liệu có quan hệ nhưng không đồng nhất: một thông tin có thể có nhiều cách biểu diễn; một dữ liệu có thể mang ý nghĩa khác nhau tùy ngữ cảnh.</li>
-        <li>Dữ liệu thiếu hoặc sai có thể khiến thông tin bị sai lệch hoặc không xác định được.</li>
-      </ul>
-      <h4>2. Quá trình xử lí thông tin</h4>
-      <div class="note-cols">
-        <div class="note-mini"><h4>Ba bước cơ bản</h4><ol><li>Tiếp nhận dữ liệu từ thiết bị hoặc do con người nhập.</li><li>Xử lí dữ liệu để tạo dữ liệu mới.</li><li>Đưa ra kết quả bằng màn hình, loa, máy in hoặc thiết bị khác.</li></ol></div>
-        <div class="note-mini"><h4>Ví dụ</h4><p>Nhập điểm của học sinh → máy tính tính điểm trung bình → hiển thị kết quả và xếp loại.</p><p>Máy tính hỗ trợ con người xử lí; máy tính không tự hiểu ý nghĩa như con người.</p></div>
-      </div>
-      <figure class="note-visual" aria-label="Sơ đồ ba bước xử lí dữ liệu">
-    <div class="note-flow">
-      <div class="note-flow-card"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="8" width="34" height="25" rx="4" fill="#eaf0ff" stroke="#4264bc" stroke-width="2"/><path d="M15 38h18M24 33v5M17 16h14M17 22h9" stroke="#4264bc" stroke-width="2" stroke-linecap="round"/></svg><b>1. Tiếp nhận</b><small>Bàn phím, chuột, máy quét, cảm biến… đưa dữ liệu vào.</small></div>
-      <div class="note-flow-card"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="7" width="36" height="34" rx="8" fill="#edf9f4" stroke="#16876c" stroke-width="2"/><path d="M15 17h18M15 24h18M15 31h11" stroke="#16876c" stroke-width="2.4" stroke-linecap="round"/><circle cx="34" cy="31" r="3" fill="#16876c"/></svg><b>2. Xử lí dữ liệu</b><small>Biến đổi dữ liệu trong bộ nhớ để tạo dữ liệu mới.</small></div>
-      <div class="note-flow-card"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="8" width="36" height="25" rx="4" fill="#fff4e6" stroke="#c7832c" stroke-width="2"/><path d="M15 38h18M24 33v5M16 15h16M16 22h10" stroke="#c7832c" stroke-width="2" stroke-linecap="round"/></svg><b>3. Đưa ra kết quả</b><small>Màn hình, loa, máy in hoặc thiết bị khác xuất kết quả.</small></div>
-    </div>
-    <figcaption>Máy tính xử lí dữ liệu để hỗ trợ con người hiểu thông tin; máy tính không tự nhận thức như con người.</figcaption>
-  </figure>
-  <h4>3. Đơn vị lưu trữ dữ liệu</h4>
-      <div class="note-table-wrap"><table class="note-table"><thead><tr><th>Đơn vị</th><th>Quy đổi theo SGK</th></tr></thead><tbody>
-        <tr><td>bit</td><td>Đơn vị dữ liệu nhỏ nhất, có thể nhận 0 hoặc 1.</td></tr>
-        <tr><td>Byte (B)</td><td>1 B = 8 bit.</td></tr>
-        <tr><td>Kilobyte (KB)</td><td>1 KB = 1024 B = 2¹⁰ B.</td></tr>
-        <tr><td>Megabyte (MB)</td><td>1 MB = 1024 KB.</td></tr>
-        <tr><td>Gigabyte (GB)</td><td>1 GB = 1024 MB.</td></tr>
-        <tr><td>Terabyte (TB)</td><td>1 TB = 1024 GB.</td></tr><tr><td>Petabyte (PB)</td><td>1 PB = 1024 TB.</td></tr><tr><td>Exabyte (EB)</td><td>1 EB = 1024 PB.</td></tr><tr><td>Zettabyte (ZB)</td><td>1 ZB = 1024 EB.</td></tr><tr><td>Yottabyte (YB)</td><td>1 YB = 1024 ZB.</td></tr>
-      </tbody></table></div>
-      <h4>4. Ưu điểm của thiết bị số</h4>
-      <ul><li>Lưu trữ dung lượng lớn, gọn nhẹ, chi phí thấp; tìm kiếm nhanh.</li><li>Xử lí nhanh, chính xác và ổn định; có thể hoạt động liên tục.</li><li>Truyền thông tin với tốc độ cao.</li><li>Tự động hóa nhiều công việc, tăng hiệu quả và sự tiện lợi.</li></ul>
-      <div class="note-memory"><b>Phân biệt đơn vị:</b> bit là đơn vị nhị phân cơ bản (0 hoặc 1); 1 Byte = 8 bit và là đơn vị nhỏ nhất mà máy tính thường truy cập trong bộ nhớ. Các đơn vị KB, MB, GB… trong SGK tăng theo bội 1024.</div>
-  <div class="note-mini"><h4>Ví dụ đổi đơn vị</h4><p>3 MB = 3 × 1024 = <b>3072 KB</b>.</p><p>2048 B = <b>2 KB</b>.</p><p>2 GB = 2 × 1024 × 1024 = <b>2 097 152 KB</b>.</p></div>
-  <div class="note-warning"><b>Dễ nhầm:</b> “Thông tin” là ý nghĩa; “dữ liệu” là cách thể hiện để máy tính có thể xử lí. Byte không phải lúc nào cũng tương ứng với một kí tự.</div>
-    
-      <h4>5. Phân biệt thông tin và dữ liệu trong tình huống</h4>
-      <div class="note-cols"><div class="note-mini"><h4>Cùng một dữ liệu, khác thông tin</h4><p>Dữ liệu <b>39°C</b> trong bản tin thời tiết có thể cho biết trời rất nóng; trong hồ sơ bệnh án có thể biểu thị tình trạng sốt cao. Muốn hiểu đúng phải biết ngữ cảnh.</p></div><div class="note-mini"><h4>Cùng một thông tin, nhiều dữ liệu</h4><p>Thông tin của một bài giảng có thể được biểu diễn bằng vở ghi, tệp văn bản, bài trình chiếu hoặc video.</p></div></div>
-      <ul><li><b>Tính toàn vẹn:</b> thông tin cần được hiểu trên cơ sở dữ liệu đầy đủ và đúng ngữ cảnh; dữ liệu thiếu/sai có thể làm sai lệch thông tin.</li><li>Với cùng một bộ dữ liệu, cách xử lí khác nhau có thể tạo ra thông tin khác nhau; các bộ dữ liệu khác nhau cũng có thể dẫn tới cùng một kết luận.</li></ul>
-      <h4>6. Tiếp nhận và đưa ra kết quả</h4>
-      <div class="note-table-wrap"><table class="note-table"><thead><tr><th>Giai đoạn</th><th>Cách thực hiện</th><th>Ví dụ</th></tr></thead><tbody><tr><td>Tiếp nhận</td><td>Từ thiết bị hoặc do con người nhập.</td><td>Máy quét đưa ảnh vào; người dùng gõ văn bản.</td></tr><tr><td>Xử lí</td><td>Biến đổi dữ liệu trong bộ nhớ để tạo dữ liệu mới.</td><td>Tính điểm trung bình, tổng hợp số liệu.</td></tr><tr><td>Đưa ra kết quả</td><td>Thể hiện thành văn bản, âm thanh, hình ảnh; hoặc lưu/chuyển làm đầu vào cho lần xử lí tiếp.</td><td>Hiển thị trên màn hình, phát âm thanh, lưu vào thẻ nhớ.</td></tr></tbody></table></div>
-      <h4>7. Thiết bị số và ưu thế của xử lí số</h4>
-      <p><b>Thiết bị số</b> là thiết bị làm việc với thông tin số như lưu trữ, truyền dữ liệu hoặc xử lí thông tin số. Ví dụ: thẻ nhớ, bộ phát Wi-Fi, máy tính xách tay.</p>
-      <ul><li><b>Lưu trữ:</b> dung lượng lớn trong thiết bị gọn nhẹ, chi phí thấp; tìm kiếm và sao chép nhanh.</li><li><b>Xử lí:</b> tốc độ cao, chính xác, ổn định; hỗ trợ mô phỏng, dự báo và bài toán có nhiều phép tính.</li><li><b>Truyền thông:</b> gửi thông tin nhanh, xa; dễ chia sẻ, lưu trữ và truy cập lại.</li></ul>
-      <div class="note-mini"><h4>Bài tập đổi đơn vị</h4><p>3 MB = <b>3072 KB</b>; 2 GB = <b>2 097 152 KB</b>; 2048 B = <b>2 KB</b>.</p><p>Đổi đơn vị lớn xuống nhỏ: nhân 1024 mỗi bậc; đổi nhỏ lên lớn: chia 1024 mỗi bậc.</p></div>
-      <div class="note-warning"><b>Dễ nhầm:</b> 1 Byte = 8 bit. Byte là đơn vị truy cập bộ nhớ thường dùng; không được hiểu 1 Byte luôn tương ứng đúng một kí tự trong mọi cách mã hóa.</div>
-
-    </section>
-
-    <section class="note-section" id="tin-bai-2">
-      <div class="note-label">Bài 2</div>
-      <h3>Vai trò của thiết bị thông minh và tin học đối với xã hội</h3>
-      <h4>1. Thiết bị thông minh</h4>
-      <p>Thiết bị thông minh là thiết bị điện tử có thể tự hoạt động ở một mức độ nhất định nhờ phần mềm được cài đặt; có thể tự động tương tác với thiết bị khác qua mạng không dây để tiếp nhận, xử lí và truyền dữ liệu.</p>
-      <p><b>Ví dụ:</b> điện thoại thông minh, máy tính bảng, đồng hồ thông minh, camera kết nối Internet có khả năng tự phát hiện chuyển động.</p>
-      <h4>2. Các cuộc cách mạng công nghiệp</h4>
-      <div class="note-table-wrap"><table class="note-table"><thead><tr><th>Giai đoạn</th><th>Dấu ấn chính</th></tr></thead><tbody>
-        <tr><td>Lần thứ nhất</td><td>Cuối thế kỉ XVIII – đầu thế kỉ XIX; chuyển từ lao động thủ công sang cơ giới, tiêu biểu là động cơ hơi nước.</td></tr>
-        <tr><td>Lần thứ hai</td><td>Cuối thế kỉ XIX – đầu thế kỉ XX; điện năng, sản xuất dây chuyền và công nghiệp phát triển.</td></tr>
-        <tr><td>Lần thứ ba</td><td>Cuối thế kỉ XX – đầu thế kỉ XXI; máy tính và công nghệ thông tin hỗ trợ hoạt động trí tuệ.</td></tr>
-        <tr><td>Lần thứ tư</td><td>Đầu thế kỉ XXI; nền tảng công nghệ số, IoT và các hệ thống kết hợp thế giới thực – thế giới ảo.</td></tr>
-      </tbody></table></div>
-      <div class="note-timeline" aria-label="Bốn cuộc cách mạng công nghiệp">
-    <div class="note-era"><span class="era-no">1</span><b>Hơi nước</b><span>Cuối TK XVIII – đầu TK XIX<br>Cơ giới hóa lao động.</span></div>
-    <div class="note-era"><span class="era-no">2</span><b>Điện năng</b><span>Cuối TK XIX – đầu TK XX<br>Sản xuất dây chuyền.</span></div>
-    <div class="note-era"><span class="era-no">3</span><b>Máy tính</b><span>Cuối TK XX – đầu TK XXI<br>Tự động hóa điện tử.</span></div>
-    <div class="note-era"><span class="era-no">4</span><b>Công nghệ số</b><span>Đầu TK XXI<br>IoT, AI, dữ liệu lớn, hệ thống thực – ảo.</span></div>
-  </div>
-  <h4>3. Công nghệ tiêu biểu trong Cách mạng công nghiệp 4.0</h4>
-      <ul><li><b>AI:</b> trí tuệ nhân tạo, giúp máy móc thực hiện một số nhiệm vụ cần khả năng nhận biết, dự đoán hoặc xử lí thông minh.</li><li><b>IoT:</b> Internet vạn vật – các thiết bị được kết nối, trao đổi dữ liệu và phối hợp hoạt động.</li><li><b>Điện toán đám mây:</b> cung cấp tài nguyên và dịch vụ qua Internet.</li><li><b>Big Data:</b> dữ liệu lớn, có khối lượng rất lớn, liên tục tăng và thay đổi, cần công nghệ phù hợp để xử lí.</li></ul>
-      <h4>4. Vai trò của tin học đối với xã hội</h4>
-      <p>Tin học góp mặt trong học tập, y tế, sản xuất, giao thông, quản lí, nghiên cứu và giải trí; giúp lưu trữ, xử lí, trao đổi thông tin nhanh hơn, hỗ trợ tự động hóa và tạo ra cách làm việc mới.</p>
-      <div class="note-memory"><b>Ghi nhớ:</b> Thiết bị thông minh không chỉ là thiết bị có màn hình hoặc có kết nối. Điểm quan trọng là khả năng xử lí và hoạt động tự chủ ở một mức độ nhất định.</div>
-    
-      <h4>5. IoT, AI và nền kinh tế tri thức</h4>
-      <ul><li><b>IoT:</b> hệ thống liên mạng gồm thiết bị/vật dụng có cảm biến và phần mềm, có thể tự kết nối, thu thập và trao đổi dữ liệu.</li><li><b>AI:</b> trí tuệ nhân tạo – khả năng giúp máy thực hiện một số nhiệm vụ cần nhận biết, dự đoán hoặc xử lí thông minh.</li><li><b>Điện toán đám mây:</b> cung cấp tài nguyên và dịch vụ CNTT qua Internet.</li><li><b>Big Data:</b> dữ liệu có khối lượng rất lớn, liên tục tăng và thay đổi; cần công nghệ phù hợp để xử lí.</li><li><b>Nền kinh tế tri thức:</b> nền kinh tế dựa chủ yếu vào tri thức, khoa học và công nghệ cao.</li></ul>
-      <h4>6. Đóng góp của Tin học với xã hội</h4>
-      <div class="note-table-wrap"><table class="note-table"><thead><tr><th>Lĩnh vực</th><th>Vai trò / ví dụ</th></tr></thead><tbody><tr><td>Quản lí</td><td>Quản lí điểm, ngân hàng, kế toán, hàng hóa; nhanh, chính xác và tiết kiệm chi phí.</td></tr><tr><td>Tự động hóa</td><td>Robot và thiết bị thông minh thực hiện công việc theo chương trình.</td></tr><tr><td>Khoa học – kĩ thuật</td><td>Tính toán, mô phỏng, dự báo thời tiết, bản đồ số, nghiên cứu gen.</td></tr><tr><td>Công việc và dịch vụ</td><td>Dạy học trực tuyến, mua sắm trực tuyến, tin học văn phòng, ảnh số.</td></tr><tr><td>Giao tiếp cộng đồng</td><td>Thư điện tử, diễn đàn, mạng xã hội; trao đổi và phản hồi nhanh.</td></tr></tbody></table></div>
-      <h4>7. Thành tựu nổi bật của chính ngành Tin học</h4>
-      <ul><li><b>Hệ điều hành:</b> quản lí phần cứng, dữ liệu, tiến trình và cung cấp giao diện người dùng. Ví dụ Windows, macOS, Linux, Android, iOS.</li><li><b>Mạng và Internet:</b> TCP/IP là bộ giao thức nền tảng cho liên lạc Internet; WWW giúp truy cập tài nguyên web.</li><li><b>Ngôn ngữ lập trình bậc cao:</b> giúp mô tả cách giải quyết vấn đề dễ đọc hơn; chương trình dịch chuyển mã nguồn sang dạng máy có thể thực hiện.</li><li><b>Hệ quản trị cơ sở dữ liệu:</b> hỗ trợ tổ chức, cập nhật, tìm kiếm, truy cập và trích xuất dữ liệu.</li><li><b>AI và dữ liệu lớn:</b> tạo ứng dụng trong sản xuất, khoa học và đời sống.</li></ul>
-      <div class="note-memory"><b>Chốt Bài 2:</b> Thiết bị thông minh là hệ thống xử lí thông tin có thể tự chủ ở mức nhất định. CMCN 4.0 dựa trên nền tảng số, IoT và kết hợp hệ thống thực – ảo.</div>
-
-    </section>
-
-    <section class="note-section" id="tin-bai-7">
-      <div class="note-label">Bài 7</div>
-      <h3>Thực hành sử dụng thiết bị số thông dụng</h3>
-      <h4>1. Trợ thủ số cá nhân (PDA)</h4>
-      <p>PDA là thiết bị số tích hợp nhiều chức năng hữu ích cho đời sống hằng ngày, thường có đặc điểm nhỏ gọn và có khả năng kết nối mạng.</p>
-      <div class="note-cols">
-        <div class="note-mini"><h4>Chức năng cơ bản</h4><p>Lịch, đồng hồ, báo thức, danh bạ, danh sách việc cần làm, ghi chú, máy tính bỏ túi.</p></div>
-        <div class="note-mini"><h4>Chức năng mở rộng</h4><p>Nghe nhạc, ghi âm, xem phim, gọi điện, chụp/quay phim, tìm đường, điều khiển thiết bị từ xa.</p></div>
-      </div>
-      <p><b>Ví dụ:</b> smartphone, tablet, smartwatch, máy đọc sách. Điện thoại và máy tính bảng phổ biến với hai hệ điều hành iOS và Android.</p>
-      <figure class="note-visual" aria-label="Minh họa các nhóm ứng dụng trên thiết bị số">
-    <div class="note-device-row">
-      <div class="note-phone"><div class="note-phone-screen"><div class="note-phone-notch"></div><div class="note-app-grid">
-        <div class="note-app"><i>▦</i>Lịch</div><div class="note-app"><i>☎</i>Gọi</div><div class="note-app"><i>◎</i>Ảnh</div>
-        <div class="note-app"><i>♫</i>Nhạc</div><div class="note-app"><i>⌕</i>Bản đồ</div><div class="note-app"><i>▤</i>Tệp</div>
-      </div></div></div>
-      <div class="note-device-copy"><b>Thiết bị số giống một “bộ công cụ bỏ túi”.</b><br>Ứng dụng có thể hỗ trợ liên lạc, lịch – ghi chú, chụp ảnh, định vị, giải trí và quản lí tệp. Biểu tượng trên minh họa các nhóm chức năng, không phải ảnh chụp một mẫu điện thoại cụ thể.</div>
-    </div>
-    <figcaption>Giao diện ứng dụng thay đổi theo thiết bị và hệ điều hành; thao tác chung là mở ứng dụng, chọn dữ liệu, thực hiện chức năng và lưu/chia sẻ khi cần.</figcaption>
-  </figure>
-  <h4>2. Thực hành thao tác với điện thoại hoặc máy tính bảng</h4>
-      <ul><li>Nhận biết và sử dụng ứng dụng, dữ liệu trên thiết bị.</li><li>Chụp ảnh, mở ứng dụng quản lí tệp để tìm ảnh đã lưu, xem hoặc xóa tệp.</li><li>Kết nối thiết bị với máy tính để sao chép ảnh; có thể lưu lên dịch vụ đám mây hoặc gửi qua ứng dụng học trực tuyến.</li></ul>
-      <div class="note-warning"><b>Phân biệt:</b> điện thoại thường chủ yếu gọi và nhắn tin; smartphone có hệ điều hành, cài được ứng dụng, truy cập Internet và xử lí dữ liệu đa phương tiện.</div>
-    
-      <h4>3. Nhận biết thao tác trên smartphone / tablet</h4>
-      <ul><li>Nhận biết nút nguồn, nút âm lượng, hệ điều hành (iOS/Android), màn hình khóa và màn hình chính.</li><li>Phân biệt biểu tượng ứng dụng với tệp dữ liệu; mở ứng dụng bằng cách chạm vào biểu tượng.</li><li>Nhận biết các kết nối Wi-Fi, Bluetooth, USB và mạng di động.</li></ul>
-      <h4>4. Thao tác với ảnh và tệp</h4>
-      <div class="note-steps"><div class="note-step"><strong>1</strong><b>Chụp ảnh</b><span>Mở Camera và lưu ảnh.</span></div><div class="note-step"><strong>2</strong><b>Tìm ảnh</b><span>Mở Ảnh/Thư viện hoặc Quản lí tệp.</span></div><div class="note-step"><strong>3</strong><b>Chọn thao tác</b><span>Xem, đổi tên, di chuyển, sao chép hoặc xóa.</span></div><div class="note-step"><strong>4</strong><b>Sao lưu</b><span>Chép vào máy tính/đám mây.</span></div></div>
-      <ul><li><b>Di chuyển:</b> chuyển tệp sang thư mục khác, thường không giữ bản cũ ở vị trí ban đầu.</li><li><b>Sao chép:</b> tạo thêm bản mới, bản gốc vẫn còn.</li><li><b>Chia sẻ:</b> gửi qua ứng dụng/dịch vụ phù hợp. <b>Xóa:</b> loại bỏ tệp, cần kiểm tra trước khi xác nhận.</li></ul>
-
-    </section>
-
-    <section class="note-section" id="tin-bai-8">
-      <div class="note-label">Bài 8</div>
-      <h3>Mạng máy tính trong cuộc sống hiện đại</h3>
-      <h4>1. Mạng LAN và Internet</h4>
-      <div class="note-table-wrap"><table class="note-table"><thead><tr><th>Tiêu chí</th><th>LAN – mạng cục bộ</th><th>Internet</th></tr></thead><tbody>
-        <tr><td>Phạm vi</td><td>Nhỏ, ví dụ gia đình, trường học, công ty.</td><td>Quy mô toàn cầu.</td></tr>
-        <tr><td>Kết nối</td><td>Thiết bị kết nối trực tiếp qua Hub, Switch, Wi-Fi.</td><td>Các mạng được kết nối qua Router và nhà cung cấp dịch vụ.</td></tr>
-        <tr><td>Sở hữu</td><td>Có chủ sở hữu cụ thể.</td><td>Không thuộc sở hữu của riêng một cá nhân hay tổ chức.</td></tr>
-      </tbody></table></div>
-      <ul><li><b>Hub/Switch:</b> chuyển tiếp dữ liệu trong mạng LAN.</li><li><b>Router:</b> kết nối các mạng LAN với nhau và chuyển dữ liệu ra mạng khác/Internet.</li><li><b>ISP:</b> nhà cung cấp dịch vụ Internet.</li></ul>
-      <figure class="note-visual" aria-label="Sơ đồ mạng LAN kết nối Internet">
-    <svg class="note-network" viewBox="0 0 680 220" role="img" aria-label="Máy tính và máy in kết nối qua bộ chuyển mạch, bộ định tuyến đến Internet">
-      <defs><marker id="netArrowA" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="#7890b4" stroke-width="1.2"/></marker></defs>
-      <rect x="8" y="8" width="410" height="204" rx="14" fill="#eef4ff" stroke="#d3def2"/>
-      <text x="24" y="29" fill="#34517f" font-size="12" font-weight="800">MẠNG LAN (PHẠM VI CỤC BỘ)</text>
-      <g stroke="#7890b4" stroke-width="2" fill="none" marker-end="url(#netArrowA)"><path d="M95 83L194 112M95 166L194 126M300 112L356 112"/></g>
-      <g><rect x="38" y="54" width="112" height="51" rx="9" fill="#fff" stroke="#8da5ce"/><rect x="48" y="64" width="27" height="20" rx="2" fill="#e7efff" stroke="#5575b9"/><path d="M53 89h17" stroke="#5575b9" stroke-width="2"/><text x="84" y="76" fill="#344d74" font-size="11" font-weight="700">Máy tính</text></g>
-      <g><rect x="38" y="139" width="112" height="45" rx="9" fill="#fff" stroke="#8da5ce"/><path d="M53 151h29v16H53zM58 171h19M63 167v4" fill="none" stroke="#5575b9" stroke-width="2"/><text x="88" y="163" fill="#344d74" font-size="11" font-weight="700">Máy in</text></g>
-      <g><rect x="194" y="91" width="106" height="48" rx="9" fill="#e9f8f2" stroke="#4a9c83"/><path d="M211 104h72M211 113h72M211 122h72" stroke="#438b76" stroke-width="2" stroke-linecap="round"/><text x="247" y="151" text-anchor="middle" fill="#28735d" font-size="10" font-weight="700">Switch</text></g>
-      <g><rect x="355" y="88" width="54" height="48" rx="10" fill="#fff5e8" stroke="#d39b4d"/><path d="M369 107q13-13 26 0M374 114q8-8 16 0M382 120h1" fill="none" stroke="#b77b2c" stroke-width="2" stroke-linecap="round"/><text x="382" y="151" text-anchor="middle" fill="#98601d" font-size="10" font-weight="700">Router</text></g>
-      <path d="M409 112H485" stroke="#7890b4" stroke-width="2.5" stroke-dasharray="5 4" marker-end="url(#netArrowA)"/>
-      <g><path d="M523 125c-22 0-29-28-10-39 5-22 39-27 51-7 24-3 36 27 17 42-5 4-11 4-18 4z" fill="#e4efff" stroke="#6686c6" stroke-width="2"/><text x="550" y="109" text-anchor="middle" fill="#34558d" font-size="12" font-weight="900">Internet</text><text x="550" y="124" text-anchor="middle" fill="#61779e" font-size="9">mạng toàn cầu</text></g>
-      <text x="464" y="155" fill="#6b7b93" font-size="10" text-anchor="middle">ISP</text><text x="550" y="178" fill="#6b7b93" font-size="10" text-anchor="middle">Nhiều mạng liên kết</text>
-    </svg>
-    <figcaption>Switch chuyển tiếp dữ liệu trong LAN; Router kết nối các mạng khác nhau; ISP cung cấp đường truy cập Internet.</figcaption>
-  </figure>
-  <h4>2. Vai trò của Internet</h4>
-      <p>Hỗ trợ giao tiếp, chia sẻ kiến thức, học trực tuyến, làm việc từ xa, giải trí và truy cập kho tri thức được cập nhật liên tục.</p>
-      <h4>3. Điện toán đám mây</h4>
-      <p>Là việc cung cấp tài nguyên và dịch vụ công nghệ thông tin qua Internet thay vì người dùng phải tự sở hữu, cài đặt toàn bộ hạ tầng.</p>
-      <div class="note-table-wrap"><table class="note-table"><thead><tr><th>Loại dịch vụ</th><th>Ý nghĩa</th><th>Ví dụ dễ nhớ</th></tr></thead><tbody>
-        <tr><td>SaaS</td><td>Phần mềm như một dịch vụ.</td><td>Dùng ứng dụng trực tuyến qua trình duyệt.</td></tr>
-        <tr><td>PaaS</td><td>Nền tảng như một dịch vụ.</td><td>Môi trường để phát triển và chạy ứng dụng.</td></tr>
-        <tr><td>IaaS</td><td>Hạ tầng như một dịch vụ.</td><td>Thuê máy chủ hoặc dung lượng lưu trữ.</td></tr>
-      </tbody></table></div>
-      <p><b>Lợi ích:</b> linh hoạt về thời gian và địa điểm, dễ mở rộng, chất lượng dịch vụ chuyên nghiệp, tiết kiệm chi phí theo nhu cầu.</p>
-      <h4>4. IoT – Internet vạn vật</h4>
-      <p>Là mạng kết nối các thiết bị thông minh có khả năng thu thập, trao đổi dữ liệu và tự động phối hợp. Ví dụ: thiết bị nhà thông minh, đồng hồ/cảm biến, hệ thống giám sát hành trình, thu phí không dừng.</p>
-    
-      <h4>5. Phân biệt LAN, WAN và Internet</h4>
-      <ul><li><b>LAN:</b> mạng cục bộ có phạm vi nhỏ như nhà, trường học, công ty; thường thuộc sở hữu của một cá nhân/tổ chức.</li><li><b>WAN:</b> mạng diện rộng liên kết nhiều LAN hoặc các máy tính ở khoảng cách xa.</li><li><b>Internet:</b> mạng diện rộng quy mô toàn cầu, không do một cá nhân hay tổ chức duy nhất sở hữu/quản lí tập trung.</li></ul>
-      <h4>6. Thiết bị mạng và đường đi dữ liệu</h4>
-      <div class="note-table-wrap"><table class="note-table"><thead><tr><th>Thiết bị</th><th>Vai trò</th></tr></thead><tbody><tr><td>Thiết bị đầu cuối</td><td>Máy tính, máy chủ, máy in, điện thoại… tạo/nhận dữ liệu.</td></tr><tr><td>Hub</td><td>Bộ chia, chuyển tiếp dữ liệu trong LAN.</td></tr><tr><td>Switch</td><td>Bộ chuyển mạch, chuyển tiếp dữ liệu trong nội bộ LAN.</td></tr><tr><td>Router</td><td>Bộ định tuyến, kết nối các LAN và chuyển dữ liệu sang mạng khác/Internet.</td></tr><tr><td>ISP</td><td>Nhà cung cấp dịch vụ truy cập Internet.</td></tr></tbody></table></div>
-      <div class="note-warning"><b>Dễ nhầm:</b> Hub/Switch không thay Router. Switch chuyển tiếp trong LAN; Router định tuyến giữa các mạng. Cổng LAN nối mạng nội bộ, cổng Internet/WAN nối tới nhà cung cấp.</div>
-      <h4>7. Vai trò của Internet</h4>
-      <ul><li><b>Giao tiếp:</b> trao đổi thông tin, làm việc nhóm từ xa.</li><li><b>Giáo dục:</b> thư viện số, bài giảng trực tuyến, học từ xa.</li><li><b>Kinh tế:</b> làm việc trực tuyến, thương mại điện tử, dịch vụ công.</li><li><b>Đời sống:</b> giải trí, cập nhật thông tin, kết nối cộng đồng.</li></ul>
-      <h4>8. Điện toán đám mây</h4>
-      <p>Cho phép truy cập tài nguyên dùng chung (máy chủ, lưu trữ, ứng dụng, nền tảng…) qua Internet theo nhu cầu.</p>
-      <div class="note-table-wrap"><table class="note-table"><thead><tr><th>Dịch vụ</th><th>Cung cấp</th><th>Cách hiểu</th></tr></thead><tbody><tr><td>SaaS</td><td>Phần mềm hoàn chỉnh</td><td>Dùng Docs/ứng dụng trực tuyến.</td></tr><tr><td>PaaS</td><td>Nền tảng phát triển ứng dụng</td><td>Môi trường có sẵn để tạo ứng dụng.</td></tr><tr><td>IaaS</td><td>Hạ tầng máy chủ, mạng, lưu trữ</td><td>Thuê tài nguyên thay vì tự mua máy chủ.</td></tr></tbody></table></div>
-      <p><b>Lợi ích:</b> truy cập linh hoạt, dễ mở rộng/thu hẹp, giảm đầu tư ban đầu. Ví dụ lưu trữ trực tuyến và soạn thảo cộng tác.</p>
-      <h4>9. IoT hoạt động như thế nào?</h4>
-      <p>Hệ thống IoT thường gồm <b>thiết bị/cảm biến → kết nối mạng → nơi lưu trữ/xử lí dữ liệu → hành động hoặc cảnh báo</b>. Ví dụ giám sát hành trình, thu phí không dừng, cảm biến môi trường.</p>
-
-    </section>
-
-    <section class="note-section" id="tin-bai-9">
-      <div class="note-label">Bài 9</div>
-      <h3>An toàn trên không gian mạng</h3>
-      <h4>1. Nguy cơ thường gặp</h4>
-      <ul><li><b>Tin giả, tin phản văn hóa:</b> thông tin sai hoặc nội dung độc hại được đăng và lan truyền.</li><li><b>Lừa đảo, mạo danh:</b> giả danh người quen, tổ chức hoặc trang web để lấy tài khoản hay tài sản.</li><li><b>Lộ thông tin cá nhân:</b> tên, số điện thoại, email, mật khẩu, thông tin tài khoản và dữ liệu riêng tư.</li><li><b>Bắt nạt trên mạng:</b> xúc phạm, đe dọa, vu khống, phát tán thông tin riêng tư.</li><li><b>Lạm dụng Internet:</b> dùng quá nhiều ảnh hưởng đến học tập, sinh hoạt và sức khỏe.</li></ul>
-      <div class="note-risk-grid" aria-label="Bốn nhóm nguy cơ trên không gian mạng">
-    <div class="note-risk"><span class="risk-icon">!</span><b>Lừa đảo</b><span>Giả danh, đường link đáng ngờ, yêu cầu mã xác thực.</span></div>
-    <div class="note-risk"><span class="risk-icon">⌑</span><b>Lộ riêng tư</b><span>Chia sẻ mật khẩu hoặc thông tin cá nhân quá mức.</span></div>
-    <div class="note-risk"><span class="risk-icon">⌁</span><b>Mã độc</b><span>Tệp lạ, ứng dụng không rõ nguồn, phần mềm giả mạo.</span></div>
-    <div class="note-risk"><span class="risk-icon">☁</span><b>Bắt nạt</b><span>Xúc phạm, đe dọa hoặc phát tán nội dung riêng tư.</span></div>
-  </div>
-  <h4>2. Cách tự bảo vệ</h4>
-      <ul><li>Kiểm chứng nguồn tin; chỉ truy cập trang đáng tin cậy; cảnh giác với liên kết và tệp không rõ nguồn.</li><li>Giữ bí mật mật khẩu và dữ liệu cá nhân; cẩn trọng khi dùng Wi-Fi công cộng.</li><li>Không kết bạn tùy tiện; khi bị bắt nạt, lưu lại bằng chứng, không tranh cãi với người bắt nạt và chia sẻ với cha mẹ/thầy cô hoặc người có trách nhiệm.</li><li>Cập nhật hệ điều hành, dùng công cụ bảo vệ và quét phần mềm độc hại.</li></ul>
-      <h4>3. Phần mềm độc hại (malware)</h4>
-      <div class="note-table-wrap"><table class="note-table"><thead><tr><th>Loại</th><th>Đặc điểm</th></tr></thead><tbody>
-        <tr><td>Virus</td><td>Mã độc phải gắn với chương trình/tệp khác để phát tác và lây nhiễm.</td></tr>
-        <tr><td>Worm (sâu máy tính)</td><td>Chương trình độc lập, có thể tự lan truyền qua mạng hoặc khai thác lỗ hổng.</td></tr>
-        <tr><td>Trojan</td><td>Ngụy trang như phần mềm có vẻ hữu ích để lừa người dùng; thường nhằm chiếm quyền hoặc lấy thông tin.</td></tr>
-      </tbody></table></div>
-      <div class="note-memory"><b>Nhớ nhanh:</b> Virus cần bám vào chương trình khác; worm là chương trình độc lập có khả năng tự lan; trojan ngụy trang để đánh lừa người dùng.</div>
-    
-      <h4>4. Bắt nạt trên mạng: nhận diện và ứng phó</h4>
-      <p>Bắt nạt có thể từ xúc phạm, lăng nhục đến đe dọa phát tán thông tin riêng tư hoặc vu khống. Nội dung có thể lan rộng, tồn tại lâu dài và gây ảnh hưởng nghiêm trọng.</p>
-      <ol><li>Không trả lời tin nhắn khiêu khích và không tranh luận với người bắt nạt.</li><li>Lưu bằng chứng phù hợp; không phát tán lại nội dung gây hại.</li><li>Chặn và báo cáo tài khoản; chia sẻ với cha mẹ, thầy cô hoặc người lớn đáng tin cậy.</li><li>Nếu có đe dọa nghiêm trọng, báo người có trách nhiệm/cơ quan chức năng.</li></ol>
-      <h4>5. Phân biệt các loại mã độc</h4>
-      <div class="note-table-wrap"><table class="note-table"><thead><tr><th>Loại</th><th>Cách hoạt động</th><th>Tác hại</th></tr></thead><tbody><tr><td>Virus</td><td>Cần gắn vào chương trình/tệp khác; phát tác khi tệp nhiễm được chạy.</td><td>Lây nhiễm tệp, làm hỏng phần mềm/dữ liệu.</td></tr><tr><td>Worm</td><td>Chương trình độc lập, có thể tự lan qua mạng hoặc lợi dụng lỗ hổng.</td><td>Lây lan rộng, làm chậm hoặc gây tê liệt hệ thống.</td></tr><tr><td>Trojan</td><td>Ngụy trang như phần mềm/tệp có vẻ hữu ích.</td><td>Đánh cắp thông tin hoặc chiếm quyền truy cập.</td></tr></tbody></table></div>
-      <div class="note-cols"><div class="note-mini"><h4>Một số dạng mã độc khác</h4><ul><li><b>Spyware:</b> thu thập thông tin trái phép.</li><li><b>Keylogger:</b> ghi lại thao tác bàn phím.</li></ul></div><div class="note-mini"><h4>Thành phần truy cập ẩn</h4><ul><li><b>Backdoor:</b> tạo lối truy cập bí mật.</li><li><b>Rootkit:</b> tìm cách chiếm quyền cao và che giấu hoạt động.</li></ul></div></div>
-      <h4>6. Phòng chống mã độc</h4>
-      <ul><li>Chỉ cài phần mềm từ nguồn đáng tin; thận trọng với tệp USB/thẻ nhớ và phần mềm không rõ nguồn.</li><li>Không mở liên kết/tệp đính kèm bất ngờ; xác minh qua kênh khác khi tin nhắn đáng ngờ.</li><li>Giữ bí mật mật khẩu, cập nhật hệ điều hành/phần mềm và dùng công cụ chống mã độc.</li><li><b>Quick scan:</b> quét nhanh các vị trí thường có nguy cơ; <b>Full scan:</b> quét toàn bộ; <b>Custom scan:</b> chọn vị trí muốn kiểm tra.</li></ul>
-      <div class="note-warning"><b>Nhớ nhanh:</b> Virus cần bám vào chương trình/tệp; worm là chương trình độc lập có thể tự lan; trojan ngụy trang. Không phải mọi mã độc đều là virus.</div>
-
-    </section>
-
-    <section class="note-section" id="tin-bai-10">
-      <div class="note-label">Bài 10</div>
-      <h3>Thực hành khai thác tài nguyên trên Internet</h3>
-      <h4>1. Sử dụng phần mềm dịch</h4>
-      <ol><li>Mở công cụ dịch đa ngữ.</li><li>Chọn <b>ngôn ngữ nguồn</b> (ngôn ngữ đầu vào) và <b>ngôn ngữ đích</b> (ngôn ngữ muốn nhận).</li><li>Nhập văn bản trực tiếp hoặc chọn nội dung/tệp cần dịch.</li><li>Đọc và kiểm tra kết quả; có thể nghe phần mềm đọc bản dịch nếu có chức năng.</li></ol>
-      <h4>2. Khai thác kho học liệu mở</h4>
-      <ul><li>Tìm bài giảng, tài liệu và học liệu số phục vụ học tập.</li><li>Dùng từ khóa cụ thể; xem tên tác giả, đơn vị cung cấp, ngày cập nhật và độ tin cậy của nội dung.</li><li>Đối chiếu nhiều nguồn; không mặc định mọi kết quả tìm kiếm đều chính xác.</li></ul>
-      <div class="note-steps" aria-label="Quy trình khai thác tài nguyên Internet">
-    <div class="note-step"><strong>1</strong><b>Nhập yêu cầu</b><span>Từ khóa hoặc văn bản cần dịch.</span></div>
-    <div class="note-step"><strong>2</strong><b>Chọn nguồn/đích</b><span>Kiểm tra đúng cặp ngôn ngữ.</span></div>
-    <div class="note-step"><strong>3</strong><b>Đọc kết quả</b><span>Soát thuật ngữ, ngữ cảnh, lỗi dịch.</span></div>
-    <div class="note-step"><strong>4</strong><b>Kiểm chứng</b><span>Đối chiếu tài liệu và nguồn đáng tin.</span></div>
-  </div>
-  <div class="note-memory"><b>Đánh giá học liệu:</b> kiểm tra tác giả/đơn vị phát hành, mục đích, ngày cập nhật, dẫn chứng và sự nhất quán với các nguồn khác. Kết quả đứng đầu công cụ tìm kiếm không mặc nhiên là nguồn đúng nhất.</div>
-  <div class="note-warning"><b>Dễ nhầm:</b> Ngôn ngữ nguồn là ngôn ngữ cần dịch; ngôn ngữ đích là ngôn ngữ của bản dịch.</div>
-    
-      <h4>3. Sử dụng Google Dịch – các cách nhập</h4>
-      <div class="note-table-wrap"><table class="note-table"><thead><tr><th>Cách nhập</th><th>Thao tác</th><th>Ghi nhớ</th></tr></thead><tbody><tr><td>Văn bản</td><td>Chọn Văn bản; gõ hoặc dán vào khung nguồn.</td><td>Kết quả hiện ở khung ngôn ngữ đích.</td></tr><tr><td>Giọng nói</td><td>Chọn biểu tượng micro; đọc khi micro hoạt động.</td><td>Cần micro, chọn lại để dừng.</td></tr><tr><td>Nghe bản dịch</td><td>Chọn biểu tượng loa ở khung kết quả.</td><td>Nghe cách phát âm của bản dịch.</td></tr><tr><td>Tệp tài liệu</td><td>Chọn Tài liệu → tìm tệp → chọn → Dịch.</td><td>Định dạng tệp phụ thuộc dịch vụ hỗ trợ.</td></tr></tbody></table></div>
-      <ol><li>Chọn ngôn ngữ nguồn (đầu vào) và ngôn ngữ đích (đầu ra); dùng nút <b>↔</b> để đảo ngôn ngữ.</li><li>Nhập văn bản/giọng nói/tệp rồi đọc kết quả; có thể sao chép bằng <b>Ctrl + C</b>, dán bằng <b>Ctrl + V</b>.</li><li>Đọc soát tên riêng, số liệu, thuật ngữ và ngữ cảnh vì dịch tự động có thể sai sắc thái.</li></ol>
-      <h4>4. Khai thác kho học liệu mở</h4>
-      <p><b>Học liệu mở</b> là tài liệu/bài giảng được cung cấp để mọi người tiếp cận tri thức với chi phí thấp hoặc miễn phí theo điều kiện sử dụng. Ví dụ kho học liệu được giới thiệu trong SGK là <b>igiaoduc.vn</b>.</p>
-      <ol><li>Truy cập kho học liệu và tìm theo môn học/lớp/chủ đề.</li><li>Chọn bài học phù hợp; mở tài liệu hoặc xem bài giảng.</li><li>Kiểm tra tác giả/đơn vị cung cấp, nội dung, ngày cập nhật và điều kiện sử dụng; ghi nguồn khi dùng trong bài làm.</li></ol>
-      <div class="note-memory"><b>Dễ nhầm:</b> Ngôn ngữ nguồn là thứ cần dịch; ngôn ngữ đích là ngôn ngữ của kết quả. Dịch máy không thay thế việc đọc soát và đối chiếu.</div>
-
-    </section>
-
-    <section class="note-section" id="tin-bai-11">
-      <div class="note-label">Bài 11</div>
-      <h3>Ứng xử trên môi trường số – Nghĩa vụ tôn trọng bản quyền</h3>
-      <h4>1. Đạo đức, pháp luật và văn hóa số</h4>
-      <ul><li><b>Đạo đức:</b> các quy tắc, chuẩn mực xã hội mà mỗi người tự giác thực hiện vì lợi ích chung.</li><li><b>Pháp luật:</b> quy tắc do Nhà nước ban hành; hành vi vi phạm có thể bị xử lí theo quy định.</li><li>Hành vi không phù hợp có thể gồm: đưa tin sai/không phù hợp, công bố thông tin cá nhân không được phép, gửi thư rác, lừa đảo, bắt nạt và ứng xử thiếu văn hóa.</li></ul>
-      <h4>2. Vì sao hành vi xấu trên mạng có thể gây hậu quả lớn?</h4>
-      <p>Giao tiếp có thể ẩn danh; thông tin lan truyền nhanh, rộng và có thể được lưu trữ lâu dài; người đăng không dễ kiểm soát phạm vi chia sẻ sau khi nội dung đã phát tán.</p>
-      <h4>3. Tôn trọng bản quyền</h4>
-      <ul><li>Tôn trọng quyền của tác giả/chủ sở hữu đối với văn bản, hình ảnh, âm thanh, video và phần mềm.</li><li>Không tự ý sao chép, sửa đổi, phát tán hoặc sử dụng sản phẩm số trái phép.</li><li>Khi sử dụng tài liệu của người khác, ghi rõ nguồn/tác giả và tuân thủ điều kiện giấy phép.</li><li>Ưu tiên tài nguyên được phép sử dụng; không dùng phần mềm lậu.</li></ul>
-      <div class="note-priority" aria-label="Bốn nguyên tắc ứng xử số">
-    <div><b>Kiểm chứng</b><span>Đúng trước khi chia sẻ</span></div><div><b>Tôn trọng</b><span>Không xúc phạm, bắt nạt</span></div><div><b>Bảo vệ</b><span>Không tiết lộ dữ liệu riêng</span></div><div><b>Ghi nguồn</b><span>Tôn trọng bản quyền</span></div>
-  </div>
-  <div class="note-mini"><h4>Ví dụ ghi nguồn khi làm bài</h4><p>Ghi tên tác giả hoặc tổ chức, tên tài liệu/tác phẩm, nơi đăng và đường dẫn (nếu có); đồng thời xem điều kiện sử dụng. Ghi nguồn không đồng nghĩa với việc được phép sao chép mọi nội dung.</p></div>
-  <div class="note-memory"><b>Nguyên tắc ứng xử:</b> suy nghĩ trước khi đăng, kiểm tra trước khi chia sẻ, tôn trọng người khác và tôn trọng quyền tác giả.</div>
-    
-      <h4>4. Vì sao hành vi xấu trên mạng có thể gây hậu quả lớn?</h4>
-      <ul><li>Giao tiếp gián tiếp, có thể ẩn danh nên người thực hiện dễ thiếu trách nhiệm.</li><li>Thông tin phát tán nhanh, rộng, có thể được lưu lâu dài và chia sẻ tiếp ngoài kiểm soát của người đăng.</li><li>Một hành vi có thể không phù hợp về đạo đức và cũng có thể vi phạm pháp luật tùy nội dung, mức độ, hậu quả.</li></ul>
-      <h4>5. Trách nhiệm khi đưa tin lên mạng</h4>
-      <ul><li>Kiểm tra tính đúng đắn, nguồn gốc và ngữ cảnh trước khi đăng/chia sẻ.</li><li>Không bịa đặt, xuyên tạc, xúc phạm danh dự hoặc công bố thông tin cá nhân khi chưa được phép.</li><li>Không gửi thư rác, lừa đảo, bắt nạt hoặc ứng xử thiếu văn hóa.</li><li>Tuân thủ các quy định đang có hiệu lực về giao dịch điện tử, an ninh mạng, bảo vệ dữ liệu và quyền tác giả.</li></ul>
-      <h4>6. Bản quyền đối với sản phẩm số</h4>
-      <p>Bản quyền bảo vệ quyền của tác giả/chủ sở hữu đối với văn bản, hình ảnh, âm thanh, video, phần mềm và sản phẩm sáng tạo. Nội dung công khai trên Internet không có nghĩa là ai cũng được tự do sao chép.</p>
-      <ul><li>Không tự ý sao chép, sửa đổi, phát tán hoặc kinh doanh sản phẩm số trái phép.</li><li>Khi trích dẫn, ghi tác giả/chủ sở hữu, tên tác phẩm, nguồn và liên kết (nếu có); tuân thủ điều kiện giấy phép.</li><li>Ưu tiên tài nguyên được cấp phép phù hợp, tôn trọng giấy phép mở và điều kiện ghi công; không dùng phần mềm lậu.</li></ul>
-      <div class="note-mini"><h4>Phân biệt nhanh</h4><p><b>Đạo đức:</b> chuẩn mực xã hội mà mỗi người tự giác tuân thủ vì lợi ích cộng đồng.</p><p><b>Pháp luật:</b> quy tắc do Nhà nước ban hành và bảo đảm thực hiện; vi phạm có thể bị xử lí.</p></div>
-      <div class="note-memory"><b>Nguyên tắc công dân số:</b> nghĩ trước khi đăng · kiểm tra trước khi chia sẻ · tôn trọng quyền riêng tư · ghi nguồn và tôn trọng bản quyền.</div>
-
-    </section>
-
-    <section class="note-section" id="tin-bai-12">
-      <div class="note-label">Bài 12</div>
-      <h3>Phần mềm thiết kế đồ họa</h3>
-      <h4>1. Thiết kế đồ họa</h4>
-      <p>Là quá trình kết hợp hình ảnh, kiểu chữ và ý tưởng để truyền tải thông điệp đến người xem.</p>
-      <div class="note-table-wrap"><table class="note-table"><thead><tr><th>Bitmap (điểm ảnh)</th><th>Vector (đồ họa véc-tơ)</th></tr></thead><tbody>
-        <tr><td>Ảnh tạo bởi các pixel, mỗi pixel có màu riêng.</td><td>Hình được mô tả bằng đường nét và phương trình/toán học.</td></tr>
-        <tr><td>Phù hợp ảnh chụp, ảnh nhiều chi tiết và màu sắc chân thực.</td><td>Phù hợp logo, minh họa, bản vẽ và sản phẩm cần co giãn kích thước.</td></tr>
-        <tr><td>Phóng to nhiều có thể bị vỡ hoặc nhòe.</td><td>Phóng to/thu nhỏ vẫn giữ nét.</td></tr>
-      </tbody></table></div>
-      <figure class="note-visual" aria-label="So sánh ảnh bitmap và đồ họa vector">
-    <svg viewBox="0 0 620 190" role="img" aria-label="Bitmap tạo bởi ô pixel, vector được mô tả bởi đường cong">
-      <text x="145" y="18" text-anchor="middle" fill="#39537a" font-size="13" font-weight="800">BITMAP / RASTER</text><text x="465" y="18" text-anchor="middle" fill="#39537a" font-size="13" font-weight="800">VECTOR</text>
-      <g transform="translate(70 35)"><rect x="0" y="0" width="150" height="112" fill="#fff" stroke="#8a9ab2"/>
-        <g stroke="#fff" stroke-width="1.5">
-          <rect x="0" y="0" width="25" height="28" fill="#dfe9ff"/><rect x="25" y="0" width="25" height="28" fill="#dfe9ff"/><rect x="50" y="0" width="25" height="28" fill="#9ab3ec"/><rect x="75" y="0" width="25" height="28" fill="#9ab3ec"/><rect x="100" y="0" width="25" height="28" fill="#dfe9ff"/><rect x="125" y="0" width="25" height="28" fill="#dfe9ff"/>
-          <rect x="0" y="28" width="25" height="28" fill="#dfe9ff"/><rect x="25" y="28" width="25" height="28" fill="#9ab3ec"/><rect x="50" y="28" width="25" height="28" fill="#446ac5"/><rect x="75" y="28" width="25" height="28" fill="#446ac5"/><rect x="100" y="28" width="25" height="28" fill="#9ab3ec"/><rect x="125" y="28" width="25" height="28" fill="#dfe9ff"/>
-          <rect x="0" y="56" width="25" height="28" fill="#9ab3ec"/><rect x="25" y="56" width="25" height="28" fill="#446ac5"/><rect x="50" y="56" width="25" height="28" fill="#263f7d"/><rect x="75" y="56" width="25" height="28" fill="#263f7d"/><rect x="100" y="56" width="25" height="28" fill="#446ac5"/><rect x="125" y="56" width="25" height="28" fill="#9ab3ec"/>
-          <rect x="0" y="84" width="25" height="28" fill="#dfe9ff"/><rect x="25" y="84" width="25" height="28" fill="#9ab3ec"/><rect x="50" y="84" width="25" height="28" fill="#446ac5"/><rect x="75" y="84" width="25" height="28" fill="#446ac5"/><rect x="100" y="84" width="25" height="28" fill="#9ab3ec"/><rect x="125" y="84" width="25" height="28" fill="#dfe9ff"/>
-        </g>
-      </g>
-      <path d="M310 91h35m-8-7 9 7-9 7" fill="none" stroke="#9aa9bd" stroke-width="2.5" stroke-linecap="round"/>
-      <g transform="translate(390 35)"><rect x="0" y="0" width="150" height="112" fill="#fff" stroke="#8a9ab2"/><path d="M22 87C22 10 119 10 128 87" fill="none" stroke="#3d66c4" stroke-width="8" stroke-linecap="round"/><circle cx="22" cy="87" r="4" fill="#fff" stroke="#3d66c4" stroke-width="2"/><circle cx="128" cy="87" r="4" fill="#fff" stroke="#3d66c4" stroke-width="2"/></g>
-      <text x="145" y="166" text-anchor="middle" fill="#6b7b93" font-size="11">Phóng lớn: lộ rõ pixel</text><text x="465" y="166" text-anchor="middle" fill="#6b7b93" font-size="11">Phóng lớn: đường vẫn mượt</text>
-    </svg>
-    <figcaption>Bitmap lưu màu theo từng điểm ảnh; vector mô tả hình bằng đối tượng và đường nét nên phù hợp logo, biểu tượng, hình minh họa cần co giãn.</figcaption>
-  </figure>
-  <h4>2. Phần mềm đồ họa</h4>
-      <ul><li><b>Inkscape:</b> tạo và chỉnh sửa đồ họa vector; lưu tệp gốc thường có đuôi <b>.svg</b>.</li><li><b>GIMP/Photoshop:</b> xử lí ảnh bitmap.</li></ul>
-      <h4>3. Giao diện và thao tác cơ bản trong Inkscape</h4>
-      <ul><li><b>Thanh bảng chọn (Menu bar):</b> chứa lệnh File, Edit, View, Layer, Object, Path, Text…</li><li><b>Hộp công cụ (Toolbox):</b> nằm dọc bên trái, chứa công cụ chọn, vẽ và chỉnh sửa.</li><li><b>Thanh điều khiển thuộc tính:</b> nằm ngay dưới thanh bảng chọn; nội dung thay đổi theo công cụ/đối tượng đang chọn.</li><li><b>Vùng làm việc (Canvas):</b> nền thao tác; <b>trang in (Page)</b> là khung trang sản phẩm.</li><li><b>Bảng màu (Palette):</b> thường ở cạnh dưới. <b>Fill and Stroke:</b> bảng thiết lập màu tô, màu nét và kiểu nét.</li><li><b>Thanh trạng thái:</b> hiển thị thông tin về đối tượng/lớp, màu, thao tác và mức thu phóng.</li></ul>
-  <div class="note-app-window" role="img" aria-label="Sơ đồ minh họa bố cục cửa sổ Inkscape">
-    <div class="note-app-titlebar"><i class="note-app-dot"></i><i class="note-app-dot"></i><i class="note-app-dot"></i> Inkscape · Bố cục cửa sổ minh họa</div>
-    <div class="note-app-menu">File Edit View Layer Object Path Text Filters Extensions Help</div>
-    <div class="note-app-layout">
-      <div class="note-app-tools"><i>↖</i><i>⌖</i><i>▭</i><i>◯</i><i>☆</i><i>✎</i><i>T</i><i>⌁</i></div>
-      <div class="note-app-canvas"><div class="note-app-page"><svg viewBox="0 0 180 115" aria-hidden="true"><rect x="12" y="12" width="156" height="91" rx="5" fill="#f4f7fc" stroke="#d3dceb"/><circle cx="90" cy="56" r="28" fill="#3b65bd"/><path d="M90 28a28 28 0 0 1 0 56" fill="#e1ad48"/><path d="M48 89h84" stroke="#7184a3" stroke-width="4" stroke-linecap="round"/></svg></div></div>
-      <div class="note-app-panel"><b>Fill and Stroke</b><span>Fill</span><span>Stroke paint</span><span>Stroke style</span><span>Opacity</span></div>
-    </div>
-    <div class="note-app-palette"><i style="background:#333"></i><i style="background:#e04d4d"></i><i style="background:#e5ad38"></i><i style="background:#62a66f"></i><i style="background:#4779d0"></i><i style="background:#9365c9"></i><i style="background:#fff"></i><i style="background:#9aa8ba"></i></div>
-  </div>
-  <div class="note-tool-tip">Nhớ vị trí: công cụ ở <b>trái</b> · thuộc tính ở <b>trên</b> · bảng màu ở <b>dưới</b> · Fill and Stroke ở <b>bên phải</b> (có thể bật/tắt).</div>
-  <p>Tạo tệp mới bằng <b>File → New</b> hoặc <b>Ctrl + N</b>; lưu tệp gốc bằng <b>File → Save</b> hoặc <b>Ctrl + S</b>. Tệp vector gốc thường có đuôi <b>.svg</b>.</p>
-    
-      <h4>4. Các thành phần giao diện Inkscape cần gọi đúng tên</h4>
-      <div class="note-table-wrap"><table class="note-table"><thead><tr><th>Thành phần</th><th>Chức năng</th></tr></thead><tbody><tr><td>Menu bar</td><td>Chứa lệnh quản lí tệp, chỉnh sửa và biến đổi đối tượng.</td></tr><tr><td>Toolbox</td><td>Chứa công cụ tạo, chọn, vẽ và chỉnh sửa đồ họa.</td></tr><tr><td>Thanh thuộc tính công cụ</td><td>Hiện thuộc tính của công cụ/đối tượng đang chọn.</td></tr><tr><td>Canvas</td><td>Toàn bộ vùng thao tác; Page là khung trang sản phẩm.</td></tr><tr><td>Palette</td><td>Chọn màu tô hoặc màu viền nhanh.</td></tr><tr><td>Status bar</td><td>Hiển thị loại đối tượng, lớp, màu, vị trí con trỏ và mức thu phóng.</td></tr><tr><td>Snap</td><td>Điều khiển việc đối tượng/nút tự hút vào lưới, điểm hoặc đường khi kéo.</td></tr></tbody></table></div>
-      <h4>5. Quy trình tạo một đối tượng đồ họa</h4>
-      <ol><li>Tạo tệp bằng <b>File → New</b> hoặc <b>Ctrl + N</b>.</li><li>Chọn công cụ (chữ nhật, elip, sao, bút, văn bản…).</li><li>Vẽ trong vùng làm việc; điều chỉnh kích thước/hình dạng trên thanh thuộc tính.</li><li>Thiết lập màu tô, màu viền, độ dày nét và thứ tự lớp.</li><li>Lưu tệp gốc dạng <b>SVG</b> để chỉnh sửa tiếp.</li></ol>
-      <div class="note-warning"><b>Dễ nhầm:</b> Có thể vẽ ngoài trang; Page mới là vùng trang sản phẩm khi in/xuất. Đối tượng tạo sau thường nằm trên và có thể che đối tượng trước.</div>
-
-    </section>
-
-    <section class="note-section" id="tin-bai-13">
-      <div class="note-label">Bài 13</div>
-      <h3>Bổ sung các đối tượng đồ họa</h3>
-      <h4>1. Các hình khối có sẵn</h4>
-      <ul><li>Hình chữ nhật, hình vuông; hình tròn, hình elip; cung; đa giác và ngôi sao.</li><li>Hình chữ nhật: <b>W, H</b> là chiều rộng/chiều cao; <b>Rx, Ry</b> điều chỉnh độ bo góc.</li><li>Hình elip: <b>Rx, Ry</b> là bán kính theo hai phương.</li><li>Đa giác/ngôi sao: <b>Corners</b> chỉnh số đỉnh/cánh; <b>Rounded</b> chỉnh độ cong; các thuộc tính khác thay đổi hình dạng.</li></ul>
-      <h4>Nhận diện biểu tượng công cụ trên hộp công cụ</h4>
-  <div class="note-tool-grid" aria-label="Các biểu tượng công cụ Inkscape">
-    <div class="note-tool-card"><span class="note-tool-icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 3L25 21l-8 1-4 7z" fill="#263d62" stroke="#263d62" stroke-linejoin="round"/><path d="M9 8l7 12" stroke="#fff" stroke-width="1.5"/></svg></span><div class="note-tool-name"><b>Select</b><span>Chọn, di chuyển, co giãn, xoay</span></div></div>
-    <div class="note-tool-card"><span class="note-tool-icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 8L25 8L25 24L6 24Z" fill="none" stroke="#355da9" stroke-width="1.7"/><circle cx="6" cy="8" r="2.5" fill="#fff" stroke="#355da9"/><circle cx="25" cy="8" r="2.5" fill="#fff" stroke="#355da9"/><circle cx="25" cy="24" r="2.5" fill="#fff" stroke="#355da9"/><circle cx="6" cy="24" r="2.5" fill="#fff" stroke="#355da9"/></svg></span><div class="note-tool-name"><b>Node</b><span>Chỉnh các điểm neo/nút</span></div></div>
-    <div class="note-tool-card"><span class="note-tool-icon"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="7" width="22" height="18" rx="1" fill="none" stroke="#355da9" stroke-width="2"/><path d="M5 7h5M5 7v5M27 25h-5M27 25v-5" stroke="#355da9" stroke-width="1.5"/></svg></span><div class="note-tool-name"><b>Rectangle</b><span>Hình chữ nhật / hình vuông</span></div></div>
-    <div class="note-tool-card"><span class="note-tool-icon"><svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="11" ry="8.5" fill="none" stroke="#355da9" stroke-width="2"/></svg></span><div class="note-tool-name"><b>Ellipse</b><span>Hình tròn / elip / cung</span></div></div>
-    <div class="note-tool-card"><span class="note-tool-icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3L19.5 11.5L29 12L21.5 18L24 28L16 22.5L8 28L10.5 18L3 12L12.5 11.5Z" fill="#e3b64f" stroke="#9a7423" stroke-width="1.3" stroke-linejoin="round"/></svg></span><div class="note-tool-name"><b>Star / Polygon</b><span>Ngôi sao / đa giác</span></div></div>
-    <div class="note-tool-card"><span class="note-tool-icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 25C8 25 8 8 16 8S23 23 27 7" fill="none" stroke="#355da9" stroke-width="2.4" stroke-linecap="round"/><circle cx="5" cy="25" r="2.5" fill="#fff" stroke="#355da9"/><circle cx="16" cy="8" r="2.5" fill="#fff" stroke="#355da9"/><circle cx="27" cy="7" r="2.5" fill="#fff" stroke="#355da9"/></svg></span><div class="note-tool-name"><b>Pen / Bezier</b><span>Vẽ đường thẳng và đường cong</span></div></div>
-    <div class="note-tool-card"><span class="note-tool-icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 24L24 7" stroke="#355da9" stroke-width="2.5" stroke-linecap="round"/><path d="M20 6l6 6M5 22l5 5" stroke="#c68a33" stroke-width="2.5" stroke-linecap="round"/></svg></span><div class="note-tool-name"><b>Pencil</b><span>Vẽ nét tự do</span></div></div>
-    <div class="note-tool-card"><span class="note-tool-icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 5h16v22H8z" fill="#eaf0ff" stroke="#355da9" stroke-width="1.5"/><text x="16" y="22" text-anchor="middle" font-size="18" font-weight="800" fill="#355da9">T</text></svg></span><div class="note-tool-name"><b>Text</b><span>Nhập và định dạng chữ</span></div></div>
-    <div class="note-tool-card"><span class="note-tool-icon"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="inkGradSmall" x1="0" x2="1"><stop offset="0" stop-color="#4878d0"/><stop offset="1" stop-color="#f3ca62"/></linearGradient></defs><rect x="4" y="7" width="24" height="18" rx="3" fill="url(#inkGradSmall)" stroke="#647a9e"/></svg></span><div class="note-tool-name"><b>Gradient</b><span>Tạo màu chuyển sắc</span></div></div>
-    <div class="note-tool-card"><span class="note-tool-icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 21l10-13 6 5-10 13z" fill="#9bb4df" stroke="#355da9" stroke-width="1.5"/><path d="M7 24l5 2M20 7l3-3" stroke="#355da9" stroke-width="2" stroke-linecap="round"/></svg></span><div class="note-tool-name"><b>Dropper</b><span>Lấy mẫu màu từ hình</span></div></div>
-  </div>
-  <p class="note-tool-tip">Các hình trên là biểu tượng minh họa theo chức năng của công cụ. Phiên bản Inkscape và giao diện có thể làm biểu tượng hơi khác nhau; hãy nhớ công dụng chính của từng nút.</p>
-  <h4>2. Màu tô và màu nét</h4>
-      <ul><li><b>Fill:</b> màu bên trong đối tượng.</li><li><b>Stroke:</b> màu đường viền; <b>Stroke style</b> chỉnh kiểu và độ dày nét.</li><li>Có thể chọn không tô, màu đồng nhất, màu chuyển sắc hoặc hoa văn.</li><li><b>Opacity/Alpha:</b> điều chỉnh độ trong suốt.</li></ul>
-      <div class="note-fillstroke" aria-label="Ba phần trong hộp thoại Fill and Stroke">
-    <div><b>Fill</b><svg viewBox="0 0 72 44" width="72" height="44" aria-hidden="true"><rect x="8" y="7" width="56" height="30" rx="5" fill="#4e78d3" stroke="#35465f" stroke-width="2"/></svg><span>Màu và kiểu tô bên trong.</span></div>
-    <div><b>Stroke paint</b><svg viewBox="0 0 72 44" width="72" height="44" aria-hidden="true"><rect x="8" y="7" width="56" height="30" rx="5" fill="#fff" stroke="#d34b4b" stroke-width="4"/></svg><span>Màu của đường viền.</span></div>
-    <div><b>Stroke style</b><svg viewBox="0 0 72 44" width="72" height="44" aria-hidden="true"><path d="M7 15h58M7 28h58" stroke="#344c72" stroke-width="2.5"/><path d="M7 28h58" stroke="#344c72" stroke-width="2.5" stroke-dasharray="5 4"/></svg><span>Độ dày, kiểu nét liền / nét đứt.</span></div>
-  </div>
-  <div class="note-mini"><h4>Các kiểu tô thường gặp</h4><p><b>No paint</b> (không tô) · màu đồng nhất · chuyển sắc tuyến tính · chuyển sắc xuyên tâm · hoa văn. <b>Opacity/Alpha</b> điều chỉnh độ trong suốt.</p><p>Trên bảng màu: nháy màu để đổi <b>Fill</b>; giữ <b>Shift</b> rồi nháy màu để đổi <b>Stroke</b>.</p></div>
-  <h4>3. Sắp xếp đối tượng</h4>
-      <p>Các đối tượng có thứ tự lớp: đối tượng nằm trên có thể che đối tượng bên dưới. Có thể đổi thứ tự đưa lên trên/đưa xuống dưới để hình hiển thị đúng.</p>
-      <h4>Các thuộc tính cần nhớ trên thanh điều khiển</h4>
-  <div class="note-table-wrap"><table class="note-table"><thead><tr><th>Đối tượng</th><th>Thuộc tính</th><th>Ý nghĩa</th></tr></thead><tbody>
-  <tr><td>Hình chữ nhật</td><td>W, H</td><td>Chiều rộng và chiều cao.</td></tr><tr><td>Hình chữ nhật</td><td>Rx, Ry</td><td>Bán kính bo góc theo hai phương; bằng 0 thì góc vuông.</td></tr>
-  <tr><td>Hình elip</td><td>Rx, Ry</td><td>Bán kính theo phương ngang và phương dọc.</td></tr><tr><td>Đa giác / sao</td><td>Corners</td><td>Số đỉnh đa giác hoặc số cánh sao.</td></tr>
-  <tr><td>Đa giác / sao</td><td>Rounded</td><td>Độ cong của các đỉnh.</td></tr><tr><td>Hình sao</td><td>Spoke ratio</td><td>Tỉ lệ bán kính phần lõm bên trong so với đỉnh ngoài.</td></tr>
-  <tr><td>Đa giác / sao</td><td>Randomized</td><td>Làm hình biến dạng ngẫu nhiên.</td></tr></tbody></table></div>
-  <h4>Nhóm phép ghép hình trong Path</h4>
-  <div class="note-path-ops" aria-label="Các phép ghép đối tượng">
-    <div class="note-path-op"><svg viewBox="0 0 80 48" aria-hidden="true"><circle cx="31" cy="24" r="17" fill="#df6b61"/><rect x="30" y="7" width="30" height="34" rx="2" fill="#e2b34e" fill-opacity=".9"/></svg><b>Union</b><span>Hợp thành một hình.</span></div>
-    <div class="note-path-op"><svg viewBox="0 0 80 48" aria-hidden="true"><path d="M12 8h48v32H12z" fill="#e2b34e"/><path d="M39 8h21v32H39z" fill="#fff" stroke="#d4a13d"/></svg><b>Difference</b><span>Lấy hình dưới trừ phần giao.</span></div>
-    <div class="note-path-op"><svg viewBox="0 0 80 48" aria-hidden="true"><circle cx="31" cy="24" r="17" fill="#e7b24a" fill-opacity=".28"/><rect x="30" y="7" width="30" height="34" fill="#df6b61" fill-opacity=".25"/><path d="M31 12a17 17 0 0 1 0 24V12" fill="#4d73c6"/></svg><b>Intersection</b><span>Chỉ giữ phần giao nhau.</span></div>
-    <div class="note-path-op"><svg viewBox="0 0 80 48" aria-hidden="true"><circle cx="31" cy="24" r="17" fill="#df6b61"/><rect x="30" y="7" width="30" height="34" fill="#e2b34e" fill-opacity=".55"/></svg><b>Exclusion</b><span>Bỏ phần giao nhau.</span></div>
-    <div class="note-path-op"><svg viewBox="0 0 80 48" aria-hidden="true"><rect x="13" y="7" width="48" height="34" fill="#e2b34e"/><path d="M36 7v34" stroke="#fff" stroke-width="3"/></svg><b>Division</b><span>Dùng một hình chia hình khác.</span></div>
-    <div class="note-path-op"><svg viewBox="0 0 80 48" aria-hidden="true"><rect x="13" y="7" width="48" height="34" fill="#e2b34e"/><path d="M36 7v34" stroke="#fff" stroke-width="3" stroke-dasharray="3 2"/></svg><b>Cut Path</b><span>Cắt đường tại vị trí giao.</span></div>
-  </div>
-  <div class="note-warning"><b>Dễ nhầm:</b> Fill là phần bên trong; Stroke là nét viền. Muốn bo góc sao thì chỉnh Rounded. Với Difference, thứ tự lớp quan trọng: hình ở trên trừ phần giao khỏi hình ở dưới.</div>
-    
-      <h4>4. Màu tô và màu viền – cách thao tác</h4>
-      <div class="note-table-wrap"><table class="note-table"><thead><tr><th>Mục</th><th>Ý nghĩa</th><th>Dạng thường gặp</th></tr></thead><tbody><tr><td>Fill</td><td>Màu bên trong.</td><td>Không màu, đồng nhất, chuyển sắc tuyến tính/xuyên tâm, hoa văn.</td></tr><tr><td>Stroke paint</td><td>Màu đường viền.</td><td>Không màu hoặc chọn màu.</td></tr><tr><td>Stroke style</td><td>Kiểu nét.</td><td>Width (độ dày), Dashes (liền/đứt) và thông số nét.</td></tr></tbody></table></div>
-      <ol><li>Chọn đối tượng.</li><li>Mở <b>Object → Fill and Stroke</b>.</li><li>Chọn thẻ Fill, Stroke paint hoặc Stroke style để điều chỉnh.</li></ol>
-      <p><b>Mẹo bảng màu:</b> nháy màu để đặt Fill; giữ <b>Shift</b> rồi nháy màu để đặt Stroke.</p>
-      <h4>5. Thuộc tính hình khối và thứ tự lớp</h4>
-      <ul><li><b>Rectangle:</b> W/H chỉnh rộng/cao; Rx/Ry chỉnh bán kính bo góc; 0 tạo góc vuông.</li><li><b>Ellipse:</b> Rx/Ry chỉnh bán kính ngang/dọc; Start/End tạo cung theo góc.</li><li><b>Star/Polygon:</b> Corners chỉnh số cánh/đỉnh; Rounded làm tròn đỉnh; Spoke ratio chỉnh độ sâu cánh sao; Randomized làm méo ngẫu nhiên.</li><li><b>Thứ tự lớp:</b> đối tượng vẽ sau thường nằm trên; có thể đưa lên/xuống để đổi phần che khuất.</li></ul>
-      <h4>6. Các phép ghép hình trong Path</h4>
-      <div class="note-table-wrap"><table class="note-table"><thead><tr><th>Phép</th><th>Kết quả</th><th>Phím tắt thường dùng</th></tr></thead><tbody><tr><td>Union</td><td>Gộp các phần đã chọn thành một hình.</td><td>Ctrl + +</td></tr><tr><td>Difference</td><td>Lấy hình dưới trừ phần giao với hình trên.</td><td>Ctrl + -</td></tr><tr><td>Intersection</td><td>Chỉ giữ vùng chung của các hình.</td><td>Ctrl + *</td></tr><tr><td>Exclusion</td><td>Giữ phần thuộc các hình nhưng loại bỏ vùng giao.</td><td>Ctrl + ^</td></tr><tr><td>Division</td><td>Dùng biên hình trên chia hình dưới thành phần.</td><td>Ctrl + /</td></tr><tr><td>Cut Path</td><td>Cắt đường/hình dưới tại giao điểm; phần mới không tự có màu tô.</td><td>Ctrl + Alt + /</td></tr></tbody></table></div>
-      <div class="note-warning"><b>Quan trọng:</b> Difference, Division và Cut Path phụ thuộc thứ tự lớp. Chọn đúng đối tượng; nên lưu bản sao trước khi thử phép ghép.</div>
-
-    </section>
-
-    <section class="note-section" id="tin-bai-14">
-      <div class="note-label">Bài 14</div>
-      <h3>Làm việc với đối tượng đường và văn bản</h3>
-      <h4>1. Đối tượng đường</h4>
-      <p>Đối tượng đường tự do là tổ hợp một hay nhiều đoạn thẳng hoặc đoạn cong nối với nhau. Khác với hình khối định sẵn, từng đoạn của đường tự do có thể được chỉnh riêng.</p>
-      <ul><li>Dùng công cụ <b>Pen</b> để đặt các điểm neo; kết thúc đường bằng Enter hoặc nháy đúp ở điểm cuối.</li><li>Mỗi đoạn cong được xác định bởi hai điểm đầu mút và hai điểm điều khiển.</li><li><b>Điểm neo góc:</b> tạo góc rõ. <b>Điểm neo trơn:</b> giúp đường cong chuyển tiếp mượt.</li><li>Dùng công cụ chỉnh nút để di chuyển điểm neo/điểm điều khiển; có thể thêm, xóa, gộp, tách hoặc đổi loại điểm neo.</li></ul>
-      <h4>2. Đối tượng văn bản</h4>
-      <ul><li>Dùng công cụ Text để tạo văn bản; mỗi đoạn có thể là một đối tượng riêng.</li><li>Có thể thay đổi nội dung, phông chữ, cỡ chữ, màu sắc, căn chỉnh và vị trí.</li><li>Sắp xếp văn bản đúng lớp để không bị các hình khác che khuất.</li></ul>
-      <figure class="note-visual" aria-label="Minh họa điểm neo và tay nắm điều khiển đường cong">
-    <svg viewBox="0 0 620 205" role="img" aria-label="Đường cong Bézier gồm hai điểm neo và hai tay nắm">
-      <path d="M75 155C180 15 420 15 545 155" fill="none" stroke="#315ba8" stroke-width="4" stroke-linecap="round"/>
-      <path d="M75 155L165 58M545 155L455 58" stroke="#e09b3c" stroke-width="2" stroke-dasharray="5 4"/>
-      <circle cx="75" cy="155" r="7" fill="#fff" stroke="#315ba8" stroke-width="3"/><circle cx="545" cy="155" r="7" fill="#fff" stroke="#315ba8" stroke-width="3"/>
-      <circle cx="165" cy="58" r="5" fill="#fff" stroke="#e09b3c" stroke-width="2.5"/><circle cx="455" cy="58" r="5" fill="#fff" stroke="#e09b3c" stroke-width="2.5"/>
-      <text x="75" y="183" fill="#315ba8" font-size="12" font-weight="700" text-anchor="middle">Điểm neo</text><text x="545" y="183" fill="#315ba8" font-size="12" font-weight="700" text-anchor="middle">Điểm neo</text>
-      <text x="165" y="40" fill="#b4772e" font-size="12" font-weight="700" text-anchor="middle">Tay nắm</text><text x="455" y="40" fill="#b4772e" font-size="12" font-weight="700" text-anchor="middle">Tay nắm</text>
-    </svg><figcaption>Một đoạn cong Bézier dùng hai điểm đầu mút và hai điểm điều khiển. Kéo tay nắm sẽ làm thay đổi hướng tiếp tuyến và độ cong.</figcaption>
-  </figure>
-  <div class="note-mini"><h4>Điểm neo và thao tác với nút</h4><p><b>Neo góc:</b> đổi hướng gấp khúc. <b>Neo trơn:</b> hai tay nắm nằm cùng phương, giúp đường cong nối mượt. Công cụ Node cho phép chọn, di chuyển, thêm, xóa, gộp, tách và đổi kiểu điểm neo.</p></div>
-  <figure class="note-visual" aria-label="Minh họa văn bản đặt theo đường cong">
-    <svg viewBox="0 0 620 125" role="img" aria-label="Dòng chữ chạy theo một đường cong">
-      <defs><path id="noteTextCurve" d="M80 92C190 7 430 7 540 92"/></defs>
-      <path d="M80 92C190 7 430 7 540 92" fill="none" stroke="#a6b4c8" stroke-width="2" stroke-dasharray="5 5"/>
-      <text fill="#c7792e" font-size="24" font-weight="800" letter-spacing="1.4"><textPath href="#noteTextCurve" startOffset="50%" text-anchor="middle">CHỮ UỐN THEO ĐƯỜNG CONG</textPath></text>
-    </svg><figcaption>Để đặt chữ theo đường: chọn đối tượng văn bản và đường cong → Text → Put on Path. Dùng Remove from Path để bỏ cách đặt này.</figcaption>
-  </figure>
-  <div class="note-memory"><b>Ghi nhớ:</b> Điểm neo xác định vị trí nối; điểm điều khiển quyết định hướng và độ cong của đoạn cong.</div>
-    
-      <h4>3. Hình khối và đối tượng đường khác nhau thế nào?</h4>
-      <div class="note-table-wrap"><table class="note-table"><thead><tr><th>Hình khối có sẵn</th><th>Path</th></tr></thead><tbody><tr><td>Được định nghĩa bằng thuộc tính đặc trưng, ví dụ bán kính bo góc chữ nhật.</td><td>Chuỗi đoạn thẳng/đoạn cong nối nhau; chỉnh từng đoạn và điểm neo độc lập.</td></tr><tr><td>Chỉnh thuộc tính thường vẫn giữ dạng hình cơ bản.</td><td>Biến đổi hình dạng linh hoạt theo ý muốn.</td></tr></tbody></table></div>
-      <h4>4. Điểm neo, tay nắm và công cụ Node</h4>
-      <ul><li><b>Node:</b> điểm nối các đoạn của đường.</li><li><b>Neo góc:</b> tạo chỗ gấp; <b>neo trơn:</b> giúp hai đoạn nối mượt, hai tay nắm cùng phương.</li><li><b>Tay nắm/đường chỉ hướng:</b> điều khiển tiếp tuyến và độ cong; kéo tay nắm để đổi dáng đường.</li></ul>
-      <div class="note-table-wrap"><table class="note-table"><thead><tr><th>Lệnh Node</th><th>Tác dụng</th></tr></thead><tbody><tr><td>Convert node</td><td>Đổi loại điểm neo góc/trơn.</td></tr><tr><td>Add node / Delete node</td><td>Thêm hoặc xóa điểm neo.</td></tr><tr><td>Join / Break nodes</td><td>Gộp điểm hoặc tách một điểm thành hai điểm rời.</td></tr><tr><td>Join / Break path segments</td><td>Nối hoặc bỏ liên kết giữa các đoạn.</td></tr><tr><td>Object to Path</td><td>Chuyển hình khối thành Path để chỉnh sâu hơn.</td></tr></tbody></table></div>
-      <h4>5. Quy trình vẽ và tinh chỉnh đường</h4>
-      <ol><li>Chọn <b>Pen</b>, đặt điểm neo; kéo chuột để tạo tay nắm cho đoạn cong.</li><li>Kết thúc đường bằng <b>Enter</b> hoặc nháy đúp điểm cuối.</li><li>Dùng <b>Node</b> chọn điểm neo/tay nắm rồi kéo để chỉnh.</li><li>Thêm, xóa, nối, tách hoặc đổi loại neo để hoàn thiện hình.</li></ol>
-      <h4>6. Định dạng văn bản</h4>
-      <ul><li>Chọn công cụ <b>Text (A)</b>, nháy vào trang và nhập chữ.</li><li>Chỉnh phông, kiểu thường/đậm/nghiêng, cỡ chữ, khoảng cách dòng, căn lề và màu.</li><li>Khi bôi đen một phần chữ, có thể chỉnh khoảng cách kí tự/từ, dịch ngang/dọc hoặc xoay.</li><li>Đặt chữ theo đường: chọn chữ và đường → <b>Text → Put on Path</b>; bỏ bằng <b>Text → Remove from Path</b>.</li></ul>
-      <div class="note-warning"><b>Dễ nhầm:</b> chỉnh Path bằng Node là thay đổi đường; Put on Path là cho chữ chạy theo đường. Hai thao tác khác nhau.</div>
-
-    </section>
-
-    <section class="note-section" id="tin-bai-15">
-      <div class="note-label">Bài 15</div>
-      <h3>Hoàn thiện hình ảnh đồ họa</h3>
-      <h4>Quy trình thiết kế sản phẩm</h4>
-      <ol><li>Xác định sản phẩm cần làm và thông tin quan trọng nhất (logo, banner, tờ rơi, poster, thiệp...).</li><li>Chia sản phẩm thành các nhóm đối tượng: nền, hình minh họa, chữ, họa tiết.</li><li>Tạo từng đối tượng bằng các công cụ hình khối, đường và văn bản.</li><li>Nhân bản, thay đổi kích thước/màu sắc, căn chỉnh và sắp xếp thứ tự lớp.</li><li>Gom nhóm hoặc bỏ nhóm để thuận tiện thao tác; kiểm tra tổng thể rồi lưu sản phẩm.</li></ol>
-      <div class="note-steps" aria-label="Các bước hoàn thiện tờ rơi">
-    <div class="note-step"><strong>1</strong><b>Nền</b><span>Tạo khung, màu nền, họa tiết.</span></div><div class="note-step"><strong>2</strong><b>Minh họa</b><span>Vẽ hình, sách, biểu tượng, hình trang trí.</span></div>
-    <div class="note-step"><strong>3</strong><b>Văn bản</b><span>Tiêu đề, thông tin, nhãn, lời mời.</span></div><div class="note-step"><strong>4</strong><b>Hoàn thiện</b><span>Căn chỉnh, xếp lớp, nhóm, kiểm tra.</span></div>
-  </div>
-  <div class="note-mini"><h4>Nguyên tắc bố cục tờ rơi</h4><ul><li>Tiêu đề và thông tin quan trọng cần nổi bật.</li><li>Chữ dễ đọc, tương phản tốt với nền.</li><li>Hình minh họa có liên quan đến chủ đề.</li><li>Chừa khoảng trống hợp lí; không đặt quá nhiều chi tiết.</li></ul></div>
-  <h4>Lệnh và thao tác thường gặp</h4>
-      <div class="note-table-wrap"><table class="note-table"><thead><tr><th>Lệnh</th><th>Tác dụng</th></tr></thead><tbody>
-        <tr><td>Duplicate</td><td>Nhân bản đối tượng.</td></tr>
-        <tr><td>Group / Ungroup</td><td>Gom nhiều đối tượng thành nhóm / tách nhóm.</td></tr>
-        <tr><td>Union</td><td>Hợp các hình được chọn thành một hình.</td></tr>
-        <tr><td>Difference</td><td>Lấy phần hình phía dưới sau khi trừ phần giao với hình phía trên.</td></tr>
-      </tbody></table></div>
-      <div class="note-table-wrap"><table class="note-table"><thead><tr><th>Thao tác xuất/lưu</th><th>Dùng khi nào?</th></tr></thead><tbody>
-  <tr><td><b>Save / Save As → SVG</b></td><td>Lưu tệp gốc vector để tiếp tục chỉnh sửa trong Inkscape.</td></tr><tr><td><b>File → Export PNG Image</b></td><td>Xuất ảnh điểm ảnh PNG để chèn vào tài liệu, trang web hoặc gửi xem.</td></tr>
-  <tr><td><b>Page</b></td><td>Xuất đúng vùng trang giấy.</td></tr><tr><td><b>Drawing</b></td><td>Xuất toàn bộ vùng bản vẽ có đối tượng.</td></tr><tr><td><b>Selection</b></td><td>Chỉ xuất những đối tượng đang được chọn.</td></tr><tr><td><b>Custom</b></td><td>Tự xác định vùng xuất.</td></tr></tbody></table></div>
-  <div class="note-memory"><b>Nhớ:</b> SVG là tệp vector gốc dễ chỉnh sửa; PNG là ảnh điểm ảnh đã xuất. Có thể lưu SVG rồi xuất PNG, không nên nhầm hai thao tác này.</div>
-  <div class="note-warning"><b>Mẹo làm bài thực hành:</b> hoàn thiện từng cụm đối tượng, kiểm tra thứ tự lớp và màu sắc trước khi lưu; không nên đặt mọi chữ và hình thành một đối tượng duy nhất vì khó chỉnh sửa.</div>
-    
-      <h4>3. Quy trình cụ thể để thiết kế tờ rơi / poster</h4>
-      <ol><li><b>Xác định thông điệp:</b> tiêu đề, thời gian, địa điểm và thông tin liên hệ; sắp xếp theo độ quan trọng.</li><li><b>Chia nhóm đối tượng:</b> nền, họa tiết, hình minh họa, các cụm chữ, bong bóng thoại, đường phân cách.</li><li><b>Tạo nền:</b> dùng hình chữ nhật, tam giác và Duplicate để tạo họa tiết lặp.</li><li><b>Tạo hình:</b> kết hợp hình đơn giản, sắp xếp lớp rồi ghép khi cần.</li><li><b>Thêm chữ:</b> mỗi cụm thông tin nên là đối tượng văn bản riêng để dễ chỉnh.</li><li><b>Hoàn thiện:</b> tạo bong bóng thoại bằng elip + tam giác rồi Union; tạo nét đứt trong Stroke Style; kiểm tra tương phản và khoảng cách.</li></ol>
-      <h4>4. Thiết lập xuất PNG</h4>
-      <div class="note-table-wrap"><table class="note-table"><thead><tr><th>Mục</th><th>Ý nghĩa / cách dùng</th></tr></thead><tbody><tr><td>Export area – Page</td><td>Xuất theo khung trang giấy.</td></tr><tr><td>Drawing</td><td>Xuất toàn bộ vùng có nội dung vẽ.</td></tr><tr><td>Selection</td><td>Chỉ xuất đối tượng đang chọn.</td></tr><tr><td>Custom</td><td>Tự chỉ định vùng xuất.</td></tr><tr><td>Image size / DPI</td><td>Kiểm soát kích thước pixel và độ phân giải.</td></tr><tr><td>Filename</td><td>Tên và đường dẫn tệp ảnh.</td></tr></tbody></table></div>
-      <p>Đường dẫn: <b>File → Export PNG Image</b> (phím tắt thường dùng <b>Shift + Ctrl + E</b>), chọn vùng, kích thước, tên tệp rồi chọn Export.</p>
-      <div class="note-memory"><b>Luôn giữ hai bản:</b> SVG để chỉnh sửa; PNG để chèn vào tài liệu/trang web. PNG không thay thế SVG gốc.</div>
-
-    </section>
-
-    <section class="note-section" id="tin-bai-16">
-      <div class="note-label">Bài 16</div>
-      <h3>Ngôn ngữ lập trình bậc cao và Python</h3>
-      <h4>1. Các loại ngôn ngữ lập trình</h4>
-      <ul><li><b>Ngôn ngữ máy:</b> dùng dãy bit 0 và 1; máy tính có thể thực hiện trực tiếp.</li><li><b>Hợp ngữ:</b> dùng các từ viết tắt/gợi nhớ; cần chương trình dịch.</li><li><b>Ngôn ngữ bậc cao:</b> câu lệnh gần với ngôn ngữ tự nhiên hơn, dễ đọc và viết; cần được dịch để máy tính thực hiện.</li></ul>
-      <p><b>Python</b> là ngôn ngữ lập trình bậc cao, cú pháp tương đối đơn giản, mã nguồn mở, được sử dụng trong giáo dục, nghiên cứu, phân tích dữ liệu, AI và robot.</p>
-      <h4>2. Hai chế độ làm việc của Python</h4>
-      <div class="note-cols">
-        <div class="note-mini"><h4>Gõ lệnh trực tiếp (Shell)</h4><p>Nhập lệnh sau dấu nhắc <b>&gt;&gt;&gt;</b>, nhấn Enter và nhận kết quả ngay. Phù hợp thử lệnh, tính toán nhanh.</p></div>
-        <div class="note-mini"><h4>Soạn thảo chương trình</h4><p>Viết chương trình gồm nhiều dòng trong cửa sổ soạn thảo, lưu tệp .py rồi chọn Run để chạy.</p></div>
-      </div>
-      <div class="note-python-windows" aria-label="So sánh hai chế độ làm việc của Python IDLE">
-    <div class="note-python-window"><div class="note-python-head">Python Shell · Chế độ gõ lệnh</div><div class="note-python-code"><span class="muted">&gt;&gt;&gt;</span> 2 + 3 * 4<br><span class="green">14</span><br><span class="muted">&gt;&gt;&gt;</span> print("Xin chào")<br><span class="green">Xin chào</span><br><span class="muted">&gt;&gt;&gt;</span> _</div><div class="note-python-foot">Gõ lệnh sau dấu nhắc <b>&gt;&gt;&gt;</b>, nhấn Enter để xem kết quả ngay.</div></div>
-    <div class="note-python-window"><div class="note-python-head">Editor · Cửa sổ soạn thảo</div><div class="note-python-code"><span class="muted">1</span>  ten = "An"<br><span class="muted">2</span>  diem = 9<br><span class="muted">3</span>  print(ten, diem)<br><span class="muted">4</span><br><span class="muted">5</span>  # Run → Run Module (F5)<br><span class="green">An 9</span></div><div class="note-python-foot">Viết nhiều dòng, lưu tệp <b>.py</b>, sau đó chạy chương trình.</div></div>
-  </div>
-  <h4>Ví dụ</h4>
-      <pre class="note-code">print("Xin chào")
-print(5 + 2*7)</pre>
-      <div class="note-memory"><b>Chương trình dịch:</b> mã nguồn ngôn ngữ bậc cao cần được dịch để máy tính thực hiện. Có hai cách phổ biến: thông dịch (thực hiện qua trình thông dịch) và biên dịch (dịch chương trình trước khi chạy).</div>
-  <div class="note-warning"><b>Dễ nhầm:</b> Shell dùng để thực hiện từng lệnh nhanh; chế độ soạn thảo dùng để viết và chạy cả chương trình nhiều dòng. Trong IDLE, phím F5 chạy mô-đun đang soạn thảo.</div>
-    
-      <h4>3. Vì sao cần chương trình dịch?</h4>
-      <ul><li><b>Ngôn ngữ máy:</b> mã nhị phân 0 và 1; máy tính thực hiện trực tiếp nhưng con người khó đọc.</li><li><b>Hợp ngữ:</b> dùng từ viết tắt/gợi nhớ; vẫn cần chương trình dịch.</li><li><b>Ngôn ngữ bậc cao:</b> dễ đọc, dễ viết, thuận tiện thể hiện thuật toán; cần dịch sang ngôn ngữ máy.</li></ul>
-      <p>Chương trình dịch là phần mềm chuyển mã nguồn sang dạng máy có thể thực hiện. Python có cú pháp tương đối đơn giản, mã nguồn mở, chạy trên nhiều hệ điều hành.</p>
-      <h4>4. Làm quen với môi trường IDLE</h4>
-      <div class="note-table-wrap"><table class="note-table"><thead><tr><th>Chế độ</th><th>Đặc điểm</th><th>Dùng khi</th></tr></thead><tbody><tr><td>Shell</td><td>Có dấu nhắc <b>&gt;&gt;&gt;</b>; gõ lệnh, Enter và thấy kết quả ngay.</td><td>Thử lệnh, tính nhanh, kiểm tra biểu thức.</td></tr><tr><td>Editor</td><td>Viết nhiều dòng, lưu thành tệp <b>.py</b>.</td><td>Tạo, lưu và chạy chương trình.</td></tr></tbody></table></div>
-      <ol><li>Chọn <b>File → New File</b> để mở Editor.</li><li>Viết mỗi lệnh trên một dòng; dùng <b>#</b> để chú thích.</li><li>Lưu bằng <b>File → Save</b> hoặc <b>Ctrl + S</b>.</li><li>Chạy bằng <b>Run → Run Module</b> hoặc <b>F5</b>; kết quả hiện trong Shell.</li></ol>
-      <h4>5. Các lệnh Python đầu tiên</h4>
-      <pre class="note-code">&gt;&gt;&gt; 5
-5
-&gt;&gt;&gt; 2.6
-2.6
-&gt;&gt;&gt; "Tin học 10"
-'Tin học 10'
-&gt;&gt;&gt; print("Tổng =", 3 + 4)
-Tổng = 7</pre>
-      <ul><li>Nhập số hoặc xâu trong Shell sẽ làm Python hiển thị giá trị.</li><li><b>print()</b> xuất dữ liệu ra màn hình; có thể in nhiều giá trị ngăn cách bằng dấu phẩy.</li><li>Xâu có thể đặt trong nháy đơn hoặc nháy kép; xâu nhiều dòng có thể dùng ba dấu nháy kép.</li><li><b>#</b> mở đầu chú thích; chú thích không được thực thi.</li></ul>
-      <div class="note-warning"><b>Dễ nhầm:</b> dấu nhắc <code>&gt;&gt;&gt;</code> là nơi nhập lệnh ở Shell, không phải một phần của lệnh trong tệp chương trình. Editor viết nhiều dòng; F5 chạy chương trình.</div>
-
-    </section>
-
-    <section class="note-section" id="tin-bai-17">
-      <div class="note-label">Bài 17</div>
-      <h3>Biến và lệnh gán</h3>
-      <h4>1. Biến và lệnh gán</h4>
-      <p><b>Biến</b> là tên (định danh) của vùng nhớ dùng lưu giá trị dữ liệu; giá trị có thể thay đổi trong khi chương trình chạy. Python tạo biến khi thực hiện lệnh gán.</p>
-      <pre class="note-code">x = 5
-ten = "An"
-diem = 8.5</pre>
-      <p>Cú pháp cơ bản: <b>&lt;biến&gt; = &lt;biểu thức&gt;</b>. Python tính biểu thức bên phải rồi gán kết quả cho biến bên trái. Kiểu dữ liệu của biến được xác định khi gán.</p>
-      <div class="note-assignment" aria-label="Ví dụ về lệnh gán và thay đổi giá trị biến">
-    <span class="assign-box">x = 5</span><span class="assign-arrow">→</span><span class="assign-box">x = x + 2</span><span class="assign-arrow">→</span><span class="assign-box">x có giá trị 7</span>
-  </div>
-  <p>Trong lệnh <code>x = x + 2</code>, Python tính vế phải trước (5 + 2), rồi gán kết quả 7 cho biến <code>x</code>. Giá trị cũ của biến được thay bằng giá trị mới.</p>
-  <h4>2. Quy tắc đặt tên biến</h4>
-      <ul><li>Chỉ dùng chữ cái tiếng Anh, chữ số 0–9 và dấu gạch dưới <b>_</b>.</li><li>Không bắt đầu bằng chữ số; không chứa khoảng trắng hoặc kí tự đặc biệt.</li><li>Phân biệt chữ hoa và chữ thường: <code>name</code> khác <code>Name</code>.</li><li>Không dùng từ khóa của Python làm tên biến, ví dụ <code>if</code>, <code>for</code>, <code>while</code>, <code>with</code>.</li></ul>
-      <p><b>Hợp lệ:</b> <code>_name</code>, <code>xyzABC</code>, <code>diem_toan</code>. <b>Không hợp lệ:</b> <code>12abc</code>, <code>My country</code>, <code>m123&amp;b</code>.</p>
-      <h4>3. Phép toán với kiểu số</h4>
-      <div class="note-table-wrap"><table class="note-table"><thead><tr><th>Toán tử</th><th>Ý nghĩa</th><th>Ví dụ</th></tr></thead><tbody>
-        <tr><td>+</td><td>Cộng</td><td>10 + 3 = 13</td></tr>
-        <tr><td>-</td><td>Trừ</td><td>10 - 3 = 7</td></tr>
-        <tr><td>*</td><td>Nhân</td><td>10 * 3 = 30</td></tr>
-        <tr><td>/</td><td>Chia</td><td>10 / 3 cho kết quả số thực</td></tr>
-        <tr><td>//</td><td>Lấy thương nguyên</td><td>10 // 3 = 3</td></tr>
-        <tr><td>%</td><td>Lấy số dư</td><td>10 % 3 = 1</td></tr>
-        <tr><td>**</td><td>Lũy thừa</td><td>2 ** 3 = 8</td></tr>
-      </tbody></table></div>
-      <p><b>Thứ tự ưu tiên:</b> ngoặc trước → lũy thừa <code>**</code> → nhân/chia/chia nguyên/lấy dư <code>*, /, //, %</code> → cộng/trừ <code>+, -</code>. Các phép cùng mức thực hiện từ trái sang phải; riêng lũy thừa kết hợp từ phải sang trái.</p>
-      <h4>4. Phép toán với xâu kí tự</h4>
-      <ul><li><code>+</code> nối hai xâu: <code>"Tin" + " học"</code> → <code>"Tin học"</code>.</li><li><code>* n</code> lặp xâu n lần: <code>"Ha"*3</code> → <code>"HaHaHa"</code>.</li><li>Không cộng trực tiếp dữ liệu số với xâu kí tự nếu chưa chuyển kiểu phù hợp.</li></ul>
-      <pre class="note-code">a, b = 10, 3
-print(a // b)  # 3
-print(a % b)   # 1
-print("Tin"*2) # TinTin</pre>
-      <div class="note-mini"><h4>Ví dụ về thứ tự ưu tiên</h4><pre class="note-code">2 + 3 * 4       # 14: nhân trước
-(2 + 3) * 4     # 20: ngoặc trước
-2 ** 3 ** 2     # 512: 2 ** (3 ** 2)</pre><p>Phép nhân/chia/chia nguyên/lấy dư cùng mức ưu tiên; cộng/trừ thấp hơn. Dùng ngoặc để biểu thức dễ đọc và tránh nhầm.</p></div>
-  <div class="note-warning"><b>Dễ nhầm:</b> Dấu <code>=</code> là phép gán, không phải phép so sánh. <code>/</code> là phép chia; <code>//</code> mới là phép lấy thương nguyên; <code>%</code> lấy số dư. Phép lặp xâu <code>"Ha"*3</code> tạo <code>"HaHaHa"</code>.</div>
-    
-      <h4>5. Gán đồng thời và gán bằng biểu thức</h4>
-      <pre class="note-code">x = y = 1
-a, b = 10, 3
-c = a / b
-x, y = y, x  # Hoán đổi giá trị hai biến</pre>
-      <ul><li>Số biến bên trái phải bằng số giá trị bên phải trong lệnh gán đồng thời.</li><li>Python tính vế phải trước, sau đó gán kết quả cho biến bên trái.</li><li>Mọi biến ở vế phải cần có giá trị trước đó.</li><li>Kiểu dữ liệu của biến được xác định khi gán; không cộng trực tiếp số với xâu nếu chưa chuyển kiểu.</li></ul>
-      <h4>6. Từ khóa (keyword) không phải tên biến</h4>
-      <p>Từ khóa là từ đặc biệt có ý nghĩa riêng trong cấu trúc Python. Không được dùng từ khóa làm tên biến.</p>
-      <div class="note-quick"><span class="note-chip"><code>if</code></span><span class="note-chip"><code>else</code></span><span class="note-chip"><code>for</code></span><span class="note-chip"><code>while</code></span><span class="note-chip"><code>def</code></span><span class="note-chip"><code>class</code></span><span class="note-chip"><code>return</code></span><span class="note-chip"><code>import</code></span><span class="note-chip"><code>True</code></span><span class="note-chip"><code>False</code></span><span class="note-chip"><code>None</code></span><span class="note-chip"><code>and</code></span><span class="note-chip"><code>or</code></span><span class="note-chip"><code>not</code></span></div>
-      <div class="note-mini"><h4>Nhận diện tên hợp lệ</h4><p><b>Hợp lệ:</b> <code>_name</code>, <code>xyzABC</code>, <code>diem_toan</code>, <code>_if</code>.</p><p><b>Không hợp lệ:</b> <code>12abc</code> (bắt đầu bằng số), <code>My country</code> (có khoảng trắng), <code>m123&amp;b</code> (có kí tự đặc biệt), <code>if</code>/<code>return</code> (từ khóa).</p><p>Python phân biệt chữ hoa/chữ thường: <code>name</code> và <code>Name</code> là hai tên khác nhau.</p></div>
-      <h4>7. Phép toán trên số và xâu kí tự</h4>
-      <div class="note-table-wrap"><table class="note-table"><thead><tr><th>Nhóm</th><th>Quy tắc</th><th>Ví dụ</th></tr></thead><tbody><tr><td>Phép chia</td><td><code>/</code> cho số thực; <code>//</code> lấy thương nguyên; <code>%</code> lấy số dư.</td><td><code>10/3</code>; <code>10//3 = 3</code>; <code>10%3 = 1</code>.</td></tr><tr><td>Lũy thừa</td><td><code>**</code> ưu tiên cao và kết hợp từ phải sang trái.</td><td><code>4**2**3 = 4**(2**3)</code>.</td></tr><tr><td>Nối xâu</td><td><code>+</code> ghép hai xâu.</td><td><code>"Ha" + "Noi"</code> → <code>"HaNoi"</code>.</td></tr><tr><td>Lặp xâu</td><td><code>* n</code> lặp xâu n lần; n ≤ 0 tạo xâu rỗng.</td><td><code>"A"*3</code> → <code>"AAA"</code>.</td></tr></tbody></table></div>
-      <p><b>Thứ tự ưu tiên:</b> ngoặc → <code>**</code> → <code>*, /, //, %</code> → <code>+, -</code>. Các phép cùng mức tính từ trái sang phải, riêng lũy thừa từ phải sang trái.</p>
-      <pre class="note-code">a, b = 10, 3
-print((a+b)**2)       # 169
-print((a//b)*b+a%b)   # 10
-print("123"*2)        # 123123
-print("A"*0)          # xâu rỗng</pre>
-      <div class="note-warning"><b>Dễ nhầm:</b> <code>=</code> là gán; so sánh bằng dùng <code>==</code>. <code>/</code> khác <code>//</code>. Xâu dùng <code>+</code> để nối và <code>*</code> để lặp; không cộng số với xâu trực tiếp.</div>
-
-    </section>
-
-    <section class="note-section">
-      <h3>Bảng chốt nhanh trước khi kiểm tra</h3>
-      <div class="note-table-wrap"><table class="note-table"><thead><tr><th>Nội dung</th><th>Từ khóa nhận diện</th></tr></thead><tbody>
-        <tr><td>Thông tin và dữ liệu</td><td>Thông tin là ý nghĩa; dữ liệu là cách biểu diễn để xử lí.</td></tr>
-        <tr><td>Thiết bị thông minh</td><td>Phần mềm điều khiển, tự chủ ở mức nhất định, kết nối và trao đổi dữ liệu.</td></tr>
-        <tr><td>LAN và Internet</td><td>LAN phạm vi nhỏ; Internet phạm vi toàn cầu.</td></tr>
-        <tr><td>Điện toán đám mây</td><td>SaaS – phần mềm; PaaS – nền tảng; IaaS – hạ tầng.</td></tr>
-        <tr><td>An toàn mạng</td><td>Tin giả, lừa đảo, lộ dữ liệu, bắt nạt, malware.</td></tr>
-        <tr><td>Bitmap và vector</td><td>Bitmap là pixel; vector là đường nét/toán học, co giãn không vỡ.</td></tr>
-        <tr><td>Inkscape</td><td>Vector; Fill/Stroke/Stroke style; Node/Bezier; Path 6 phép; SVG gốc, PNG xuất.</td></tr>
-        <tr><td>Python</td><td>Shell &gt;&gt;&gt; thử lệnh; Editor + F5 chạy .py; print() xuất dữ liệu; # chú thích.</td></tr>
-        <tr><td>Toán tử Python</td><td><code>/</code> chia thực; <code>//</code> thương nguyên; <code>%</code> số dư; <code>**</code> lũy thừa; <code>+</code>/<code>*</code> nối/lặp xâu.</td></tr>
-      </tbody></table></div>
-    </section>
-    <p class="note-end">Nguồn biên soạn: SGK Tin học 10 – Kết nối tri thức với cuộc sống, các bài 1, 2 và 7–17. Sơ đồ và biểu tượng trong trang là hình minh họa tự dựng để giúp nhận diện khái niệm/công cụ; chúng không phải ảnh chụp giao diện chính thức của mọi phiên bản phần mềm.</p>
-  </div>
-
-  <div class="note-view" data-note-panel="map" hidden>
-    <div class="note-intro"><strong>Mind map toàn bộ phạm vi:</strong> chia kiến thức thành bốn cụm lớn để dễ hệ thống và tự kể lại.</div>
-    <div class="note-map-root">TIN HỌC 10 · BÀI 1–2, 7–17</div>
-    <p class="note-map-caption">Thông tin và thiết bị → mạng và công dân số → thiết kế đồ họa → lập trình Python</p>
-    <div class="note-branch-grid">
-      <section class="note-branch" style="--branch:#3d69db">
-        <h3>1. THÔNG TIN – THIẾT BỊ SỐ</h3>
-        <p class="branch-sub">Bài 1, 2 và 7</p>
-        <div class="note-node"><b>Bài 1 · Thông tin và dữ liệu</b><span>Ngữ cảnh và tính toàn vẹn · dữ liệu vào/ra · bit/Byte/KB/MB/GB/TB/PB/EB/ZB/YB · lưu trữ/xử lí/truyền số.</span></div>
-        <div class="note-node"><b>Bài 1 · Thiết bị số</b><span>Lưu trữ lớn · xử lí nhanh và chính xác · truyền tin nhanh · tự động hóa.</span></div>
-        <div class="note-node"><b>Bài 2 · Thiết bị thông minh</b><span>Hoạt động tự chủ · phần mềm điều khiển · kết nối không dây · AI.</span></div>
-        <div class="note-node"><b>Bài 2 · Xã hội</b><span>CMCN 1–4 · AI/IoT/đám mây/Big Data · kinh tế tri thức · OS/Internet/WWW/ngôn ngữ/CSDL · ứng dụng xã hội.</span></div>
-        <div class="note-node"><b>Bài 7 · PDA</b><span>Lịch, danh bạ, ghi chú, ứng dụng đa phương tiện · smartphone/tablet/watch/ebook.</span></div>
-      </section>
-      <section class="note-branch" style="--branch:#16876c">
-        <h3>2. MẠNG – CÔNG DÂN SỐ</h3>
-        <p class="branch-sub">Bài 8, 9, 10 và 11</p>
-        <div class="note-node"><b>Bài 8 · Mạng</b><span>LAN phạm vi nhỏ · Internet toàn cầu · Hub/Switch trong LAN · Router kết nối mạng.</span></div>
-        <div class="note-node"><b>Bài 8 · Công nghệ</b><span>Internet · điện toán đám mây: SaaS/PaaS/IaaS · IoT.</span></div>
-        <div class="note-node"><b>Bài 9 · Rủi ro</b><span>Tin giả · mạo danh · lộ dữ liệu · bắt nạt · virus/worm/trojan/spyware · quét và phòng chống.</span></div>
-        <div class="note-node"><b>Bài 10 · Khai thác tài nguyên</b><span>Dịch văn bản/giọng nói/tệp · micro/loa/đảo ngôn ngữ · sao chép bản dịch · đánh giá học liệu mở.</span></div>
-        <div class="note-node"><b>Bài 11 · Văn hóa số</b><span>Đạo đức khác pháp luật · tin đúng sự thật · quyền riêng tư · thư rác · bản quyền/giấy phép/ghi nguồn.</span></div>
-      </section>
-      <section class="note-branch" style="--branch:#9a62ce">
-        <h3>3. THIẾT KẾ ĐỒ HỌA</h3>
-        <p class="branch-sub">Bài 12–15 · Inkscape</p>
-        <div class="note-node"><b>Bài 12 · Nền tảng</b><span>Bitmap/vector · giao diện Menu/Toolbox/Tool controls/Canvas/Page/Palette/Status · SVG.</span></div>
-        <div class="note-node"><b>Bài 13 · Hình và màu</b><span>Rectangle/ellipse/star · W/H/Rx/Ry/Start/End/Corners/Rounded · Fill/Stroke · Path: Union/Difference/Intersection/Exclusion/Division/Cut.</span></div>
-        <div class="note-node"><b>Bài 14 · Đường và chữ</b><span>Shape vs Path · Pen/Bezier · node góc/trơn · handle · thêm/xóa/gộp/tách node · Text · Put on Path.</span></div>
-        <div class="note-node"><b>Bài 15 · Hoàn thiện sản phẩm</b><span>Bố cục · nền/họa tiết/hình/chữ · Union/Difference · SVG gốc · Export PNG Page/Drawing/Selection/Custom.</span></div>
-      </section>
-      <section class="note-branch" style="--branch:#cf8b32">
-        <h3>4. LẬP TRÌNH PYTHON</h3>
-        <p class="branch-sub">Bài 16–17</p>
-        <div class="note-node"><b>Bài 16 · Ngôn ngữ</b><span>Machine/Assembly/High-level · chương trình dịch · IDLE Shell &gt;&gt;&gt; · Editor · print()/# · Ctrl+S · F5.</span></div>
-        <div class="note-node"><b>Bài 16 · Môi trường</b><span>Shell: nhập sau dấu &gt;&gt;&gt; · Editor: viết nhiều dòng, lưu .py và Run.</span></div>
-        <div class="note-node"><b>Bài 17 · Biến</b><span>Biến/lệnh gán · gán nhiều biến · keyword · int/float/string · + − * / // % ** · nối/lặp xâu · thứ tự ưu tiên.</span></div>
-        <div class="note-node"><b>Bài 17 · Toán tử</b><span>+ − * / // % ** · nối xâu bằng + · lặp xâu bằng * · chú ý kiểu dữ liệu.</span></div>
-      </section>
-    </div>
-    <section class="note-section">
-      <h3>Chuỗi nhớ nhanh</h3>
-      <div class="note-cols">
-        <div class="note-mini"><h4>Bài 1–2, 7</h4><p><b>Thông tin → dữ liệu → thiết bị số → thiết bị thông minh → PDA.</b></p></div>
-        <div class="note-mini"><h4>Bài 8–11</h4><p><b>LAN/Internet → đám mây/IoT → an toàn → khai thác học liệu → bản quyền.</b></p></div>
-        <div class="note-mini"><h4>Bài 12–15</h4><p><b>Bitmap/vector → hình khối/màu → đường/chữ → ghép sản phẩm.</b></p></div>
-        <div class="note-mini"><h4>Bài 16–17</h4><p><b>Ngôn ngữ bậc cao → Python → Shell/Editor → biến/lệnh gán → toán tử.</b></p></div>
-      </div>
-    </section>
-    <p class="note-end">Mẹo ôn: đọc lý thuyết → tự kể lại → luyện nhận diện biểu tượng/lệnh → làm bài tập minh họa. Phạm vi vẫn là bài 1–2 và 7–17; không bao gồm bài 3–6 và bài 18 trở đi.</p>
-  </div>
+ <header class="en-head">
+  <div class="en-kicker">Ânzota · English learning notes</div>
+  <h2 class="en-title">Tiếng Anh 10 · Units 1–6</h2>
+  <p class="en-lead">Tổng hợp từ vựng trọng tâm, phát âm và ngữ pháp theo Tiếng Anh 10 Global Success (Kết nối tri thức), kèm ví dụ ngắn để nhận diện khi làm bài.</p>
+  <div class="en-tags"><span>6 UNITS</span><span>VOCABULARY</span><span>PRONUNCIATION</span><span>GRAMMAR</span><span>READING TIPS</span></div>
+ </header>
+ <nav class="en-tabs" aria-label="Chọn nội dung ghi chú">
+  <button type="button" data-note-tab="study" class="active">Kiến thức 6 Unit</button>
+  <button type="button" data-note-tab="strategy">Mẹo làm bài</button>
+ </nav>
+ <section class="en-panel" data-note-panel="study">
+  <div class="en-intro"><strong>Cách ôn nhanh:</strong> Mỗi Unit gồm chủ đề từ vựng, phần phát âm và một nhóm ngữ pháp chính. Học nghĩa từ trong cụm, nhận ra dấu hiệu thời gian, sau đó kiểm tra cấu trúc câu trước khi chọn đáp án.</div>
+  <section class="en-unit" id="en-u1">
+   <div class="en-unit-head"><div><h3>Unit 1 · Family life</h3><p>Đời sống gia đình, vai trò các thành viên và việc nhà.</p></div><span class="en-unit-no">UNIT 01</span></div>
+   <h4>1. Từ vựng trọng tâm</h4>
+   <div class="en-vocab"><span><b>household chores</b> · việc nhà</span><span><b>do the washing-up</b> · rửa bát</span><span><b>do the cooking</b> · nấu ăn</span><span><b>do the laundry</b> · giặt quần áo</span><span><b>take out the rubbish</b> · đổ rác</span><span><b>make the bed</b> · dọn giường</span><span><b>breadwinner</b> · người kiếm thu nhập chính</span><span><b>homemaker</b> · người quán xuyến nhà cửa</span><span><b>groceries</b> · thực phẩm/hàng tạp hóa</span><span><b>share the housework</b> · chia sẻ việc nhà</span></div>
+   <h4>2. Phát âm</h4><p>Cụm phụ âm đầu: <b>/br/</b> trong bread, breakfast; <b>/kr/</b> trong cream, create; <b>/tr/</b> trong tree, trip. Đọc liền hai phụ âm, không thêm nguyên âm ở giữa.</p>
+   <h4>3. Ngữ pháp · Present simple vs. present continuous</h4>
+   <div class="en-table-wrap"><table class="en-table"><tr><th>Thì</th><th>Cấu trúc</th><th>Cách dùng / dấu hiệu</th></tr><tr><td>Hiện tại đơn</td><td>S + V(s/es)</td><td>Thói quen, sự thật, lịch trình. Usually, often, every day, always.</td></tr><tr><td>Hiện tại tiếp diễn</td><td>S + am/is/are + V-ing</td><td>Đang xảy ra hoặc tạm thời. Now, right now, at the moment, currently.</td></tr></table></div>
+   <div class="en-example"><b>Examples:</b> My father usually cooks dinner. (Thói quen)<br>My father is cooking dinner now. (Đang diễn ra)</div>
+   <div class="en-note">Chú ý: Các động từ chỉ trạng thái như know, understand, believe, love thường không dùng ở tiếp diễn trong cách dùng thông thường. Ví dụ: I understand, không phải I am understanding.</div>
+  </section>
+  <section class="en-unit" id="en-u2">
+   <div class="en-unit-head"><div><h3>Unit 2 · Humans and the environment</h3><p>Hoạt động của con người, sống xanh và bảo vệ môi trường.</p></div><span class="en-unit-no">UNIT 02</span></div>
+   <h4>1. Từ vựng trọng tâm</h4>
+   <div class="en-vocab"><span><b>environment</b> · môi trường</span><span><b>pollution</b> · ô nhiễm</span><span><b>climate change</b> · biến đổi khí hậu</span><span><b>carbon footprint</b> · dấu chân carbon</span><span><b>renewable energy</b> · năng lượng tái tạo</span><span><b>endangered species</b> · loài có nguy cơ tuyệt chủng</span><span><b>eco-friendly</b> · thân thiện môi trường</span><span><b>deforestation</b> · nạn phá rừng</span><span><b>reduce / reuse / recycle</b> · giảm / tái sử dụng / tái chế</span><span><b>protect</b> · bảo vệ</span></div>
+   <h4>2. Phát âm</h4><p>Cụm phụ âm đầu: <b>/kl/</b> trong clean; <b>/pl/</b> trong plastic; <b>/gr/</b> trong green; <b>/pr/</b> trong protect. Phát âm đủ cả hai phụ âm.</p>
+   <h4>3. Ngữ pháp · Will vs. be going to</h4>
+   <div class="en-table-wrap"><table class="en-table"><tr><th>Will + V</th><th>Be going to + V</th></tr><tr><td>Quyết định ngay lúc nói; lời hứa/đề nghị; dự đoán theo ý kiến.</td><td>Dự định đã có trước; dự đoán có dấu hiệu rõ ở hiện tại.</td></tr></table></div>
+   <div class="en-example"><b>Examples:</b> I think it will rain tomorrow. (dự đoán)<br>Look at the clouds! It is going to rain. (có dấu hiệu)<br>We are going to plant trees this weekend. (kế hoạch có trước)</div>
+   <h4>4. Ngữ pháp · Passive voice</h4><div class="en-formula">S + be (chia theo thì) + V3/ed (+ by + O)</div>
+   <p>Đưa đối tượng nhận hành động lên làm chủ ngữ. Ví dụ: People recycle paper. → Paper is recycled. Khi có động từ khuyết thiếu: modal + be + V3.</p>
+   <div class="en-note">Nhớ chia đúng be theo thì: is/are + V3 (hiện tại); was/were + V3 (quá khứ); will be + V3 (tương lai).</div>
+  </section>
+  <section class="en-unit" id="en-u3">
+   <div class="en-unit-head"><div><h3>Unit 3 · Music</h3><p>Thể loại nhạc, nhạc cụ, nghệ sĩ và chương trình âm nhạc.</p></div><span class="en-unit-no">UNIT 03</span></div>
+   <h4>1. Từ vựng trọng tâm</h4>
+   <div class="en-vocab"><span><b>music genre</b> · thể loại nhạc</span><span><b>lyrics</b> · lời bài hát</span><span><b>melody</b> · giai điệu</span><span><b>rhythm</b> · nhịp điệu</span><span><b>musical instrument</b> · nhạc cụ</span><span><b>composer</b> · nhà soạn nhạc</span><span><b>performer</b> · người biểu diễn</span><span><b>audience</b> · khán giả</span><span><b>concert</b> · buổi hòa nhạc</span><span><b>talent show</b> · chương trình tìm kiếm tài năng</span></div>
+   <h4>2. Phát âm</h4><p>Ôn trọng âm từ có hai âm tiết. Một số từ đổi trọng âm theo từ loại: danh từ <b>REcord</b> và động từ re<b>CORD</b>; danh từ <b>PRESent</b> và động từ pre<b>SENT</b>. Cần học theo từng từ, không áp dụng máy móc một quy tắc cho tất cả.</p>
+   <h4>3. Ngữ pháp · Compound sentences</h4><p>Câu ghép nối hai hoặc nhiều mệnh đề độc lập. Các liên từ thường gặp: <b>and</b> (và), <b>but</b> (nhưng), <b>or</b> (hoặc), <b>so</b> (vì vậy), <b>for</b> (bởi vì), <b>yet</b> (thế nhưng), <b>nor</b> (cũng không).</p>
+   <div class="en-formula">Independent clause, + FANBOYS + independent clause.</div><div class="en-example">I like pop music, but my brother prefers rock. (Hai mệnh đề độc lập, tương phản bằng but.)</div>
+   <h4>4. Ngữ pháp · To-infinitive &amp; bare infinitive</h4>
+   <div class="en-grid"><div class="en-card"><h4>To + V</h4><p>Thường gặp sau want, decide, hope, plan, agree, learn, would like.</p><p><b>Example:</b> We hope to win.</p></div><div class="en-card"><h4>V nguyên mẫu không to</h4><p>Sau động từ khuyết thiếu; sau let/make + tân ngữ. Help có thể đi với to V hoặc V nguyên mẫu.</p><p><b>Example:</b> She can sing. They let us try.</p></div></div>
+   <div class="en-note">Phân biệt: want to do; decide to do; let somebody do; make somebody do; should do.</div>
+  </section>
+  <section class="en-unit" id="en-u4">
+   <div class="en-unit-head"><div><h3>Unit 4 · For a better community</h3><p>Tình nguyện, hoạt động từ thiện và đóng góp cho cộng đồng.</p></div><span class="en-unit-no">UNIT 04</span></div>
+   <h4>1. Từ vựng và hậu tố tính từ</h4>
+   <div class="en-vocab"><span><b>volunteer</b> · tình nguyện viên</span><span><b>charity</b> · tổ chức/hoạt động từ thiện</span><span><b>donation</b> · sự quyên góp</span><span><b>disadvantaged</b> · có hoàn cảnh khó khăn</span><span><b>elderly</b> · người cao tuổi</span><span><b>remote area</b> · vùng xa</span><span><b>orphanage</b> · trại trẻ mồ côi</span><span><b>raise funds</b> · gây quỹ</span><span><b>community service</b> · hoạt động cộng đồng</span><span><b>deliver meals</b> · giao/phát suất ăn</span></div>
+   <div class="en-table-wrap"><table class="en-table"><tr><th>Hậu tố</th><th>Ý nghĩa</th><th>Ví dụ</th></tr><tr><td>-ed</td><td>Cảm xúc của người</td><td>bored, excited, interested</td></tr><tr><td>-ing</td><td>Điều gây ra cảm xúc</td><td>boring, exciting, interesting</td></tr><tr><td>-ful</td><td>Đầy/có đặc điểm</td><td>helpful, useful, meaningful</td></tr><tr><td>-less</td><td>Không có/thiếu</td><td>homeless, careless, useless</td></tr></table></div>
+   <h4>2. Phát âm</h4><p>Một số từ hai âm tiết có thể đổi trọng âm theo từ loại: danh từ <b>REcord</b> – động từ re<b>CORD</b>; danh từ <b>PRESent</b> – động từ pre<b>SENT</b>.</p>
+   <h4>3. Ngữ pháp · Past simple vs. past continuous</h4>
+   <div class="en-table-wrap"><table class="en-table"><tr><th>Quá khứ đơn</th><th>Quá khứ tiếp diễn</th></tr><tr><td>S + V2/ed; hành động đã xảy ra và kết thúc trong quá khứ.</td><td>S + was/were + V-ing; hành động đang diễn ra tại một thời điểm quá khứ.</td></tr></table></div>
+   <div class="en-example"><b>When:</b> I was reading when she called. (Đang đọc thì cô ấy gọi.)<br><b>While:</b> While we were cleaning the park, it started to rain.</div>
+   <div class="en-note">While thường đi với hành động kéo dài ở quá khứ tiếp diễn; when thường giới thiệu hành động xen vào ở quá khứ đơn. Hãy dựa vào ý nghĩa của câu để chọn thì.</div>
+  </section>
+  <section class="en-unit" id="en-u5">
+   <div class="en-unit-head"><div><h3>Unit 5 · Inventions</h3><p>Phát minh, thiết bị và lợi ích của công nghệ.</p></div><span class="en-unit-no">UNIT 05</span></div>
+   <h4>1. Từ vựng trọng tâm</h4>
+   <div class="en-vocab"><span><b>invention</b> · phát minh</span><span><b>invent</b> · phát minh</span><span><b>inventor</b> · nhà phát minh</span><span><b>device</b> · thiết bị</span><span><b>application/app</b> · ứng dụng</span><span><b>smartphone</b> · điện thoại thông minh</span><span><b>laptop</b> · máy tính xách tay</span><span><b>digital camera</b> · máy ảnh kỹ thuật số</span><span><b>voice recognition</b> · nhận dạng giọng nói</span><span><b>3D printer</b> · máy in 3D</span></div>
+   <h4>2. Phát âm</h4><p>Ôn trọng âm danh từ có ba âm tiết. Ví dụ: com-<b>PU</b>-ter (computer), in-<b>VEN</b>-tion (invention), <b>TE</b>-le-phone (telephone). Hãy ghi nhớ trọng âm theo từng từ.</p>
+   <h4>3. Ngữ pháp · Present perfect</h4><div class="en-formula">S + have/has + V3/ed</div>
+   <p>Dùng để nói về trải nghiệm, kết quả có liên quan hiện tại hoặc hành động bắt đầu trong quá khứ và còn kéo dài đến hiện tại.</p>
+   <div class="en-table-wrap"><table class="en-table"><tr><th>Từ</th><th>Cách dùng</th><th>Ví dụ</th></tr><tr><td>since</td><td>mốc bắt đầu</td><td>since 2020; since Monday</td></tr><tr><td>for</td><td>khoảng thời gian</td><td>for two years; for a week</td></tr><tr><td>already / just</td><td>đã / vừa mới</td><td>has already finished; has just arrived</td></tr><tr><td>ever / never</td><td>đã từng / chưa từng</td><td>Have you ever used it? I have never tried it.</td></tr><tr><td>yet</td><td>chưa, thường trong câu hỏi/phủ định</td><td>Have they arrived yet?</td></tr></table></div>
+   <h4>4. Ngữ pháp · Gerunds &amp; to-infinitives</h4>
+   <div class="en-grid"><div class="en-card"><h4>V-ing</h4><p>Thường dùng sau enjoy, avoid, finish, mind, suggest.</p><p><b>Example:</b> I enjoy learning.</p></div><div class="en-card"><h4>To + V</h4><p>Thường dùng sau want, decide, plan, hope, promise.</p><p><b>Example:</b> They plan to build a robot.</p></div></div>
+   <div class="en-note">Một số động từ có thể đi với cả hai dạng hoặc đổi nghĩa theo dạng theo sau. Hãy học theo từng cụm động từ cụ thể.</div>
+  </section>
+  <section class="en-unit" id="en-u6">
+   <div class="en-unit-head"><div><h3>Unit 6 · Gender equality</h3><p>Bình đẳng giới, quyền lợi và cơ hội trong học tập, nghề nghiệp.</p></div><span class="en-unit-no">UNIT 06</span></div>
+   <h4>1. Từ vựng trọng tâm</h4>
+   <div class="en-vocab"><span><b>gender equality</b> · bình đẳng giới</span><span><b>equal rights</b> · quyền bình đẳng</span><span><b>equal opportunities</b> · cơ hội bình đẳng</span><span><b>gender role</b> · vai trò giới</span><span><b>discrimination</b> · sự phân biệt đối xử</span><span><b>stereotype</b> · định kiến/khuôn mẫu</span><span><b>surgeon</b> · bác sĩ phẫu thuật</span><span><b>firefighter</b> · lính cứu hỏa</span><span><b>airline pilot</b> · phi công</span><span><b>kindergarten</b> · trường mẫu giáo</span><span><b>encourage</b> · khuyến khích</span><span><b>treat equally</b> · đối xử bình đẳng</span></div>
+   <h4>2. Phát âm</h4><p>Trọng âm tính từ và động từ có ba âm tiết. Ví dụ: ex-<b>PEN</b>-sive, fan-<b>TAS</b>-tic; <b>MED</b>-ical, <b>OR</b>-ganise, de-<b>VEL</b>-op, en-<b>COUR</b>-age. Trọng âm có thể ở âm tiết đầu hoặc thứ hai tùy từ.</p>
+   <h4>3. Ngữ pháp · Passive voice with modals</h4>
+   <div class="en-formula">Chủ động: S + modal + V nguyên mẫu + O<br>Bị động: O + modal + be + V3/ed (+ by + S)</div>
+   <div class="en-example">Active: Schools should give every child equal opportunities.<br>Passive: Every child should be given equal opportunities by schools.</div>
+   <p>Các modal thường gặp: can, could, may, might, must, should, ought to, will. Không chia be sau modal; dùng be nguyên mẫu rồi đến V3/ed.</p>
+   <div class="en-note">Lỗi hay gặp: thiếu “be” hoặc dùng V nguyên mẫu thay vì V3. Viết should be treated, must be respected, can be done.</div>
+  </section>
+  <div class="en-end"><h3>Ôn tập tổng hợp 6 Unit</h3><div class="en-grid">
+   <div><b>Unit 1–2</b><p>Present simple/continuous · will/be going to · passive voice.</p></div>
+   <div><b>Unit 3–4</b><p>Compound sentences · to V/bare V · past simple/continuous · adjective suffixes.</p></div>
+   <div><b>Unit 5–6</b><p>Present perfect · V-ing/to V · passive voice with modals.</p></div>
+   <div><b>Phát âm</b><p>Cụm phụ âm đầu · trọng âm từ 2 âm tiết · danh từ 3 âm tiết · tính từ/động từ 3 âm tiết.</p></div>
+  </div></div>
+ </section>
+ <section class="en-panel" data-note-panel="strategy" hidden>
+  <div class="en-intro"><strong>Chiến lược làm bài:</strong> Đọc yêu cầu trước, xác định chủ đề và dạng kiến thức, rồi mới chọn đáp án. Không chỉ dựa vào một từ riêng lẻ; hãy nhìn cả cấu trúc câu.</div>
+  <section class="en-unit"><h3>1. Câu hỏi từ vựng</h3><ul><li>Đọc cả câu để đoán nghĩa từ theo ngữ cảnh.</li><li>Nhận diện từ loại cần điền: danh từ, động từ, tính từ hay trạng từ.</li><li>Học theo cụm: do the washing-up, take out the rubbish, raise funds, reduce pollution.</li></ul></section>
+  <section class="en-unit"><h3>2. Câu hỏi ngữ pháp</h3><ul><li>Tìm dấu hiệu thời gian: usually/every day, now/at the moment, yesterday/last year, since/for, already/yet.</li><li>Xác định chủ ngữ số ít hay số nhiều để chia động từ.</li><li>Với câu bị động, tìm đối tượng nhận hành động và kiểm tra đủ be + V3.</li><li>Với động từ theo sau, kiểm tra cụm: want to V, enjoy V-ing, let/make + object + V.</li></ul></section>
+  <section class="en-unit"><h3>3. Đọc hiểu</h3><div class="en-rule"><div><b>Skimming</b><small>Đọc nhanh tiêu đề và câu đầu mỗi đoạn để tìm ý chính.</small></div><div><b>Scanning</b><small>Tìm tên riêng, con số, ngày tháng và từ khóa trong câu hỏi.</small></div><div><b>Context clues</b><small>Dựa vào câu xung quanh để đoán nghĩa từ mới.</small></div></div><ul><li>Đọc câu hỏi trước để biết mình cần tìm thông tin nào.</li><li>Không chọn đáp án chỉ vì có từ giống trong bài; phải kiểm tra ý nghĩa.</li><li>Với câu hỏi đại từ thay thế, tìm danh từ phù hợp ở câu trước.</li></ul></section>
+  <section class="en-unit"><h3>4. Viết và phát âm</h3><ul><li>Đoạn văn nên có câu chủ đề, các ý hỗ trợ và câu kết luận.</li><li>Dùng từ nối phù hợp: firstly, moreover, however, therefore, finally.</li><li>Đánh dấu trọng âm khi học từ mới và luyện đọc theo âm tiết.</li><li>Kiểm tra chủ ngữ–động từ, thì, mạo từ và số ít/số nhiều trước khi hoàn thành.</li></ul></section>
+  <div class="en-note">Mẹo cuối: Khi phân vân giữa hai đáp án, thử thay từng đáp án vào toàn bộ câu và đọc lại xem câu có đúng cả ngữ pháp lẫn nghĩa hay không.</div>
+ </section>
 </div>
