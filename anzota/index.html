@@ -1,41 +1,46 @@
 <!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827"><title>Ânzota</title><body style="margin:0;background:#101827;color:white;font:15px system-ui;display:grid;place-items:center;min-height:100vh"><p>Đang mở Ânzota…</p><script type="module">try{
 const r=await fetch('app.html');if(!r.ok)throw Error('Không tải được trang');
 let html=await r.text();
-html=html.replace('grid-template-columns:repeat(4,minmax(0,1fr))','grid-template-columns:repeat(5,minmax(0,1fr))');
-const extraCss='\n#notesPage{display:none;max-width:1040px;margin:18px auto 0}\nbody.notes-mode #notesPage{display:block}\nbody.notes-mode .overview,body.notes-mode .topic-intro,body.notes-mode #result,body.notes-mode #quizContent,body.notes-mode .actions,body.notes-mode .footnote{display:none!important}\n@media(max-width:700px){.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}\n@media(max-width:420px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}\n';
-const matrixCss=`
-.progress-track{height:18px!important;position:relative;background:#020b06!important;border:1px solid rgba(43,255,111,.35);box-shadow:inset 0 0 10px rgba(0,0,0,.9),0 0 12px rgba(20,220,90,.10)}
-.progress-fill{position:relative;overflow:hidden;background:linear-gradient(90deg,#063b1b,#0a9c3f 65%,#46ff8b)!important;box-shadow:0 0 12px rgba(28,255,105,.42),inset 0 0 7px rgba(220,255,230,.25)}
-.progress-fill:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 7px,rgba(175,255,200,.23) 7px 8px),linear-gradient(110deg,transparent 25%,rgba(210,255,220,.42) 48%,transparent 68%);background-size:auto,220% 100%;animation:matrix-bar-sweep 2.4s linear infinite;pointer-events:none}
-.matrix-rain{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:1;opacity:.86}
-.progress-fill .matrix-rain{opacity:.92}
-@keyframes matrix-bar-sweep{from{background-position:0 0,120% 0}to{background-position:0 0,-120% 0}}
-.matrix-congrats{position:relative;isolation:isolate;overflow:hidden;margin:0 0 19px;padding:17px 19px;border:1px solid rgba(52,255,120,.42);border-radius:16px;background:radial-gradient(ellipse at 88% 15%,rgba(0,255,85,.14),transparent 36%),linear-gradient(110deg,#020a06,#071b10 58%,#031008);color:#e6ffe9;box-shadow:0 8px 24px rgba(2,35,14,.17),inset 0 0 28px rgba(0,255,90,.045)}
-.matrix-congrats:after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(100,255,145,.035) 3px 4px)}
-.matrix-congrats-body{position:relative;z-index:2}
-.matrix-congrats-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;color:#65e98d;font:800 10px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.15em}
-.matrix-online{display:inline-flex;align-items:center;gap:7px}
-.matrix-online i{width:7px;height:7px;border-radius:50%;background:#49ff82;box-shadow:0 0 10px #49ff82;animation:matrix-pulse 1.2s ease-in-out infinite}
-.matrix-count{border:1px solid rgba(83,255,137,.38);border-radius:7px;padding:5px 8px;background:rgba(0,30,12,.6);color:#9affb4;font-size:12px}
-.matrix-congrats-title{font-size:clamp(16px,2.4vw,20px);line-height:1.35;font-weight:950;letter-spacing:.015em;color:#d9ffe2;text-shadow:0 0 13px rgba(55,255,116,.45)}
-.matrix-subjects{display:flex;flex-wrap:wrap;gap:7px;margin:11px 0 9px}
-.matrix-subjects span{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border:1px solid rgba(81,255,135,.32);border-radius:8px;background:rgba(0,65,25,.42);color:#a9ffbd;font:800 11px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace}
-.matrix-subjects b{color:#65ff8f}
-.matrix-subject-track{height:7px;max-width:420px;overflow:hidden;border-radius:99px;background:#001b0b;border:1px solid rgba(85,255,140,.28)}
-.matrix-subject-track span{display:block;width:37.5%;height:100%;border-radius:99px;background:linear-gradient(90deg,#16a34a,#67ff9c);box-shadow:0 0 10px rgba(70,255,130,.8)}
-.matrix-congrats-foot{margin-top:7px;color:#8bb99a;font-size:11px}
-@keyframes matrix-pulse{50%{opacity:.45;box-shadow:0 0 3px #49ff82}}
-@media(prefers-reduced-motion:reduce){.progress-fill:after,.matrix-online i{animation:none}}
-@media(max-width:600px){.matrix-congrats{padding:14px}.matrix-congrats-top{letter-spacing:.09em}}
+html=html.replace('.tabs{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}', '.tabs{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}');
+const extraCss='\n#notesPage{display:none;max-width:1040px;margin:18px auto 0}\nbody.notes-mode #notesPage{display:block}\nbody.notes-mode .overview,body.notes-mode .topic-intro,body.notes-mode #result,body.notes-mode #quizContent,body.notes-mode .actions,body.notes-mode .footnote{display:none!important}\n@media(max-width:700px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}\n@media(max-width:420px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}\n';
+const englishCss=`
+.progress-track{height:17px!important;position:relative;background:linear-gradient(90deg,#eceeff,#f8eaff)!important;border:1px solid #d9dfff;box-shadow:inset 0 2px 5px rgba(43,53,110,.08)}
+.progress-fill{position:relative;overflow:hidden;background:linear-gradient(90deg,#4359d9,#8064ed 55%,#e76eb4)!important;box-shadow:0 0 13px rgba(107,91,224,.26),inset 0 0 7px rgba(255,255,255,.25)}
+.progress-fill:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 22%,rgba(255,255,255,.65) 48%,transparent 72%);background-size:220% 100%;animation:english-sheen 2.7s ease-in-out infinite;pointer-events:none}
+@keyframes english-sheen{from{background-position:120% 0}to{background-position:-120% 0}}
+.english-congrats{position:relative;isolation:isolate;overflow:hidden;margin:0 0 19px;padding:17px 19px;border:1px solid rgba(175,184,255,.65);border-radius:17px;background:radial-gradient(ellipse at 87% 12%,rgba(255,255,255,.19),transparent 34%),radial-gradient(ellipse at 8% 100%,rgba(236,109,190,.18),transparent 34%),linear-gradient(115deg,#172449,#293b82 58%,#59438f);color:#f8f8ff;box-shadow:0 9px 26px rgba(45,54,130,.17),inset 0 0 30px rgba(255,255,255,.035)}
+.english-congrats:after{content:"Aa  Bb  Cc  Dd  Ee  Ff";position:absolute;z-index:0;right:3%;bottom:-5px;pointer-events:none;color:rgba(255,255,255,.055);font:900 clamp(30px,7vw,64px)/1 ui-rounded,system-ui;letter-spacing:.08em;white-space:nowrap}
+.english-congrats-body{position:relative;z-index:2}
+.english-congrats-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;color:#c6d1ff;font:850 10px/1.2 ui-sans-serif,system-ui;letter-spacing:.13em}
+.english-live{display:inline-flex;align-items:center;gap:7px}
+.english-live i{width:7px;height:7px;border-radius:50%;background:#7ff4d0;box-shadow:0 0 10px #7ff4d0;animation:english-pulse 1.5s ease-in-out infinite}
+.english-count{border:1px solid rgba(212,219,255,.34);border-radius:8px;padding:5px 8px;background:rgba(14,25,65,.36);color:#eef0ff;font-size:12px}
+.english-congrats-title{font-size:clamp(16px,2.4vw,20px);line-height:1.35;font-weight:950;letter-spacing:.005em;color:#fff;text-shadow:0 2px 12px rgba(4,10,40,.22)}
+.english-subjects{display:flex;flex-wrap:wrap;gap:7px;margin:11px 0 9px}
+.english-subjects span{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border:1px solid rgba(218,224,255,.3);border-radius:8px;background:rgba(255,255,255,.105);color:#f2f2ff;font:800 11px/1.3 ui-sans-serif,system-ui}
+.english-subjects b{color:#83f1c9}
+.english-subject-track{height:7px;max-width:420px;overflow:hidden;border-radius:99px;background:rgba(12,19,57,.62);border:1px solid rgba(210,218,255,.25)}
+.english-subject-track span{display:block;width:75%;height:100%;border-radius:99px;background:linear-gradient(90deg,#8ab8ff,#a18aff 55%,#ff9ccf);box-shadow:0 0 11px rgba(173,160,255,.6)}
+.english-congrats-foot{margin-top:7px;color:#d1d8ff;font-size:11px}
+.english-floating-word{position:absolute;z-index:1;pointer-events:none;padding:4px 8px;border:1px solid rgba(255,255,255,.16);border-radius:7px;background:rgba(255,255,255,.08);color:rgba(245,246,255,.42);font:850 9px/1 ui-sans-serif,system-ui;letter-spacing:.12em;animation:english-float 7s ease-in-out infinite}
+.english-floating-word:nth-of-type(1){right:4%;top:23%}
+.english-floating-word:nth-of-type(2){right:18%;top:70%;animation-delay:-2s}
+.english-floating-word:nth-of-type(3){right:34%;top:12%;animation-delay:-4s}
+.english-floating-word:nth-of-type(4){right:42%;bottom:12%;animation-delay:-1s}
+.english-floating-word:nth-of-type(5){right:7%;bottom:15%;animation-delay:-3s}
+@keyframes english-float{0%,100%{transform:translateY(0) rotate(-2deg);opacity:.3}50%{transform:translateY(-7px) rotate(2deg);opacity:.7}}
+@keyframes english-pulse{50%{opacity:.45;box-shadow:0 0 3px #7ff4d0}}
+@media(prefers-reduced-motion:reduce){.progress-fill:after,.english-live i,.english-floating-word{animation:none}}
+@media(max-width:600px){.english-congrats{padding:14px}.english-congrats-top{letter-spacing:.08em}.english-floating-word:nth-of-type(3),.english-floating-word:nth-of-type(4){display:none}}
 `;
-html=html.replace('</style>',extraCss+matrixCss+'</style>');
-html=html.replace('<main class="wrap">','<main class="wrap">\n<section id="notesPage" aria-label="Ghi chú ôn tập Tin học 10"></section>');
-html=html.replace('<div class="topic-intro">',"<section class=\"matrix-congrats\" id=\"matrixCongrats\" role=\"status\" aria-live=\"polite\">\n    <div class=\"matrix-congrats-body\">\n      <div class=\"matrix-congrats-top\"><span class=\"matrix-online\"><i></i> ACHIEVEMENT UNLOCKED</span><span class=\"matrix-count\">03 / 08</span></div>\n      <div class=\"matrix-congrats-title\">🎉 CHÚC MỪNG! BẠN ĐÃ VƯỢT QUA 3/8 MÔN</div>\n      <div class=\"matrix-subjects\"><span><b>✓</b> TOÁN</span><span><b>✓</b> NGỮ VĂN</span><span><b>✓</b> LỊCH SỬ</span></div>\n      <div class=\"matrix-subject-track\" aria-label=\"Đã hoàn thành 3 trên 8 môn\"><span></span></div>\n      <div class=\"matrix-congrats-foot\">3 trong 8 môn học đã hoàn thành · Tiếp tục cố gắng cho những môn tiếp theo!</div>\n    </div>\n  </section>\n  <div class=\"topic-intro\">");
+html=html.replace('</style>',extraCss+englishCss+'</style>');
+html=html.replace('<main class="wrap">','<main class="wrap">\n<section id="notesPage" aria-label="Tổng hợp ôn tập Tin học 10"></section>');
+html=html.replace('<div class="topic-intro">',"<section class=\"english-congrats\" id=\"englishCongrats\" role=\"status\" aria-live=\"polite\">\n    <div class=\"english-congrats-body\">\n      <div class=\"english-congrats-top\"><span class=\"english-live\"><i></i> YOUR ACHIEVEMENT</span><span class=\"english-count\">06 / 08</span></div>\n      <div class=\"english-congrats-title\">🎉 CHÚC MỪNG! BẠN ĐÃ VƯỢT QUA 6 MÔN</div>\n      <div class=\"english-subjects\"><span><b>✓</b> TOÁN</span><span><b>✓</b> NGỮ VĂN</span><span><b>✓</b> LỊCH SỬ</span><span><b>✓</b> TIN HỌC</span><span><b>✓</b> CÔNG NGHỆ</span><span><b>✓</b> VẬT LÍ</span></div>\n      <div class=\"english-subject-track\" aria-label=\"Đã hoàn thành 6 trên 8 môn\"><span></span></div>\n      <div class=\"english-congrats-foot\">6 trong 8 môn học đã hoàn thành · Keep learning!</div>\n    </div>\n  </section>\n  <div class=\"topic-intro\">");
 html=html.replace('let activeTopic=0;',"let activeTopic=0;\nlet activeView='quiz';\nlet notesLoaded=false;");
 const oldBuild='function buildTabs(){';
 const bStart=html.indexOf(oldBuild),bEnd=html.indexOf('\nfunction renderMcq',bStart);
 if(bStart<0||bEnd<0)throw Error('Không tìm thấy vùng tạo tab để cập nhật.');
-const newBuild="function buildTabs(){tabsRoot.innerHTML=TOPICS.map((t,i)=>'<button class=\"tab '+(activeView==='quiz'&&i===activeTopic?'active':'')+'\" type=\"button\" data-topic=\"'+i+'\" aria-pressed=\"'+(activeView==='quiz'&&i===activeTopic)+'\"><span class=\"tab-num\">'+esc(t.title)+'</span><span class=\"tab-name\">'+esc(t.name)+'</span></button>').join('')+'<button class=\"tab '+(activeView==='notes'?'active':'')+'\" type=\"button\" data-notes=\"true\" aria-pressed=\"'+(activeView==='notes')+'\"><span class=\"tab-num\">ÔN TẬP</span><span class=\"tab-name\">Ghi chú</span></button>';tabsRoot.querySelectorAll('[data-topic]').forEach(b=>b.addEventListener('click',()=>switchTopic(Number(b.dataset.topic))));tabsRoot.querySelector('[data-notes]').addEventListener('click',switchNotes);}";
+const newBuild="function buildTabs(){tabsRoot.innerHTML=TOPICS.map((t,i)=>'<button class=\"tab '+(activeView==='quiz'&&i===activeTopic?'active':'')+'\" type=\"button\" data-topic=\"'+i+'\" aria-pressed=\"'+(activeView==='quiz'&&i===activeTopic)+'\"><span class=\"tab-num\">'+esc(t.title)+'</span><span class=\"tab-name\">'+esc(t.name)+'</span></button>').join('')+'<button class=\"tab '+(activeView==='notes'?'active':'')+'\" type=\"button\" data-notes=\"true\" aria-pressed=\"'+(activeView==='notes')+'\"><span class=\"tab-num\">ÔN TẬP</span><span class=\"tab-name\">Tổng hợp</span></button>';tabsRoot.querySelectorAll('[data-topic]').forEach(b=>b.addEventListener('click',()=>switchTopic(Number(b.dataset.topic))));tabsRoot.querySelector('[data-notes]').addEventListener('click',switchNotes);}";
 html=html.slice(0,bStart)+newBuild+html.slice(bEnd);
 const oldSwitch="function switchTopic(index){activeTopic=index;buildTabs();renderTopic();window.scrollTo({top:0,behavior:'smooth'});}";
 const newSwitch="function switchTopic(index){activeTopic=index;activeView='quiz';document.body.classList.remove('notes-mode');buildTabs();renderTopic();window.scrollTo({top:0,behavior:'smooth'});}";
@@ -46,6 +51,6 @@ const submitMarker="document.getElementById('submitBtn').addEventListener('click
 if(!html.includes(submitMarker))throw Error('Không tìm thấy điểm chèn chức năng ghi chú.');
 html=html.replace(submitMarker,extraFns+submitMarker);
 if(!html.includes('data-notes="true"')||!html.includes('notesPage')||!html.includes('switchNotes()'))throw Error('Kiểm tra cập nhật giao diện thất bại.');
-const matrixScript='<script>(function(){try{if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;var chars="01アイウエオカキクケコサシスセソ";function rain(target,kind){if(!target||target.querySelector(".matrix-rain"))return;var canvas=document.createElement("canvas");canvas.className="matrix-rain "+kind;canvas.setAttribute("aria-hidden","true");target.appendChild(canvas);var ctx=canvas.getContext("2d");if(!ctx)return;var w=0,h=0,drops=[],cols=0,dpr=1,last=0,raf=0;function resize(){var r=target.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,2);w=Math.max(1,r.width);h=Math.max(1,r.height);canvas.width=Math.max(1,Math.round(w*dpr));canvas.height=Math.max(1,Math.round(h*dpr));canvas.style.width="100%";canvas.style.height="100%";ctx.setTransform(dpr,0,0,dpr,0,0);cols=Math.ceil(w/11);drops=Array.from({length:cols},function(){return Math.random()*h;});}function draw(t){if(!target.isConnected){cancelAnimationFrame(raf);return;}if(t-last<58){raf=requestAnimationFrame(draw);return;}last=t;ctx.fillStyle="rgba(1,12,5,.22)";ctx.fillRect(0,0,w,h);ctx.font="10px monospace";for(var i=0;i<cols;i++){var y=drops[i],ch=chars[Math.floor(Math.random()*chars.length)];ctx.fillStyle=Math.random()>.88?"#d5ffe1":"#38ff79";ctx.shadowColor="#18ff69";ctx.shadowBlur=5;ctx.fillText(ch,i*11,y);drops[i]=y+(5+Math.random()*7);if(drops[i]>h+15&&Math.random()>.965)drops[i]=-Math.random()*22;}ctx.shadowBlur=0;raf=requestAnimationFrame(draw);}resize();if("ResizeObserver"in window){var ro=new ResizeObserver(resize);ro.observe(target);}else window.addEventListener("resize",resize);raf=requestAnimationFrame(draw);}rain(document.getElementById("progressFill"),"matrix-rain-fill");rain(document.getElementById("matrixCongrats"),"matrix-rain-banner");}catch(e){console.warn("Matrix effect unavailable",e);}})();<\/script>';html=html.replace("</body>",matrixScript+"</body>");
+const englishScript='<script>(function(){try{var root=document.getElementById("englishCongrats");if(!root||root.querySelector(".english-floating-word"))return;var words=["HELLO","WELL DONE","KEEP GOING","LEARN & GROW","GREAT JOB"];words.forEach(function(word){var span=document.createElement("span");span.className="english-floating-word";span.textContent=word;span.setAttribute("aria-hidden","true");root.appendChild(span);});}catch(e){console.warn("English effect unavailable",e);}})();<\\/script>';html=html.replace("</body>",englishScript+"</body>");
 document.open();document.write(html);document.close();
 }catch(e){document.body.innerHTML='<p style="padding:24px">Không tải được Ânzota: '+String(e.message||e)+'</p>'}</script></body></html>
