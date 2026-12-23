@@ -1,5 +1,5 @@
 <!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827"><title>Ânzota</title><body style="margin:0;background:#101827;color:white;font:15px system-ui;display:grid;place-items:center;min-height:100vh"><p>Đang mở Ânzota…</p><script type="module">try{
-const r=await fetch('app.html?v=crt-buddy-interactions-20261223',{cache:'no-store'});if(!r.ok)throw Error('Không tải được trang');
+const r=await fetch('app.html?v=crt-buddy-interactions-v3-20261223',{cache:'no-store'});if(!r.ok)throw Error('Không tải được trang');
 let html=await r.text();
 html=html.replace('.tabs{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}', '.tabs{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}');
 const extraCss='\n#notesPage{display:none;max-width:1040px;margin:18px auto 0}\nbody.notes-mode #notesPage{display:block}\nbody.notes-mode .overview,body.notes-mode .topic-intro,body.notes-mode #result,body.notes-mode #quizContent,body.notes-mode .actions,body.notes-mode .footnote{display:none!important}\n@media(max-width:700px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}\n@media(max-width:420px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}\n';
